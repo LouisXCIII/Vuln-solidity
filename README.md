@@ -26,4 +26,15 @@ working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints
 ## Before running elsewhere
 Several scripts hard-code the original machine's paths (dataset root `D = .../trainning/dataset`, `SOLC_BIN_DIR`, a solc shim dir, interpreter paths in comments). Set them to your checkout; solc binaries and the solc shim are not included. Requires Python 3, torch, nltk, tqdm, numpy, scikit-learn, py-solc-x.
 
+## Also included (completeness pass)
+| Part | Files |
+|---|---|
+| Original cleaning + vocab build (buildVocab root) | `_buildVocab_root/CleanSourceCodes.py`, `Clean_Formated2.py`, `buildVocab_v7_FINAL.py`, `requirements.txt` |
+| Vocab v7 / v8 / v9 build | `vocab_v7_final.json`, `vocab_v8_canonical.json`, `VocabUpdater_v2.py`, `bootstrap_fresh_vocab.py`, `build_vocab_v9.py`, `external_benchmarks/vocab_v9/` (vocab_v9.json, base_emissions, MANIFEST, CHANGELOG, tests, tokenizer_v9.patch) |
+| Vocab v10 | all scripts/notes of `vocab_v10/` (tokenizer_v10, v10_1, role_infer, role_infer_v101, load_tok, verify_data, test_v10, probe_v10, eval_v10_train, audit_v9_loss, keepnames_k10.json, README_v10), `NOTE_FOR_SESSIONS_vocab_v10_2026-12-06.md` |
+| Analyzer / class definitions | `vulnerability_analyzer.py`, `secondAnalyzer.py`, `analyzer_rules_v4.py`, `main_anchor_COMPLETE.py`, `*_definition.py` (reentrancy, integeruo, timestamp, tod, tod_t6, dos, ctu v1–v4, txorigin, unusedreturn), `reentrancy_v2.py`, `dos_v2.py`, `acc_v2.py`, `tod_v2.py`, `tod_rw_analyzer.py`, `dos_slither.py`, `slither_anchor_features.py`, `slither_facts.py` |
+| Older pipeline entry points | `solidity_analysis_pipeline*.py`, `optimal_slicing_integration.py`, `slicing_performance_comparison.py`, `config.py`, `train_gold_slices.py`, `model_agba.py`, `eval_token_v2_tfidf.py` |
+
+Every project module imported by a file in this repo is present (checked by an import walk). Not included: `vocab_v8_952k_run.json` (another user's file, mode 600), all datasets, test/sealed sets, checkpoints, logs and `*.bak*` backups.
+
 See `pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md` for the design notes and the ablation plan, and `pick_by_class/slices_v2/README.md` for the slice unit format.

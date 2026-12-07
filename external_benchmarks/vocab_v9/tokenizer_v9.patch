@@ -1,0 +1,328 @@
+--- /tmp/claude-1000/-home-deployer-Desktop-projectAI/96ac4e87-e2a1-4056-af30-4ff72f0d6643/scratchpad/dev_slicefix/tokenizer.py	2026-11-13 00:04:32.026808034 +0700
++++ tok_v9/tokenizer.py	2026-11-13 06:43:06.993378341 +0700
+@@ -165,6 +165,228 @@
+     SOLIDITY_RESERVED_WORDS = SOLIDITY_RESERVED_WORDS | {'assembly'}
+ if KEEP_UNITS:
+     SOLIDITY_RESERVED_WORDS = SOLIDITY_RESERVED_WORDS | set(UNIT_TOKENS)
++# ============================================================================
++# 2026-11-13 VOCAB V9 (Kien truc su vocab, Ban 1) - MOI co mac dinh TAT -> tat het thi hanh vi giong het ban cu.
++# Token moi deu co id NOI THEM (append-only) trong vocab_v9.json (xem external_benchmarks/vocab_v9/CHANGELOG).
++#   TOKENIZER_V9_SPLIT_PUNCT=1   ( ) { } . ; , thanh token rieng (truoc day <PAREN>/<BLOCK>/<PUNC> gop mo/dong, '.'/';'/',')
++#   TOKENIZER_V9_NUM_BUCKETS=1   (can PIPELINE_FIX_V3=1) <NUM> -> <NUM_0> <NUM_1> <NUM_SMALL> <NUM_2300> <NUM_MID>
++#                                <NUM_POW10> <NUM_LARGE> <NUM_DEC> theo GIA TRI (da nhan don vi neu '1 ether' gop)
++#   TOKENIZER_V9_RESERVED_EXT=1  builtin bi canonical hoa nham: encodePacked/encodeWithSignature/encodeWithSelector/
++#                                encodeCall (danh sach cu viet thuong -> khong bao gio khop), blockhash, gasleft,
++#                                gasprice, callcode, selector, sig, prevrandao, opcode Yul (mload, sstore, ...)
++#   TOKENIZER_V9_PRESERVED_CANON=1  ten preserved -> 1 cach viet chuan (OnlyOwner/onlyowner/ONLYOWNER -> onlyOwner)
++#   TOKENIZER_V9_SEMANTIC_IDS=1  dinh danh co vai tro bao mat -> token ngu nghia thay vi VAR_n:
++#                                <SEM_ACL> (so sanh voi msg.sender/tx.origin THEO THAN LENH, hoac ten owner/admin/...),
++#                                <SEM_REENT_GUARD>, <SEM_PAUSE>, <SEM_ONLY_MOD>, <SEM_BAL>, <SEM_ALLOW>
++#   TOKENIZER_V9_MARKERS=1       nhan <SOLC_0_x> va <GK_KIND> (slicer chen) la 1 token nguyen khoi
++#   VOCAB_V9_FROZEN=1            vocab chi doc: khong promote WAITING -> id khong doi giua cac lan chay
++# ============================================================================
++V9_SPLIT_PUNCT = _os_keepops.environ.get('TOKENIZER_V9_SPLIT_PUNCT', '0') == '1'
++V9_NUM_BUCKETS = FIX_V3 and _os_keepops.environ.get('TOKENIZER_V9_NUM_BUCKETS', '0') == '1'
++V9_RESERVED_EXT = _os_keepops.environ.get('TOKENIZER_V9_RESERVED_EXT', '0') == '1'
++V9_PRESERVED_CANON = _os_keepops.environ.get('TOKENIZER_V9_PRESERVED_CANON', '0') == '1'
++V9_SEMANTIC_IDS = _os_keepops.environ.get('TOKENIZER_V9_SEMANTIC_IDS', '0') == '1'
++V9_MARKERS = _os_keepops.environ.get('TOKENIZER_V9_MARKERS', '0') == '1'
++V9_FROZEN = _os_keepops.environ.get('VOCAB_V9_FROZEN', '0') == '1'
++V9_SPLIT_PUNCT_SET = ('(', ')', '{', '}', '.', ';', ',')
++# Builtin Solidity/Yul (docs.soliditylang.org: Units and Global Variables; Yul EVM dialect)
++V9_RESERVED_EXT_WORDS = (
++    'encodePacked', 'encodeWithSignature', 'encodeWithSelector', 'encodeCall',
++    'blockhash', 'gasleft', 'gasprice', 'callcode', 'selector', 'sig', 'prevrandao',
++    'interfaceId', 'creationCode', 'runtimeCode',
++    'mload', 'mstore', 'mstore8', 'sload', 'sstore', 'extcodesize', 'extcodehash', 'extcodecopy',
++    'returndatasize', 'returndatacopy', 'calldataload', 'calldatasize', 'calldatacopy',
++    'codesize', 'codecopy', 'create', 'create2',
++)
++if V9_RESERVED_EXT:
++    SOLIDITY_RESERVED_WORDS = SOLIDITY_RESERVED_WORDS | set(V9_RESERVED_EXT_WORDS)
++# Cach viet chuan cua PRESERVED_FUNCTION_NAMES (theo OpenZeppelin/ERC20; cach viet pho bien nhat trong corpus)
++V9_PRESERVED_CANONICAL = {
++    'transfer': 'transfer', 'transferfrom': 'transferFrom', 'approve': 'approve',
++    'approveandcall': 'approveAndCall', 'balanceof': 'balanceOf', 'allowance': 'allowance',
++    'totalsupply': 'totalSupply', 'transferownership': 'transferOwnership',
++    'renounceownership': 'renounceOwnership', '_transferownership': '_transferOwnership',
++    'onlyowner': 'onlyOwner', 'ownable': 'Ownable', 'mul': 'mul', 'div': 'div', 'add': 'add',
++    'sub': 'sub', 'mod': 'mod', 'pow': 'pow', 'sqrt': 'sqrt', 'safemul': 'safeMul', 'safediv': 'safeDiv',
++    'safeadd': 'safeAdd', 'safesub': 'safeSub', 'burn': 'burn', 'burnfrom': 'burnFrom', 'mint': 'mint',
++    'minttoken': 'mintToken', 'pause': 'pause', 'unpause': 'unpause',
++    'increaseapproval': 'increaseApproval', 'decreaseapproval': 'decreaseApproval',
++    'safetransfer': 'safeTransfer', 'safetransferfrom': 'safeTransferFrom', 'safeapprove': 'safeApprove',
++    'checkandcallsafetransfer': 'checkAndCallSafeTransfer', 'iscontract': 'isContract',
++    'ownerof': 'ownerOf', 'onlyadministrator': 'onlyAdministrator', 'withdraw': 'withdraw',
++    'deposit': 'deposit', 'kill': 'kill', 'fallback': 'fallback', 'receive': 'receive',
++    'claimownership': 'claimOwnership', 'freezeaccount': 'freezeAccount',
++}
++
++
++def v9_preserved_canonical(tok: str) -> str:
++    """Gop bien the hoa/thuong ve 2 dang chuan theo Solidity style guide: mixedCase cho ham/modifier
++    (transferFrom, onlyOwner) va CapWords cho event/contract (Transfer, TransferFrom, Ownable)."""
++    c = V9_PRESERVED_CANONICAL.get(tok.lower(), tok)
++    if tok[:1].isupper():
++        c = c[:1].upper() + c[1:]
++    return c
++
++
++V9_SEM_TOKENS = ('<SEM_ACL>', '<SEM_REENT_GUARD>', '<SEM_PAUSE>', '<SEM_ONLY_MOD>', '<SEM_BAL>', '<SEM_ALLOW>')
++_V9_SEM_ACL_NAMES = {'owner', 'owners', 'admin', 'admins', 'administrator', 'administrators', 'pendingowner',
++                     'newowner', 'ceoaddress', 'cfoaddress', 'cooaddress', 'governance', 'governor', 'minter',
++                     'minters', 'operator', 'operators', 'authorized', 'whitelist', 'whitelisted', 'isowner',
++                     'isadmin', 'numowners'}
++# 'lock'/'locked' KHONG dua vao: hay la khoa token theo thoi gian (kiem tra sem_audit.py tren pool)
++_V9_SEM_GUARD_NAMES = {'nonreentrant', 'noreentrancy', 'noreentrant', 'reentrancyguard', 'reentrancylock',
++                       'mutex', 'notentered', 'reentrancymutex', 'reentrancy'}
++_V9_SEM_PAUSE_NAMES = {'paused', 'whennotpaused', 'whenpaused', 'ispaused', 'notpaused', 'stopped', 'halted',
++                       'stopinemergency', 'whennotstopped'}
++_V9_SEM_ALLOW_NAMES = {'allowed', 'allowances', 'approvals', 'allowedtransfer'}
++_V9_ACCESS_SENDERS = (('msg', 'sender'), ('tx', 'origin'))
++
++
++def _v9_strip(name: str) -> str:
++    s = name.strip('_').lower()
++    return s[2:] if s.startswith('m_') else s
++
++
++def v9_semantic_role(name: str) -> Optional[str]:
++    """Vai tro theo TEN (chi dung khi khong suy ra duoc theo than lenh). Tra None neu khong co vai tro."""
++    s = _v9_strip(name)
++    if name == '_status' or s in _V9_SEM_GUARD_NAMES:
++        return '<SEM_REENT_GUARD>'
++    if s in _V9_SEM_PAUSE_NAMES:
++        return '<SEM_PAUSE>'
++    if s in _V9_SEM_ACL_NAMES:
++        return '<SEM_ACL>'
++    if re.match(r'^only[A-Z_]', name) and s != 'onlypayloadsize':
++        return '<SEM_ONLY_MOD>'
++    if s in _V9_SEM_ALLOW_NAMES:
++        return '<SEM_ALLOW>'
++    if 'balance' in s:
++        return '<SEM_BAL>'
++    return None
++
++
++def v9_acl_by_body(tokens: List[str]) -> Set[str]:
++    """Dinh danh dong vai tro chu the quyen THEO THAN LENH (SWC-105/106/115; OZ Ownable):
++      require/assert ( ... msg.sender|tx.origin == X ... )   va   X == msg.sender (2 chieu)
++      if ( msg.sender|tx.origin != X ) throw|revert|return      (kieu 0.4)
++      require/assert/if ( X [ msg.sender ] )                     (mapping bool quyen)
++    Chi xet token khong rong. '==' ngoai require/assert/if-throw KHONG tinh (vd 'if (_affCode == msg.sender)')."""
++    nz = [t for t in tokens if t.strip()]
++    n = len(nz)
++    out: Set[str] = set()
++    def is_sender(k):
++        return 0 <= k and k + 2 < n and nz[k + 1] == '.' and (nz[k], nz[k + 2]) in _V9_ACCESS_SENDERS
++    def cmp_len(k):  # do dai toan tu so sanh tai k: '=='/'!=' (KEEP_OPS) hoac '=' '=' / '!' '=' (che do cu)
++        if k < n and nz[k] in ('==', '!='):
++            return 1, nz[k]
++        if k + 1 < n and nz[k] in ('=', '!') and nz[k + 1] == '=':
++            return 2, nz[k] + '='
++        return 0, None
++    def stmt_head(k):  # tu dau tien cua cau lenh chua vi tri k (lui toi ; { } )
++        j = k - 1
++        while j >= 0 and nz[j] not in (';', '{', '}'):
++            j -= 1
++        return nz[j + 1] if j + 1 < n else None
++    def if_throws(k):  # sau dau ')' dong if gan nhat la throw/revert/return ?
++        depth = 0
++        for j in range(k, min(n, k + 40)):
++            if nz[j] == '(':
++                depth += 1
++            elif nz[j] == ')':
++                if depth == 0:
++                    nxt = nz[j + 1:j + 3]
++                    return bool(nxt) and (nxt[0] in ('throw', 'revert', 'return') or
++                                          (nxt[0] == '{' and len(nxt) > 1 and nxt[1] in ('throw', 'revert')))
++                depth -= 1
++        return False
++    for k in range(n):
++        if not is_sender(k):
++            continue
++        head = stmt_head(k)
++        cands = []
++        c, op = cmp_len(k + 3)                      # msg.sender OP X
++        if c and k + 3 + c < n and IDENTIFIER_RE.match(nz[k + 3 + c]):
++            cands.append((op, nz[k + 3 + c]))
++        for c in (1, 2):                            # X OP msg.sender
++            j = k - c
++            if j >= 1 and cmp_len(j)[0] == c and IDENTIFIER_RE.match(nz[j - 1]):
++                cands.append((cmp_len(j)[1], nz[j - 1]))
++        for op, x in cands:
++            if op == '==' and head in ('require', 'assert'):
++                out.add(x)
++            elif op == '==' and head == 'if' and if_throws(k):
++                out.add(x)
++            elif op == '!=' and head == 'if' and if_throws(k):
++                out.add(x)
++        # require/assert/if ( X [ msg . sender ] )
++        if k >= 4 and nz[k - 1] == '[' and IDENTIFIER_RE.match(nz[k - 2]) and nz[k - 3] == '(' \
++                and nz[k - 4] in ('require', 'if', 'assert') and k + 4 < n and nz[k + 3] == ']' and nz[k + 4] == ')':
++            out.add(nz[k - 2])
++    return {x for x in out if x not in SOLIDITY_RESERVED_WORDS and x.lower() not in PRESERVED_FUNCTION_NAMES}
++
++
++V9_NUM_BUCKET_TOKENS = ('<NUM_0>', '<NUM_1>', '<NUM_SMALL>', '<NUM_2300>', '<NUM_MID>', '<NUM_POW10>',
++                        '<NUM_LARGE>', '<NUM_DEC>')
++_V9_UNIT_SCALE = {'wei': 1, 'gwei': 10**9, 'szabo': 10**12, 'finney': 10**15, 'ether': 10**18, 'seconds': 1,
++                  'minutes': 60, 'hours': 3600, 'days': 86400, 'weeks': 604800, 'years': 31536000}
++
++
++def v9_num_bucket(token: str) -> str:
++    """Nhom literal so theo GIA TRI (Russell et al. 2018 giu so nho, gop so lon; o day them 2300 = gas stipend
++    cua send/transfer, va 10^k = don vi token/ether). '1 ether' (khi gop don vi) tinh ra wei."""
++    from fractions import Fraction
++    parts = token.split()
++    num = parts[0].replace('_', '')
++    try:
++        if 'e' in num or 'E' in num:
++            m, e = re.split('[eE]', num)
++            v = Fraction(m) * (Fraction(10) ** int(e))
++        else:
++            v = Fraction(num)
++    except (ValueError, ZeroDivisionError):
++        return '<NUM>'
++    if len(parts) > 1 and parts[-1] in _V9_UNIT_SCALE:
++        v *= _V9_UNIT_SCALE[parts[-1]]
++    if v.denominator != 1:
++        return '<NUM_DEC>'
++    v = int(v)
++    if v == 0:
++        return '<NUM_0>'
++    if v == 1:
++        return '<NUM_1>'
++    if v == 2300:
++        return '<NUM_2300>'
++    if v >= 1000 and str(v).rstrip('0') == '1':
++        return '<NUM_POW10>'
++    if v <= 32:
++        return '<NUM_SMALL>'
++    if v <= 10**6:
++        return '<NUM_MID>'
++    return '<NUM_LARGE>'
++
++
++V9_SOLC_TOKENS = ('<SOLC_LT_0_4>', '<SOLC_0_4>', '<SOLC_0_5>', '<SOLC_0_6>', '<SOLC_0_7>', '<SOLC_0_8>', '<SOLC_UNK>')
++V9_GENERIC_KINDS = ('FUNC_HEADER', 'EXT_CALL', 'VALUE', 'PRIV_OP', 'WRITE_AFTER_CALL', 'STATE_WRITE', 'VOLATILE',
++                    'ARITH', 'LOOP', 'GUARD_SENDER', 'GUARD_STATE', 'INTERNAL_CALL')
++V9_GK_TOKENS = tuple(f'<GK_{k}>' for k in V9_GENERIC_KINDS)
++_V9_MARKER_RE = r'<SOLC_[A-Z0-9_]+>|<GK_[A-Z_]+>|'
++
++
++def v9_solc_token(source_or_version: str) -> str:
++    """Token phien ban solc cho slicer chen sau <sos>: nhan '0.8.19' (phien ban compile thuc te - uu tien)
++    hoac toan van file (doc 'pragma solidity'). Chi 1.4% slice fixv3b con dong pragma nen KHONG the de tokenizer tu thay."""
++    s = source_or_version or ''
++    m = re.search(r'pragma\s+solidity\s+([^;]+);', s)
++    txt = m.group(1) if m else s
++    v = re.search(r'(\d+)\.(\d+)(?:\.(\d+))?', txt)
++    if not v:
++        return '<SOLC_UNK>'
++    major, minor = int(v.group(1)), int(v.group(2))
++    if major != 0:
++        return '<SOLC_UNK>'
++    if minor < 4:
++        return '<SOLC_LT_0_4>'
++    return f'<SOLC_0_{minor}>' if minor <= 8 else '<SOLC_0_8>'
+ 
+ 
+ # ============================================================================
+@@ -553,6 +775,10 @@
+         # Initialize patterns and tokenizers
+         self._initialize_patterns()
+         self._initialize_tokenizers()
++        if V9_FROZEN:
++            # 2026-11-13 (VOCAB_V9_FROZEN): vocab chi doc - token chua co -> <unk>, KHONG promote WAITING
++            # (promote theo thu tu gap trong tung lan chay lam id 456+ khac nhau giua cac lan chay).
++            self.vocab_readonly = True
+     def _initialize_vocab(self):
+         """Initialize or load vocabulary"""
+         if self.use_vocab_updater:
+@@ -649,6 +875,7 @@
+             # 2026-11-10: marker anchor la 1 token nguyen khoi - truoc day bi
+             # tach thanh '<' 'VULN_START' '>' -> moi anchor them 2 <CMP> gia.
+             r'<VULN_START>|<VULN_END>|'
++            + (_V9_MARKER_RE if V9_MARKERS else '')   # 2026-11-13 (V9): <SOLC_0_x>/<GK_KIND> = 1 token
+             + (_STR_LITERAL_RE if FIX_V3 else '') +   # 2026-11-13 (FIX_V3): chuoi ky tu = 1 token -> <STR>
+             r'\b0x[0-9a-fA-F]+\b|'  # Hex literals
+             + (_NUM_LITERAL_RE if FIX_V3 else '') +   # 2026-11-13 (FIX_V3): 1e18 / 2.5e3 / 1 ether -> 1 token
+@@ -793,6 +1020,8 @@
+         func_map: Dict[str, str] = {}
+         out = []
+         n = len(tokens)
++        # 2026-11-13 (V9_SEMANTIC_IDS): vai tro theo THAN LENH tinh truoc tren ca slice
++        acl_body = v9_acl_by_body(tokens) if V9_SEMANTIC_IDS else set()
+         for i, tok in enumerate(tokens):
+             if not IDENTIFIER_RE.match(tok):
+                 out.append(tok)
+@@ -807,8 +1036,14 @@
+             # tin hieu quan trong nhat (ten modifier bao ve). Kiem tra
+             # preserved-name TRUOC, khong phu thuoc is_call_like.
+             if tok.lower() in PRESERVED_FUNCTION_NAMES:
+-                out.append(tok)
++                # 2026-11-13 (V9_PRESERVED_CANON): 1 cach viet chuan -> het trung lap hoa/thuong trong vocab
++                out.append(v9_preserved_canonical(tok) if V9_PRESERVED_CANON else tok)
+                 continue
++            if V9_SEMANTIC_IDS:
++                role = '<SEM_ACL>' if tok in acl_body else v9_semantic_role(tok)
++                if role:
++                    out.append(role)
++                    continue
+             # Tim token khong-rong tiep theo (bo qua whitespace) de biet co
+             # phai "ten_ham(" khong.
+             j = i + 1
+@@ -843,6 +1078,10 @@
+            (token.startswith("'") and token.endswith("'")):
+             return '<STR>'
+         # Numbers
++        if V9_MARKERS and token.startswith(('<SOLC_', '<GK_')) and token.endswith('>'):
++            return token
++        if V9_NUM_BUCKETS and (re.match(r'^\d+$', token) or _NUM_TOKEN_RE.match(token)):
++            return v9_num_bucket(token)
+         if re.match(r'^\d+$', token):
+             return '<NUM>'
+         if FIX_V3 and _NUM_TOKEN_RE.match(token):
+@@ -867,6 +1106,9 @@
+             # 2026-11-13 (TOKENIZER_KEEP_OPS=1): giu nguyen toan tu so hoc / so sanh / gan / logic
+             # (truoc day '+=' va '-=' cung thanh <ARITH> <ASSIGN>, '==' thanh <ASSIGN> <ASSIGN>).
+             return token
++        if V9_SPLIT_PUNCT and token in V9_SPLIT_PUNCT_SET:
++            # 2026-11-13 (V9_SPLIT_PUNCT): giu mo/dong ngoac va '.'/';'/',' rieng (truoc day <PAREN>/<BLOCK>/<PUNC>)
++            return token
+         if self.use_grouped_tokens:
+             # Check if grouped tokens exist in vocab before returning
+             if token in {';', ',', '.'}:
+@@ -1001,6 +1243,9 @@
+                 output.append(token)
+         return ''.join(output)
+     def update_vocab(self, promote_threshold: Optional[int] = None):
++        if V9_FROZEN:  # 2026-11-13 (T003 MINOR): vocab dong bang -> khong promote, khong ghi file
++            self.logger.info(" VOCAB_V9_FROZEN: update_vocab() bi bo qua")
++            return
+         """
+         Update vocabulary by promoting frequent waiting tokens
+         """
+@@ -1034,6 +1279,9 @@
+         # Save vocabulary
+         self.save_vocab()
+     def save_vocab(self, custom_path: Optional[str] = None):
++        if V9_FROZEN:  # 2026-11-13 (T003 MINOR): vocab dong bang -> khong ghi lai metadata/md5
++            self.logger.info(" VOCAB_V9_FROZEN: save_vocab() bi bo qua")
++            return
+         """
+              Save vocabulary (works for both modes)
+         """
+@@ -1354,7 +1602,10 @@
+         self.logger.info("\n" + "="*80)
+         self.logger.info(" FINALIZING TOKENIZER")
+         self.logger.info("="*80)
+-        if hasattr(self, 'use_vocab_updater') and self.use_vocab_updater:
++        if V9_FROZEN:
++            # 2026-11-13 (VOCAB_V9_FROZEN): khong promote, khong ghi lai file vocab (md5 run vocab = md5 vocab goc)
++            self.logger.info(" VOCAB_V9_FROZEN: bo qua promote/luu vocab")
++        elif hasattr(self, 'use_vocab_updater') and self.use_vocab_updater:
+             try:
+                 promoted = self.vocab_updater.batch_promote_pending()
+                 if promoted:

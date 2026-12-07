@@ -1,0 +1,100 @@
+{
+ "pairs_train": 1648,
+ "pairs_all_regions_erased": 105,
+ "pct_pairs_erased": 6.37,
+ "regions": 4141,
+ "regions_erased": 332,
+ "pct_regions_erased": 8.02,
+ "regions_by_kind": {
+  "region_outside": 1316,
+  "region_function": 2825,
+  "region_raw_identical": 189
+ },
+ "regions_with_changed_token_class": {
+  "ident_canon": 3595,
+  "ident_kept": 2950,
+  "other": 3215,
+  "number": 963,
+  "string": 472,
+  "hex": 4
+ },
+ "erased_regions_by_changed_classes": {
+  "ident_canon": 331,
+  "ident_canon+other": 1
+ },
+ "examples": {
+  "ident_canon": [
+   {
+    "fid": "c5f7adec526ed4f7",
+    "family": "symm-io-stacking",
+    "kind": "outside",
+    "changed_raw": [
+     "AlreadyClaimedMoreThanThis",
+     "InvalidAmount"
+    ]
+   },
+   {
+    "fid": "f8ebb5262eeb16c0",
+    "family": "surge",
+    "kind": "outside",
+    "changed_raw": [
+     "lastDepositBlock",
+     "lastDepositTimestamp"
+    ]
+   },
+   {
+    "fid": "0824541adbb01aa5",
+    "family": "ajna",
+    "kind": "outside",
+    "changed_raw": [
+     "lup",
+     "debtPreAction"
+    ]
+   },
+   {
+    "fid": "0824541adbb01aa5",
+    "family": "ajna",
+    "kind": "outside",
+    "changed_raw": [
+     "lup",
+     "debtPreAction"
+    ]
+   },
+   {
+    "fid": "9e7791bb6ddb99c2",
+    "family": "ajna",
+    "kind": "outside",
+    "changed_raw": [
+     "kickWithDeposit",
+     "lenderKick"
+    ]
+   },
+   {
+    "fid": "087a7a2993d3761e",
+    "family": "ubiquity",
+    "kind": "outside",
+    "changed_raw": [
+     "LibTWAPOracle",
+     "LibStaking"
+    ]
+   }
+  ],
+  "ident_canon+other": [
+   {
+    "fid": "0de69ff744f9d476",
+    "family": "y2k",
+    "kind": "function",
+    "changed_raw": [
+     "treasury",
+     ",",
+     "_marketConfig",
+     ".",
+     ",",
+     "_marketConfig",
+     ".",
+     "minQueueDeposit"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+DAT msg.sender giu nguyen
+DAT tx.origin giu nguyen
+DAT call.value / delegatecall / send / transfer
+DAT block.timestamp / now / block.number
+DAT selfdestruct
+DAT unchecked
+DAT assembly
+DAT == khac !=
+DAT += khac -=
+DAT mo ngoac khac dong ngoac
+DAT { khac }
+DAT . khac ;
+DAT 2300 khac so khac
+DAT 0 khac 1
+DAT 1 ether khac 1 days
+DAT 1e18 khac 7
+DAT encodePacked giu nguyen
+DAT blockhash giu nguyen
+DAT gasleft giu nguyen
+MAT bien quyen (theo than lenh) khac bien thuong o cau ghi
+MAT nonReentrant khac modifier khac
+MAT balances khac bien thuong
+MAT owner theo ten (khong co than lenh)
+MAT whenNotPaused khac modifier khac
+DAT onlyOwner/onlyowner/transferOwnerShip gop ve dang chuan
+DAT marker VULN nguyen khoi
+DAT phien ban solc
+DAT SWC-105 (T003): check dung khac check sai bien
+DAT khong <unk>
+24/29 dac trung khoi phuc duoc

@@ -1,0 +1,743 @@
+{
+ "names": [
+  "Borrow",
+  "DEFAULT_ADMIN_ROLE",
+  "ERC20",
+  "ERC721",
+  "FixedPointMathLib",
+  "IERC20",
+  "IERC20Metadata",
+  "Math",
+  "Ownable_init",
+  "PAUSER_ROLE",
+  "Pausable_init",
+  "Repay",
+  "SafeCast",
+  "SafeERC20",
+  "ZeroAddress",
+  "a",
+  "account",
+  "addr",
+  "admin",
+  "allowed",
+  "amount",
+  "amountIn",
+  "amountOut",
+  "amounts",
+  "asset",
+  "assets",
+  "authorizeUpgrade",
+  "b",
+  "balances",
+  "borrow",
+  "borrower",
+  "burn",
+  "c",
+  "caller",
+  "claim",
+  "claimRewards",
+  "collateral",
+  "concat",
+  "config",
+  "convertToAssets",
+  "data",
+  "deadline",
+  "debt",
+  "decimals",
+  "delegate",
+  "deposit",
+  "disableInitializers",
+  "duration",
+  "end",
+  "endTime",
+  "execute",
+  "factory",
+  "fee",
+  "fees",
+  "from",
+  "getPool",
+  "grantRole",
+  "hasRole",
+  "hash",
+  "i",
+  "id",
+  "index",
+  "initialize",
+  "initializer",
+  "j",
+  "latestRoundData",
+  "lender",
+  "liquidate",
+  "liquidator",
+  "liquidity",
+  "locked",
+  "manager",
+  "market",
+  "max",
+  "maxRedeem",
+  "maxWithdraw",
+  "min",
+  "mint",
+  "minter",
+  "mulDiv",
+  "name",
+  "nonReentrant",
+  "nonce",
+  "onlyRole",
+  "operator",
+  "oracle",
+  "owner",
+  "p",
+  "params",
+  "pause",
+  "paused",
+  "permit",
+  "pool",
+  "position",
+  "previewDeposit",
+  "previewRedeem",
+  "previewWithdraw",
+  "price",
+  "r",
+  "rate",
+  "receiver",
+  "recipient",
+  "redeem",
+  "remove",
+  "repay",
+  "reserve",
+  "result",
+  "reward",
+  "rewards",
+  "s",
+  "salt",
+  "shares",
+  "signature",
+  "spender",
+  "start",
+  "startTime",
+  "state",
+  "status",
+  "success",
+  "supply",
+  "supportsInterface",
+  "symbol",
+  "t",
+  "target",
+  "time",
+  "to",
+  "toString",
+  "token",
+  "token0",
+  "token1",
+  "tokenAddress",
+  "tokenId",
+  "tokenURI",
+  "tokens",
+  "total",
+  "totalAssets",
+  "transfer",
+  "underlying",
+  "unpause",
+  "user",
+  "v",
+  "values",
+  "vault",
+  "weth",
+  "whenNotPaused",
+  "withdraw",
+  "x"
+ ],
+ "rule": "canonical-slot raw names (leading _ stripped) with >= 20 occurrences in function bodies and present in >= 10 distinct families",
+ "source": "pair_contract_v3 TRAIN split only (1530 unique pairs, 105 families); val/test/sealed not read",
+ "stats": {
+  "Borrow": [
+   53,
+   10
+  ],
+  "DEFAULT_ADMIN_ROLE": [
+   303,
+   18
+  ],
+  "ERC20": [
+   1191,
+   32
+  ],
+  "ERC721": [
+   275,
+   15
+  ],
+  "FixedPointMathLib": [
+   50,
+   5
+  ],
+  "IERC20": [
+   2920,
+   50
+  ],
+  "IERC20Metadata": [
+   227,
+   15
+  ],
+  "Math": [
+   1345,
+   19
+  ],
+  "Ownable_init": [
+   61,
+   14
+  ],
+  "PAUSER_ROLE": [
+   79,
+   10
+  ],
+  "Pausable_init": [
+   36,
+   13
+  ],
+  "Repay": [
+   54,
+   11
+  ],
+  "SafeCast": [
+   363,
+   10
+  ],
+  "SafeERC20": [
+   300,
+   4
+  ],
+  "ZeroAddress": [
+   120,
+   9
+  ],
+  "a": [
+   573,
+   18
+  ],
+  "account": [
+   2750,
+   29
+  ],
+  "addr": [
+   210,
+   10
+  ],
+  "admin": [
+   276,
+   9
+  ],
+  "allowed": [
+   86,
+   13
+  ],
+  "amount": [
+   9034,
+   75
+  ],
+  "amountIn": [
+   346,
+   14
+  ],
+  "amountOut": [
+   609,
+   11
+  ],
+  "amounts": [
+   688,
+   16
+  ],
+  "asset": [
+   3063,
+   31
+  ],
+  "assets": [
+   4107,
+   22
+  ],
+  "authorizeUpgrade": [
+   50,
+   11
+  ],
+  "b": [
+   576,
+   17
+  ],
+  "balances": [
+   556,
+   14
+  ],
+  "borrow": [
+   155,
+   16
+  ],
+  "borrower": [
+   1039,
+   15
+  ],
+  "burn": [
+   305,
+   36
+  ],
+  "c": [
+   362,
+   12
+  ],
+  "caller": [
+   433,
+   5
+  ],
+  "claim": [
+   72,
+   20
+  ],
+  "claimRewards": [
+   126,
+   10
+  ],
+  "collateral": [
+   438,
+   12
+  ],
+  "concat": [
+   128,
+   10
+  ],
+  "config": [
+   887,
+   14
+  ],
+  "convertToAssets": [
+   844,
+   14
+  ],
+  "data": [
+   250,
+   13
+  ],
+  "deadline": [
+   845,
+   27
+  ],
+  "debt": [
+   906,
+   14
+  ],
+  "decimals": [
+   669,
+   38
+  ],
+  "delegate": [
+   149,
+   11
+  ],
+  "deposit": [
+   189,
+   11
+  ],
+  "disableInitializers": [
+   89,
+   15
+  ],
+  "duration": [
+   273,
+   12
+  ],
+  "end": [
+   355,
+   12
+  ],
+  "endTime": [
+   191,
+   10
+  ],
+  "execute": [
+   99,
+   11
+  ],
+  "factory": [
+   472,
+   13
+  ],
+  "fee": [
+   1223,
+   31
+  ],
+  "fees": [
+   212,
+   11
+  ],
+  "from": [
+   225,
+   12
+  ],
+  "getPool": [
+   106,
+   9
+  ],
+  "grantRole": [
+   132,
+   15
+  ],
+  "hasRole": [
+   102,
+   10
+  ],
+  "hash": [
+   224,
+   10
+  ],
+  "i": [
+   11723,
+   71
+  ],
+  "id": [
+   1080,
+   30
+  ],
+  "index": [
+   673,
+   26
+  ],
+  "initialize": [
+   322,
+   46
+  ],
+  "initializer": [
+   356,
+   37
+  ],
+  "j": [
+   694,
+   13
+  ],
+  "latestRoundData": [
+   31,
+   10
+  ],
+  "lender": [
+   223,
+   9
+  ],
+  "liquidate": [
+   95,
+   12
+  ],
+  "liquidator": [
+   155,
+   8
+  ],
+  "liquidity": [
+   762,
+   14
+  ],
+  "locked": [
+   115,
+   9
+  ],
+  "manager": [
+   208,
+   10
+  ],
+  "market": [
+   1179,
+   12
+  ],
+  "max": [
+   1131,
+   48
+  ],
+  "maxRedeem": [
+   105,
+   11
+  ],
+  "maxWithdraw": [
+   195,
+   13
+  ],
+  "min": [
+   312,
+   22
+  ],
+  "mint": [
+   368,
+   36
+  ],
+  "minter": [
+   37,
+   5
+  ],
+  "mulDiv": [
+   525,
+   15
+  ],
+  "name": [
+   523,
+   42
+  ],
+  "nonReentrant": [
+   436,
+   38
+  ],
+  "nonce": [
+   347,
+   17
+  ],
+  "onlyRole": [
+   459,
+   19
+  ],
+  "operator": [
+   123,
+   11
+  ],
+  "oracle": [
+   360,
+   16
+  ],
+  "owner": [
+   3690,
+   58
+  ],
+  "p": [
+   1108,
+   10
+  ],
+  "params": [
+   5020,
+   27
+  ],
+  "pause": [
+   74,
+   20
+  ],
+  "paused": [
+   90,
+   11
+  ],
+  "permit": [
+   584,
+   14
+  ],
+  "pool": [
+   1841,
+   31
+  ],
+  "position": [
+   601,
+   9
+  ],
+  "previewDeposit": [
+   109,
+   10
+  ],
+  "previewRedeem": [
+   126,
+   11
+  ],
+  "previewWithdraw": [
+   113,
+   11
+  ],
+  "price": [
+   838,
+   24
+  ],
+  "r": [
+   755,
+   21
+  ],
+  "rate": [
+   197,
+   14
+  ],
+  "receiver": [
+   2638,
+   25
+  ],
+  "recipient": [
+   1467,
+   28
+  ],
+  "redeem": [
+   179,
+   21
+  ],
+  "remove": [
+   161,
+   12
+  ],
+  "repay": [
+   193,
+   16
+  ],
+  "reserve": [
+   187,
+   9
+  ],
+  "result": [
+   418,
+   21
+  ],
+  "reward": [
+   790,
+   9
+  ],
+  "rewards": [
+   330,
+   12
+  ],
+  "s": [
+   636,
+   23
+  ],
+  "salt": [
+   116,
+   15
+  ],
+  "shares": [
+   3550,
+   18
+  ],
+  "signature": [
+   246,
+   10
+  ],
+  "spender": [
+   646,
+   16
+  ],
+  "start": [
+   367,
+   11
+  ],
+  "startTime": [
+   116,
+   11
+  ],
+  "state": [
+   3431,
+   15
+  ],
+  "status": [
+   544,
+   20
+  ],
+  "success": [
+   898,
+   41
+  ],
+  "supply": [
+   846,
+   14
+  ],
+  "supportsInterface": [
+   70,
+   14
+  ],
+  "symbol": [
+   383,
+   35
+  ],
+  "t": [
+   434,
+   13
+  ],
+  "target": [
+   649,
+   22
+  ],
+  "time": [
+   315,
+   9
+  ],
+  "to": [
+   2114,
+   55
+  ],
+  "toString": [
+   111,
+   13
+  ],
+  "token": [
+   2615,
+   54
+  ],
+  "token0": [
+   885,
+   12
+  ],
+  "token1": [
+   868,
+   13
+  ],
+  "tokenAddress": [
+   173,
+   10
+  ],
+  "tokenId": [
+   3152,
+   21
+  ],
+  "tokenURI": [
+   83,
+   13
+  ],
+  "tokens": [
+   807,
+   19
+  ],
+  "total": [
+   287,
+   14
+  ],
+  "totalAssets": [
+   513,
+   11
+  ],
+  "transfer": [
+   186,
+   16
+  ],
+  "underlying": [
+   310,
+   14
+  ],
+  "unpause": [
+   62,
+   19
+  ],
+  "user": [
+   2488,
+   23
+  ],
+  "v": [
+   464,
+   18
+  ],
+  "values": [
+   216,
+   12
+  ],
+  "vault": [
+   1874,
+   20
+  ],
+  "weth": [
+   450,
+   13
+  ],
+  "whenNotPaused": [
+   458,
+   23
+  ],
+  "withdraw": [
+   158,
+   11
+  ],
+  "x": [
+   404,
+   14
+  ]
+ }
+}

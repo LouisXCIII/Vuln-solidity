@@ -1,0 +1,56 @@
+{
+  "vocab_file": "vocab_v9.json",
+  "vocab_md5": "8f47787d882160dfc92edfe2cbfc3b8e",
+  "token_count": 596,
+  "embedding_rows": 4566,
+  "base_file": "base_vocab_v6_ops.json",
+  "base_md5": "42a0e1aa5c1135b78269c8b849b0f83c",
+  "builder": "build_vocab_v9.py",
+  "build_stamp": "2026-11-13T00:00:00",
+  "status": "FROZEN-final 2026-11-13 (P5 option 3): khong them/bot/doi id nua; ban sau phai la v10 append-only",
+  "base_provenance_426_455": {
+    "onlyOwner": "SPEC OZ Ownable",
+    "balanceOf": "SPEC EIP-20/EIP-721",
+    "totalSupply": "SPEC EIP-20",
+    "transferFrom": "SPEC EIP-20/EIP-721",
+    "onlyAdministrator": "CORPUS (PoWH/P3D clone) - han che",
+    "safeAdd": "SPEC SafeMath kieu cu",
+    "increaseApproval": "SPEC OZ StandardToken 1.x",
+    "decreaseApproval": "SPEC OZ StandardToken 1.x",
+    "0.4": "DEPRECATED decimal",
+    "burnFrom": "SPEC OZ ERC20Burnable",
+    "ownerOf": "SPEC EIP-721",
+    "0.00000001": "DEPRECATED decimal",
+    "transferOwnership": "SPEC OZ Ownable",
+    "0.000000001": "DEPRECATED decimal",
+    "0.01": "DEPRECATED decimal",
+    "safeSub": "SPEC SafeMath kieu cu",
+    "isContract": "SPEC OZ Address",
+    "0.0000001": "DEPRECATED decimal",
+    "approveAndCall": "SPEC ethereum.org token tutorial / MiniMe (receiveApproval)",
+    "renounceOwnership": "SPEC OZ Ownable",
+    "_transferOwnership": "SPEC OZ Ownable",
+    "mintToken": "CORPUS (ethereum.org MyAdvancedToken) - han che",
+    "safeTransfer": "SPEC OZ SafeERC20",
+    "safeMul": "SPEC SafeMath kieu cu",
+    "safeTransferFrom": "SPEC OZ SafeERC20 / EIP-721",
+    "SafeTransfer": "CORPUS case-variant (CapWords, giu theo V9_PRESERVED_CANON)",
+    "0.5": "DEPRECATED decimal",
+    "0.1": "DEPRECATED decimal",
+    "0.9": "DEPRECATED decimal",
+    "OnlyOwner": "CORPUS case-variant (CapWords, giu theo V9_PRESERVED_CANON)"
+  },
+  "disabled_flags": {
+    "TOKENIZER_V9_SEMANTIC_IDS": "TAT cho moi build chinh thuc va loai khoi ablation (quyet dinh Giam doc, phieu T003): cham mu 41/72 = 0.57 [0.45, 0.68]; lam mat danh tinh dinh danh (SWC-105 trung token voi ma dung). Id <SEM_*> 4541..4546 giu nguyen nhung khong bao gio sinh. Thu lai = v10 (vai tro tu luong du lieu AST + cham mu moi)."
+  },
+  "frozen_verified": "vocab_v9/frozen_smoke.py: VOCAB_V9_FROZEN=1 -> token la 25 lan = <unk>, md5 vocab khong doi",
+  "source_corpus": {
+    "new_tokens": "none - spec-only (Solidity docs: units/globals/Yul/style guide; tokenizer.PRESERVED_FUNCTION_NAMES; ANCHOR_GENERIC KINDS); KHONG doc sealed test, KHONG doc pool held-out",
+    "base_corpus_dependence": "ids 426..455 cua vocab_v6_ops: promote theo tan suat trong lan chay handlabel_slices_v5 (external_benchmarks/handlabel_slices_v5/vocab_run.json md5 792da8448b7ab6245d665f3cf05749ce)"
+  },
+  "official_runs_require": {
+    "VOCAB_V9_FROZEN": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "frozen_how": "tokenizer v9 (tokenizer_v9.patch): VOCAB_V9_FROZEN=1 -> SolidityTokenizer.vocab_readonly=True (khong promote WAITING) va finalize() khong ghi lai vocab; chay run_952k_21features.py --shared-vocab vocab_v9.json nhu thuong"
+}

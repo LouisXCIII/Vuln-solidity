@@ -1,0 +1,61 @@
+{
+ "n_train_pairs": 1648,
+ "regions": 4141,
+ "align": {
+  "ident_aligned": 3807727,
+  "ident_unaligned": 174,
+  "lit_aligned": 134468,
+  "lit_unaligned": 0
+ },
+ "erased_regions": {
+  "A": 486,
+  "B": 453,
+  "C": 427,
+  "D": 330
+ },
+ "erased_pct": {
+  "A": 11.74,
+  "B": 10.94,
+  "C": 10.31,
+  "D": 7.97
+ },
+ "pairs_fully_erased": {
+  "A": 105,
+  "B": 84,
+  "C": 84,
+  "D": 47
+ },
+ "role_coverage_of_VAR_FUNC_positions": 0.8539,
+ "role_hist_at_VAR_FUNC_positions": {
+  "LOCAL": 31250,
+  "PARAM": 28304,
+  "MEMBER": 20885,
+  "UNKNOWN_IDENT": 17384,
+  "STATE": 6537,
+  "RETURN_VAR": 4617,
+  "FUNC_INTERNAL": 3833,
+  "STATE_CONST": 2911,
+  "FUNC_PUBLIC": 2588,
+  "TYPE": 1431,
+  "MODIFIER": 1209,
+  "EVENT": 700,
+  "ERROR": 555,
+  "NONE": 551
+ },
+ "signal_probe_pair_acc_primary_le10_grouped_cv": {
+  "LEN_rule_shorter_is_vuln": 0.7391,
+  "A": 0.6304,
+  "B": 0.629,
+  "C": 0.6406,
+  "D": 0.6957
+ },
+ "family_leak_probe_acc": {
+  "n_docs": 1206,
+  "n_families": 30,
+  "majority": 0.257,
+  "A": 0.9104,
+  "B": 0.9121,
+  "C": 0.9129,
+  "D": 0.9163
+ }
+}
