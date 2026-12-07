@@ -19,10 +19,12 @@ ap.add_argument('--data', default='v2', choices=['v1', 'v2']); ap.add_argument('
 os.makedirs(a.out, exist_ok=True); random.seed(a.seed); torch.manual_seed(a.seed)
 CLS = ['IntegerOU', 'Timestamp', 'TOD', 'UnusedReturn', 'DoS', 'AccessControl', 'Reentrancy']; K = len(CLS); ANY = K; HEADS = CLS + ['ANY']
 fold_of = lambda fam: int(hashlib.md5(fam.encode()).hexdigest(), 16) % 5
-def truncate(ids):
-    """keep everything if it fits; else keep tokens nearest to anchor markers (29), in original order; no anchors -> head."""
+def truncate(ids, atok=None):
+    """keep everything if it fits; else keep the tokens nearest to the anchor positions (atok = token index of each anchor line start in ids;
+    v1 data: marker id 29), in original order; no anchors -> head."""
     if len(ids) <= a.maxlen: return ids
-    body = ids[1:-1]; B = a.maxlen - 2; anc = [i for i, t in enumerate(body) if t == 29]
+    body = ids[1:-1]; B = a.maxlen - 2
+    anc = [p - 1 for p in (atok or []) if 1 <= p <= len(body)] or [i for i, t in enumerate(body) if t == 29]
     if not anc: return [ids[0]] + body[:B] + [ids[-1]]
     d = np.full(len(body), 10 ** 9)
     for p in anc: d = np.minimum(d, np.abs(np.arange(len(body)) - p))
@@ -30,14 +32,14 @@ def truncate(ids):
 C = []
 SUF = '' if a.data == 'v1' else '_v2'   # v2 = structure-preserving .sol view, no inline markers (build_cview_v2.py)
 for l in gzip.open('u1/cview_v1/trainset_cview%s.jsonl.gz' % SUF, 'rt'):
-    r = json.loads(l); C.append(dict(key='ts:' + r['file_sha'], fam='u10:ts:' + str(r['group']), src='trainset', y=r['y'], ge08=r['ge08'], text=r['text'], pair=None))
+    r = json.loads(l); C.append(dict(key='ts:' + r['file_sha'], fam='u10:ts:' + str(r['group']), src='trainset', y=r['y'], ge08=r['ge08'], text=r['text'], pair=None, atok=r.get('anchor_tok')))
 for l in gzip.open('u1/cview_v1/u1_cview%s.jsonl.gz' % SUF, 'rt'):
     r = json.loads(l)
     if r['split'] != 'train': continue
-    C.append(dict(key='u1:%s|%s' % (r['pair_key'], r['side']), fam=r['family'], src='u1', y=r['y'], ge08=None, text=r['text'], pair=r['pair_key'], side=r['side']))
+    C.append(dict(key='u1:%s|%s' % (r['pair_key'], r['side']), fam=r['family'], src='u1', y=r['y'], ge08=None, text=r['text'], pair=r['pair_key'], side=r['side'], atok=r.get('anchor_tok')))
 if a.limit: random.shuffle(C); C = C[:a.limit]
 for c in C:
-    ids = V.encode(c['text']); c['n_tok'] = len(ids); c['ids'] = truncate(ids); c['trunc'] = len(ids) > a.maxlen
+    ids = V.encode(c['text']); c['n_tok'] = len(ids); c['ids'] = truncate(ids, c.get('atok')); c['trunc'] = len(ids) > a.maxlen
     c['t'] = [(HEADS.index(h), float(v)) for h, v in c['y'].items() if h in HEADS and v is not None]
 TR = [c for c in C if fold_of(c['fam']) != a.fold]; EV = [c for c in C if fold_of(c['fam']) == a.fold]
 PAIRS = collections.defaultdict(dict)

@@ -16,10 +16,12 @@ ck = torch.load(a.ckpt, map_location='cpu', weights_only=False); HEADS = ck['hea
 M = json.load(open(EV + '/manifest.json')); I72 = lambda m: m['set'] == 'INDEP86' and '/indep72_2026-12-05/contracts/' in m['path']
 if a.subset == 'indep72': M = [m for m in M if I72(m)]
 elif a.subset == 'rest': M = [m for m in M if not I72(m)]
-def truncate(ids):
-    """same rule as train_cview.truncate: keep tokens nearest to anchor markers (29) in original order; no anchors -> head."""
+def truncate(ids, atok=None):
+    """keep everything if it fits; else keep the tokens nearest to the anchor positions (atok = token index of each anchor line start in ids;
+    v1 data: marker id 29), in original order; no anchors -> head."""
     if len(ids) <= ML: return ids
-    body = ids[1:-1]; B = ML - 2; anc = [i for i, t in enumerate(body) if t == 29]
+    body = ids[1:-1]; B = ML - 2
+    anc = [p - 1 for p in (atok or []) if 1 <= p <= len(body)] or [i for i, t in enumerate(body) if t == 29]
     if not anc: return [ids[0]] + body[:B] + [ids[-1]]
     d = np.full(len(body), 10 ** 9)
     for p in anc: d = np.minimum(d, np.abs(np.arange(len(body)) - p))
@@ -32,8 +34,8 @@ class Mo(nn.Module):
     def __init__(s): super().__init__(); s.base = GraphBilinearVulnModel(cfg); s.head = nn.Linear(256, len(HEADS))
 m = Mo(); print(m.load_state_dict(ck['state_dict'], strict=True)); m.eval(); dev = 'cuda' if torch.cuda.is_available() else 'cpu'; m.to(dev)
 @torch.no_grad()
-def score(text):
-    ids = V.encode(text); x = torch.tensor([truncate(ids)], device=dev); h, km = m.base.encode(x)
+def score(text, atok=None):
+    ids = V.encode(text); x = torch.tensor([truncate(ids, atok)], device=dev); h, km = m.base.encode(x)
     return len(ids), len(ids) > ML, dict(zip(HEADS, [float(v) for v in m.head(m.base.readout(h, x, km))[0].cpu()]))
 R = collections.defaultdict(dict)
 for l in gzip.open('u1/ext_eval_p1/slices.jsonl.gz', 'rt'): r = json.loads(l); R[r['sha']][r['mode']] = r['res']
@@ -53,9 +55,9 @@ with open(EV + '/' + a.out, 'w') as fo:
                    fail_fn_entry=(res.get('fn_entry') or {}).get('fail'), missing=len(res) < 2)
         if U:
             txt = open(mm['path'], encoding='utf-8', errors='surrogateescape').read()
-            _, t, st, av, _n = build_view((mm['id'], txt, U)); row['n_tokens'], row['truncated'], row['score'] = score(t); row['view_stats'] = st; row['anchor_lines'] = av
+            _, t, st, av, _n, _at = build_view((mm['id'], txt, U)); row['n_tokens'], row['truncated'], row['score'] = score(t, _at); row['view_stats'] = st; row['anchor_lines'] = av
             Ud = [u for u in U if u['fn'] is None or u['fn'] not in DED[(mm['set'], mm['id'])]]
-            row['n_units_dedup'] = len(Ud); row['score_dedup'] = score(build_view((mm['id'], txt, Ud))[1])[2] if Ud else None
+            row['n_units_dedup'] = len(Ud); _bd = build_view((mm['id'], txt, Ud)) if Ud else None; row['score_dedup'] = score(_bd[1], _bd[5])[2] if Ud else None
         else: row.update(n_tokens=0, truncated=False, score=None, score_dedup=None)
         fo.write(json.dumps(row) + '\n')
 print('done', len(M), 'ckpt', a.ckpt, hashlib.sha256(open(a.ckpt, 'rb').read()).hexdigest()[:16])

@@ -65,7 +65,7 @@ def view_ast(text, units, drop_types=('fn', 'library', 'interface')):
     anc = {int(u['anchor_line']) for u in units if u['anchor_mode'] == 'analyzer' and u.get('anchor_line')}
     def span(n): a_, l_ = [int(x) for x in str(n.get('src', '0:0:0')).split(':')[:2]]; return a_, a_ + l_
     def kind(n): return n.get('nodeType') or n.get('name')
-    def attr(n, k): return n.get(k, (n.get('attributes') or {}).get(k))
+    def attr(n, k): return n.get(k) if 'nodeType' in n else (n.get('attributes') or {}).get(k)   # legacy AST: n['name'] is the node kind
     def nm(n): return attr(n, 'name')
     cand = []
     for n in _nodes(ast):
@@ -93,7 +93,8 @@ def view_ast(text, units, drop_types=('fn', 'library', 'interface')):
         if i in anc: av.append(len(out))
     return '\n'.join(out) + '\n', dict(st, n_lines_file=len(L), n_lines_view=len(out), n_anchor_lines=len(av)), av, orig
 def _compiles(t):
-    try: comp, _ = V.SA.compile_with_correct_solidity_version(t); return bool(comp and next(iter(comp.values())).get('ast'))
+    """strict: a real solc compile (type-checked); parse-only fallback ASTs do not count."""
+    try: comp, _ = V.SA.compile_with_correct_solidity_version(t); return bool(comp) and all(v.get('ast') and not v.get('parse_only') for v in comp.values())
     except Exception: return False
 def view_checked(text, units):
     """view_ast + solc check: the sliced file must compile; else retry removing functions only; else the whole cleaned file (nothing removed)."""

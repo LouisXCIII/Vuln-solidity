@@ -26,7 +26,8 @@ def work(item):
         else: t, st, av = r[0], r[1], r[2]
     except Exception as e:
         t, st, av = cleaned(text, units); st['view_mode'] = 'error'; st['err'] = repr(e)[:100]
-    return key, t, st, av, len(V.encode(t))
+    Ls = t.split('\n'); atok = [len(V.encode('\n'.join(Ls[:a_ - 1]))) - 1 for a_ in av]   # token index where each anchor line starts (<sos> = 0)
+    return key, t, st, av, len(V.encode(t)), atok
 def slim(us): return [dict(anchor_mode=u['anchor_mode'], anchor_line=u.get('anchor_line'), slice_text=u['slice_text'], slice_lines=u['slice_lines']) for u in us]
 if __name__ == '__main__':
     X = set()
@@ -63,8 +64,8 @@ if __name__ == '__main__':
             if us: META['u1:%s|%s' % (k, side)] = dict(pair_key=k, side=side, split=r['split'], family=r['family'], y={'ANY': 1 if side == 'before' else 0}); items.append(('u1:%s|%s' % (k, side), txt, slim(us)))
     print('contracts', len(items), flush=True); S = collections.Counter(); n = 0
     with mp.Pool(6) as pool, gzip.open(OUT + '/trainset_cview_v2.jsonl.gz', 'wt') as ft, gzip.open(OUT + '/u1_cview_v2.jsonl.gz', 'wt') as fu:
-        for key, t, st, av, ntok in pool.imap_unordered(work, items, chunksize=4):
-            rec = dict(META[key], n_tokens=ntok, anchor_lines=av, stats=st, text=t)
+        for key, t, st, av, ntok, atok in pool.imap_unordered(work, items, chunksize=4):
+            rec = dict(META[key], n_tokens=ntok, anchor_lines=av, anchor_tok=atok, stats=st, text=t)
             (ft if key.startswith('ts:') else fu).write(json.dumps(rec) + '\n'); S[('ts' if key.startswith('ts:') else 'u1') + ':' + st.get('view_mode', '?')] += 1; n += 1
             if n % 500 == 0: print(n, dict(S), flush=True)
     json.dump(dict(S), open(OUT + '/STATS_v2.json', 'w'), indent=1); print('done', dict(S))
