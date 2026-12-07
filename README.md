@@ -2,7 +2,7 @@
 
 Pipeline: `.sol` → cleaning → compile (solc) → AST → **anchor** → **inter-procedural PDG** → **slicer** → **tokenizer** → model.
 Files keep the project layout so the original imports and relative paths work unchanged. Code is byte-identical to the
-working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints are included.
+working copy (hashes in `SHA256SUMS.txt`), except that tool/session names and temporary scratch paths were removed from comments and docs in 9 files (2 scratch-path defaults in `full10_winrecipe.py` and `external_benchmarks/vocab_v9/tokwrap.py` now point to `/tmp/scratchpad`). No datasets, test sets or checkpoints are included.
 
 | Stage | Files |
 |---|---|

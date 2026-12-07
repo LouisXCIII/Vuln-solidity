@@ -106,7 +106,7 @@ Chạy `build_pick_v1.py` trên máy được 16.077 mẫu thô. Sau bỏ trùng
 | DoS | 221 | 169 | 293 |
 | DoSGas | 72 | **27** | 8 |
 
-**Kiểm thử đọc tay (phiên Claude đọc, không phải người; chỉ để đánh giá dữ liệu, không tạo nhãn):**
+**Kiểm thử đọc tay (đọc tự động, không phải người; chỉ để đánh giá dữ liệu, không tạo nhãn):**
 - Mẫu qua cổng v1:
   - CallToUnknown: 4/10 hợp lý;
   - DoSGas: 2/12 hợp lý (3 không chắc);
@@ -140,13 +140,13 @@ Chạy `build_pick_v1.py` trên máy được 16.077 mẫu thô. Sau bỏ trùng
   1. `python3 -I pick_by_class/build_pick_v1.py`
   2. `python3 -I pick_by_class/gate_v3.py`
   3. `python3 -I pick_by_class/review_sample.py --picks pick_by_class/out/picks_v1_gated3.jsonl.gz` (ra `out/review_v3.md` và `review_v3.tsv`)
-- Quyền file: ứng dụng Claude ghi bằng `lvnhuong` (uid 1000) với quyền 600. Người dùng đã đặt ACL cho `pick_by_class/` và `vocab_v10/`, cộng một cron của root chạy mỗi phút `setfacl -m m::rwX` để `deployer` đọc được. Không ghi file mới ra `dataset/` gốc.
+- Quyền file: ứng dụng ghi bằng `lvnhuong` (uid 1000) với quyền 600. Người dùng đã đặt ACL cho `pick_by_class/` và `vocab_v10/`, cộng một cron của root chạy mỗi phút `setfacl -m m::rwX` để `deployer` đọc được. Không ghi file mới ra `dataset/` gốc.
 
 ## 9. Kết quả cổng v3 trên máy + kiểm thử lần 2 + bộ train v1 (23:25)
 
 Cổng v3 cứu được thêm: Reentrancy 21, IntegerOU 13, UnusedReturn 9, DoSGas 4, Timestamp 1.
 
-**Kiểm thử lần 2 (phiên Claude đọc, chỉ để đánh giá dữ liệu):**
+**Kiểm thử lần 2 (đọc tự động, chỉ để đánh giá dữ liệu):**
 - **Reentrancy từ DAppSCAN: 0/8 hợp lý.** Các hàm đã có `nonReentrant`, đã theo đúng checks-effects-interactions, hoặc không có lời gọi nào có thể gọi ngược lại.
 - **Reentrancy từ vụ hack và cặp sửa: 5/6 hợp lý.**
 - **erebus "aux":** là các hàm thường thấy trong vết front-run (`claim`, `swap`, `mint`…). Đúng là chúng bị front-run, nhưng quá chung chung, nên xếp vào nhãn yếu.
@@ -254,7 +254,7 @@ Bản trước (mục 9) bị ghi đè trong `out/`. Nếu cần so sánh, chép
 
 Hard negative `OtherLogic`: 2.178. Tổng số dòng: 3.771 → 5.142. Còn chờ phiên formal: 4.602 dòng `check`.
 
-**Kiểm thử mẫu mới (phiên Claude đọc):**
+**Kiểm thử mẫu mới (đọc tự động):**
 - **ASE'25 AccessControl (71):** các hàm đúng là chỗ bị hack: `init` không khoá, `burn(from, amount)` public không kiểm quyền, constructor đặt sai tên, `swapAndLiquify` public… → hợp lý.
 - **CGT DoS (32):** lệnh trả tiền tới người ngoài như `oldOwner`, `winner` hay phần tử của mảng người chơi → hợp lý.
 - **CGT UncheckedCall (123):** `.send` không kiểm tra → đúng định nghĩa SWC-104.

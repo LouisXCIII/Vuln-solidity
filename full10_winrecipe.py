@@ -40,7 +40,7 @@ SHARDS = U + '/shards_d274'
 CHUNKS = U + '/chunks_d264.json'
 OUT = D + '/full10_winrecipe_results.json'
 SCRATCH = os.environ.get('RR_SCRATCH',
-    '/tmp/claude-1000/-home-lvnhuong/96ac4e87-e2a1-4056-af30-4ff72f0d6643/scratchpad')
+    '/tmp/scratchpad')
 SUBSET_CACHE = SCRATCH + '/full10_subsets.json'
 
 CL10 = ['IntegerOU','DoS','Reentrancy','CallToUnknown','DoSGas','UncheckedCall','TOD','Timestamp','UnusedReturn','AccessControl']

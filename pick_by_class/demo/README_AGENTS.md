@@ -17,7 +17,7 @@ Script chỉ gọi đúng code và cờ mà `slices_v1/build_trainset_slices.py`
 
 Không file nào của project bị sửa. Hai hàm được bọc trong bộ nhớ chỉ để ghi lại PDG và bước liên hàm; slice ra không đổi.
 
-`DemoBank.sol` do Claude viết riêng cho buổi chạy thử, không lấy từ bộ dữ liệu nào. Mỗi hàm có sẵn một lỗi: Reentrancy, gọi `send` không kiểm tra kết quả, IntegerOU, DoS/DoSGas (có hàm nội bộ `_pay`), Timestamp/random, TOD, CallToUnknown, `tx.origin`, modifier `onlyOwner`.
+`DemoBank.sol` được viết riêng cho buổi chạy thử, không lấy từ bộ dữ liệu nào. Mỗi hàm có sẵn một lỗi: Reentrancy, gọi `send` không kiểm tra kết quả, IntegerOU, DoS/DoSGas (có hàm nội bộ `_pay`), Timestamp/random, TOD, CallToUnknown, `tx.origin`, modifier `onlyOwner`.
 
 ## Kết quả trên DemoBank
 - **solc:** chọn 0.4.24; AST có 246 nút, 11 hàm, 1 modifier, 5 biến state.

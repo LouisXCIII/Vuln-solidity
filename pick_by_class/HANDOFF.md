@@ -106,7 +106,7 @@ Bỏ trùng: exact hash trên token đã xoá comment, cộng MinHash 5-gram tr�
 ## 7. Rủi ro đã biết
 - **Lối tắt theo thời kỳ code.** IntegerOU: dương chỉ 3,8% có pragma ≥ 0.8, âm là 27%. DoS thì lệch theo chiều ngược lại. Khi đánh giá phải tách theo pragma. Cách giảm: thêm âm cùng thời kỳ, như hàm dùng SafeMath trong contract CGT được xác nhận không tràn số.
 - TOD chủ yếu là nhãn yếu. Reentrancy mới có 36 họ (cần ít nhất 40).
-- **Chưa có người kiểm tay đủ 60 mẫu/lớp**, mới có kiểm thử của phiên Claude. Tiêu chí "precision ≥ 95%" vẫn chưa được chứng minh.
+- **Chưa có người kiểm tay đủ 60 mẫu/lớp**, mới có kiểm thử tự động. Tiêu chí "precision ≥ 95%" vẫn chưa được chứng minh.
 - DoSGas và CallToUnknown: trên máy hết nguồn có nhãn do người kiểm.
 
 ## 8. Việc tiếp theo, đúng thứ tự
@@ -116,7 +116,7 @@ Bỏ trùng: exact hash trên token đã xoá comment, cộng MinHash 5-gram tr�
 4. Thêm âm cùng thời kỳ cho IntegerOU, rồi đưa bộ train qua slicer + tokenizer v10.
 
 ## 9. Quyền file trên máy
-- Ứng dụng Claude ghi file bằng user `lvnhuong` (uid 1000), quyền 600. Người dùng `deployer` chạy terminal.
+- Ứng dụng ghi file bằng user `lvnhuong` (uid 1000), quyền 600. Người dùng `deployer` chạy terminal.
 - `pick_by_class/` và `vocab_v10/` đã có ACL (`u:lvnhuong:rwX`, `u:deployer:rwX` kèm default). Root có cron chạy mỗi phút `setfacl -R -m m::rwX` trên hai thư mục này.
 - Gặp "Permission denied" thì chờ một phút rồi chạy lại. **Không chmod 777.**
-- Ứng dụng Claude không đọc hay ghi được file ở thư mục gốc `dataset/`.
+- Ứng dụng không đọc hay ghi được file ở thư mục gốc `dataset/`.

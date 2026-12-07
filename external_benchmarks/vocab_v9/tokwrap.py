@@ -1,6 +1,6 @@
 # Nap tokenizer cua dev_slicefix o che do CHI DOC (khong VocabUpdater, khong ghi vocab).
 import sys, os, logging
-SP='/tmp/claude-1000/-home-deployer-Desktop-projectAI/96ac4e87-e2a1-4056-af30-4ff72f0d6643/scratchpad'
+SP=os.environ.get('SCRATCH', '/tmp/scratchpad')
 sys.path.insert(0, os.environ.get('TOKDIR', SP + '/dev_slicefix'))
 logging.disable(logging.CRITICAL)
 import tokenizer as tk

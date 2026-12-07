@@ -46,7 +46,7 @@ Các file có liên quan trong `dataset/`:
 - PDG/slicer: `solidity_pdg_slicer.py`, `solidity_cfg_dfg_builder.py`, `solidityAST.py`, `slice_graph_v9.py`;
 - tokenizer: `tokenizer.py`, `vocab_v10/tokenizer_v10.py`, `role_infer.py`, `vocab_v10/tokenizer_v10_1.py`, `vocab_v10/role_infer_v101.py`.
 
-Theo `CLAUDE.md` của project, dùng graphify trước khi đọc file (`graphify query/explain` trong `buildVocab/trainning/dataset`), và chỉ đọc đúng đoạn dòng mà graph chỉ ra.
+Theo hướng dẫn của project, dùng graphify trước khi đọc file (`graphify query/explain` trong `buildVocab/trainning/dataset`), và chỉ đọc đúng đoạn dòng mà graph chỉ ra.
 
 Với từng mục ở bảng 2 và mục 3–5, ghi vào cột "hiện trạng" một trong ba giá trị: **đã có / có một phần / chưa có**. Bảng đối chiếu này phải có trước khi viết code mới.
 

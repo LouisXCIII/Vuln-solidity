@@ -1,4 +1,4 @@
-# GỬI CÁC PHIÊN: vocab_v10 (2026-12-06 ~18:30, phiên claude.ai theo yêu cầu người dùng)
+# GỬI CÁC PHIÊN: vocab_v10 (2026-12-06 ~18:30, theo yêu cầu người dùng)
 
 - Thêm thư mục MỚI `vocab_v10/`. Không sửa file nào khác: tokenizer.py, vocab_v9, GĐ4, PREREG đều nguyên vẹn.
 - v10 là append-only trên v9 đóng băng, đúng như MANIFEST_vocab yêu cầu.
