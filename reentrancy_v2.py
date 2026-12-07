@@ -46,6 +46,19 @@ import os as _os
 # (2026-11-13) mau mu MOI (37 muc, seed 4242): 'direct' P = 0,76 [0,60; 0,88] < nguong 0,75 o can duoi
 # -> mac dinh 'none': Reentrancy V2 KHONG sinh tier B (moi anchor la ung vien C) trong vong nay.
 B_TIER_MODE = _os.environ.get('RULES_REEN_V2_BTIER', 'none')
+# (2026-12-07) RULES_V10=1 (pick_by_class/rules_v10/RULES_Reentrancy.md): (1) typed/hook calls to admin-set targets are NOT dropped
+# (only constant/immutable/this are trusted, as in Wake), suffix _ADM; (2) pattern ids keep the subtype (REEN_V10_R1/R2/R3/BENIGN/CALLONLY)
+# so each can be measured; (3) .call without a later state write is REEN_V10_CALLONLY (measured separately, not a label).
+# Tiers are unchanged. Default off: with the flag off this module behaves exactly as before.
+RULES_V10 = _os.environ.get('RULES_V10', '0') == '1'
+_V10_PID = {'R1': 'REEN_V10_R1', 'R2': 'REEN_V10_R2', 'R3': 'REEN_V10_R3', 'benign': 'REEN_V10_BENIGN'}
+_V10_READONLY = re.compile(r'^(balanceOf|totalSupply|allowance|decimals|symbol|name|owner|getReserves|latestRoundData|latestAnswer|'
+                           r'get[A-Z_]\w*|preview[A-Z]\w*|convertTo[A-Z]\w*|is[A-Z]\w*|has[A-Z]\w*|total[A-Z]\w*|max[A-Z]\w*|'
+                           r'price\w*|quote\w*|calc\w*|estimate\w*|peek\w*|observe|slot0|token[01]?|asset|underlying|factory|WETH)$')
+_V10_MUTATING = re.compile(r'(?i)transfer|send|mint|burn|deposit|withdraw|redeem|swap|exchange|execute|call|hook|claim|stake|borrow|'
+                           r'repay|liquidat|flash|harvest|settle|notify|sync|skim|addLiquidity|removeLiquidity|join|exit|buy|sell|'
+                           r'trade|bridge|lzReceive|onReceive|receive|fill|match|cancel|close|open|create|deploy|distribute|pay|'
+                           r'release|refund|collect|rebalance|invest|divest|lock|unlock|bond|vote|delegate$|update|process|handle')
 
 
 # ----------------------------------------------------------------------------- AST chung
@@ -205,6 +218,9 @@ class _Call:
 
 class ReentrancyV2:
     def __init__(self, ast_root, source_code):
+        if RULES_V10:                              # parse-only AST: resolve names on a copy (ast_resolve_v10.py); detect() maps fn by id
+            import ast_resolve_v10
+            ast_root = ast_resolve_v10.resolve(ast_root)
         self.root = ast_root
         self.src_bytes = (source_code or '').encode('utf-8')
         self.byid, self.parent = {}, {}
@@ -645,6 +661,11 @@ class ReentrancyV2:
             return None                         # getter cua public state var tren contract khac: view
         if not bts.startswith('contract') and not is_hook:
             return None
+        if RULES_V10 and not is_hook and member in ('approve', 'increaseAllowance', 'decreaseAllowance', 'permit'):
+            return None                         # ERC20 allowance calls have no receiver hook
+        if RULES_V10 and d is None and not is_hook and (_V10_READONLY.match(member or '') or
+                                                        not (has_value or _V10_MUTATING.search(member or ''))):
+            return None                         # interface not on disk: only state-changing verbs (or value) can hand control back
         tc, trusted = self.classify_target(base, fn_params, owner_only)
         tgt = base
         if is_hook and member in HOOK_TYPED:
@@ -771,6 +792,8 @@ class ReentrancyV2:
 
     # -- duyet theo thu tu thuc thi
     def detect(self, fn):
+        if RULES_V10 and nid(fn) in self.byid:
+            fn = self.byid[nid(fn)]                # the resolved copy of the caller's node
         contract = self.contract_of(fn)
         cname = attr(contract, 'name') if contract is not None else None
         body = func_body(fn)
@@ -1132,7 +1155,7 @@ class ReentrancyV2:
         for r in results.values():
             c = r['call']
             cs = src(c.node)[0]
-            if c.kind in ('typed', 'hook') and c.trusted:
+            if c.kind in ('typed', 'hook') and c.trusted and not (RULES_V10 and c.target not in ('const', 'self')):
                 continue                # goi ham co kieu toi contract co dinh cua du an (token, ...): khong phai
                                         # ung vien (TUNE: 1 dong gold / 503 anchor), chi tang so slice
             if any(pos < cs for pos in flags):
@@ -1183,7 +1206,12 @@ class ReentrancyV2:
             if tier == 'B' and B_TIER_MODE == 'direct' and not (c.kind == 'call' and c.via is None):
                 tier = 'C'              # typed / hook / qua callee / modifier: mau mu P thap -> chi la ung vien
                 reason.append('demoted:' + c.kind + ('/via' if c.via else ''))
-            out.append({'line': c.line, 'pid': pid if tier == 'B' else 'REEN_024', 'tier': tier, 'subtype': sub,
+            opid = pid if tier == 'B' else 'REEN_024'
+            if RULES_V10:
+                opid = _V10_PID[sub] + ('_ADM' if c.target in ('admin', 'admin_elem') else '') + \
+                       ('_OWN' if self._owner and c.via != 'modifier' else '') + \
+                       '@%s.%s%s' % (c.kind, c.target, '.via' if c.via else '')   # target class + call kind, measured per bucket
+            out.append({'line': c.line, 'pid': opid, 'tier': tier, 'subtype': sub,
                         'kind': c.kind, 'target': c.target, 'via': c.via, 'why': ','.join(reason),
                         'crit_lines': sorted(l for l in crit if l > 0)})
         # loi goi cap thap .call (> 2300 gas) KHONG co ghi trang thai sau no: van la UNG VIEN (tier C, khong nhan
@@ -1191,7 +1219,7 @@ class ReentrancyV2:
         done = {id(r['call']) for r in results.values()}
         for c in self._calls:
             if c.kind == 'call' and not c.gas_limited and id(c) not in done and c.via is None:
-                out.append({'line': c.line, 'pid': 'REEN_024', 'tier': 'C', 'subtype': 'call_only', 'kind': c.kind,
+                out.append({'line': c.line, 'pid': 'REEN_V10_CALLONLY' if RULES_V10 else 'REEN_024', 'tier': 'C', 'subtype': 'call_only', 'kind': c.kind,
                             'target': c.target, 'via': c.via, 'why': 'no_write_after', 'crit_lines': []})
         # moi dong 1 anchor: giu anchor tier cao nhat
         best = {}

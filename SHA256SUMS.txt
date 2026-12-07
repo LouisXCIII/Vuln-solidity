@@ -12,6 +12,7 @@ abc6ba84af18d966  ./acc_v2.py
 8fd4017ad64716bf  ./analyzer_rules_v4.py
 e060a0340710daa1  ./anchor_labeling.py
 9333ccb7728f03b2  ./anchor_slicing_integration.py
+1e4dbdaf304b214c  ./ast_resolve_v10.py
 3839a19c4e940bdb  ./bootstrap_fresh_vocab.py
 1c99d81ef432e1ab  ./build_dataset_v12.py
 bc7e58fdf9516d5b  ./build_dataset_v6.py
@@ -104,6 +105,10 @@ bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
+f404d79287664d56  ./pick_by_class/rules_v10/RULES_Reentrancy.md
+7aed672072e457ba  ./pick_by_class/rules_v10/dump_cases.py
+321d3b7f2a2df55b  ./pick_by_class/rules_v10/measure_rules.py
+ab28036fb88594bf  ./pick_by_class/rules_v10/rescore.py
 5483b281f454e8d4  ./pick_by_class/slices_v2/README.md
 f9c121def01d8174  ./pick_by_class/slices_v2/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/slices_v2/compile_fix_v2.py
@@ -112,7 +117,7 @@ c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 8773aeacd5704d01  ./reentrancy_definition.py
-bbfba457f22bec29  ./reentrancy_v2.py
+5a07c7701777b07e  ./reentrancy_v2.py
 59ee3a2b93b0fbe1  ./run_952k_21features.py
 e22bbdb4a8f7c33a  ./secondAnalyzer.py
 58a17716f406dff6  ./serving/gateway.py
