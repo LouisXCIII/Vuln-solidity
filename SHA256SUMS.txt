@@ -140,7 +140,9 @@ be89de707a4d0c23  ./u1/build_pairs_contract.py
 c8565bedd0bccc70  ./u1/build_pairs_v3_merge.py
 3971b0e93cecedee  ./u1/build_pdg_edges.py
 5a5f6d2b64a36fba  ./u1/cview_v1/build_cview.py
-f92070f40310fd69  ./u1/cview_v1/train_cview.py
+dcd3ac3d04edf9a3  ./u1/cview_v1/build_cview_v2.py
+b3213b5d1de90cf9  ./u1/cview_v1/score_ext_cview.py
+b642b8ea96b6f4df  ./u1/cview_v1/train_cview.py
 b0dc001fb48d1889  ./u1/dhl_seal_dedup.py
 02ee0ced22339d79  ./u1/ext_eval_p1/run_ext.py
 e08bd86bf2049ebc  ./u1/gd4/make_cv_folds.py

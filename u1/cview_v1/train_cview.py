@@ -15,7 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--fold', type=int, default=0); ap.add_argument('--maxlen', type=int, default=2048); ap.add_argument('--epochs', type=int, default=20)
 ap.add_argument('--patience', type=int, default=3); ap.add_argument('--lr', type=float, default=5e-5); ap.add_argument('--accum', type=int, default=8)
 ap.add_argument('--w-pair', type=float, default=1.0); ap.add_argument('--init', default='u1/pretrain_v1/mlm_ep1.pt'); ap.add_argument('--seed', type=int, default=0)
-ap.add_argument('--limit', type=int, default=0); ap.add_argument('--out', required=True); a = ap.parse_args()
+ap.add_argument('--data', default='v2', choices=['v1', 'v2']); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--out', required=True); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); random.seed(a.seed); torch.manual_seed(a.seed)
 CLS = ['IntegerOU', 'Timestamp', 'TOD', 'UnusedReturn', 'DoS', 'AccessControl', 'Reentrancy']; K = len(CLS); ANY = K; HEADS = CLS + ['ANY']
 fold_of = lambda fam: int(hashlib.md5(fam.encode()).hexdigest(), 16) % 5
@@ -28,9 +28,10 @@ def truncate(ids):
     for p in anc: d = np.minimum(d, np.abs(np.arange(len(body)) - p))
     keep = sorted(np.argsort(d, kind='stable')[:B]); return [ids[0]] + [body[i] for i in keep] + [ids[-1]]
 C = []
-for l in gzip.open('u1/cview_v1/trainset_cview.jsonl.gz', 'rt'):
+SUF = '' if a.data == 'v1' else '_v2'   # v2 = structure-preserving .sol view, no inline markers (build_cview_v2.py)
+for l in gzip.open('u1/cview_v1/trainset_cview%s.jsonl.gz' % SUF, 'rt'):
     r = json.loads(l); C.append(dict(key='ts:' + r['file_sha'], fam='u10:ts:' + str(r['group']), src='trainset', y=r['y'], ge08=r['ge08'], text=r['text'], pair=None))
-for l in gzip.open('u1/cview_v1/u1_cview.jsonl.gz', 'rt'):
+for l in gzip.open('u1/cview_v1/u1_cview%s.jsonl.gz' % SUF, 'rt'):
     r = json.loads(l)
     if r['split'] != 'train': continue
     C.append(dict(key='u1:%s|%s' % (r['pair_key'], r['side']), fam=r['family'], src='u1', y=r['y'], ge08=None, text=r['text'], pair=r['pair_key'], side=r['side']))
