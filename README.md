@@ -27,6 +27,7 @@ working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints
 | PDG liên hàm | in repo | `solidity_cfg_dfg_builder.py`, `solidity_pdg_slicer.py` |
 | Slicer | in repo | `solidity_pdg_slicer.py`, `anchor_slicing_integration.py`, `v11_repro.py`, slice drivers `pick_by_class/{slices_v2,expand_v1}/build_trainset_slices.py`, external scoring `u1/ext_eval_p1/run_ext.py` |
 | Tokenizer | in repo | v7/v8/v9/v10/v10.1 code + vocab files |
+| Contract view (C-view) | in repo | `u1/cview_v1/` (one sequence per contract) |
 | Models + training | in repo | 3 architectures, trainers, MLM pretraining (`u1/pretrain_v1/`), run queues (`u1/slice_train/queue_*.sh`) |
 Static import walk + path-loaded modules: nothing missing. Every file byte-identical to the working copy at push time (`SHA256SUMS.txt`). Not in repo: data, checkpoints, logs, `*.bak*`, `vocab_v8_952k_run.json` (mode 600, other user).
 
