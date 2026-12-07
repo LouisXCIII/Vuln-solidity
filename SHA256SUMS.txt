@@ -89,6 +89,12 @@ cf2dcd942055711a  ./pick_by_class/demo/DemoBank.sol
 588e030e67a05e1c  ./pick_by_class/demo/run_one_contract.py
 7321e56a9db63207  ./pick_by_class/expand_v1/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/expand_v1/compile_fix_v2.py
+3f0106669b1a9d0a  ./pick_by_class/formal_check_bccc_v2/formal_check_bccc.py
+4254f5059613f9af  ./pick_by_class/formal_check_bccc_v2/formal_check_bccc_fn.py
+fdd3046bcd9fe15d  ./pick_by_class/formal_check_messiq_v1/formal_check_messiq_fn.py
+63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
+ca9a9e9fa5a550a7  ./pick_by_class/formal_check_v1/formal_check.py
+f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
 39d452112bb2d479  ./pick_by_class/gate_v1.py
 ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
@@ -104,6 +110,7 @@ f9c121def01d8174  ./pick_by_class/slices_v2/build_trainset_slices.py
 f152690e742352ba  ./pick_by_class/slices_v2/verify_v2.py
 c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
+8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 8773aeacd5704d01  ./reentrancy_definition.py
 bbfba457f22bec29  ./reentrancy_v2.py
 59ee3a2b93b0fbe1  ./run_952k_21features.py
