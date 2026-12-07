@@ -17,6 +17,19 @@ working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints
 | 9. Training | `u1/slice_train/train_slice.py`, `u1/pretrain_v1/pretrain_mlm.py` (self-supervised MLM), `model_graph_bilinear.py`, `compare_v12_ablation.py`, `ModelAdapted_BilinearAttention_FFT_RoPE_FINAL_v5_22.py` |
 | Demo (one contract through every stage) | `pick_by_class/demo/run_one_contract.py`, `pick_by_class/demo/DemoBank.sol` |
 
+## Completeness check against the user's chain (2026-12-07)
+| Step | Status | How checked |
+|---|---|---|
+| sol → cleaning | in repo | `_buildVocab_root/CleanSourceCodes.py`, `Clean_Formated2.py` (original), `comment_lexer.py` + `v11_repro.normalize` (current, FIX_V4) |
+| compiler | in repo | `secondAnalyzer.py` (pragma → solc), `pick_by_class/{slices_v2,expand_v1}/compile_fix_v2.py`; solc binaries/shim not included |
+| AST | in repo | `solidityAST.py`, `functionCallGraph.py` |
+| Anchor | in repo | analyzer + all rule/definition modules; dynamically loaded label modules (`label_unified_v9._load`): `external_benchmarks/_runs/v9_all/{label_rules_v9,strict_rules_d229,canon}.py`, `redteam_labels/class_map_v9_proposal.py`, `_runs/bccc_audit/{m1_mine,m4_sig}.py`, `_runs/fnanchor/tree_mv4/anchor_labeling.py` |
+| PDG liên hàm | in repo | `solidity_cfg_dfg_builder.py`, `solidity_pdg_slicer.py` |
+| Slicer | in repo | `solidity_pdg_slicer.py`, `anchor_slicing_integration.py`, `v11_repro.py`, slice drivers `pick_by_class/{slices_v2,expand_v1}/build_trainset_slices.py`, external scoring `u1/ext_eval_p1/run_ext.py` |
+| Tokenizer | in repo | v7/v8/v9/v10/v10.1 code + vocab files |
+| Models + training | in repo | 3 architectures, trainers, MLM pretraining (`u1/pretrain_v1/`), run queues (`u1/slice_train/queue_*.sh`) |
+Static import walk + path-loaded modules: nothing missing. Every file byte-identical to the working copy at push time (`SHA256SUMS.txt`). Not in repo: data, checkpoints, logs, `*.bak*`, `vocab_v8_952k_run.json` (mode 600, other user).
+
 ## The three models (+ serving)
 | Model | Code | Trainer |
 |---|---|---|
