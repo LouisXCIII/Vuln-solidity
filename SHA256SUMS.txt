@@ -101,6 +101,7 @@ ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
+91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
@@ -195,4 +196,4 @@ b5da7c9c3f588e92  ./vocab_v10/vocab_study2.py
 ca3dea177317b8dd  ./vocab_v10/windows_copy.py
 0eb8c69e8322eb15  ./vocab_v7_final.json
 ceec529d1be30d80  ./vocab_v8_canonical.json
-ac36f6b45ccb29d8  ./vulnerability_analyzer.py
+bf90a7cfda2a9c47  ./vulnerability_analyzer.py
