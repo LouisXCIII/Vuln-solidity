@@ -47,7 +47,7 @@ if TS_UNITS:
         if not u.get('slice_text'): continue
         g = 'ts:' + str(u.get('group'))
         rows.append(dict(id=u['unit_id'], pair_key=g, source='trainset', split='train', family=g, side=u['file_sha'], fn=u.get('fn'),
-                         anchor_line=u.get('anchor_line'), slice_lines=u.get('slice_lines'), slice_text=u['slice_text'], ts_labels=labs, ge08=u.get('ge08'),
+                         anchor_line=u.get('anchor_line'), slice_lines=u.get('slice_lines'), slice_text=u['slice_text'], ts_labels=labs, ge08=u.get('ge08'), anchor_mode=u.get('anchor_mode'),
                          label='LAB' if labs else 'UNL', matched_id=None, primary=False)); nts += 1
     print('trainset units added', nts, flush=True)
 def ckey(r): return '%s|%s' % (r['pair_key'], r['side']) if r['source'] == 'u1_pair' else r['pair_key']
@@ -213,6 +213,11 @@ def score_groups(gs):
             for u in groups[g]['units']: byc[ckey(u)].append(u)
             for ck, us in byc.items():
                 lg = m([enc(u) for u in us]).float(); mx = lg.max(0); top = int(mx.indices[ANY])
+                if UNITS is not None:
+                    for j, u in enumerate(us):
+                        UNITS.append(dict(id=u['id'], source=u['source'], pair_key=u['pair_key'], side=u['side'], mode=u.get('anchor_mode'), label=u['label'],
+                                          pos_cls=sorted({lb.get('cls') for lb in u.get('ts_labels', []) if lb.get('label') == 'POS'}),
+                                          neg_n=sum(1 for lb in u.get('ts_labels', []) if lb.get('label') != 'POS'), s=[round(float(v), 4) for v in lg[j].cpu()]))
                 out.append(dict(contract=ck, group=g, source=us[0]['source'], side=us[0]['side'], primary=groups[g]['primary'], fam=groups[g]['fam'],
                                 scores=[float(v) for v in mx.values.cpu()], top_unit=us[top]['id'], top_unit_pos=us[top]['label'] == 'POS', n_units=len(us)))
                 if us[0]['source'] == 'trainset':   # per labelled function (row): max over its own units, per head
@@ -222,7 +227,7 @@ def score_groups(gs):
                             ROWS.setdefault(lb['row_id'], dict(cls=lb.get('cls'), label=lb.get('label'), role=lb.get('role'), ge08=u.get('ge08'), s=[-1e9] * (K + 1)))
                             ROWS[lb['row_id']]['s'] = [max(a_, float(b_)) for a_, b_ in zip(ROWS[lb['row_id']]['s'], lgc[j])]
     m.train(); return out
-ROWS = {}
+ROWS = {}; UNITS = [] if os.environ.get('DUMP_UNITS') else None
 def per_class():
     """trainset functions in the eval groups: per class, positives = pos rows of the class, negatives = neg rows of the class + hard negatives;
     AUC and the share of negatives passing at the threshold that blocks 95% of positives (within the eval fold; descriptive)."""
@@ -258,7 +263,11 @@ hist = []; rng = random.Random(a.seed); t0 = time.time(); m.train(); best = (-1.
 if os.environ.get('EVAL_ONLY_CKPT'):   # re-score a saved checkpoint on this fold with the current eval code (no training)
     _ck = torch.load(os.environ['EVAL_ONLY_CKPT'], map_location='cpu', weights_only=False); print(m.load_state_dict(_ck['state_dict'], strict=True), flush=True)
     sc = score_groups(EV); ev = gate(sc); ev['per_class'] = per_class(); os.makedirs(a.out, exist_ok=True)
-    json.dump(ROWS, open('%s/rows_rescore.json' % a.out, 'w')); json.dump(dict(ckpt=os.environ['EVAL_ONLY_CKPT'], ckpt_ep=_ck.get('ep'), eval=ev), open('%s/rescore.json' % a.out, 'w'), indent=1)
+    json.dump(ROWS, open('%s/rows_rescore.json' % a.out, 'w'))
+    if UNITS is not None:
+        with gzip.open('%s/units_rescore.jsonl.gz' % a.out, 'wt') as _f:
+            for _u in UNITS: _f.write(json.dumps(_u) + '\n')
+    json.dump(dict(ckpt=os.environ['EVAL_ONLY_CKPT'], ckpt_ep=_ck.get('ep'), eval=ev), open('%s/rescore.json' % a.out, 'w'), indent=1)
     print('RESCORE', json.dumps(ev['per_class']), flush=True); sys.exit()
 for ep in range(a.epochs):
     order = list(TR); rng.shuffle(order); tot = n = 0

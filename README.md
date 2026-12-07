@@ -17,6 +17,15 @@ working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints
 | 9. Training | `u1/slice_train/train_slice.py`, `u1/pretrain_v1/pretrain_mlm.py` (self-supervised MLM), `model_graph_bilinear.py`, `compare_v12_ablation.py`, `ModelAdapted_BilinearAttention_FFT_RoPE_FINAL_v5_22.py` |
 | Demo (one contract through every stage) | `pick_by_class/demo/run_one_contract.py`, `pick_by_class/demo/DemoBank.sol` |
 
+## The three models (+ serving)
+| Model | Code | Trainer |
+|---|---|---|
+| BiLSTM (`VulnLSTM`, attention pooling) | `FinalLSTM_Vulnerability_Enhanced_FIXED.py`; served g1 = `serving/gateway.py` (sha 58a17716, MLScanner) + `serving/model_architecture.py` | `train_model2_v6.py`, `tapt.py` |
+| Bilinear attention + FFT + RoPE (`ThreeHeadBilinearFFTRoPEAttention`) | `ModelAdapted_BilinearAttention_FFT_RoPE_FINAL_v5_22.py`, `model_rope_commuting.py`, `test_rope_shift_invariance.py` | `compare_models.py`, `model_fixes_v9.py` |
+| GraphBilinear QAQᵀ (`GraphBilinearVulnModel`; slice version `SliceQAQ` in `u1/slice_train/train_slice.py`) | `model_graph_bilinear.py`, `slice_graph_v9.py`, `graphbias_v2.py`, `test_model_graph_bilinear.py` | `cloud_train/train_cloud_v9.py` (+ `ensemble_v9.py`, `memguard.py`, `dry_*.py`, `verify_compact.py`), `u1/slice_train/train_slice.py` (current runs), `u1/pretrain_v1/pretrain_mlm.py` |
+
+Checkpoints are not in the repo (see .gitignore).
+
 ## Flags used for the current runs
 `PIPELINE_FIX_V3=1 PIPELINE_FIX_V4=1` (FIX_V4: FN_ENTRY keeps nested statements, MemberAccess data edges, require/assert control edges, brace reconstruction, string-aware normalize; default off = old behaviour byte-identical). Analyzer flags: see `ANALYZER_FLAGS` in `pick_by_class/slices_v2/build_trainset_slices.py`. `PYTHONHASHSEED=0`.
 
