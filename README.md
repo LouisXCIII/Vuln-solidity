@@ -30,6 +30,16 @@ working copy (hashes in `SHA256SUMS.txt`). No datasets, test sets or checkpoints
 | Models + training | in repo | 3 architectures, trainers, MLM pretraining (`u1/pretrain_v1/`), run queues (`u1/slice_train/queue_*.sh`) |
 Static import walk + path-loaded modules: nothing missing. Every file byte-identical to the working copy at push time (`SHA256SUMS.txt`). Not in repo: data, checkpoints, logs, `*.bak*`, `vocab_v8_952k_run.json` (mode 600, other user).
 
+## Vocab building and train/val/test splitting
+| Part | Files |
+|---|---|
+| Build vocab | v7 (952k corpus): `_buildVocab_root/buildVocab_v7_FINAL.py`, `VocabUpdater_v2.py`; v8: `bootstrap_fresh_vocab.py`, `run_952k_21features.py` → `vocab_v8_canonical.json`; v9: `build_vocab_v9.py`, `external_benchmarks/vocab_v9/`; v10/v10.1: `vocab_v10/tokenizer_v10.py` / `tokenizer_v10_1.py` (vocab writer inside), `vocab_v10/vocab_study*.py`, `vocab_cache.py` |
+| Dedup + grouping | `dedup_and_group_split.py`, `near_duplicate_grouping.py`, `function_keys.py`, `u1/dhl_seal_dedup.py`, `u1/sealed_dhl2025/dhl_seal_dedup.py` |
+| U1 fix pairs + family split (train/val/test/sealed) | `u1/build_pairs_v2.py`, `u1/build_pairs_v3_merge.py` (one split per family, leak audit), `u1/build_pairs_contract.py`, `u1/build_pair_rows_v2.py`, `u1/build_pair_slices.py`, `u1/build_pdg_edges.py`, `u1/build_pairs_headline.py` |
+| CV folds | `u1/gd4/make_cv_folds.py`; slice trainer folds by `group` (`fold_of` in `u1/slice_train/train_slice.py`) |
+| Older splits | `build_split_v9.py`, `build_indep_split.py`, `build_locked_split.py`, `build_sealed_test.py`, `build_dataset_v6.py`, `build_dataset_v12.py`, `u1/u10/build_u10.py`, `u1/u10/resplit_u10.py` (U10 superseded) |
+| Current training set | `pick_by_class/build_pick_v1.py` → `make_trainset_v1.py`; exclusion lists are data (not in repo) |
+
 ## The three models (+ serving)
 | Model | Code | Trainer |
 |---|---|---|
