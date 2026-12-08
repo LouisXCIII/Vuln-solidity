@@ -1,0 +1,2148 @@
+[
+ {
+  "path": "dataset/access_control/FibonacciBalance.sol",
+  "span": [
+   26,
+   33
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/access_control/FibonacciBalance.sol",
+  "span": [
+   36,
+   39
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_011"
+  ]
+ },
+ {
+  "path": "dataset/access_control/arbitrary_location_write_simple.sol",
+  "span": [
+   25,
+   29
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/access_control/incorrect_constructor_name1.sol",
+  "span": [
+   20,
+   24
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/incorrect_constructor_name2.sol",
+  "span": [
+   18,
+   22
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/incorrect_constructor_name3.sol",
+  "span": [
+   17,
+   21
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/mapping_write.sol",
+  "span": [
+   15,
+   21
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/access_control/multiowned_vulnerable.sol",
+  "span": [
+   38,
+   42
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/mycontract.sol",
+  "span": [
+   18,
+   22
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_003"
+  ]
+ },
+ {
+  "path": "dataset/access_control/parity_wallet_bug_1.sol",
+  "span": [
+   223,
+   226
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/parity_wallet_bug_1.sol",
+  "span": [
+   431,
+   438
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_011"
+  ]
+ },
+ {
+  "path": "dataset/access_control/parity_wallet_bug_2.sol",
+  "span": [
+   226,
+   229
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_INITLIB"
+  ]
+ },
+ {
+  "path": "dataset/access_control/parity_wallet_bug_2.sol",
+  "span": [
+   233,
+   235
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/access_control/phishable.sol",
+  "span": [
+   18,
+   22
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_003"
+  ]
+ },
+ {
+  "path": "dataset/access_control/proxy.sol",
+  "span": [
+   17,
+   20
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_DLG"
+  ]
+ },
+ {
+  "path": "dataset/access_control/rubixi.sol",
+  "span": [
+   23,
+   25
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/simple_suicide.sol",
+  "span": [
+   12,
+   14
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_SD"
+  ]
+ },
+ {
+  "path": "dataset/access_control/unprotected0.sol",
+  "span": [
+   25,
+   29
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/wallet_02_refund_nosub.sol",
+  "span": [
+   34,
+   37
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/access_control/wallet_03_wrong_constructor.sol",
+  "span": [
+   19,
+   21
+  ],
+  "cls": "AccessControl",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "ACC_OWN"
+  ]
+ },
+ {
+  "path": "dataset/access_control/wallet_04_confused_sign.sol",
+  "span": [
+   28,
+   33
+  ],
+  "cls": "AccessControl",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/arithmetic/BECToken.sol",
+  "span": [
+   261,
+   274
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/insecure_transfer.sol",
+  "span": [
+   13,
+   19
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_1.sol",
+  "span": [
+   12,
+   18
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_add.sol",
+  "span": [
+   15,
+   18
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_benign_1.sol",
+  "span": [
+   15,
+   18
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_mapping_sym_1.sol",
+  "span": [
+   14,
+   17
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_minimal.sol",
+  "span": [
+   15,
+   18
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_009"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_mul.sol",
+  "span": [
+   15,
+   18
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_multitx_multifunc_feasible.sol",
+  "span": [
+   20,
+   26
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_009"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/integer_overflow_multitx_onefunc_feasible.sol",
+  "span": [
+   16,
+   23
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_009"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_simple_add.sol",
+  "span": [
+   12,
+   15
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   16,
+   19
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   22,
+   25
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   28,
+   31
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_009"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   34,
+   37
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   40,
+   43
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/overflow_single_tx.sol",
+  "span": [
+   46,
+   49
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/timelock.sol",
+  "span": [
+   20,
+   23
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/token.sol",
+  "span": [
+   18,
+   25
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_008",
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/tokensalechallenge.sol",
+  "span": [
+   21,
+   26
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/arithmetic/tokensalechallenge.sol",
+  "span": [
+   28,
+   34
+  ],
+  "cls": "IntegerOU",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "INT_011"
+  ]
+ },
+ {
+  "path": "dataset/bad_randomness/blackjack.sol",
+  "span": [
+   15,
+   22
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/etheraffle.sol",
+  "span": [
+   97,
+   123
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/etheraffle.sol",
+  "span": [
+   143,
+   161
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/guess_the_random_number.sol",
+  "span": [
+   12,
+   16
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "RAND_001",
+   "TIME_003"
+  ]
+ },
+ {
+  "path": "dataset/bad_randomness/lottery.sol",
+  "span": [
+   34,
+   51
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/lucky_doubler.sol",
+  "span": [
+   127,
+   133
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/old_blockhash.sol",
+  "span": [
+   32,
+   41
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/random_number_generator.sol",
+  "span": [
+   14,
+   25
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/smart_billions.sol",
+  "span": [
+   513,
+   535
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/smart_billions.sol",
+  "span": [
+   540,
+   591
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/bad_randomness/smart_billions.sol",
+  "span": [
+   698,
+   720
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/denial_of_service/auction.sol",
+  "span": [
+   15,
+   28
+  ],
+  "cls": "DoS",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "DOS_D3"
+  ]
+ },
+ {
+  "path": "dataset/denial_of_service/dos_address.sol",
+  "span": [
+   14,
+   20
+  ],
+  "cls": "DoS",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "DOS_005"
+  ]
+ },
+ {
+  "path": "dataset/denial_of_service/dos_number.sol",
+  "span": [
+   14,
+   24
+  ],
+  "cls": "DoS",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/denial_of_service/dos_simple.sol",
+  "span": [
+   14,
+   26
+  ],
+  "cls": "DoS",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "DOS_003"
+  ]
+ },
+ {
+  "path": "dataset/denial_of_service/list_dos.sol",
+  "span": [
+   31,
+   86
+  ],
+  "cls": "DoS",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "DOS_005"
+  ]
+ },
+ {
+  "path": "dataset/denial_of_service/send_loop.sol",
+  "span": [
+   21,
+   26
+  ],
+  "cls": "DoS",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/front_running/ERC20.sol",
+  "span": [
+   110,
+   116
+  ],
+  "cls": "TOD",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TOD_T1"
+  ]
+ },
+ {
+  "path": "dataset/front_running/FindThisHash.sol",
+  "span": [
+   14,
+   19
+  ],
+  "cls": "TOD",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TOD_T2"
+  ]
+ },
+ {
+  "path": "dataset/front_running/eth_tx_order_dependence_minimal.sol",
+  "span": [
+   18,
+   25
+  ],
+  "cls": "TOD",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/front_running/eth_tx_order_dependence_minimal.sol",
+  "span": [
+   27,
+   33
+  ],
+  "cls": "TOD",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TOD_T4"
+  ]
+ },
+ {
+  "path": "dataset/front_running/odds_and_evens.sol",
+  "span": [
+   25,
+   32
+  ],
+  "cls": "TOD",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TOD_T6"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol",
+  "span": [
+   47,
+   60
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4.sol",
+  "span": [
+   33,
+   44
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1.sol",
+  "span": [
+   48,
+   61
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x4e73b32ed6c35f570686b89848e5f39f20ecc106.sol",
+  "span": [
+   47,
+   60
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x561eac93c92360949ab1f1403323e6db345cbf31.sol",
+  "span": [
+   47,
+   60
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol",
+  "span": [
+   86,
+   99
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x7541b76cb60f4c60af330c208b0623b7f54bf615.sol",
+  "span": [
+   21,
+   35
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x7a8721a9d64c74da899424c1b52acbf58ddc9782.sol",
+  "span": [
+   47,
+   58
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3.sol",
+  "span": [
+   21,
+   35
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x8c7777c45481dba411450c228cb692ac3d550344.sol",
+  "span": [
+   34,
+   47
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x93c32845fae42c83a70e5f06214c8433665c2ab5.sol",
+  "span": [
+   21,
+   35
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x941d225236464a25eb18076df7da6a91d0f95e9e.sol",
+  "span": [
+   37,
+   50
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b.sol",
+  "span": [
+   55,
+   69
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8.sol",
+  "span": [
+   47,
+   60
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol",
+  "span": [
+   33,
+   46
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e.sol",
+  "span": [
+   33,
+   44
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f.sol",
+  "span": [
+   34,
+   47
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
+  "span": [
+   55,
+   69
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xcead721ef5b11f1a7b530171aab69b16c5e66b6e.sol",
+  "span": [
+   21,
+   35
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/0xf015c35649c82f5467c9c74b7f28ee67665aad68.sol",
+  "span": [
+   21,
+   35
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/etherbank.sol",
+  "span": [
+   18,
+   23
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/etherstore.sol",
+  "span": [
+   20,
+   30
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/modifier_reentrancy.sol",
+  "span": [
+   15,
+   17
+  ],
+  "cls": "Reentrancy",
+  "L1": false,
+  "L2": false,
+  "pids": []
+ },
+ {
+  "path": "dataset/reentrancy/reentrance.sol",
+  "span": [
+   21,
+   29
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/reentrancy_bonus.sol",
+  "span": [
+   23,
+   30
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/reentrancy_cross_function.sol",
+  "span": [
+   21,
+   27
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/reentrancy_dao.sol",
+  "span": [
+   13,
+   22
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/reentrancy_insecure.sol",
+  "span": [
+   14,
+   20
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/reentrancy_simple.sol",
+  "span": [
+   20,
+   28
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/simple_dao.sol",
+  "span": [
+   16,
+   22
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/reentrancy/spank_chain_payment.sol",
+  "span": [
+   420,
+   437
+  ],
+  "cls": "Reentrancy",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "REEN_024"
+  ]
+ },
+ {
+  "path": "dataset/time_manipulation/ether_lotto.sol",
+  "span": [
+   33,
+   57
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "RAND_001",
+   "TIME_003"
+  ]
+ },
+ {
+  "path": "dataset/time_manipulation/governmental_survey.sol",
+  "span": [
+   22,
+   28
+  ],
+  "cls": "Timestamp",
+  "L1": false,
+  "L2": true,
+  "pids": []
+ },
+ {
+  "path": "dataset/time_manipulation/lottopollo.sol",
+  "span": [
+   11,
+   24
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TIME_001"
+  ]
+ },
+ {
+  "path": "dataset/time_manipulation/lottopollo.sol",
+  "span": [
+   25,
+   28
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TIME_003"
+  ]
+ },
+ {
+  "path": "dataset/time_manipulation/roulette.sol",
+  "span": [
+   15,
+   24
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "RAND_001",
+   "TIME_001"
+  ]
+ },
+ {
+  "path": "dataset/time_manipulation/timed_crowdsale.sol",
+  "span": [
+   11,
+   14
+  ],
+  "cls": "Timestamp",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "TIME_003"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e.sol",
+  "span": [
+   197,
+   204
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e.sol",
+  "span": [
+   209,
+   216
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9.sol",
+  "span": [
+   10,
+   13
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x19cf8481ea15427a98ba3cdd6d9e14690011ab10.sol",
+  "span": [
+   436,
+   440
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x19cf8481ea15427a98ba3cdd6d9e14690011ab10.sol",
+  "span": [
+   457,
+   466
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x2972d548497286d18e92b5fa1f8f9139e5653fd2.sol",
+  "span": [
+   9,
+   17
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x39cfd754c85023648bf003bea2dd498c5612abfa.sol",
+  "span": [
+   39,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x39cfd754c85023648bf003bea2dd498c5612abfa.sol",
+  "span": [
+   87,
+   101
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01.sol",
+  "span": [
+   39,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01.sol",
+  "span": [
+   87,
+   101
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859.sol",
+  "span": [
+   23,
+   30
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2.sol",
+  "span": [
+   39,
+   46
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x4051334adc52057aca763453820cb0e045076ef3.sol",
+  "span": [
+   11,
+   19
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol",
+  "span": [
+   13,
+   22
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152.sol",
+  "span": [
+   12,
+   20
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x524960d55174d912768678d8c606b4d50b79d7b1.sol",
+  "span": [
+   11,
+   25
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x52d2e0f9b01101a59b38a3d05c80b7618aeed984.sol",
+  "span": [
+   24,
+   29
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x5aa88d2901c68fda244f1d0584400368d2c8e739.sol",
+  "span": [
+   23,
+   30
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
+  "span": [
+   31,
+   34
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol",
+  "span": [
+   39,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x663e4229142a27f00bafb5d087e1e730648314c3.sol",
+  "span": [
+   1091,
+   1158
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x663e4229142a27f00bafb5d087e1e730648314c3.sol",
+  "span": [
+   1487,
+   1497
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x663e4229142a27f00bafb5d087e1e730648314c3.sol",
+  "span": [
+   2460,
+   2469
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4.sol",
+  "span": [
+   26,
+   30
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37.sol",
+  "span": [
+   39,
+   46
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x7a4349a749e59a5736efb7826ee3496a2dfd5489.sol",
+  "span": [
+   38,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x7d09edb07d23acb532a82be3da5c17d9d85806b4.sol",
+  "span": [
+   194,
+   201
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x7d09edb07d23acb532a82be3da5c17d9d85806b4.sol",
+  "span": [
+   206,
+   213
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x806a6bd219f162442d992bdc4ee6eba1f2c5a707.sol",
+  "span": [
+   38,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8.sol",
+  "span": [
+   54,
+   57
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x89c1b3807d4c67df034fffb62f3509561218d30b.sol",
+  "span": [
+   142,
+   194
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x8fd1e427396ddb511533cf9abdbebd0a7e08da35.sol",
+  "span": [
+   39,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x8fd1e427396ddb511533cf9abdbebd0a7e08da35.sol",
+  "span": [
+   87,
+   101
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x958a8f594101d2c0485a52319f29b2647f2ebc06.sol",
+  "span": [
+   53,
+   56
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x9d06cbafa865037a01d322d3f4222fa3e04e5488.sol",
+  "span": [
+   39,
+   57
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0x9d06cbafa865037a01d322d3f4222fa3e04e5488.sol",
+  "span": [
+   60,
+   67
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xa1fceeff3acc57d257b917e30c4df661401d6431.sol",
+  "span": [
+   20,
+   34
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xa46edd6a9a93feec36576ee5048146870ea2c3ae.sol",
+  "span": [
+   11,
+   19
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol",
+  "span": [
+   65,
+   76
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol",
+  "span": [
+   99,
+   104
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77.sol",
+  "span": [
+   12,
+   15
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb37f18af15bafb869a065b61fc83cfc44ed9cc27.sol",
+  "span": [
+   31,
+   34
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb620cee6b52f96f3c6b253e6eea556aa2d214a99.sol",
+  "span": [
+   97,
+   101
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb620cee6b52f96f3c6b253e6eea556aa2d214a99.sol",
+  "span": [
+   103,
+   107
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb620cee6b52f96f3c6b253e6eea556aa2d214a99.sol",
+  "span": [
+   131,
+   134
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7.sol",
+  "span": [
+   23,
+   27
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xbaa3de6504690efb064420d89e871c27065cdd52.sol",
+  "span": [
+   12,
+   15
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c.sol",
+  "span": [
+   12,
+   15
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xd2018bfaa266a9ec0a1a84b061640faa009def76.sol",
+  "span": [
+   38,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xd5967fed03e85d1cce44cab284695b41bc675b5c.sol",
+  "span": [
+   11,
+   19
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xdb1c55f6926e7d847ddf8678905ad871a68199d2.sol",
+  "span": [
+   33,
+   40
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol",
+  "span": [
+   128,
+   159
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf.sol",
+  "span": [
+   38,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87.sol",
+  "span": [
+   33,
+   40
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xe894d54dca59cb53fe9cbc5155093605c7068220.sol",
+  "span": [
+   11,
+   20
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xec329ffc97d75fe03428ae155fc7793431487f63.sol",
+  "span": [
+   28,
+   31
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xf2570186500a46986f3139f65afedc2afe4f445d.sol",
+  "span": [
+   14,
+   20
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xf29ebe930a539a60279ace72c707cba851a57707.sol",
+  "span": [
+   13,
+   18
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e.sol",
+  "span": [
+   38,
+   45
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/etherpot_lotto.sol",
+  "span": [
+   89,
+   113
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/etherpot_lotto.sol",
+  "span": [
+   131,
+   160
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/king_of_the_ether_throne.sol",
+  "span": [
+   103,
+   169
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/king_of_the_ether_throne.sol",
+  "span": [
+   172,
+   175
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/lotto.sol",
+  "span": [
+   17,
+   22
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/lotto.sol",
+  "span": [
+   24,
+   28
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/mishandled.sol",
+  "span": [
+   10,
+   15
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_007"
+  ]
+ },
+ {
+  "path": "dataset/unchecked_low_level_calls/unchecked_return_value.sol",
+  "span": [
+   15,
+   18
+  ],
+  "cls": "UnusedReturn",
+  "L1": true,
+  "L2": true,
+  "pids": [
+   "EXC_006"
+  ]
+ }
+]

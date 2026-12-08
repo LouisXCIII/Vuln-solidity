@@ -59,12 +59,13 @@ QUESTION = {
 }
 
 
-def rowset(tag, cls, rx):
-    C.chdir_root()
+def rowset(tag, cls, rx, only_split='all', split_by='group'):
     rows, R2F, F = C.load_rows(), C.row_to_file(), C.load_findings(tag)
     fired, notfired = [], []
     for r in rows:
         if r['cls'] != 'OtherLogic' or not r.get('ls'):
+            continue
+        if only_split != 'all' and C.split_of(r, split_by) != only_split:
             continue
         o = F.get(R2F.get(r['id']))
         if not o or o['fail']:
@@ -79,14 +80,17 @@ ap = argparse.ArgumentParser()
 sub = ap.add_subparsers(dest='cmd', required=True)
 s1 = sub.add_parser('sample'); s1.add_argument('tag'); s1.add_argument('cls'); s1.add_argument('pid_regex')
 s1.add_argument('--n', type=int, default=60); s1.add_argument('--seed', type=int, default=0); s1.add_argument('--out-tag', default=None)
+s1.add_argument('--split', default='all', choices=['all', 'dev', 'hold'], help='restrict the pool to one split (default: both)')
+s1.add_argument('--split-by', default='group', choices=['family', 'group'])
 s2 = sub.add_parser('score'); s2.add_argument('tag'); s2.add_argument('name'); s2.add_argument('answers')
 a = ap.parse_args()
+C.chdir_root()          # both subcommands resolve OUTDIR relative to the dataset root
 
 OUTDIR = 'pick_by_class/rules_v11/%s' % a.tag
 
 if a.cmd == 'sample':
     name = a.out_tag or (a.cls + '_' + re.sub(r'\W+', '', a.pid_regex)[:20])
-    fired, notfired = rowset(a.tag, a.cls, re.compile(a.pid_regex))
+    fired, notfired = rowset(a.tag, a.cls, re.compile(a.pid_regex), a.split, a.split_by)
     print('pool: fired=%d  not_fired=%d  (OtherLogic rows with a usable span and a compiled file)' % (len(fired), len(notfired)))
     if not fired:
         sys.exit('no OtherLogic row matches %s / %s - nothing to audit' % (a.cls, a.pid_regex))

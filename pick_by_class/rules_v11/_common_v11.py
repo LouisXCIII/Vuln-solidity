@@ -57,9 +57,26 @@ def load_findings(tag):
     return {o['sha']: o for o in map(json.loads, gzip.open(p, 'rt'))}
 
 
-def split_of(row):
-    """Family-hash split: dev = folds 0-2 (tunable), hold = folds 3-4 (report only)."""
-    return 'dev' if int(hashlib.md5(str(row.get('family')).encode()).hexdigest(), 16) % 5 < 3 else 'hold'
+def group_key(row):
+    """Canonical grouping key. `group` in the trainset is family union near-duplicate cluster and may be a list
+    (expand_v1/build_trainset_slices.py:399 handles both shapes), so it is canonicalised here."""
+    g = row.get('group')
+    if isinstance(g, (list, tuple)):
+        return '|'.join(sorted(map(str, g)))
+    return str(g)
+
+
+def split_of(row, by='family'):
+    """dev = folds 0-2 (rules may be tuned on it), hold = folds 3-4 (report only).
+
+    by='family' reproduces rules_v10/measure_rules.py:83 exactly, so numbers stay comparable with RULES_*.md.
+    by='group' is the leak-free variant. The project's own splitting rule is `group` = project family UNION
+    near-duplicate cluster (HANDOFF.md section 2), not `family`: splitting on `family` lets a MinHash near-duplicate
+    of a dev contract sit in hold, which biases every hold column in RULES_*.md upward. Both are reported so the
+    size of that bias is visible instead of assumed.
+    """
+    k = str(row.get('family')) if by == 'family' else group_key(row)
+    return 'dev' if int(hashlib.md5(k.encode()).hexdigest(), 16) % 5 < 3 else 'hold'
 
 
 def norm_cls(c):

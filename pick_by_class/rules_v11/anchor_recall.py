@@ -30,6 +30,8 @@ import _common_v11 as C
 ap = argparse.ArgumentParser()
 ap.add_argument('tag')
 ap.add_argument('--by', default='class', choices=['class', 'source', 'tier', 'era'], help='breakdown axis (class is always shown)')
+ap.add_argument('--split-by', default='group', choices=['family', 'group'],
+                help="group (default) = the project's own leak-free rule; family = matches rules_v10/measure_rules.py")
 a = ap.parse_args()
 
 C.chdir_root()
@@ -43,7 +45,8 @@ for l in gzip.open(C.UNITS, 'rt'):
     u = json.loads(l)
     for lb in (u.get('labels') or []):
         via = lb.get('via')
-        (own if via in ('own_fn_entry', 'anchored_inside') else ctx)[lb['row_id']].add(u.get('kind') or via or '?')
+        # the unit writer's field is anchor_mode (fn_entry | analyzer | decl), not kind
+        (own if via in ('own_fn_entry', 'anchored_inside') else ctx)[lb['row_id']].add(u.get('anchor_mode') or via or '?')
         R2F[lb['row_id']].add(u['file_sha'])
     for lb in (u.get('context_of') or []):
         ctx[lb['row_id']].add('context')
@@ -59,7 +62,8 @@ for r in rows:
     c = C.norm_cls(r['cls'])
     if c not in C.CLS:
         continue
-    s, key = C.split_of(r), (C.split_of(r), c, axis(r))
+    s = C.split_of(r, a.split_by)
+    key = (s, c, axis(r))
     k = agg[key]
     k['pos'] += 1
 
@@ -111,8 +115,14 @@ for s in ('dev', 'hold'):
         tot['L4_context_only'], tot['L0_no_unit'], tot['compile_fail'], tot['no_file']))
     lo, hi = C.wilson(tot['L3'], tot['pos'])
     print('       L3 overall Wilson95 = [%.3f, %.3f]   gate: L1 >= 0.95, L3 >= 0.99' % (lo, hi))
+    print('       L3 by anchor_mode:   ' + ', '.join(
+        '%s=%d' % (m, tot['L3_' + m]) for m in ('analyzer', 'fn_entry', 'decl') if tot['L3_' + m]))
+    if tot['L3_fn_entry'] == 0 and tot['L3_analyzer']:
+        print('       WARNING no positive is covered by an fn_entry unit. PIPELINE_CODE_STUDY section 5 records that the')
+        print('               boilerplate filter also drops FN_ENTRY units for short ERC20-style functions, which would')
+        print('               silently remove exactly the positives that have no analyzer anchor.')
 
 OUT = 'pick_by_class/rules_v11/%s' % a.tag
 os.makedirs(OUT, exist_ok=True)
-json.dump(rep, open(OUT + '/anchor_recall_%s.json' % a.by, 'w'), indent=1)
+json.dump(dict(split_by=a.split_by, axis=a.by, rows=rep), open(OUT + '/anchor_recall_%s_%s.json' % (a.by, a.split_by), 'w'), indent=1)
 print('\nwrote %s/anchor_recall_%s.json' % (OUT, a.by))
