@@ -194,7 +194,7 @@ def _load_gt_dappscan(bench, max_range=50):
     return out
 
 
-def run_pool(items, workers, root, fo, hard_timeout, batch):
+def run_pool(items, workers, root, fo, hard_timeout, batch, clean=False):
     """Analyse `items` with a HARD per-batch deadline, writing each result to `fo` as it arrives.
 
     Why not pool.imap_unordered. job() guards itself with signal.alarm, but a Python signal handler only runs
@@ -211,7 +211,7 @@ def run_pool(items, workers, root, fo, hard_timeout, batch):
     batch = batch or max(workers * 4, 16)
     for i in range(0, len(items), batch):
         chunk = items[i:i + batch]
-        pool = mp.Pool(workers, initializer=_init, initargs=(root,), maxtasksperchild=20)
+        pool = mp.Pool(workers, initializer=_init, initargs=(root, clean), maxtasksperchild=20)
         try:
             futs = [(it[0], pool.apply_async(job, (it,))) for it in chunk]
             deadline = time.time() + hard_timeout
@@ -245,8 +245,9 @@ def _alarm(*a):
 _S = None
 
 
-def _init(root):
-    global _S
+def _init(root, clean=False):
+    global _S, _CLEAN
+    _CLEAN = bool(clean)
     sys.path.insert(0, root)
     os.chdir(root)
     import logging
@@ -325,9 +326,18 @@ def func_spans(ast, starts):
     return out
 
 
+_CLEAN = False
+
+
 def job(item):
     path, text = item
     SA, blankfn, S, ANCHOR = _S
+    if _CLEAN:
+        # The pipeline's own cleaning stage (sol -> clean -> compiler -> ...). blank_comments_keep_bytes replaces
+        # every comment byte with a space and keeps newlines, so byte offsets and line numbers are unchanged and
+        # solc `src` offsets stay valid. Needed on DAppSCAN, whose .sol files carry injected
+        # '// SWC-xxx-<Name>: Lnnn' comments that name the vulnerability and its line - the answer, in the input.
+        text = blankfn(text)
     out = dict(path=path, fail=None, spans=[], findings=[], solc=None, parse_only=None)
     try:
         signal.alarm(120)
@@ -409,6 +419,10 @@ def main():
                     help='seconds a batch may take before the unreturned files are recorded as hard_timeout and the '
                          'pool is replaced; this is the only timeout that works against a wedged regex (see run_pool)')
     ap.add_argument('--batch', type=int, default=0, help='files per pool; 0 = workers * 4')
+    ap.add_argument('--clean-input', action='store_true',
+                    help="run the pipeline's cleaning stage (label_unified_v9.blank_comments_keep_bytes) on the "
+                         "source before compiling and analysing it. Byte-preserving, so line numbers are unchanged. "
+                         "Required on DAppSCAN, whose files carry injected SWC comments naming the answer.")
     ap.add_argument('--tol', type=int, default=2, help='line tolerance for the line-level variant')
     ap.add_argument('--root', default=os.environ.get('DATASET_ROOT', C.D))
     ap.add_argument('--map-variant', default='v9', choices=['v9', 'spec'],
@@ -448,7 +462,7 @@ def main():
     else:
         R, t0 = {}, time.time()
         with gzip.open(cache, 'wt') as fo:
-            R = run_pool(items, a.workers, a.root, fo, a.hard_timeout, a.batch)
+            R = run_pool(items, a.workers, a.root, fo, a.hard_timeout, a.batch, a.clean_input)
         print('analysed %d files in %.1f min' % (len(R), (time.time() - t0) / 60), flush=True)
         nto = sum(1 for o in R.values() if str(o.get('fail') or '').startswith('hard_timeout'))
         if nto:
