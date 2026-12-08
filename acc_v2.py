@@ -54,6 +54,36 @@ except Exception:                                     # pragma: no cover
 V2_PIDS = frozenset({'ACC_INITLIB', 'ACC_SD', 'ACC_SDG', 'ACC_SEND', 'ACC_OWN', 'ACC_DLG', 'ACC_DRAIN', 'ACC_MINT', 'ACC_UPG', 'ACC_MODNOP', 'ACC_MODINV', 'ACC_SET'})
 TIER = {'ACC_INITLIB': 'B', 'ACC_SD': 'A', 'ACC_SDG': 'C', 'ACC_SEND': 'B', 'ACC_OWN': 'A', 'ACC_DLG': 'A', 'ACC_UPG': 'A', 'ACC_MODNOP': 'A', 'ACC_MODINV': 'A',
         'ACC_DRAIN': 'C', 'ACC_MINT': 'C', 'ACC_SET': 'C'}   # R6: ACC_MINT mu 43/59 = 0.73 -> ung vien C
+# (2026-12-08) RULES_V10=1 (pick_by_class/rules_v10/RULES_AccessControl.md), unguarded public/external non-view functions only
+# (function_guarded() already returned for guarded ones), all tier C until a human blind audit:
+#   ACC_V10_FROM      moves/burns/spends the assets of an address PARAMETER (transferFrom/_transfer/_burn/burnFrom first argument, or
+#                     balances[param] -=) with no allowance/approval check in the body (research note ACC-07; ASE'25 burn(account,..))
+#   ACC_V10_SETTER    set*/update*/change*/add*/remove*/enable*/disable*/toggle*/register*/whitelist*/blacklist*/configure*/pause*
+#                     function that writes a state variable from a parameter or a bool literal (ACC-01 economic/config setters)
+#   ACC_V10_CALLBACK  cross-contract entry (receive*/on*Received/*Callback/*Hook/notify*/handle*/*FromBridge/lzReceive/onFlashLoan/
+#                     executeOperation/receiveFlashLoan/uniswapV*Callback) that writes state or moves assets without authenticating
+#                     msg.sender (RE-08; "Missing access control on receiveFromBridge")
+#   ACC_V10_EXPOSED   public function whose name marks an internal step (swapAndLiquify*, leading underscore, *Internal, *Step*) and
+#                     that writes state (ACC-12)
+RULES_V10 = os.environ.get('RULES_V10', '0') == '1'
+_V10_PIDS = ('ACC_V10_FROM', 'ACC_V10_SETTER', 'ACC_V10_CALLBACK', 'ACC_V10_EXPOSED', 'ACC_V10_ACVAR', 'ACC_V10_OBJ')
+# ACC_V10_OBJ (object-level authorisation, IDOR-like; dev miss analysis 2026-12-08: 62/83 misses are unguarded public functions): a
+# parameter that names someone's resource (…Id, tokenId, account, user, from, onBehalf…) indexes a state DECREASE / delete / reset /
+# owner change, or the asset moved out of the contract is read through it, and nothing compares msg.sender with that resource.
+# ACC_V10_ACVAR (AChecker VAAC on source, RESEARCH_tools_2026-12-08.md AC-R1): the file's own access-control variables are the state
+# variables compared with msg.sender (msg.sender == V / V == msg.sender / V() getter) or bool mappings read as V[msg.sender] in a
+# condition; an unguarded public function that writes one fires. Exclusions: self-enrolment (key msg.sender, constant value, name not a
+# privilege), paid/proof-gated writes, locked initializers.
+V2_PIDS = V2_PIDS | frozenset(_V10_PIDS)
+TIER.update({p: 'C' for p in _V10_PIDS})
+_V10_SETTER_NAME = re.compile(r'^(?:set|update|change|add|remove|enable|disable|toggle|register|unregister|whitelist|blacklist|configure|'
+                              r'pause|unpause|setup|approve[A-Z]|grant|revoke|transferOwnership|renounce)\w*$')
+_V10_CB_NAME = re.compile(r'^(?:receive\w+|on\w*Received|\w*[Cc]allback|\w*Hook|notify\w*|handle\w*|\w*FromBridge|lzReceive|_?lzReceive|'
+                          r'onFlashLoan|executeOperation|receiveFlashLoan|uniswapV\d\w*Call\w*|pancakeCall|tokensReceived|onTokenTransfer)$')
+_V10_EXPOSED_NAME = re.compile(r'^(?:swapAndLiquify\w*|_\w+|\w+Internal|\w*Step\w*|swapTokensFor\w+|addLiquidity\w*Internal)$')
+_V10_ALLOW = re.compile(r'(?i)allowance|_spendAllowance|isApprovedForAll|_isApprovedOrOwner|isApproved|approved|operator|_checkAuthorized|permit')
+_V10_FROM_CALL = re.compile(r'(?:\.\s*(?:transferFrom|safeTransferFrom|burnFrom)|(?<![\w\.])(?:_transfer|_transferFrom|_burn|_burnFrom|_spend\w*))\s*\(\s*([A-Za-z_]\w*)\s*[,)]')
+
 # pattern cu bi THAY bang V2 (bat V2 thi bo)
 SUPERSEDED = frozenset({'ACC_CTX', 'ACC_009', 'ACC_016', 'ACC_014'})
 
@@ -557,7 +587,122 @@ def detect(func_source, info):
             any(info.owner_writer(c, allow_once=True) for c in set(re.findall(r'(?<![\w\.])([A-Za-z_]\w*)\s*\(', body)) if c != fname)
         if writes and info.uninitialized_impl(func_source):
             out.append((0, lines[0].strip(), 'ACC_INITLIB', 'A3'))
+    if RULES_V10:
+        out.extend(_v10_rules(fname, header, lines, params, info, paid or proof))
+    return out
 
+
+def _v10_state_vars(info):
+    """Every state variable declared at contract level in the file (mappings, arrays, several per line), cached on info. The shared
+    reentrancy_state_variables() list only keeps a few kinds and missed e.g. `mapping(address => bool) pairs`."""
+    if getattr(info, '_v10_sv', None) is not None:
+        return info._v10_sv
+    t = info.t                                     # comment-blanked source kept by AccInfo
+    names, depth, stmt, kind = set(), 0, '', None
+    for ch in t:
+        if ch == '{':
+            depth += 1; stmt = ''
+            continue
+        if ch == '}':
+            depth -= 1; stmt = ''
+            continue
+        if depth == 1:
+            if ch == ';':
+                st = ' '.join(stmt.split())
+                if st and not re.match(r'(?:function|event|modifier|using|struct|enum|error|constructor|fallback|receive|import|pragma)\b', st):
+                    lhs = re.split(r'(?<![=!<>])=(?![>=])', st)[0]      # '=>' of mapping types is not an initialiser
+                    ids = re.findall(r'([A-Za-z_]\w*)\s*$', lhs.strip())
+                    if ids:
+                        names.add(ids[0])
+                stmt = ''
+            else:
+                stmt += ch
+    info._v10_sv = names | set(info.state_vars or ())
+    return info._v10_sv
+
+
+_V10_OBJ_PARAM = re.compile(r'(?i)^_?(?:\w*id|\w*ids|account|user|owner|holder|from|onbehalf\w*|for|who|staker|borrower|depositor|'
+                            r'position\w*|order\w*|loan\w*|vault\w*|nft\w*|token(?:id)?|lock\w*|bid\w*|request\w*)$')
+_V10_PRIV = re.compile(r'(?i)owner|admin|minter|operator|governor|guardian|manager|role|auth|whitelist|controller|keeper|signer|pauser|dev')
+
+
+def _v10_acvars(info):
+    """Access-control variables of the file (AChecker-style, source level), cached on info."""
+    if getattr(info, '_v10_acv', None) is not None:
+        return info._v10_acv
+    t, sv = info.t, _v10_state_vars(info)
+    SND = r'(?:msg\s*\.\s*sender|_msgSender\s*\(\s*\))'
+    acv = set()
+    for m in re.finditer(SND + r'\s*[!=]=\s*([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*(?:\(\s*\))?\s*[!=]=\s*' + SND, t):
+        v = m.group(1) or m.group(2)
+        for cand in (v, '_' + v, v.lstrip('_')):
+            if cand in sv:
+                acv.add(cand)
+    bools = set(re.findall(r'mapping\s*\(\s*address\s*=>\s*bool\s*\)\s*(?:public|private|internal)?\s*([A-Za-z_]\w*)', t))
+    for m in re.finditer(r'(?:require|assert|if)\s*\(\s*!?\s*([A-Za-z_]\w*)\s*\[\s*' + SND + r'\s*\]', t):
+        if m.group(1) in bools:
+            acv.add(m.group(1))
+    info._v10_acv = acv
+    return acv
+
+
+def _v10_rules(fname, header, lines, params, info, paid_or_proof):
+    """RULES_V10 access-control rules for one UNGUARDED public/external non-view function (see the comment at RULES_V10)."""
+    out, done = [], set()
+    body_all = '\n'.join(lines)
+    sv = _v10_state_vars(info)
+
+    def write_line(i, ln):
+        for m in re.finditer(r'(?<![\w\.])([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:\.\s*\w+\s*)*(?:=|\+=|-=|\|=|&=)(?!=)\s*([^;]*)', ln):
+            if m.group(1) in sv:
+                return m
+        return None
+
+    objp = [p for p in params if _V10_OBJ_PARAM.match(p)]
+
+    def push(i, pid, sub):
+        if pid not in done:
+            done.add(pid); out.append((i, lines[i].strip(), pid, sub))
+    for i, ln in enumerate(lines):
+        if i == 0:
+            ln = ln[ln.find('{') + 1:] if '{' in ln else ''
+        m = _V10_FROM_CALL.search(ln)
+        if m and m.group(1) in params and not _V10_ALLOW.search(body_all):
+            push(i, 'ACC_V10_FROM', 'A1')
+        bm = re.search(r'(?<![\w\.])_?balances?\w*\s*\[\s*([A-Za-z_]\w*)\s*\]\s*-=', ln)
+        if bm and bm.group(1) in params and not _V10_ALLOW.search(body_all):
+            push(i, 'ACC_V10_FROM', 'A1')
+        w = write_line(i, ln)
+        if w is not None:
+            rhs = w.group(2)
+            from_param = any(re.search(r'\b' + re.escape(p) + r'\b', rhs) for p in params) or re.match(r'\s*(?:true|false)\b', rhs)
+            if _V10_SETTER_NAME.match(fname) and from_param and not paid_or_proof:   # (self-enrolment kept: 2 dev TPs are self-registration bugs)
+                push(i, 'ACC_V10_SETTER', 'A6')
+            if _V10_CB_NAME.match(fname):
+                push(i, 'ACC_V10_CALLBACK', 'A1')
+            if _V10_EXPOSED_NAME.match(fname):
+                push(i, 'ACC_V10_EXPOSED', 'A1')
+        if objp and w is not None and not paid_or_proof:
+            idx = re.findall(r'\[\s*([A-Za-z_]\w*)\s*\]', ln[w.start():w.end()])
+            op = ln[w.start():w.end()]
+            dec = re.search(r'-=|\.\s*owner\s*=|=\s*(?:0|false|address\s*\(\s*0\s*\))\s*$', op.rstrip(';').rstrip()) or re.search(r'\bdelete\b', ln)
+            if dec and any(k in objp for k in idx):
+                push(i, 'ACC_V10_OBJ', 'A1')
+        if objp and re.search(r'\bdelete\s+[A-Za-z_]\w*\s*\[\s*(' + '|'.join(map(re.escape, objp)) + r')\s*\]', ln):
+            push(i, 'ACC_V10_OBJ', 'A1')
+        if objp and re.search(r'\.\s*(?:transfer|safeTransfer|safeTransferFrom|transferFrom|call)\w*\s*[\({]', ln) and \
+                re.search(r'\[\s*(?:' + '|'.join(map(re.escape, objp)) + r')\s*\]', ln):
+            push(i, 'ACC_V10_OBJ', 'A1')
+        if w is not None and w.group(1) in _v10_acvars(info) and not paid_or_proof:
+            key = re.search(r'\[\s*([^\]]*)\]', ln[w.start():w.end()])
+            self_enrol = key and re.search(r'msg\.sender|_msgSender', key.group(1)) and re.match(r'\s*(?:true|false|\d+)\b', w.group(2)) \
+                and not _V10_PRIV.search(w.group(1))
+            locked_init = _INIT_NAME.match(fname) and (re.search(r'(?i)initiali[sz]er|onlyInitializing', header) or
+                                                       re.search(r'(?i)initiali[sz]ed\s*=\s*true', body_all))
+            if not self_enrol and not locked_init:
+                push(i, 'ACC_V10_ACVAR', 'A1')
+        if _V10_CB_NAME.match(fname) and re.search(r'\.\s*(?:transfer|safeTransfer|transferFrom|safeTransferFrom|call|mint|burn)\w*\s*[\({]', ln):
+            push(i, 'ACC_V10_CALLBACK', 'A1')
     return out
 
 

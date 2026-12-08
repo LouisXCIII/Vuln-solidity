@@ -8,7 +8,7 @@ e5a9b907befc74ad  ./_buildVocab_root/CleanSourceCodes.py
 dfb278035d454774  ./_buildVocab_root/Clean_Formated2.py
 83256d9e4dcf4152  ./_buildVocab_root/buildVocab_v7_FINAL.py
 6d639588e537d2b5  ./_buildVocab_root/requirements.txt
-abc6ba84af18d966  ./acc_v2.py
+075ced77e05868db  ./acc_v2.py
 8fd4017ad64716bf  ./analyzer_rules_v4.py
 e060a0340710daa1  ./anchor_labeling.py
 9333ccb7728f03b2  ./anchor_slicing_integration.py
@@ -106,11 +106,15 @@ bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
+f3a0c1e5fea76b01  ./pick_by_class/rules_v10/RESEARCH_tools_2026-12-08.md
+cd06b487ee3b7cf6  ./pick_by_class/rules_v10/RULES_AccessControl.md
 1cb7b8813389b984  ./pick_by_class/rules_v10/RULES_DoS.md
 f404d79287664d56  ./pick_by_class/rules_v10/RULES_Reentrancy.md
+8c796ceb49dc9217  ./pick_by_class/rules_v10/RULES_TOD.md
 7aed672072e457ba  ./pick_by_class/rules_v10/dump_cases.py
 321d3b7f2a2df55b  ./pick_by_class/rules_v10/measure_rules.py
 ab28036fb88594bf  ./pick_by_class/rules_v10/rescore.py
+8ea228c7fb2d3c3f  ./pick_by_class/rules_v10/via_callee.py
 5483b281f454e8d4  ./pick_by_class/slices_v2/README.md
 f9c121def01d8174  ./pick_by_class/slices_v2/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/slices_v2/compile_fix_v2.py
