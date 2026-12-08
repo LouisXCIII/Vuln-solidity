@@ -44,8 +44,46 @@ Expected effect of the two sets together: about 4,100 of 24,236 FPs across both 
 """
 import re
 
-DROP_PIDS = frozenset({'CTU_002', 'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'})
-VIEW_VETO_PIDS = frozenset({'SEM_INT', 'GAS_002', 'GAS_006'})
+# ============================================================================================================
+# (2026-12-08, REVISION 2) The first version of these two sets was MEASURED AND REVERTED. Recorded here rather
+# than quietly edited, because the error is methodological and will recur.
+#
+# What was shipped first: DROP {CTU_002, DOS_V10_PUSH_ADMIN, DOS_V10_PUSH_OTHER, DOS_V10_TOKEN_RCV} and
+# VIEW_VETO {SEM_INT, GAS_002, GAS_006}. Measured on DAppSCAN:
+#
+#   class            before  after    delta
+#   CallToUnknown     0.545  0.091   -0.454   <- the class was effectively destroyed
+#   DoSGas            0.589  0.384   -0.205
+#   IntegerOU         0.658  0.555   -0.103
+#   DoS               0.500  0.417   -0.083
+#   ALL               0.573  0.511   -0.062
+#   (UnusedReturn, AccessControl, Reentrancy, TOD unchanged)
+#
+# FPs did fall, 8,194 -> 6,135 function-level (-25%), so the exchange rate looked fine. The decision was still
+# wrong, and here is why: I chose the pids by comparing per-FINDING TP and FP counts, but L1 is counted per
+# FUNCTION. A pid with 12 TP findings can be the ONLY anchor of its class in 12 distinct functions, so dropping
+# it costs 12 L1 cases - and CallToUnknown has only 11 positives in total.
+#
+# Re-measured in the correct unit (functions that lose their only anchor of the class):
+#
+#   change                          DAppSCAN  Salzano   verdict
+#   SEM_INT view veto                     16        0   revert
+#   GAS_006 view veto                     14        0   revert
+#   CTU_002 drop                          12        0   revert - it is that class's main anchor
+#   GAS_002 view veto                     11        0   revert
+#   DOS_V10_PUSH_OTHER drop                2        0   keep  (731 FP pooled)
+#   DOS_V10_TOKEN_RCV drop                 0        2   keep  (125 FP pooled)
+#   DOS_V10_PUSH_ADMIN drop                0        1   keep  (949 FP pooled)
+#
+# So three of seven survive: 5 TP functions lost against ~1,805 FPs silenced, and no class is damaged. The view
+# veto is abandoned entirely - every pid it would have covered turns out to be the sole anchor for a double-digit
+# number of annotated functions, which is the opposite of what the per-finding table suggested.
+#
+# RULE ADDED TO THE LEDGER: decide anchor removals in the unit the metric uses. For L1 that is "functions that
+# would lose their only anchor of this class", never per-finding TP counts.
+# ============================================================================================================
+DROP_PIDS = frozenset({'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'})
+VIEW_VETO_PIDS = frozenset()          # abandoned; see the revision note above
 
 _VIEW = re.compile(r'\b(view|pure)\b')
 
