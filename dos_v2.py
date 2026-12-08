@@ -47,7 +47,25 @@ TIER_PROPOSED = {'DOS_D1': 'A', 'DOS_D2': 'B', 'DOS_D3': 'C', 'GAS_G126': 'C', '
 # Theo chi dao giam doc: moi anchor V2 giu hang C (ung vien) cho den khi cham mu lai. TIER_PROPOSED chi de tham khao,
 # KHONG duoc noi vao code; doi TIER = TIER_PROPOSED chi sau khi co ket qua cham lai (n >= 30 / luat, file duoi /home).
 TIER = {k: 'C' for k in TIER_PROPOSED}
+# (2026-12-08) RULES_V10=1 (pick_by_class/rules_v10/RULES_DoS.md): push payments that revert on failure, outside loops, to a receiver
+# other than the caller (research note DOS-03 / DOS-07). The receiver class is in the pid:
+#   DOS_V10_PUSH_USER    receiver is (an element of) storage that another, unprivileged caller sets from msg.sender (king-of-the-hill,
+#                        previous owner/bidder held in a mapping) -> label candidate
+#   DOS_V10_PUSH_ADMIN   receiver is an owner/admin/fee/dev/treasury-like or privileged-set address -> anchor only
+#   DOS_V10_PUSH_OTHER   any other non-caller receiver -> anchor only
+#   DOS_V10_TOKEN_RCV    ERC20 transfer/safeTransfer to a non-caller receiver in an open state-changing function (blacklistable
+#                        token, paused token) -> anchor only
+# Receivers that are msg.sender / tx.origin / this, a local derived from msg.sender, or a mapping read keyed by msg.sender are DOS_SELF
+# (the caller can only block itself) and never fire. Default off.
+RULES_V10 = os.environ.get('RULES_V10', '0') == '1'
+for _p in ('DOS_V10_PUSH_USER', 'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'):
+    TIER[_p] = 'C'
+_V10_ADMIN_NAME = re.compile(r'(?i)owner|admin|creator|dev|wallet|beneficiar|team|fee|treasur|organi[sz]er|vault|governance|manager|'
+                             r'operator|developer|founder|platform|marketing|charity|house|bank|ceo|cfo|coo|reserve|recipient')
+_V10_TOKEN_XFER = re.compile(r'([A-Za-z_][\w\.\[\]\(\)]*?)\s*\.\s*(?:safeTransfer|transfer)\s*\(\s*([^,()]+?)\s*,')
 CLS = {'DOS_D1': 'DenialOfService', 'DOS_D2': 'DenialOfService', 'DOS_D3': 'DenialOfService',
+       'DOS_V10_PUSH_USER': 'DenialOfService', 'DOS_V10_PUSH_ADMIN': 'DenialOfService', 'DOS_V10_PUSH_OTHER': 'DenialOfService',
+       'DOS_V10_TOKEN_RCV': 'DenialOfService',
        'GAS_G126': 'GasException', 'GAS_G2': 'GasException', 'GAS_GFB': 'GasException', 'GAS_G1': 'GasException',
        'DOS_N1': 'Safe_DenialOfService', 'DOS_N2': 'Safe_DenialOfService', 'DOS_N3': 'Safe_DenialOfService',
        'DOS_N4': 'Safe_DenialOfService'}
@@ -571,6 +589,28 @@ def _addr_writers0(ctx, name):
     return out
 
 
+def _v10_user_set(ctx, name):
+    """(RULES_V10) True when storage `name` (or an element of it) is assigned, in a function any caller can reach, from msg.sender or from
+    a local that holds msg.sender (`newOwner = msg.sender; owners[id] = newOwner`)."""
+    k = ('v10us', name)
+    if k in ctx._memo:
+        return ctx._memo[k]
+    res = False
+    for m in re.finditer(r'(?:' + _wb(name) + r'|\.\s*' + re.escape(name) + r')\s*(?:\[[^\]]*\]\s*)*=(?!=)\s*([^;]+);', ctx.text):
+        f = ctx.func_at_pos(m.start())
+        if f is None or ctx.is_ctor(f) or not ctx.reachable_open(f) or ctx.protected(f):
+            continue
+        rhs = m.group(1)
+        if re.search(r'msg\.sender|_msgSender', rhs):
+            res = True; break
+        body = f['body']
+        locs = {v for v, r in re.findall(r'\b([A-Za-z_]\w*)\s*=\s*([^;=][^;]*);', body) if re.search(r'msg\.sender|_msgSender', r)}
+        if re.sub(r'^(?:payable|address)\s*\(\s*|\s*\)$', '', rhs.strip()) in locs:
+            res = True; break
+    ctx._memo[k] = res
+    return res
+
+
 def _header_lines(ctx, f):
     hl = ctx.text.count('\n', 0, f['body_start'])
     return list(range(f['line0'], hl + 1))
@@ -685,6 +725,41 @@ def detect_file(src, ctx=None):
                 if not w:
                     continue
                 add('DOS_D3', pos, f, w[:2], meta=rcv)
+        # ---------- (RULES_V10) push payment that must succeed, to a non-caller receiver (outside loops; loops are D1)
+        if RULES_V10 and live and not view:
+            sder = {v for v, r in re.findall(r'\b([A-Za-z_]\w*)\s*=\s*([^;=][^;]*);', body) if re.search(r'msg\.sender|_msgSender', r)}
+            d3pos = {h['line0'] for h in hits if h['pid'] == 'DOS_D3' and h['func'] == f['name']}
+            for off, rcv in _revert_calls(body):
+                pos = b0 + off
+                if any(s <= pos <= e for s, e in loop_spans) or ctx.text.count('\n', 0, pos) in d3pos:
+                    continue
+                root = re.split(r'[\.\[]', rcv)[0]
+                keys = re.findall(r'\[\s*([^\]]*)\]', rcv)
+                if root in ('msg', 'tx', 'this', '', 'super') or re.search(r'msg\.sender|_msgSender|tx\.origin', rcv) or \
+                        root in sder or any(re.search(r'msg\.sender|_msgSender', k) or k.strip() in sder for k in keys):
+                    continue                         # DOS_SELF: the caller can only block itself
+                if root in f['params']:
+                    continue                         # receiver chosen by the caller in this call
+                name = rcv.split('.')[-1] if '.' in rcv else root
+                al = re.search(r'\b' + re.escape(root) + r'\s*=(?!=)\s*(?:payable\s*\(\s*|address\s*\(\s*)*([A-Za-z_]\w*)', body) if '.' not in rcv else None
+                if al and al.group(1) in ctx.state_vars:
+                    name = al.group(1)               # local alias of storage: address old = ownerOf[id]; old.transfer(..)
+                base = re.sub(r'\[.*$', '', name)
+                if _v10_user_set(ctx, base):
+                    pid = 'DOS_V10_PUSH_USER'        # checked first: ownerOf[id] set from msg.sender is user-set despite the name
+                elif _V10_ADMIN_NAME.search(base) or ctx.protected(f):
+                    pid = 'DOS_V10_PUSH_ADMIN'
+                else:
+                    pid = 'DOS_V10_PUSH_OTHER'
+                add(pid, pos, f, meta=rcv)
+            if _state_changing(ctx, f, body) and not ctx.protected(f):
+                for m in _V10_TOKEN_XFER.finditer(body):
+                    rcv = _norm_rcv(m.group(2)); root = re.split(r'[\.\[]', rcv)[0]
+                    if re.search(r'msg\.sender|_msgSender|tx\.origin|address\s*\(\s*this\s*\)|\bthis\b', rcv) or root in sder or root in f['params']:
+                        continue
+                    if re.match(r'^\d', rcv):
+                        continue
+                    add('DOS_V10_TOKEN_RCV', b0 + m.start(), f, meta=rcv)
         # ---------- N1 pull payment
         for m in re.finditer(r'(?:msg\.sender|_msgSender\(\))\s*\)?\s*\.\s*(?:transfer|send|call)\b[^;]*', body):
             if re.search(r'\[\s*(?:msg\.sender|_msgSender\(\))\s*\]', body) and \

@@ -38,7 +38,7 @@ f030d66a706c094d  ./ctu_definition_v3.py
 100eee5807969363  ./dedup_and_group_split.py
 cdf1cf5aa77138b0  ./dos_definition.py
 22648c857149a2fb  ./dos_slither.py
-b272ab34efa52c56  ./dos_v2.py
+7c1867b2ae2c4a42  ./dos_v2.py
 1c895109b0517ea0  ./eval_token_v2_tfidf.py
 51a6b1e97071035b  ./external_benchmarks/_runs/bccc_audit/m1_mine.py
 5c9fe9b710649d99  ./external_benchmarks/_runs/bccc_audit/m4_sig.py
@@ -106,6 +106,7 @@ bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
+1cb7b8813389b984  ./pick_by_class/rules_v10/RULES_DoS.md
 f404d79287664d56  ./pick_by_class/rules_v10/RULES_Reentrancy.md
 7aed672072e457ba  ./pick_by_class/rules_v10/dump_cases.py
 321d3b7f2a2df55b  ./pick_by_class/rules_v10/measure_rules.py
