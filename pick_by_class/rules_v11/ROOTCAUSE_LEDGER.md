@@ -124,6 +124,37 @@ Việc **đọc 12 ca** đưa tỉ giá từ 70:1 lên **163:1** và giảm thi�
 Thêm điều kiện không-guard sẽ bỏ 327 FP nhưng **mất 11 TP** (11/17 TP riêng của luật này là hàm có guard),
 tức AccessControl −0.208 L1. **Loại.** Đây là D1 trong §D, không chữa được bằng rule.
 
+### G3. Ba cơ chế IntegerOU còn lại trong 0.8 — luật thật, nhưng là FEATURE, không phải ANCHOR
+
+Từ G1: trong mã 0.8, overflow tự revert, nên IntegerOU còn lại ba cơ chế mà 0.8 **không** chặn — chia cho 0,
+precision/rounding, ép kiểu. Đã viết `int_v12.py` với bốn luật, dẫn từ **nửa dev** (91 ca / 49 audit; hold 64 / 43).
+
+Nửa dev xác nhận cả ba và thêm hình sign-flip:
+`Issuer._issueSynths` → `updateCachedsUSDDebt(int(amount))`; `RICEToken.lockInvestor` →
+`(amount / 8) * 10 ** decimals()` (đúng `divide-before-multiply` của Slither); `Keep3rV1Oracle.mul` →
+`require(y == 0 || (z = uint(x)*y)/y == uint(x))`, tức guard, nên luật phải **không** nổ ở đó (đã test).
+
+| luật | dev lift | hold lift | salzano lift | |
+|---|---:|---:|---:|---|
+| `INT_V12_SIGN_CAST` | 11.0 | **15.3** | 1.9 | lift giữ, nhưng +0 ca |
+| `INT_V12_DIV_BEFORE_MUL` | 11.8 | **0.0** | 2.7 | thất bại hold (0 TP / 18 FP) |
+| `INT_V12_DIV_ZERO` | 6.5 | 2.7 | **1.4** | 1,414 FP trên Salzano |
+| `INT_V12_NARROW_CAST` | 6.6 | 2.9 | **0.4** | tệ hơn ngẫu nhiên |
+
+Hợp với v10, **mọi** tập con đã thử: dev +9/+2/+4, nhưng **hold +0 và Salzano +0 mọi lần**, trong khi
+fpr 0.083 → 0.104. `KEEP = frozenset()`.
+
+**Vì sao, và đây là phần đáng giá:** ba cơ chế **có thật** — đọc ca xác nhận, và có detector tương ứng trong
+Slither/Aderyn. Nhưng hàm mang chúng **đã có** anchor `INT_011` hoặc `SEM_INT`. Vấn đề của IntegerOU không phải
+**tìm vùng** (L1 0.658) mà là **38% miss sai lớp**. Ba luật này nói **cơ chế nào** đang có — đó là **phân biệt**,
+không phải định vị. Nên chúng là **feature cho model trên slice**, không phải anchor. Cùng kết luận mà `tod_v11`
+đã rút về đua `approve`.
+
+Đây là lần thứ ba trong phiên một luật đúng về mặt cơ chế lại vô dụng làm anchor: `TOD_V12_APPROVE` (lift 2.2),
+`REE_V11_RO_VIEW` (lift 1.1), và nhóm này (+0 ca). Mẫu chung: **nếu v10 đã neo được vùng đó, luật mới chỉ thêm
+pid chứ không thêm recall.** Phép kiểm cần làm TRƯỚC khi viết luật: trong các hàm mang cơ chế này, bao nhiêu
+hàm hiện **chưa** có anchor nào của lớp?
+
 ## F. Còn mở
 
 1. Đọc FP của `SEM_INT` (1,446) và `ACC_V11_PRIV_FUNDS` (805) — hai nhóm nặng nhất chưa truy nguyên.
