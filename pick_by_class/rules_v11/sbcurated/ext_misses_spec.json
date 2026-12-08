@@ -1,0 +1,100 @@
+[
+ {
+  "path": "dataset/access_control/FibonacciBalance.sol",
+  "span": [
+   26,
+   33
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "CallToUnknown"
+  ]
+ },
+ {
+  "path": "dataset/access_control/arbitrary_location_write_simple.sol",
+  "span": [
+   25,
+   29
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "dataset/access_control/mapping_write.sol",
+  "span": [
+   15,
+   21
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "dataset/access_control/parity_wallet_bug_2.sol",
+  "span": [
+   233,
+   235
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "dataset/access_control/wallet_02_refund_nosub.sol",
+  "span": [
+   34,
+   37
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "dataset/access_control/wallet_04_confused_sign.sol",
+  "span": [
+   28,
+   33
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "dataset/bad_randomness/etheraffle.sol",
+  "span": [
+   143,
+   161
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "DoS",
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "dataset/front_running/eth_tx_order_dependence_minimal.sol",
+  "span": [
+   18,
+   25
+  ],
+  "cls": "TOD",
+  "other": []
+ },
+ {
+  "path": "dataset/reentrancy/modifier_reentrancy.sol",
+  "span": [
+   15,
+   17
+  ],
+  "cls": "Reentrancy",
+  "other": []
+ },
+ {
+  "path": "dataset/time_manipulation/governmental_survey.sol",
+  "span": [
+   22,
+   28
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU",
+   "TOD"
+  ]
+ }
+]

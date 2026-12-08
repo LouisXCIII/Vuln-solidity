@@ -4,3 +4,6 @@ __pycache__/
 *.npz
 *.jsonl.gz
 .env*
+
+# scratch written by vulnerability_analyzer.py into the CWD at run time (:1817 pragma_issue.sol, :4280 per-vuln folders)
+functions_out/
