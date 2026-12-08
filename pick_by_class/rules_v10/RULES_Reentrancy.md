@@ -123,3 +123,15 @@ REEN_V10_MODORDER (lock modifier listed after a modifier that calls out) and REE
 call): unit tests pass (takeFees-before-nonReentrant fires; correct order silent). On the data: MODORDER 0 TP / 3 FP (hold), LATELOCK never
 fires → rare patterns, kept as tier-C anchors. Reentrancy totals with all v10 rules: recall 0.53 dev / 0.37 hold (any finding), precision
 0.11 / 0.08; label-candidate subset unchanged (see §7).
+
+## Step 3 (2026-12-08): learning from Slither on the same files (diff_tools.py)
+Slither-only positives (5): CAROL `stake` (call to a CONSTANT token address that was the attack path), a balance-delta withdraw
+(reentrancy-balance), events-only cases. v10-only (2): wrappers reaching the call through a callee (entry propagation).
+Changes (RULES_V10): constant/immutable typed targets are no longer dropped but emitted with suffix _CONST (anchor); new REEN_V10_BALDELTA
+(balance read before an external call, delta after; Slither reentrancy-balance, Orion 2023).
+Result with project context: recall 0.64 → 0.71 dev, 0.41 → 0.48 hold (anchor set); precision 0.10 → 0.09 / 0.07 → 0.06.
+_CONST TP/FP dev 3/66, hold 3/106 (anchor only); BALDELTA 1/19 dev, 1/5 hold.
+Timestamp lesson (diff_tools.py Timestamp): 18 Slither-only positives are blockhash/block.number randomness (weak-prng). RAND_001 already
+fires there, but class_map maps BadRandomness to Timestamp only with now/block.timestamp on the line (D24, SWC-116 strict). Counting
+RAND_001 on blockhash/block.number lines as Timestamp (v10_pc2_randblock): recall 0.55 → 0.67 dev, 0.53 → 0.64 hold, precision
+0.16 → 0.19 / 0.12 → 0.14 (both up). Needs the user's decision because it changes the D24 class definition.
