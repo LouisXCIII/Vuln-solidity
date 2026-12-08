@@ -198,3 +198,46 @@ KEEP = {'ACC_V11_PRIV_FUNDS', 'ACC_V11_PRIV_SWEEP', 'ACC_V11_TXORIGIN', 'ACC_V11
 def fires_kept(body):
     """-> only the rules that survived the hold splits. This is the set to integrate."""
     return (fires(body) | fires_priv(body)) & KEEP
+
+
+def anchors(body):
+    """-> [(pid, rel_line)] for the KEEP rules, rel_line 0-based from the start of `body`.
+
+    Same conditions as fires_kept, but each pid also carries the line of the construct that triggered it, which is
+    what an anchor needs. Comments must already be blanked (the caller does that), so offsets and line numbers are
+    those of the original source. selftest_v11.py asserts {pid for pid,_ in anchors(b)} == fires_kept(b).
+    """
+    kept = fires_kept(body)
+    if not kept:
+        return []
+    decl, rest = split_decl(body)
+    off = len(decl)
+
+    def ln(pos):
+        return body.count('\n', 0, pos)
+
+    out = []
+    if 'ACC_V11_TXORIGIN' in kept:
+        m = TX_ORIGIN.search(body)
+        out.append(('ACC_V11_TXORIGIN', ln(m.start()) if m else 0))
+    if 'ACC_V11_SSTORE_PARAM' in kept:
+        pnames = {n for _t, n in params_of(decl)}
+        pos = 0
+        for mb in ASM_SSTORE.finditer(body):
+            for ms in SSTORE_CALL.finditer(mb.group(1)):
+                if ms.group(1) in pnames:
+                    pos = mb.start(1) + ms.start()
+                    break
+            if pos:
+                break
+        out.append(('ACC_V11_SSTORE_PARAM', ln(pos)))
+    if 'ACC_V11_PRIV_FUNDS' in kept:
+        m = OUTFLOW.search(rest)
+        out.append(('ACC_V11_PRIV_FUNDS', ln(off + m.start()) if m else 0))
+    if 'ACC_V11_PRIV_SWEEP' in kept:
+        m = THIS_BAL.search(rest)
+        out.append(('ACC_V11_PRIV_SWEEP', ln(off + m.start()) if m else 0))
+    if 'ACC_V11_PRIV_UPGRADE' in kept:
+        m = UPGRADEY.search(rest)
+        out.append(('ACC_V11_PRIV_UPGRADE', ln(off + m.start()) if m else 0))
+    return out

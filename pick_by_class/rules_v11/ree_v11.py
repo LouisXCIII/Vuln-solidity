@@ -109,3 +109,28 @@ KEEP = frozenset({'REE_V11_CEI_TOKEN', 'REE_V11_CEI_PROTO'})
 
 def fires_kept(body):
     return fires(body) & KEEP
+
+
+def anchors(body):
+    """-> [(pid, rel_line)] for the KEEP rules, rel_line 0-based from the start of `body`.
+
+    The anchor line is the EXTERNAL CALL, matching where v10 anchors a reentrancy finding, not the state write.
+    Comments must already be blanked by the caller, so the line numbers are those of the original source.
+    """
+    kept = fires(body) & KEEP
+    if not kept:
+        return []
+    decl, rest = split_decl(body)
+    off = len(decl)
+    calls = [(m.end(), m.start(), m.group(2)) for m in MUT_CALL.finditer(rest)]
+    calls += [(m.end(), m.start(), 'helper') for m in MUT_HELPER.finditer(rest)]
+    if not calls:
+        return []
+    out = []
+    for pid in sorted(kept):
+        want = (lambda k: k in TOKEN_FAM or k == 'helper') if pid == 'REE_V11_CEI_TOKEN' \
+            else (lambda k: k not in TOKEN_FAM and k != 'helper')
+        hit = [c for c in calls if want(c[2])]
+        if hit:
+            out.append((pid, body.count('\n', 0, off + min(c[1] for c in hit))))
+    return out
