@@ -1,7 +1,7 @@
 """selftest_v11.py - anchors() must agree with fires_kept() on pids, and report a line inside the body."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import acc_v11, ree_v11, ret_v12
+import acc_v11, ree_v11, ret_v12, gas_v12
 
 CASES = [
     'function sweep() external { payable(owner).transfer(address(this).balance); }',
@@ -18,10 +18,12 @@ CASES = [
     'function i(IERC20 e) public { require(e.transfer(r, a)); }',
     'function j() public { (bool ok, ) = x.call(d); require(ok); }',
     'function k() public { token.safeApprove(v, 1); }',
+    'function l() public { uint256 n = poolInfo.length; for (uint i=0;i<n;++i) { updatePool(i); } }',
+    'function m() public { for (uint i=0;i<poolInfo.length;++i) updatePool(i); }',
 ]
 bad = 0
 for M, fk in ((acc_v11, acc_v11.fires_kept), (ree_v11, ree_v11.fires_kept),
-              (ret_v12, ret_v12.fires_kept)):
+              (ret_v12, ret_v12.fires_kept), (gas_v12, gas_v12.fires_kept)):
     for b in CASES:
         want, got = fk(b), M.anchors(b)
         pids = {p for p, _l in got}
