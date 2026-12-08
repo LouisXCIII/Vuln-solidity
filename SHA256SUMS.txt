@@ -85,6 +85,8 @@ d409c40d3a3699b6  ./optimal_slicing_integration.py
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
 66e1b6b4b12f91ff  ./pick_by_class/build_pick_v1.py
+2b70037257f298e2  ./pick_by_class/dappscan_label_audit/REPORT.md
+ceb9b535ed1cde12  ./pick_by_class/dappscan_label_audit/audit_dappscan_labels.py
 cf2dcd942055711a  ./pick_by_class/demo/DemoBank.sol
 37e4fdf77ece4075  ./pick_by_class/demo/README_AGENTS.md
 588e030e67a05e1c  ./pick_by_class/demo/run_one_contract.py
@@ -109,10 +111,10 @@ dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_
 f3a0c1e5fea76b01  ./pick_by_class/rules_v10/RESEARCH_tools_2026-12-08.md
 cd06b487ee3b7cf6  ./pick_by_class/rules_v10/RULES_AccessControl.md
 1cb7b8813389b984  ./pick_by_class/rules_v10/RULES_DoS.md
-f404d79287664d56  ./pick_by_class/rules_v10/RULES_Reentrancy.md
+e78afc5273567817  ./pick_by_class/rules_v10/RULES_Reentrancy.md
 8c796ceb49dc9217  ./pick_by_class/rules_v10/RULES_TOD.md
 7aed672072e457ba  ./pick_by_class/rules_v10/dump_cases.py
-321d3b7f2a2df55b  ./pick_by_class/rules_v10/measure_rules.py
+bbe31a648dc439fb  ./pick_by_class/rules_v10/measure_rules.py
 ab28036fb88594bf  ./pick_by_class/rules_v10/rescore.py
 8ea228c7fb2d3c3f  ./pick_by_class/rules_v10/via_callee.py
 5483b281f454e8d4  ./pick_by_class/slices_v2/README.md
@@ -123,9 +125,9 @@ c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 8773aeacd5704d01  ./reentrancy_definition.py
-ad2fc3b8e54459e0  ./reentrancy_v2.py
+9049290c700c1bfe  ./reentrancy_v2.py
 59ee3a2b93b0fbe1  ./run_952k_21features.py
-e22bbdb4a8f7c33a  ./secondAnalyzer.py
+60c725f7914342f0  ./secondAnalyzer.py
 58a17716f406dff6  ./serving/gateway.py
 106e1f6b59ee5e40  ./serving/model_architecture.py
 74933d7ffb2b549c  ./slice_graph_v9.py

@@ -819,6 +819,16 @@ class ReentrancyV2:
                     out.append({'line': self.line(fn), 'pid': 'REEN_V10_MODORDER', 'tier': 'C', 'subtype': 'mod_order', 'kind': 'modifier',
                                 'target': m, 'via': 'modifier', 'why': 'lock after ' + m, 'crit_lines': []})
                     break
+        if not LOCK_NAME_RE.search(head):
+            for bm in re.finditer(r'\b([A-Za-z_]\w*)\s*=\s*[^;=]*?\.\s*balanceOf\s*\(', body):
+                var = bm.group(1)
+                after = body[bm.end():]
+                cm = re.search(r'\.\s*(?:call|transfer\w*|safeTransfer\w*|deposit|withdraw|redeem|mint|swap\w*|execute\w*|flashLoan\w*)\s*[\({]', after)
+                if cm and re.search(r'-\s*' + re.escape(var) + r'\b', after[cm.end():]):
+                    ln = self.line(fn) + txt[:len(head) + 1 + bm.end() + cm.start()].count('\n')
+                    out.append({'line': ln, 'pid': 'REEN_V10_BALDELTA', 'tier': 'C', 'subtype': 'balance_delta', 'kind': 'typed', 'target': var,
+                                'via': None, 'why': 'balance read before external call, delta after', 'crit_lines': []})
+                    break
         lk = re.search(r'(?:require\s*\(\s*!\s*([A-Za-z_]\w*)\s*[,)]|if\s*\(\s*([A-Za-z_]\w*)\s*\)\s*(?:revert|throw))', body)
         if lk:
             v = lk.group(1) or lk.group(2)
@@ -1200,8 +1210,8 @@ class ReentrancyV2:
         for r in results.values():
             c = r['call']
             cs = src(c.node)[0]
-            if c.kind in ('typed', 'hook') and c.trusted and not (RULES_V10 and c.target not in ('const', 'self')):
-                continue                # goi ham co kieu toi contract co dinh cua du an (token, ...): khong phai
+            if c.kind in ('typed', 'hook') and c.trusted and not (RULES_V10 and c.target != 'self'):
+                continue                # v10: constant/immutable targets are kept (suffix _CONST, anchor only); only this-calls dropped                # goi ham co kieu toi contract co dinh cua du an (token, ...): khong phai
                                         # ung vien (TUNE: 1 dong gold / 503 anchor), chi tang so slice
             if any(pos < cs for pos in flags):
                 continue                # co trang thai 'check-then-set' dat TRUOC call (Parity executed, mutex inline)
@@ -1253,7 +1263,7 @@ class ReentrancyV2:
                 reason.append('demoted:' + c.kind + ('/via' if c.via else ''))
             opid = pid if tier == 'B' else 'REEN_024'
             if RULES_V10:
-                opid = _V10_PID[sub] + ('_ADM' if c.target in ('admin', 'admin_elem') else '') + \
+                opid = _V10_PID[sub] + ('_ADM' if c.target in ('admin', 'admin_elem') else '') + ('_CONST' if c.target == 'const' else '') + \
                        ('_OWN' if self._owner and c.via != 'modifier' else '') + \
                        '@%s.%s%s' % (c.kind, c.target, '.via' if c.via else '')   # target class + call kind, measured per bucket
             out.append({'line': c.line, 'pid': opid, 'tier': tier, 'subtype': sub,

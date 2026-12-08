@@ -590,6 +590,24 @@ def compile_with_correct_solidity_version(source_code: str, use_cache: bool = Tr
                 if use_cache:
                     _global_compilation_cache.put(source_code, fb[0], fb[1])
                 return fb
+        if _os_fixv3.environ.get('RULES_V10', '0') == '1':   # (2026-12-08) RULES_V10: type-checked AST without code generation
+            # Full compiles ask for bin/opcodes, so large (e.g. import-flattened) sources fail in codegen ('stack too deep') and fell
+            # back to parse-only although analysis succeeded. combined-json 'ast' only runs parsing + type checking.
+            for _v in [version_str] + (allowed[-1:] if allowed else []):
+                try:
+                    if _v not in solcx.get_installed_solc_versions():
+                        continue
+                    solcx.set_solc_version(_v)
+                    _c = solcx.compile_source(source_code, output_values=['ast'])
+                    if _c:
+                        for _k in _c:
+                            _c[_k].setdefault('bin', ''); _c[_k].setdefault('abi', []); _c[_k].setdefault('metadata', ''); _c[_k].setdefault('opcodes', '')
+                            _c[_k]['ast_only'] = True
+                        if use_cache:
+                            _global_compilation_cache.put(source_code, _c, _v)
+                        return _c, _v
+                except Exception:
+                    pass
         if _FIXV3_COMPILE and _FIXV3_PARSEONLY:   # (2026-11-13) xem _fixv3_parse_only_ast()
             po = _fixv3_parse_only_ast(source_code)
             if po is not None:

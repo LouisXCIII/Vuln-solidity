@@ -33,7 +33,8 @@ def cls_of(t, line_text):
     if c == 'Timestamp_if_time_source_else_None': c = 'Timestamp' if re.search(r'\bnow\b|block\.timestamp', line_text) else None
     return 'UnusedReturn' if c == 'UncheckedCall' else c
 def job(item):
-    sha, text = item; V, S = _S; out = dict(sha=sha, findings=[], fail=None); p = os.path.join(WORK, sha[:16] + '.sol')
+    sha, text = item[0], item[1]; off = item[2] if len(item) > 2 else 0
+    V, S = _S; out = dict(sha=sha, findings=[], fail=None, offset=off); p = os.path.join(WORK, sha[:16] + '.sol')
     open(p, 'w', encoding='utf-8', errors='surrogateescape').write(text)
     try:
         from vulnerability_analyzer import UltimateVulnerabilityAnalyzer
@@ -52,10 +53,14 @@ def job(item):
             except Exception: ln = 0
             t = S._extract_vuln_type(v); lt = cl[ln - 1] if 1 <= ln <= len(cl) else ''
             pid = getattr(v, 'pattern_id', None) if not isinstance(v, dict) else v.get('pattern_id')
+            if off:
+                if ln <= off:
+                    continue                          # finding inside an inlined dependency (project context)
+                ln -= off
             out['findings'].append(dict(fn=fn, line=ln, type=t, cls=cls_of(t, lt), pid=pid, tier=getattr(v, 'label_tier', None) if not isinstance(v, dict) else v.get('label_tier')))
     return out
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--tag', default='baseline_v9'); ap.add_argument('--extra-env', default='{}'); ap.add_argument('--workers', type=int, default=5)
+    ap = argparse.ArgumentParser(); ap.add_argument('--tag', default='baseline_v9'); ap.add_argument('--extra-env', default='{}'); ap.add_argument('--workers', type=int, default=5); ap.add_argument('--project-context', action='store_true')
     a = ap.parse_args(); OUT = 'pick_by_class/rules_v10/' + a.tag; os.makedirs(OUT + '/_work', exist_ok=True)
     X = set()
     for p in ('pick_by_class/formal_check_v1/trainset_MUST_EXCLUDE_v1.tsv', 'pick_by_class/exclusions_v1_1.tsv',
@@ -72,10 +77,30 @@ if __name__ == '__main__':
         r = json.loads(l)
         if r['sha'] in U2R: T[r['sha']] = r['text']
     print('rows', len(rows), 'rows with file', sum(1 for r in rows if r['id'] in R2F), 'files', len(T), flush=True)
+    ITEMS = {f: (f, t) for f, t in T.items()}
+    if a.project_context:                         # (2026-12-08) audit files analysed with their imports inlined (project_context_v10.py)
+        import project_context_v10 as PC
+        rowby = {r['id']: r for r in rows}; pcs = collections.Counter()
+        for f in T:
+            ar = next((rowby[i] for i in U2R[f] if i in rowby and rowby[i]['source'].startswith('audit') and rowby[i].get('file')), None)
+            if ar is None:
+                continue
+            root = PC.contest_root(ar['source'], ar['ref'].split(':')[0]); tgt = PC.find_target(root, ar['file']) if root else None
+            if not tgt:
+                pcs['no_repo_file'] += 1; continue
+            if ' '.join(open(tgt, errors='replace').read().split()) != ' '.join(T[f].split()):
+                pcs['repo_file_differs'] += 1; continue
+            try:
+                fl = PC.flatten(tgt, root)
+            except Exception:
+                pcs['flatten_error'] += 1; continue
+            if fl['n_files'] > 1:
+                ITEMS[f] = (f, fl['text'], fl['offset']); pcs['flattened'] += 1; pcs['missing_imports'] += fl['missing']; pcs['resolved_imports'] += fl['resolved']
+        print('project context', dict(pcs), flush=True)
     if not os.path.exists(OUT + '/findings.jsonl.gz'):
         t0 = time.time(); n = 0
         with mp.Pool(a.workers, initializer=_init, initargs=(json.loads(a.extra_env), OUT + '/_work'), maxtasksperchild=40) as pool, gzip.open(OUT + '/findings.jsonl.gz', 'wt') as fo:
-            for o in pool.imap_unordered(job, sorted(T.items()), chunksize=2):
+            for o in pool.imap_unordered(job, [ITEMS[f] for f in sorted(ITEMS)], chunksize=2):
                 fo.write(json.dumps(o) + '\n'); n += 1
                 if n % 200 == 0: print(n, '%.1f min' % ((time.time() - t0) / 60), flush=True)
     F = {}

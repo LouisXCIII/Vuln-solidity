@@ -117,3 +117,9 @@ Conclusion: classic reentrancy (ETH via .call / NFT-777 hooks to attacker-contro
 (small n; human blind audit needed before any label use). Modern protocol/token-call reentrancy has the same static shape as safe code
 (≈1 true case per 20 matching functions): rules are ANCHORS for those; the model trained on human labels must discriminate.
 Decision: label candidates = R1/R2/R3 with kind in {call, hook}, untrusted target, direct; everything else = anchor (recall 0.67 dev / 0.41 hold).
+
+## Step 2 (2026-12-08, RESEARCH_tools REEN-R1/R2)
+REEN_V10_MODORDER (lock modifier listed after a modifier that calls out) and REEN_V10_LATELOCK (hand-written lock set after the external
+call): unit tests pass (takeFees-before-nonReentrant fires; correct order silent). On the data: MODORDER 0 TP / 3 FP (hold), LATELOCK never
+fires → rare patterns, kept as tier-C anchors. Reentrancy totals with all v10 rules: recall 0.53 dev / 0.37 hold (any finding), precision
+0.11 / 0.08; label-candidate subset unchanged (see §7).
