@@ -191,6 +191,48 @@ tức mã bình thường, không có hình đặc trưng để neo vào.
 Nên trần của `int_v12` là **4 hàm trên 155 npos = +0.026**. Nó đạt +0. **Hoàn toàn khớp — và tôi đã có thể biết
 điều này trước khi viết một dòng regex nào.** Đó là toàn bộ lý do quy tắc 8 tồn tại.
 
+### G5. Phân biệt lớp trong vùng đã tìm — anchor KHÔNG làm được, nội dung hàm LÀM ĐƯỢC
+
+`preflight_mech.py` (G4) nói 58% miss của DAppSCAN là `wrong_class`: span có anchor, nhưng không anchor nào của
+lớp đúng. **Lớp đúng không nằm trong tập ứng viên**, nên không chính sách phân xử nào tạo ra nó. Câu hỏi đo được
+hẹp hơn: *tập lớp đã nổ có mang tín hiệu về lớp đúng không?*
+
+**Thử 1 — `discriminate_v1.py`, chỉ dùng tập lớp đã nổ.** Fit `P(true | fired-set)` trên dev, chấm trên hold:
+
+| split | n | model | baseline (prior) | tăng |
+|---|---:|---:|---:|---:|
+| dev (fit) | 123 | 0.675 | 0.293 | +0.382 |
+| **hold** | 49 | **0.245** | 0.204 | **+0.041** |
+
++0.041 với n=49 (SE ≈ 0.06) là **nhiễu**. Và `P(true|fired)` loãng hoàn toàn: `AccessControl` nổ → TOD 46%,
+DoS 15%, Reentrancy 15%; `IntegerOU` nổ → AccessControl 30%, Reentrancy 30%. 0.675 ở dev là **học thuộc**
+(toàn bộ 123 dự đoán đến từ tra cứu `exact`). **Kết luận: anchor không phân biệt được lớp.**
+
+**Thử 2 — `discriminate_v2.py`, naive Bayes trên token thô của hàm.** Cùng split, cùng baseline:
+
+| tập (hold) | n | NB | prior | tăng |
+|---|---:|---:|---:|---:|
+| **wrong_class** | 49 | **0.408** | 0.163 | **+0.245** |
+| `no_anchor` | 65 | **0.492** | 0.277 | +0.215 |
+| tất cả span | 276 | 0.435 | 0.261 | +0.174 |
+| dev (fit) | 420 | 0.938 | 0.198 | +0.740 (học thuộc) |
+
+**Nội dung hàm có tín hiệu; tập anchor không có.** Trên 49 ca anchor gọi sai lớp, NB lấy lại 40.8% so với prior
+16.3% — khoảng 3.5 sigma. Và nó cũng đạt 0.492 trên các ca `no_anchor`, thứ mà **không anchor nào với tới được**.
+
+**Ý nghĩa định lượng.** Nếu phân biệt lớp hoàn hảo trong vùng đã tìm, DAppSCAN L1 ALL đi từ 0.573 lên
+0.573 + 185/745 = **0.821**. NB thuần token đã hiện thực hoá 40.8% của phần đó → **+0.101 → 0.674**, tức
+**lớn hơn toàn bộ phần tăng mà việc viết luật đạt được trong cả phiên (+0.064)**.
+
+Phải nói kèm: **NB trên token thô là model yếu nhất có thể**, nên 0.408 là **sàn**, không phải trần. Model thật
+trên slice (có AST/CFG/DFG, có tokenizer v10) phải vượt được. Và n=49 nên khoảng tin cậy rộng.
+
+Ma trận nhầm lẫn trên hold có **cấu trúc hệ thống**, không loãng: UnusedReturn→Reentrancy 23, IntegerOU→DoSGas 11,
+AccessControl→Reentrancy 11, Timestamp→IntegerOU 7. NB dự đoán Reentrancy quá nhiều — một prior lệch cần sửa.
+
+**Kết luận cho hướng đi:** dư địa còn lại nằm ở **tầng model**, không ở tầng rule, và giờ đã có mục tiêu sạch
+(không nhiễm, tách theo audit) cùng **baseline đã đo** để model phải vượt.
+
 ## F. Còn mở
 
 1. Đọc FP của `SEM_INT` (1,446) và `ACC_V11_PRIV_FUNDS` (805) — hai nhóm nặng nhất chưa truy nguyên.
