@@ -76,6 +76,54 @@ Quy tắc đã rút ra và phải giữ:
 | Oss & Budde, 60 contract nhãn người | — | lớp veto đưa precision urv **0.19 → 1.00**; 92% flag của Slither/Mythril/Remix là FP |
 | arXiv 2412.01719 (133 benchmark) | — | 83.72% corpus công khai là 0.4.x, chỉ 12 contract 0.8.x |
 
+## G. Truy nguyên hai nhóm FP nặng nhất (2026-12-08)
+
+### G1. `SEM_INT` — 1,446 FP, precision 0.043
+
+**Nguyên nhân, đọc từ mã trước khi đo:** `vulnerability_analyzer.py:3627` nổ khi `detect_arithmetic_context`
+(`:910`) thấy **bất kỳ** `BinaryOperation` nào trong `+ - * / % **` thiếu `_has_overflow_protection`. Nó
+**không kiểm phiên bản solc** — nhưng từ **Solidity 0.8.0 arithmetic tự revert khi overflow**, nên `a + b` trong
+mã 0.8 là an toàn trừ khi nằm trong `unchecked { }`. `INT_011` đã áp phép kiểm đó (`_is_pre_08`); `SEM_INT`
+không. Nó còn tính cả `/` và `%`, hai toán tử **không thể overflow**.
+
+**Đọc 12 hàm mà veto thô sẽ làm mất — không ca nào là overflow theo nghĩa 0.8:**
+
+| hàm | mã | cơ chế thật |
+|---|---|---|
+| `isValidCDP` | `debtValue / (10 ** cDecimals)` | precision / rounding |
+| `sqrt` | `x / k` | chia cho 0 |
+| `scaleToX64` | `PRECISION / factor` | chia cho 0 |
+| `farmed` | `uint256(int256(balance*fpt) - c)` | **ép kiểu** — 0.8 không kiểm |
+| `_find` | `length - 1` | underflow tự revert → DoS |
+| `_replenish`, `unlock`, `isUsingAsCollateralOne` | `a + b - c` | như trên |
+
+Tức auditor annotate IntegerOU ở đó cho **cơ chế khác**, và `SEM_INT` đúng chỉ vì ở cùng hàm.
+
+**Tinh chỉnh, đo theo đơn vị HÀM:**
+
+| biến thể | FP bỏ | TP mất | tỉ giá |
+|---|---:|---:|---:|
+| A: pragma ≥0.8 | 952 | 19 | 50:1 |
+| B: + không `unchecked{}` | 835 | 12 | 70:1 |
+| **C: + không `/` hoặc `%`** | **488** | **3** | **163:1** ← dùng |
+| D: + không cast | 461 | 3 | 154:1 (mất FP mà không cứu TP) |
+
+Việc **đọc 12 ca** đưa tỉ giá từ 70:1 lên **163:1** và giảm thiệt hại TP từ 12 xuống 3.
+
+### G2. `ACC_V11_PRIV_FUNDS` — 805 FP, precision 0.023. Một bug của chính tôi.
+
+Đọc 7 FP → hai nguyên nhân:
+
+**(a) Bug: `OUTFLOW` gộp `transferFrom`/`safeTransferFrom` mà KHÔNG kiểm chiều.**
+`token.transferFrom(X, address(this), amt)` là tiền chảy **VÀO**. 3/7 ca đọc đúng dạng đó
+(`SmoothyMasterV1.deposit`, `Bollystake.distributeRewards`, `Moloch.submitProposal` — tribute trả **vào**).
+→ Sửa: triệt inflow trước khi tìm outflow. **Bỏ 143 hàm FP, mất 0 hàm TP** — lợi thuần.
+
+**(b) Lệch định nghĩa: hàm đã có guard** (`clearStuckBalance onlyOwner`, `transferOut auth`,
+`harvest onlyBenevolent`). Luật nổ trên hàm có guard **theo thiết kế**, vì SWC-105 bao cả centralization.
+Thêm điều kiện không-guard sẽ bỏ 327 FP nhưng **mất 11 TP** (11/17 TP riêng của luật này là hàm có guard),
+tức AccessControl −0.208 L1. **Loại.** Đây là D1 trong §D, không chữa được bằng rule.
+
 ## F. Còn mở
 
 1. Đọc FP của `SEM_INT` (1,446) và `ACC_V11_PRIV_FUNDS` (805) — hai nhóm nặng nhất chưa truy nguyên.

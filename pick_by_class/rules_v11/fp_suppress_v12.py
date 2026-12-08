@@ -85,6 +85,50 @@ import re
 DROP_PIDS = frozenset({'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'})
 VIEW_VETO_PIDS = frozenset()          # abandoned; see the revision note above
 
+# ============================================================================================================
+# SEM_INT: suppressed where the LANGUAGE already prevents the finding.
+#
+# vulnerability_analyzer.py:3627 fires SEM_INT whenever detect_arithmetic_context (:910) finds any
+# BinaryOperation in + - * / % ** without _has_overflow_protection. It never checks the compiler version - but
+# since Solidity 0.8.0 arithmetic REVERTS on overflow, so a bare `a + b` in 0.8 code is safe unless it sits in an
+# `unchecked { }` block. INT_011 already applies that test (_is_pre_08); SEM_INT does not. It also counts `/` and
+# `%`, which cannot overflow at all.
+#
+# Reading the 12 annotated functions a naive pragma+unchecked veto would have cost settled the design. NONE of
+# them is an unchecked overflow in the 0.8 sense:
+#   isValidCDP      debtValue / (10 ** cDecimals)        precision / rounding
+#   sqrt            x / k                                division by zero
+#   scaleToX64      PRECISION / factor                   division by zero
+#   farmed          uint256(int256(balance * fpt) - c)    unsafe CAST, which 0.8 does not check
+#   _find           length - 1                           underflow that reverts, i.e. a DoS, not an overflow
+#   _replenish, unlock, isUsingAsCollateralOne            the same
+# So the auditors annotated IntegerOU there for division, casts or unexpected reverts, and SEM_INT was right only
+# by sitting in the same function. Keeping the bodies that contain division or modulo preserves most of them.
+#
+# Measured in the correct unit, functions that lose their only IntegerOU anchor:
+#   A  pragma >= 0.8                                 952 FP /  19 TP    50:1
+#   B  + no unchecked{} in the body                  835 FP /  12 TP    70:1
+#   C  + no / or % in the body                       488 FP /   3 TP   163:1   <- used
+#   D  + no explicit cast                            461 FP /   3 TP   154:1   (loses FP without saving TP)
+# ============================================================================================================
+SEM_INT_PID = 'SEM_INT'
+_PRAGMA = re.compile(r'pragma\s+solidity\s+[^;]*?(\d+)\.(\d+)')
+_UNCHECKED = re.compile(r'\bunchecked\s*\{')
+_DIVMOD = re.compile(r'(?<![/*])/(?![/*])|%(?!=)')
+
+
+def file_is_ge08(source):
+    """True when the file's highest pragma is >= 0.8, i.e. arithmetic reverts on overflow by default."""
+    ms = _PRAGMA.findall(source or '')
+    return bool(ms) and max((int(a), int(b)) for a, b in ms) >= (0, 8)
+
+
+def _sem_int_vetoed(func_source, ge08):
+    if not ge08:
+        return False
+    body = func_source[func_source.find('{') + 1:] if '{' in func_source else func_source
+    return not _UNCHECKED.search(body) and not _DIVMOD.search(body)
+
 _VIEW = re.compile(r'\b(view|pure)\b')
 
 
@@ -94,15 +138,17 @@ def is_view_function(func_source):
     return bool(_VIEW.search(func_source if i < 0 else func_source[:i]))
 
 
-def suppress(vulns, func_source):
-    """-> (kept, dropped). `vulns` is the analyzer's per-function list; each item has .pattern_id."""
+def suppress(vulns, func_source, source=''):
+    """-> (kept, dropped). `vulns` is the analyzer's per-function list; each item has .pattern_id.
+    `source` is the whole file, needed for the pragma test."""
     if not vulns:
         return vulns, []
     view = is_view_function(func_source)
+    sem = _sem_int_vetoed(func_source, file_is_ge08(source))
     kept, dropped = [], []
     for v in vulns:
         pid = getattr(v, 'pattern_id', None)
-        if pid in DROP_PIDS or (view and pid in VIEW_VETO_PIDS):
+        if pid in DROP_PIDS or (view and pid in VIEW_VETO_PIDS) or (sem and pid == SEM_INT_PID):
             dropped.append(v)
         else:
             kept.append(v)

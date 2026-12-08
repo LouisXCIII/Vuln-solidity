@@ -135,6 +135,13 @@ OUTFLOW = re.compile(r'(?:'
                      r'|\bselfdestruct\s*\(|\bsuicide\s*\('
                      r')')
 THIS_BAL = re.compile(r'address\s*\(\s*this\s*\)\s*\.\s*balance|\bbalanceOf\s*\(\s*address\s*\(\s*this\s*\)\s*\)')
+# (2026-12-08) A bug of mine, found by reading 7 of this rule's false positives: OUTFLOW listed transferFrom and
+# safeTransferFrom with no test of DIRECTION, but `token.transferFrom(X, address(this), amt)` moves money IN, not
+# out. Three of the seven FPs read were exactly that (SmoothyMasterV1.deposit, Bollystake.distributeRewards,
+# Moloch.submitProposal - a tribute paid INTO the contract). Measured in the correct unit, functions that lose
+# their only anchor of the class: excluding inflows removes 143 FP functions and costs 0 TP functions.
+INFLOW = re.compile(r'\.\s*(?:safeTransferFrom|transferFrom)\s*\(\s*[^,;()]{0,60}(?:\([^()]*\))?\s*,'
+                    r'\s*address\s*\(\s*this\s*\)\s*,')
 MINTY = re.compile(r'\b_?mint\s*\(|\b_totalSupply\s*\+=|\btotalSupply\s*\+=|\b_mint\b')
 AUTH_NAME = re.compile(r'\b\w*(?:approved|whitelist|allowlist|allowed|blacklist|role|admin|owner|operator|'
                        r'validator|guardian|minter|pauser|authorized|governor|controller|manager|trusted)\w*\b', re.I)
@@ -153,14 +160,16 @@ def fires_priv(body):
     # ACC_V11_PRIV_FUNDS - a reachable function moves the CONTRACT's own holdings out, or destroys the contract.
     # The dev shapes: `owner.transfer(address(this).balance)`, `recipient.transfer(amount)`,
     # `token.transfer(msg.sender, amount)`, `IERC20(x).transfer(_address, _amount)`, `token.uniTransfer(...)`.
-    if OUTFLOW.search(rest):
+    # Inflows are blanked first, so a `transferFrom(X, address(this), amt)` deposit cannot be read as an outflow.
+    outward = INFLOW.sub(' .__inflow__( ', rest)
+    if OUTFLOW.search(outward):
         # exclude the ordinary ERC-20 body, where the mover is the caller's own balance, not the contract's:
         # `balances[msg.sender] -= v` followed by a transfer is a token implementation, not a privileged withdrawal.
         own_accounting = re.search(r'\b(?:_?balances|_balanceOf)\s*\[\s*(?:msg\s*\.\s*sender|_msgSender\s*\(\s*\))\s*\]'
-                                   r'\s*(?:=(?!=)|-=)', rest)
+                                   r'\s*(?:=(?!=)|-=)', outward)
         if not own_accounting:
             out.add('ACC_V11_PRIV_FUNDS')
-            if THIS_BAL.search(rest):
+            if THIS_BAL.search(outward):
                 out.add('ACC_V11_PRIV_SWEEP')      # the amount is the contract's whole balance
 
     # ACC_V11_PRIV_MINT - supply creation from a reachable function.
