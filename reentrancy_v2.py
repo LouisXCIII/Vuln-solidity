@@ -791,9 +791,54 @@ class ReentrancyV2:
                 setattr(self, f, v)
 
     # -- duyet theo thu tu thuc thi
+    def _v10_lock_order(self, fn):
+        """RULES_V10 (RESEARCH_tools_2026-12-08 REEN-R1/R2), text on the function's own source:
+        REEN_V10_MODORDER  a lock modifier (nonReentrant, …) is listed AFTER a modifier whose body (in this file) makes an external call;
+                           that call runs before the lock is taken (popcorn takeFees miss).
+        REEN_V10_LATELOCK  a hand-written lock: require(!V) / if(V) revert … then V = true only AFTER an external call."""
+        a, n = src(fn)
+        if a < 0:
+            return []
+        txt = self.src_bytes[a:a + n].decode('utf-8', 'replace')
+        head, _, body = txt.partition('{')
+        out = []
+        mods = re.findall(r'\b([A-Za-z_]\w*)\s*(?:\([^)]*\))?', re.sub(r'\bfunction\s+\w+\s*\([^)]*\)', '', head))
+        lock_i = next((i for i, m in enumerate(mods) if LOCK_NAME_RE.search(m)), None)
+        if lock_i:
+            full = self.src_bytes.decode('utf-8', 'replace')
+            for m in mods[:lock_i]:
+                d = re.search(r'\bmodifier\s+' + re.escape(m) + r'\b[^{]*\{', full)
+                if not d:
+                    continue
+                depth, j = 1, d.end()
+                while j < len(full) and depth:
+                    depth += {'{': 1, '}': -1}.get(full[j], 0); j += 1
+                mb = full[d.end():j]
+                if re.search(r'\.\s*(?:call|transfer\w*|safeTransfer\w*|deposit|withdraw|redeem|mint|burn|swap\w*|execute\w*|claim\w*|harvest|'
+                             r'_?mint|totalAssets|convertTo\w*)\s*[\({]', mb) or re.search(r'(?<![\w\.])_mint\s*\(', mb):
+                    out.append({'line': self.line(fn), 'pid': 'REEN_V10_MODORDER', 'tier': 'C', 'subtype': 'mod_order', 'kind': 'modifier',
+                                'target': m, 'via': 'modifier', 'why': 'lock after ' + m, 'crit_lines': []})
+                    break
+        lk = re.search(r'(?:require\s*\(\s*!\s*([A-Za-z_]\w*)\s*[,)]|if\s*\(\s*([A-Za-z_]\w*)\s*\)\s*(?:revert|throw))', body)
+        if lk:
+            v = lk.group(1) or lk.group(2)
+            st = re.search(r'(?<![\w\.])' + re.escape(v) + r'\s*=\s*true\b', body[lk.end():])
+            if st:
+                mid = body[lk.end():lk.end() + st.start()]
+                if re.search(r'\.\s*(?:call|transfer\w*|safeTransfer\w*|send)\s*[\({(]|\.\s*[a-z]\w*\s*\{?\s*value\s*:', mid):
+                    ln = self.line(fn) + txt[:len(head) + 1 + lk.end() + st.start()].count('\n')
+                    out.append({'line': ln, 'pid': 'REEN_V10_LATELOCK', 'tier': 'C', 'subtype': 'late_lock', 'kind': 'lock', 'target': v,
+                                'via': None, 'why': 'lock set after external call', 'crit_lines': []})
+        return out
+
     def detect(self, fn):
         if RULES_V10 and nid(fn) in self.byid:
             fn = self.byid[nid(fn)]                # the resolved copy of the caller's node
+        extra = self._v10_lock_order(fn) if RULES_V10 else []
+        res = self._detect_core(fn)
+        return sorted(res + [e for e in extra if e['line'] not in {r['line'] for r in res}], key=lambda a: a['line'])
+
+    def _detect_core(self, fn):
         contract = self.contract_of(fn)
         cname = attr(contract, 'name') if contract is not None else None
         body = func_body(fn)

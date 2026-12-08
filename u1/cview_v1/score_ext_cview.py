@@ -11,7 +11,7 @@ from build_cview_v2 import work as build_view   # v2: structure-preserving .sol 
 from model_graph_bilinear import GraphBilinearVulnModel
 EV = '/home/deployer/paper_backups/submit_paper2/evidence/p1_ext_eval_2026-12-07'
 ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add_argument('--subset', choices=['indep72', 'rest', 'all'], default='indep72')
-ap.add_argument('--dedup', default='dedup_vs_train.tsv'); ap.add_argument('--out', required=True); a = ap.parse_args()
+ap.add_argument('--dedup', default='dedup_vs_train.tsv'); ap.add_argument('--dedup-pass', action='store_true'); ap.add_argument('--out', required=True); a = ap.parse_args()
 ck = torch.load(a.ckpt, map_location='cpu', weights_only=False); HEADS = ck['heads']; ML = ck['args']['maxlen']
 M = json.load(open(EV + '/manifest.json')); I72 = lambda m: m['set'] == 'INDEP86' and '/indep72_2026-12-05/contracts/' in m['path']
 if a.subset == 'indep72': M = [m for m in M if I72(m)]
@@ -42,6 +42,23 @@ for l in gzip.open('u1/ext_eval_p1/slices.jsonl.gz', 'rt'): r = json.loads(l); R
 DED = collections.defaultdict(set)
 for l in list(open(EV + '/' + a.dedup))[1:]:
     s, i, fn = l.rstrip('\n').split('\t')[:3]; DED[(s, i)].add(fn)
+def blank_functions(text, names):
+    """dedup variant (PREREG_P1_EXT, 2026-12-08): blank (spaces, newlines kept) the whole definition of every function named in `names`."""
+    out, n = list(text), 0
+    for nm in names:
+        for m in __import__('re').finditer(r'\bfunction\s+' + __import__('re').escape(nm) + r'\s*\(', text):
+            j = text.find('{', m.end()); k = text.find(';', m.end())
+            if j < 0 or (0 <= k < j):
+                continue
+            depth, e = 1, j + 1
+            while e < len(text) and depth:
+                depth += {'{': 1, '}': -1}.get(text[e], 0); e += 1
+            for q in range(m.start(), e):
+                if out[q] != '\n': out[q] = ' '
+            n += 1
+    return ''.join(out), n
+
+
 def units(res):
     an, fe = res.get('analyzer') or {}, res.get('fn_entry') or {}; U = []
     for x in an.get('slices') or []: U.append(dict(anchor_mode='analyzer', fn=x['fn'], slice_text=x['text'], slice_lines=x['lines'], anchor_line=x['line']))
@@ -55,6 +72,10 @@ with open(EV + '/' + a.out, 'w') as fo:
                    fail_fn_entry=(res.get('fn_entry') or {}).get('fail'), missing=len(res) < 2)
         if U:
             txt = open(mm['path'], encoding='utf-8', errors='surrogateescape').read()
+            if a.dedup_pass:
+                dn = DED[(mm['set'], mm['id'])]
+                txt, nb = blank_functions(txt, dn); U = [u for u in U if u['fn'] is None or u['fn'] not in dn]
+                row['dedup_functions_blanked'] = nb
             _, t, st, av, _n, _at = build_view((mm['id'], txt, U)); row['n_tokens'], row['truncated'], row['score'] = score(t, _at); row['view_stats'] = st; row['anchor_lines'] = av
             Ud = [u for u in U if u['fn'] is None or u['fn'] not in DED[(mm['set'], mm['id'])]]
             row['n_units_dedup'] = len(Ud); _bd = build_view((mm['id'], txt, Ud)) if Ud else None; row['score_dedup'] = score(_bd[1], _bd[5])[2] if Ud else None
