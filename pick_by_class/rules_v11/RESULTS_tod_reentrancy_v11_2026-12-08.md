@@ -142,3 +142,50 @@ chữ. TOD cần **DFG mà pipeline đã dựng sẵn**, không cần thêm rege
 3. TOD: chuyển sang dùng DFG, không thêm luật text. Đồng thời xem lại có nên giữ TOD
    trong taxonomy headline hay không (bước 4 của kế hoạch 5 bước vẫn chưa thực hiện).
 4. `TOD_V11_APPROVE` giữ lại làm **feature cho label model**, không làm anchor.
+
+---
+
+## 1e. Bỏ veto lock — đã làm và đã đo. Kết quả: yếu hơn tôi dự đoán.
+
+`REEN_LOCK_ANCHOR=1` (`reentrancy_v2.py:859/861/1258`, mặc định tắt): hàm có modifier khoá
+không còn bị `return []`, mà được phân tích bình thường và **mọi anchor bị ép xuống tier C**
+(`demoted:lock`). Veto `view` ở `:846` **giữ nguyên** — xem §1d.
+
+| benchmark | lớp | trước | sau | +ca |
+|---|---|---:|---:|---:|
+| SmartBugs-curated | Reentrancy | 0.968 | 0.968 | **0** |
+| | ALL | 0.958 | 0.958 | 0 |
+| DAppSCAN | Reentrancy | 0.442 | **0.465** | **+3** |
+| | ALL | 0.560 | 0.564 | +3 |
+
+Đo riêng trên 118 positive Reentrancy có span (cùng cách tính hai cột):
+
+| | L1 | fpr trên negative pool |
+|---|---:|---:|
+| còn veto | 0.415 (49/118) | 0.0374 (786/21,019) |
+| bỏ veto | **0.441** (52/118) | **0.0422** (887/21,019) |
+
+**+3 TP đổi 101 FP. Lift biên = 0.0254 / 0.0048 ≈ 5.3** — trên 1 nên không phải vô ích,
+nhưng kém hẳn so với các luật v11 khác (lift 19–20).
+
+### Dự đoán của tôi đã sai, và sai ở đâu
+
+Tôi nói veto này "đáng 12–16% miss của Reentrancy" và hàm ý bỏ nó sẽ lấy lại được chỗ đó.
+Thực tế lấy lại **3 trong 72 miss = 4%**.
+
+Con số 16%/12% đo đúng **vị trí**: tỉ lệ miss nằm trên hàm có khoá hoặc hàm view. Nhưng
+nó **không** đo được "bỏ veto thì detector có bắt được hay không". Với phần lớn những hàm
+đó, detector được phép nhìn rồi vẫn **không tìm ra gì** — nên 16% là chặn trên của lợi
+ích, không phải lợi ích.
+
+Và không phải do veto `view` còn lại: đếm lại ở §1a cho thấy nhóm đó là 6 lock + 1 view
+(dev) và 5 lock + 0 view (hold), tức gần như toàn bộ là lock, đã được bỏ veto.
+
+Vì sao detector vẫn không bắt được thì cần một lần điều tra riêng; tôi chưa đo nên chưa
+kết luận.
+
+### Khuyến nghị
+
+Giữ cờ **mặc định tắt**. Lift biên 5.3 là dương nhưng mỏng, và nó làm fpr Reentrancy —
+vốn đã cao nhất trong các lớp (0.037) — tăng thêm 13%. Chỉ nên bật nếu recall Reentrancy
+là ưu tiên và chi phí gán nhãn thêm 101 slice/benchmark là chấp nhận được.
