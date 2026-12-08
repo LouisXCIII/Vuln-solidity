@@ -54,9 +54,70 @@ if _D not in sys.path:
     sys.path.insert(0, _D)
 
 from solidity_cfg_dfg_builder import (get_type, get_attr, get_children, get_field, is_old_format,
-                                      build_dfg_for_function, _lvalue_key, _rvalue_refs, _looks_external_call)
+                                      build_dfg_for_function, _lvalue_key, _rvalue_refs)
 
 _SSA = re.compile(r'_(?:\d+|param)$')
+
+# --- why this module carries its own external-call test -----------------------------------------------------
+# solidity_cfg_dfg_builder._looks_external_call accepts a member call only when the member name is one of
+# call/send/transfer/delegatecall/staticcall, or when the BASE of the member access is itself a FunctionCall
+# (the `IFoo(x).m()` cast). Its own docstring says it does not resolve types. Measured consequence: the canonical
+# modern TOD shape
+#     IRouter router;  ...  router.swapExactTokensForTokens(amtIn, slippage, path, to, deadline);
+# is not recognised as an external call AT ALL, because `router` is an Identifier, not a cast. That is why the
+# first version of this module scored TOD_V12_ARG 1 TP / 102 FP and TOD_V12_CALLVALUE 0 firings: the dataflow was
+# never the problem, it was never handed a call to analyse.
+#
+# The AST already carries what is needed - the base's typeDescriptions.typeString is "contract IRouter" - so the
+# test below uses it. Kept LOCAL on purpose: _looks_external_call also feeds the dfg_num_external_call_taint
+# scalar feature, so changing it in place would move an existing model feature and every baseline built on it.
+# (That the feature shares this blind spot is worth knowing separately.)
+EXT_BASE = re.compile(r'^\s*(?:contract\s|address\b)')
+LOWLEVEL_MEMBER = ('call', 'send', 'transfer', 'delegatecall', 'staticcall', 'callcode')
+
+
+def type_str(node):
+    """-> the solc type string of an expression, from either AST format ('' when absent)."""
+    if not isinstance(node, dict):
+        return ''
+    td = node.get('typeDescriptions')
+    if isinstance(td, dict) and isinstance(td.get('typeString'), str):
+        return td['typeString']
+    at = node.get('attributes')
+    if isinstance(at, dict) and isinstance(at.get('type'), str):
+        return at['type']
+    return ''
+
+
+def _member_base(node):
+    """-> (member_name, base_expression) for a FunctionCall on a MemberAccess, else (None, None)."""
+    expr = get_field(node, 'expression') if not is_old_format(node) else \
+        (get_children(node)[0] if get_children(node) else None)
+    if expr is None or get_type(expr) != 'MemberAccess':
+        return None, None
+    member = get_attr(expr, 'member_name') or get_attr(expr, 'memberName') or ''
+    base = get_field(expr, 'expression') if not is_old_format(expr) else \
+        (get_children(expr)[0] if get_children(expr) else None)
+    return member, base
+
+
+def is_external_call(node):
+    """A call that leaves this contract: the receiver's TYPE says so, not its spelling."""
+    member, base = _member_base(node)
+    if member is None:
+        return False
+    if member in LOWLEVEL_MEMBER:
+        return True
+    if base is None:
+        return False
+    if get_type(base) == 'Identifier' and (get_attr(base, 'name') in ('this', 'super')):
+        return False
+    ts = type_str(base)
+    if ts.startswith('type(') or ts.startswith('library '):
+        return False                       # a library call is internal (or a type expression)
+    if EXT_BASE.match(ts):
+        return True
+    return get_type(base) == 'FunctionCall'    # IFoo(x).m(), kept for files with no type info
 BALANCEY = re.compile(r'\bbalance$|\bbalanceOf$')
 
 
@@ -215,9 +276,9 @@ class TodV12:
 
         out = []
         nodes = list(walk(fn))
-        has_ext_call = any(get_type(m) == 'FunctionCall' and _looks_external_call(m) for m in nodes)
+        has_ext_call = any(get_type(m) == 'FunctionCall' and is_external_call(m) for m in nodes)
         for n in nodes:
-            if get_type(n) != 'FunctionCall' or not _looks_external_call(n):
+            if get_type(n) != 'FunctionCall' or not is_external_call(n):
                 continue
             line = self._line(n)
             args = (n.get('arguments') if not is_old_format(n) else get_children(n)[1:]) or []
