@@ -39,8 +39,31 @@ CAT2CLS = {'access_control': 'AccessControl', 'arithmetic': 'IntegerOU', 'denial
            'front_running': 'TOD', 'reentrancy': 'Reentrancy', 'time_manipulation': 'Timestamp',
            'bad_randomness': 'Timestamp', 'unchecked_low_level_calls': 'UnusedReturn',
            # Salzano 2025 spells two of them differently
-           'denial_service': 'DoS', 'unchecked_low_calls': 'UnusedReturn'}
-SKIP_CAT = {'short_addresses', 'other'}
+           'denial_service': 'DoS', 'unchecked_low_calls': 'UnusedReturn',
+           # DAppSCAN is SWC-typed, so its categories are the SWC ids themselves. The mapping follows the SWC
+           # registry's own definitions; the ones that fall outside CL10 are listed in SKIP_CAT below rather than
+           # dropped silently, so the unmapped_* counters stay meaningful.
+           'SWC-101': 'IntegerOU',            # Integer Overflow and Underflow
+           'SWC-107': 'Reentrancy',           # Reentrancy
+           'SWC-104': 'UnusedReturn',         # Unchecked Call Return Value
+           'SWC-114': 'TOD',                  # Transaction Order Dependence
+           'SWC-116': 'Timestamp',            # Block values as a proxy for time
+           'SWC-120': 'Timestamp',            # Weak Sources of Randomness from Chain Attributes
+           'SWC-128': 'DoSGas',               # DoS With Block Gas Limit
+           'SWC-126': 'DoSGas',               # Insufficient Gas Griefing
+           'SWC-134': 'DoSGas',               # Message call with hardcoded gas amount
+           'SWC-113': 'DoS',                  # DoS with Failed Call
+           'SWC-105': 'AccessControl',        # Unprotected Ether Withdrawal
+           'SWC-106': 'AccessControl',        # Unprotected SELFDESTRUCT Instruction
+           'SWC-115': 'AccessControl',        # Authorization through tx.origin
+           'SWC-124': 'AccessControl',        # Write to Arbitrary Storage Location
+           'SWC-112': 'CallToUnknown'}        # Delegatecall to Untrusted Callee
+# Outside CL10 on purpose. The first group is code quality or compiler hygiene (not a vulnerability in our taxonomy);
+# the second is a real weakness class our heads do not cover, so counting it would depress recall for no reason.
+SKIP_CAT = {'short_addresses', 'other',
+            'SWC-135', 'SWC-102', 'SWC-103', 'SWC-100', 'SWC-131', 'SWC-108', 'SWC-119', 'SWC-129', 'SWC-111',
+            'SWC-125', 'SWC-118', 'SWC-109',
+            'SWC-123', 'SWC-110', 'SWC-122', 'SWC-117', 'SWC-133', 'SWC-121', 'SWC-132'}
 
 
 def load_gt(bench, kind):
@@ -52,9 +75,18 @@ def load_gt(bench, kind):
                taxonomy. A 'no' contract is kept with an empty vulnerability list: it contributes only to the
                negative pool, which is the point of the zeus_safe partition. The paper's own caveat applies - 'no'
                means no finding in this taxonomy, not proven safe.
+    dappscan:  DAppSCAN-source/SWCsource/**/<Contract>.json, one file per annotated .sol, shaped
+               {"filePath": "DAppSCAN-source/contracts/<audit>/<repo>/.../X.sol",
+                "SWCs": [{"category": "SWC-107-Reentrancy", "function": "withdraw", "lineNumber": "L120 - L135"}]}
+               filePath is relative to the repository root, so `bench` must be the clone root.
+               partition = the audit directory name (<firm>-<project>), which is the right grouping unit here:
+               files inside one audited DApp are near-duplicates of each other, so a dev/hold split must cut
+               between audits, not between files (HANDOFF.md section 2).
     """
     if kind == 'smartbugs':
         return json.load(open(os.path.join(bench, 'vulnerabilities.json')))
+    if kind == 'dappscan':
+        return _load_gt_dappscan(bench)
     import csv as _csv
     DIRS = {'smartbugs_results': 'sb_results_contracts', 'zeus_vulnerable': 'zeus_vulnerable_contracts',
             'zeus_safe': 'zeus_safe_contracts', 'smartbugs_curated': 'smartbugs_curated'}
@@ -71,6 +103,135 @@ def load_gt(bench, kind):
             out.append(dict(path=rel, partition=r['label'],
                             vulnerabilities=[dict(lines=sorted(set(v)), category=k) for k, v in byc.items()]))
     return out
+
+
+# DAppSCAN's lineNumber is free text written by annotators, so it has to be parsed defensively. The formats actually
+# present in the 948 files (counted, not guessed): 'L12' (895), 'L12 - L30' (299), 'L12-30' (213), 'L12-L30' (148),
+# '12' (10), 'L12,13' / 'L12、13、14' / 'L12, L30' (~25), 'L12-30,40-50' (3), 'all contract' and 'L12,all contract' (9),
+# plus a few with trailing spaces. 'all contract' is file-level and carries no line, so it is reported separately
+# instead of being turned into a line range.
+_DS_SEP = re.compile(r'[,;，、]')
+_DS_RANGE = re.compile(r'^L?\s*(\d+)\s*-\s*L?\s*(\d+)$')
+_DS_NUM = re.compile(r'L?\s*(\d+)')
+
+
+def _dappscan_lines(raw, max_range):
+    """-> (sorted line numbers, n_file_level, n_range_too_wide)
+
+    A range longer than max_range lines is dropped, not expanded: the paper says lineNumber 'may include multiple
+    lines of codes or even the whole Solidity file', and expanding a whole-file range would mark every function in
+    the file as annotated, which would silently inflate L1. Those are counted so the loss is visible.
+    """
+    lines, filelvl, wide = set(), 0, 0
+    for piece in _DS_SEP.split(str(raw or '')):
+        p = piece.strip()
+        if not p:
+            continue
+        if 'contract' in p.lower() or 'file' in p.lower():
+            filelvl += 1
+            continue
+        m = _DS_RANGE.match(p)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            # 'L120-35' means L120 to L135: a short second number is a suffix of the first, not a line before it.
+            if b < a:
+                s = str(a)
+                b = int(s[:len(s) - len(m.group(2))] + m.group(2)) if len(m.group(2)) < len(s) else b
+            if b < a:
+                a, b = b, a
+            if b - a + 1 > max_range:
+                wide += 1
+                continue
+            lines.update(range(a, b + 1))
+            continue
+        got = _DS_NUM.findall(p)
+        if got:
+            lines.update(int(x) for x in got)
+        else:
+            filelvl += 1
+    return sorted(lines), filelvl, wide
+
+
+def _load_gt_dappscan(bench, max_range=50):
+    import glob
+    out, stats = [], collections.Counter()
+    for jp in sorted(glob.glob(os.path.join(bench, 'DAppSCAN-source', 'SWCsource', '**', '*.json'), recursive=True)):
+        try:
+            d = json.load(open(jp, encoding='utf-8', errors='replace'))
+        except Exception:
+            stats['json_unreadable'] += 1
+            continue
+        fp = (d.get('filePath') or '').lstrip('./')
+        if not fp.endswith('.sol'):
+            stats['no_sol_path'] += 1
+            continue
+        parts = fp.split('/')
+        # DAppSCAN-source/contracts/<firm>-<project>/... -> partition is the audit directory
+        audit = parts[2] if len(parts) > 2 else '?'
+        byc = collections.defaultdict(lambda: (set(), set()))
+        for s in d.get('SWCs') or []:
+            cat = str(s.get('category') or '')
+            m = re.match(r'(SWC-\d+)', cat)
+            if not m:
+                stats['category_unparsed'] += 1
+                continue
+            lines, filelvl, wide = _dappscan_lines(s.get('lineNumber'), max_range)
+            stats['ann_total'] += 1
+            stats['ann_file_level'] += bool(filelvl)
+            stats['ann_range_too_wide'] += bool(wide)
+            fn = s.get('function')
+            fn = None if fn in (None, '', 'N/A', 'n/a') else str(fn).strip()
+            ls, fns = byc[m.group(1)]
+            ls.update(lines)
+            if fn:
+                fns.add(fn)
+            if not lines and not fn:
+                stats['ann_no_location'] += 1
+        out.append(dict(path=fp, partition=audit, swc_json=os.path.relpath(jp, bench),
+                        vulnerabilities=[dict(lines=sorted(ls), category=k, fns=sorted(fns))
+                                         for k, (ls, fns) in byc.items()]))
+    print('  dappscan ground truth: ' + ', '.join('%s=%d' % kv for kv in sorted(stats.items())), flush=True)
+    return out
+
+
+def run_pool(items, workers, root, fo, hard_timeout, batch):
+    """Analyse `items` with a HARD per-batch deadline, writing each result to `fo` as it arrives.
+
+    Why not pool.imap_unordered. job() guards itself with signal.alarm, but a Python signal handler only runs
+    between bytecodes, so an alarm cannot interrupt a single long-running `re` call - and the analyzer is built out
+    of large regexes. On the Salzano run two workers backtracked inside one regex for 24 minutes of CPU each; the
+    alarm never fired, maxtasksperchild never recycled them, and imap_unordered waits for every task, so the whole
+    run could not finish with 22 of 2182 files outstanding.
+
+    So the deadline is enforced from the parent, where it cannot be blocked: each batch gets its own pool, and
+    whatever has not returned by the deadline is recorded as a hard_timeout failure before the pool is terminated.
+    A wedged file therefore costs one batch's deadline and is visible in the fails table, instead of hanging the run.
+    """
+    R, t0, done = {}, time.time(), 0
+    batch = batch or max(workers * 4, 16)
+    for i in range(0, len(items), batch):
+        chunk = items[i:i + batch]
+        pool = mp.Pool(workers, initializer=_init, initargs=(root,), maxtasksperchild=20)
+        try:
+            futs = [(it[0], pool.apply_async(job, (it,))) for it in chunk]
+            deadline = time.time() + hard_timeout
+            for path, fut in futs:
+                try:
+                    o = fut.get(timeout=max(1.0, deadline - time.time()))
+                except Exception as exc:
+                    o = dict(path=path, fail='hard_timeout:' + type(exc).__name__,
+                             spans=[], findings=[], solc=None, parse_only=None)
+                R[o['path']] = o
+                fo.write(json.dumps(o) + '\n')
+                done += 1
+                if done % 20 == 0:
+                    fo.flush()
+                    print('  %d/%d  %.1f min' % (done, len(items), (time.time() - t0) / 60), flush=True)
+        finally:
+            pool.terminate()
+            pool.join()
+        fo.flush()
+    return R
 
 
 class TO(Exception):
@@ -236,10 +397,18 @@ def job(item):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bench', required=True, help='benchmark checkout')
-    ap.add_argument('--bench-kind', default='smartbugs', choices=['smartbugs', 'salzano'])
-    ap.add_argument('--partition', default=None, help='salzano only: restrict to one label, e.g. zeus_vulnerable')
+    ap.add_argument('--bench-kind', default='smartbugs', choices=['smartbugs', 'salzano', 'dappscan'])
+    ap.add_argument('--partition', default=None,
+                    help='restrict to one partition: a salzano label (e.g. zeus_vulnerable) or a dappscan audit dir')
+    ap.add_argument('--dappscan-max-range', type=int, default=50,
+                    help='dappscan only: drop a lineNumber range longer than this many lines instead of expanding it, '
+                         'since a whole-file range would mark every function as annotated and inflate L1')
     ap.add_argument('--out-tag', default='sbcurated')
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--hard-timeout', type=float, default=600.0,
+                    help='seconds a batch may take before the unreturned files are recorded as hard_timeout and the '
+                         'pool is replaced; this is the only timeout that works against a wedged regex (see run_pool)')
+    ap.add_argument('--batch', type=int, default=0, help='files per pool; 0 = workers * 4')
     ap.add_argument('--tol', type=int, default=2, help='line tolerance for the line-level variant')
     ap.add_argument('--root', default=os.environ.get('DATASET_ROOT', C.D))
     ap.add_argument('--map-variant', default='v9', choices=['v9', 'spec'],
@@ -252,7 +421,8 @@ def main():
     BLOCKMETA = re.compile(r'\bnow\b|block\.(timestamp|number|difficulty|coinbase|prevrandao|blockhash)|\bblockhash\s*\(')
     POOL = {'DoS': {'DoS', 'DoSGas'}} if a.map_variant == 'spec' else {}
 
-    GT = load_gt(a.bench, a.bench_kind)
+    GT = (_load_gt_dappscan(a.bench, a.dappscan_max_range) if a.bench_kind == 'dappscan'
+          else load_gt(a.bench, a.bench_kind))
     if a.partition:
         GT = [e for e in GT if e.get('partition') == a.partition]
     items = []
@@ -262,9 +432,10 @@ def main():
             items.append((e['path'], open(p, encoding='utf-8', errors='surrogateescape').read()))
     GT = [e for e in GT if os.path.exists(os.path.join(a.bench, e['path']))]
     print('benchmark %s: %d contracts in ground truth, %d readable' % (a.bench_kind, len(GT), len(items)), flush=True)
-    if a.bench_kind == 'salzano':
-        print('  partitions: ' + ', '.join('%s=%d' % kv for kv in
-              collections.Counter(e.get('partition') for e in GT).most_common()), flush=True)
+    if a.bench_kind in ('salzano', 'dappscan'):
+        pc = collections.Counter(e.get('partition') for e in GT)
+        print('  partitions: %d; largest: %s' % (len(pc), ', '.join('%s=%d' % kv for kv in pc.most_common(6))),
+              flush=True)
         print('  contracts with no annotation (negative pool): %d'
               % sum(1 for e in GT if not e['vulnerabilities']), flush=True)
 
@@ -276,14 +447,12 @@ def main():
         print('reusing %s (%d files)' % (cache, len(R)), flush=True)
     else:
         R, t0 = {}, time.time()
-        with mp.Pool(a.workers, initializer=_init, initargs=(a.root,), maxtasksperchild=20) as pool, \
-                gzip.open(cache, 'wt') as fo:
-            for i, o in enumerate(pool.imap_unordered(job, items, chunksize=1), 1):
-                R[o['path']] = o
-                fo.write(json.dumps(o) + '\n')
-                if i % 20 == 0:
-                    print('  %d/%d  %.1f min' % (i, len(items), (time.time() - t0) / 60), flush=True)
+        with gzip.open(cache, 'wt') as fo:
+            R = run_pool(items, a.workers, a.root, fo, a.hard_timeout, a.batch)
         print('analysed %d files in %.1f min' % (len(R), (time.time() - t0) / 60), flush=True)
+        nto = sum(1 for o in R.values() if str(o.get('fail') or '').startswith('hard_timeout'))
+        if nto:
+            print('  %d file(s) hit the hard timeout and are recorded as failures, not dropped' % nto, flush=True)
 
     # ---------------------------------------------------------------- scoring
     cls_count = collections.Counter()
@@ -319,6 +488,13 @@ def main():
                 if v['category'] not in SKIP_CAT:
                     outside['unmapped_' + v['category']] += 1
                 continue
+            # DAppSCAN also records the function name. When the annotated line sits outside every function span -
+            # it points at a state-variable declaration, a pragma, or a line the auditor gave approximately - the
+            # name recovers the span that the finding is actually about. Benchmarks without the field are unaffected.
+            byname = {}
+            for _n, s, t in spans:
+                byname.setdefault(str(_n), (s, t))
+            placed = False
             for ln in v['lines']:
                 hit = [(s, t) for _n, s, t in spans if s <= ln <= t]
                 if not hit:
@@ -327,8 +503,17 @@ def main():
                 s, t = min(hit, key=lambda st: st[1] - st[0])   # tightest enclosing span
                 ann[(s, t)].add(c)
                 res[c]['_lines'] += 1
-                ann.setdefault((s, t), set()).add(c)
-                res[c].setdefault
+                placed = True
+            if not placed:
+                for fn in v.get('fns') or []:
+                    st = byname.get(fn)
+                    if st:
+                        ann[st].add(c)
+                        res[c]['_lines'] += 1
+                        res[c]['ann_placed_by_function_name'] += 1
+                        placed = True
+                if not placed:
+                    res[c]['ann_unplaceable'] += 1
         # annotated functions
         for (s, t), cs in ann.items():
             inside = [x for x in F if s <= x['line'] <= t]
@@ -375,7 +560,7 @@ def main():
 
     print('\nsolc versions chosen: ' + ', '.join('%s=%d' % kv for kv in solcs.most_common()))
     print('failures: %s' % (dict(fails) or 'none'))
-    print('\n--- anchor recall on annotated functions (SmartBugs-curated, line-level ground truth)')
+    print('\n--- anchor recall on annotated functions (%s, line-level ground truth)' % a.bench_kind)
     H = '%-14s %5s %7s %7s %12s %12s %s' % ('class', 'npos', 'L1', 'L2', 'L1_line', 'L2_line', 'Wilson95(L1)')
     print(H); print('-' * len(H))
     tot = collections.Counter()

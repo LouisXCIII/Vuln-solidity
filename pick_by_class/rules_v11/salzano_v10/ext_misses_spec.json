@@ -1,0 +1,1689 @@
+[
+ {
+  "path": "contracts/sb_results_contracts/0x641074844a0dd00042347161f830346bdfe348bc.sol",
+  "span": [
+   23,
+   27
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xa577db7575a197ea811a31bb7600fc47d3a44df7.sol",
+  "span": [
+   161,
+   217
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xed5a90efa30637606ddaf4f4b3d42bb49d79bd4e.sol",
+  "span": [
+   427,
+   438
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xea5478ed353bed393e07557d19e6c32723b4374e.sol",
+  "span": [
+   33,
+   40
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xea5478ed353bed393e07557d19e6c32723b4374e.sol",
+  "span": [
+   60,
+   70
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xcb65fcd12896d7bfd486e2695396050478fafd3a.sol",
+  "span": [
+   229,
+   246
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe7b51de1f0bd5cd784fdd471ed4a79a7822a5a74.sol",
+  "span": [
+   87,
+   93
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x20a2a8a6b99692616d29c3a10930b39843c3f48c.sol",
+  "span": [
+   407,
+   410
+  ],
+  "cls": "Reentrancy",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe3fa177acecfb86721cf6f9f4206bd3bd672d7d5.sol",
+  "span": [
+   168,
+   175
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x7a2ed6b8566e0a0a1342ffc56dc952cbe329a12b.sol",
+  "span": [
+   240,
+   289
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "DoS",
+   "IntegerOU",
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x043a0f6f167c81d6bc22066c0525fe88a2da3c5a.sol",
+  "span": [
+   17,
+   19
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd45b6c680fe0f8b0410d7924d9b74663c0b2b00c.sol",
+  "span": [
+   24,
+   29
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd45b6c680fe0f8b0410d7924d9b74663c0b2b00c.sol",
+  "span": [
+   24,
+   29
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xf331f7887d31714dce936d9a9846e6afbe82e0a0.sol",
+  "span": [
+   476,
+   600
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "IntegerOU",
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x04666cdf77621dbee1b21988739dd3c12620a719.sol",
+  "span": [
+   148,
+   155
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoSGas",
+   "IntegerOU",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5906db495c9f27f73a9c46790cc79d860a6e9b5d.sol",
+  "span": [
+   658,
+   678
+  ],
+  "cls": "DoS",
+  "other": [
+   "IntegerOU",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   402,
+   406
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   412,
+   416
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   423,
+   428
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   429,
+   434
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   583,
+   588
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x503eb1b5976212a7970cd1d05dd4a08a3ef95267.sol",
+  "span": [
+   589,
+   594
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1184da746d4efa0b2717388af7d32aca963f2a69.sol",
+  "span": [
+   214,
+   226
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xa8ff79ae4d596341915c93dfc26fc3b5bc96b743.sol",
+  "span": [
+   66,
+   73
+  ],
+  "cls": "Reentrancy",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x46bfa7aeca8ab878fa27a6ff099ec31b204362a7.sol",
+  "span": [
+   253,
+   258
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x9fbf5d3b362558553e8fde4693717c6f72aa19de.sol",
+  "span": [
+   14,
+   17
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x24eb6f844c51006eae05f50986e8ed67a884e97f.sol",
+  "span": [
+   375,
+   378
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x24eb6f844c51006eae05f50986e8ed67a884e97f.sol",
+  "span": [
+   404,
+   420
+  ],
+  "cls": "DoS",
+  "other": [
+   "IntegerOU",
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc4af56cd5254aef959d4bce2f75874007808b701.sol",
+  "span": [
+   88,
+   94
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x8803fb0582b4b4f7028690f9a5b81f14adb473d3.sol",
+  "span": [
+   26,
+   30
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "TOD"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x129823d44af3dc25670c02f06f4ae2d3630c7890.sol",
+  "span": [
+   465,
+   468
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xeb36a7650ef32f0643d39cf5b7fcefd4319febb9.sol",
+  "span": [
+   577,
+   581
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xf894f2e0b3fe9e33cce6057e4988569a70ce5caf.sol",
+  "span": [
+   230,
+   244
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5ca7099611020d9234c7191c7b066779128e715c.sol",
+  "span": [
+   297,
+   299
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe18fa7b1e1a7af9b338d3fb89c23a83d0c2e4b5d.sol",
+  "span": [
+   410,
+   442
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe18fa7b1e1a7af9b338d3fb89c23a83d0c2e4b5d.sol",
+  "span": [
+   410,
+   442
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe18fa7b1e1a7af9b338d3fb89c23a83d0c2e4b5d.sol",
+  "span": [
+   561,
+   573
+  ],
+  "cls": "DoS",
+  "other": [
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xb27fb8de974414142e7f3e2b60b6920462f2f78e.sol",
+  "span": [
+   310,
+   313
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xbf18f246b9301f231e9561b35a3879769bb46375.sol",
+  "span": [
+   361,
+   363
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xcf095a3d364a89e086f0f271b39887ebc5dab210.sol",
+  "span": [
+   23,
+   29
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5dc66c1835fd8d60ef2ec31901ee3f33de9c61a1.sol",
+  "span": [
+   435,
+   438
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x09e75a808c0e4f099de0eb338e4816decf9a7683.sol",
+  "span": [
+   810,
+   833
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xdda80deeb2db6d63247b9be73bacd00184fbc83f.sol",
+  "span": [
+   145,
+   154
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x37ba8c2a3d44dfc78bfdde70c52b64a7ddd31575.sol",
+  "span": [
+   205,
+   258
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "AccessControl",
+   "DoS",
+   "DoSGas",
+   "IntegerOU",
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x8d87c5b8cd2b0ddcf1814d2a6e24659775b5215f.sol",
+  "span": [
+   227,
+   245
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x0568521a4a285673f415a79f31cf79ca1761f981.sol",
+  "span": [
+   261,
+   270
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xf4fc13034c1347e3ab1ee1a01c58796bdb20c639.sol",
+  "span": [
+   52,
+   54
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x4653e2674b64ea887f3bdf6f750a9aae864cdef5.sol",
+  "span": [
+   273,
+   277
+  ],
+  "cls": "Reentrancy",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x2d6cb85e108326a8bbb72ca6f3c9f0f3c7f53638.sol",
+  "span": [
+   64,
+   75
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x2b34ebda72bade6e6e91883ca67eb23484b045fb.sol",
+  "span": [
+   228,
+   244
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x6ca26152df86c13f9830ec3701e8e96d51ee833f.sol",
+  "span": [
+   89,
+   93
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x8f7d3f14610bcd08f0ae48e999473206e3df0d67.sol",
+  "span": [
+   289,
+   300
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x4763fc5d561abbb2486c4408d9670f337e2bf5d9.sol",
+  "span": [
+   8,
+   12
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe15551395a6832439b54d21e892ebe6c90a49b5a.sol",
+  "span": [
+   337,
+   361
+  ],
+  "cls": "DoS",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x6ad52430f45006ce06a81212a1c0ac14b8137911.sol",
+  "span": [
+   337,
+   340
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1c96f2547ef02abbcf6b5af99c9d9b186c9ca98e.sol",
+  "span": [
+   743,
+   749
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd37f29d1cd9f379b3f9363453725ed971190aeca.sol",
+  "span": [
+   143,
+   145
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "CallToUnknown"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x3219663cbd7a5b39a9f2be3f23d07e3ce0eb6d58.sol",
+  "span": [
+   501,
+   510
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xcc8aabf5199a93c6cff2495761cbb70e056b41a5.sol",
+  "span": [
+   1302,
+   1320
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xfe878b9e30eaf414fcb6c4d89e3df8a7e094ee4a.sol",
+  "span": [
+   1981,
+   1988
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xb73b2dfc6d756a8726ad7f5ed713f527ece697b5.sol",
+  "span": [
+   8,
+   8
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x059468db0af9a1c0079ee0fc1d5773aec585cc72.sol",
+  "span": [
+   277,
+   284
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc2cfd5c2524e1a0b0b649c8184c9faf21d1d791f.sol",
+  "span": [
+   130,
+   133
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x7b6c511a94d35b9cf9979b727335c9798edb5c64.sol",
+  "span": [
+   53,
+   79
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x7b6c511a94d35b9cf9979b727335c9798edb5c64.sol",
+  "span": [
+   53,
+   79
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1f4a9567c1f98a8c9d7f026827f099b41a2e54d6.sol",
+  "span": [
+   100,
+   106
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "CallToUnknown",
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5b7e1eb8623e7d71572254b92dff0c5ac5d21950.sol",
+  "span": [
+   245,
+   261
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xa173d87a805458612677810b4dd42e865d23a3fc.sol",
+  "span": [
+   74,
+   76
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x22465e9bb3ff5917b84928cdf4eb803605eb1b6d.sol",
+  "span": [
+   232,
+   235
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "TOD"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xeb3488b4907b752632270ecb89ad38e63c2d4913.sol",
+  "span": [
+   89,
+   93
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe2f71caa4b28e462e10ddf3e7771b88570a9615b.sol",
+  "span": [
+   71,
+   75
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x001f52daa8a4f7b9b26da16baf449c0d270dbe63.sol",
+  "span": [
+   241,
+   258
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xba5a17c1af87193b1c2bb1d8e28b1f9ca80332fc.sol",
+  "span": [
+   792,
+   837
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xf15f61643eea73be40ad9b72c09ed381fac7a256.sol",
+  "span": [
+   155,
+   166
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1c4b7d0e1885bd7667af3378e0c538f74e712006.sol",
+  "span": [
+   425,
+   429
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1bd4e709a076fb71ea1014293a739f2b19ca565d.sol",
+  "span": [
+   280,
+   283
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5e28c035a22c9a755a69e9f7ce80e5ca01e8b795.sol",
+  "span": [
+   45,
+   52
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas",
+   "IntegerOU",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc6f06604c8968f62d4d954f4a056027da0ed6a68.sol",
+  "span": [
+   129,
+   135
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x3a8a6d2bc23fb68a245250ad34019a65cf057418.sol",
+  "span": [
+   229,
+   232
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x3845f2534e6db61d3c093a84fa6b3672c895c91b.sol",
+  "span": [
+   377,
+   394
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xaf13c1914b9547e6452b9ef7cd795c6dea761a25.sol",
+  "span": [
+   265,
+   272
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x549b38e8e5fb1ba4acd4187d8b7c8a04deb53206.sol",
+  "span": [
+   49,
+   54
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5b2db92a43aa86fff2d9a3696a7ee264d03fc907.sol",
+  "span": [
+   756,
+   770
+  ],
+  "cls": "DoS",
+  "other": [
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5b2db92a43aa86fff2d9a3696a7ee264d03fc907.sol",
+  "span": [
+   756,
+   770
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5b2db92a43aa86fff2d9a3696a7ee264d03fc907.sol",
+  "span": [
+   772,
+   779
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x63c339fd5aec526d6d2fb6acbec1d5847f704fa2.sol",
+  "span": [
+   1113,
+   1119
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd2be917afd50b81b585a5a96866658f9f90d811b.sol",
+  "span": [
+   33,
+   38
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd2be917afd50b81b585a5a96866658f9f90d811b.sol",
+  "span": [
+   33,
+   38
+  ],
+  "cls": "Reentrancy",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xb7d7f0223c2330f09dc8f4fa8b124e9a24593e1b.sol",
+  "span": [
+   14,
+   17
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x960f401aed58668ef476ef02b2a2d43b83c261d8.sol",
+  "span": [
+   225,
+   227
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xbfc9154a280f28b0962d8cce9951e3c8ffca096d.sol",
+  "span": [
+   286,
+   290
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5019066b46ae4b8673085b609be366400f53871b.sol",
+  "span": [
+   148,
+   159
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x2747fe8dc21d5efcc0787101dc986df028bd42b9.sol",
+  "span": [
+   247,
+   262
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x296ef409c3d266f40b2f8b1092596d7b5633d93d.sol",
+  "span": [
+   197,
+   206
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc5311ed6b7b48b7be5bed01ea75ff5eb9f3335ba.sol",
+  "span": [
+   42,
+   54
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x5bb5b32cb114c7f558a3f5b0933dcfa74be9611a.sol",
+  "span": [
+   453,
+   456
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xa59c52c477c6aa13b7e30e382ffc848acd311c40.sol",
+  "span": [
+   41,
+   49
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xa59c52c477c6aa13b7e30e382ffc848acd311c40.sol",
+  "span": [
+   51,
+   59
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd8406e0c440f0bff6dcd14df1899166984babe57.sol",
+  "span": [
+   398,
+   408
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x73f9ea69ff02eec82ccb7e4226cbd4b25a14acf4.sol",
+  "span": [
+   63,
+   82
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "DoSGas",
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x90263ea5c57dc6603ca7202920735a6e31235bb9.sol",
+  "span": [
+   746,
+   765
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x8a8cc09bf792e032174420590976a25907c6b32f.sol",
+  "span": [
+   138,
+   150
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x55abdc2c1aeb61b06958740484e61126e273aa61.sol",
+  "span": [
+   542,
+   547
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x8735227f8f9cd8689d0b1d23230602e374b750f7.sol",
+  "span": [
+   52,
+   78
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xf19eac69f9566f0b40660bd0cc16234330f38456.sol",
+  "span": [
+   281,
+   284
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x83ba853b8196bb51c148dd762a827c703b156450.sol",
+  "span": [
+   216,
+   220
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xd64b1bf6fcab5add75041c89f61816c2b3d5e711.sol",
+  "span": [
+   308,
+   329
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc2d890f9ee41d84aeefeae0886bccddc12a6a394.sol",
+  "span": [
+   212,
+   224
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xb90b493864d030c81335f40a5892bd8b1a0c6562.sol",
+  "span": [
+   478,
+   490
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xb90b493864d030c81335f40a5892bd8b1a0c6562.sol",
+  "span": [
+   644,
+   675
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x6de8f49a47f4cdcf7cb69cafb1b6a74a4f38d113.sol",
+  "span": [
+   34,
+   40
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x22622d0c254ad9b6046911a744b0bdf815aabe26.sol",
+  "span": [
+   463,
+   501
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x96d619298ee99c1f34462a38e192ac3d9eea127f.sol",
+  "span": [
+   60,
+   70
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "IntegerOU",
+   "Timestamp",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x01a28adc0edd796b570ec4da734e1aa809f6f1fc.sol",
+  "span": [
+   218,
+   221
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "Timestamp"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x2db04424b217eece1eb416f675d310b2aae21d49.sol",
+  "span": [
+   46,
+   59
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "DoSGas",
+   "Timestamp",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x2db04424b217eece1eb416f675d310b2aae21d49.sol",
+  "span": [
+   69,
+   74
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x1590088b0003d63319bbfdb523e6f5966b18b6d0.sol",
+  "span": [
+   579,
+   586
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "IntegerOU",
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xdf2b47c4a9b735502e41ec6fe386a6b9ead7d38b.sol",
+  "span": [
+   268,
+   288
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc99be862b2d0a67a30219094f473a87d9bc7afc4.sol",
+  "span": [
+   71,
+   81
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x9117899cf4574bc084472f78618643a92f090651.sol",
+  "span": [
+   364,
+   403
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xe2fa3d7b292c216390abad4c625d5f2524b85a1f.sol",
+  "span": [
+   124,
+   134
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xbaca9c2faf03898fc5197ee90efb6e13df7f1d55.sol",
+  "span": [
+   115,
+   141
+  ],
+  "cls": "DoS",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0xc58492b3b14f658adff566c988029308505f81b5.sol",
+  "span": [
+   16,
+   32
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "DoSGas",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x4fee2d21aaca705b70f86db48fe4b166482f7700.sol",
+  "span": [
+   120,
+   128
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/sb_results_contracts/0x4fee2d21aaca705b70f86db48fe4b166482f7700.sol",
+  "span": [
+   135,
+   143
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/FibonacciBalance.sol",
+  "span": [
+   26,
+   33
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "CallToUnknown"
+  ]
+ },
+ {
+  "path": "contracts/smartbugs_curated/arbitrary_location_write_simple.sol",
+  "span": [
+   25,
+   29
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/parity_wallet_bug_2.sol",
+  "span": [
+   233,
+   235
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/wallet_02_refund_nosub.sol",
+  "span": [
+   34,
+   37
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/wallet_04_confused_sign.sol",
+  "span": [
+   28,
+   33
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/etheraffle.sol",
+  "span": [
+   143,
+   161
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "DoS",
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/smartbugs_curated/eth_tx_order_dependence_minimal.sol",
+  "span": [
+   18,
+   25
+  ],
+  "cls": "TOD",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/smartbugs_curated/modifier_reentrancy.sol",
+  "span": [
+   15,
+   17
+  ],
+  "cls": "Reentrancy",
+  "other": []
+ },
+ {
+  "path": "contracts/smartbugs_curated/governmental_survey.sol",
+  "span": [
+   22,
+   28
+  ],
+  "cls": "Timestamp",
+  "other": [
+   "IntegerOU",
+   "TOD"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xe47014f16c55ddd3add5b68b951e10fcea7da686.sol",
+  "span": [
+   6,
+   8
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x352F448408b612BBAC57D81C785F839e0c386698.sol",
+  "span": [
+   93,
+   109
+  ],
+  "cls": "TOD",
+  "other": [
+   "DoS"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xa0388ffb2a3c198dee723135e0caa423840b375a.sol",
+  "span": [
+   209,
+   209
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x3398080b81a1cff1429af347ce2b17fc28de3937.sol",
+  "span": [
+   108,
+   114
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x559b52b6a30Ba913A7e8F85C4A6Aa443a0FE66ab.sol",
+  "span": [
+   105,
+   110
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xe3282094d332d26f7Dfca853899eC1736f0295ce.sol",
+  "span": [
+   108,
+   114
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x98f0485cdd22710a9a923e616567eadfe62e258e.sol",
+  "span": [
+   106,
+   122
+  ],
+  "cls": "TOD",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x98f0485cdd22710a9a923e616567eadfe62e258e.sol",
+  "span": [
+   188,
+   205
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xd8d4E59fabb7D8A1D013D577689cB612A8e5F826.sol",
+  "span": [
+   168,
+   180
+  ],
+  "cls": "TOD",
+  "other": [
+   "Timestamp",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xF0d8af9125dE2761B42DBB0B1014bF232219a1c5.sol",
+  "span": [
+   180,
+   192
+  ],
+  "cls": "TOD",
+  "other": [
+   "Timestamp",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x7d3ae940eb73dc9131758ad2e326c7d863b0916a.sol",
+  "span": [
+   28,
+   50
+  ],
+  "cls": "TOD",
+  "other": [
+   "DoS",
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xc7dfe4304bd4c9dd6ed414443c077fc06501e9ac.sol",
+  "span": [
+   88,
+   94
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xc7dfe4304bd4c9dd6ed414443c077fc06501e9ac.sol",
+  "span": [
+   88,
+   94
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x5b2ff75d7eaa47db475707dae12a688102ef4290.sol",
+  "span": [
+   71,
+   79
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x02e01e9a73ed2cb24b32628c935256e455b0a078.sol",
+  "span": [
+   54,
+   70
+  ],
+  "cls": "TOD",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xeb17adcc8cf24d2d6813f50f647b613df01014a2.sol",
+  "span": [
+   58,
+   61
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xf36b0F457999CbBB436EeB28DBb5944bfC3f99DE.sol",
+  "span": [
+   178,
+   182
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x748defc02aa6221Ae4dB129bbE7e6A97537A6f45.sol",
+  "span": [
+   20,
+   63
+  ],
+  "cls": "TOD",
+  "other": [
+   "CallToUnknown",
+   "DoSGas",
+   "IntegerOU",
+   "Timestamp",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x68662fae9167d1e3eb6fd0ed7c416826faa20b0c.sol",
+  "span": [
+   136,
+   146
+  ],
+  "cls": "IntegerOU",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x7be89db09b0c1023fd0407b24b98810ae97f61c1.sol",
+  "span": [
+   84,
+   107
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "Reentrancy"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x9e611784170b297091de56eb50162548d9b54d87.sol",
+  "span": [
+   53,
+   55
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x9ffa45c5943a0203ee462c48c8b97064abbe28f3.sol",
+  "span": [
+   26,
+   31
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoSGas",
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x007d42b9192b8C087b0D3E6ef73AAE48E74b41c1.sol",
+  "span": [
+   75,
+   147
+  ],
+  "cls": "AccessControl",
+  "other": [
+   "DoS",
+   "IntegerOU",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x9D5BdAa9d82782c03402dD5c675aE3E45B3102e2.sol",
+  "span": [
+   71,
+   73
+  ],
+  "cls": "AccessControl",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x70E2475B7DA322D4a379e43cD7495C63C055192A.sol",
+  "span": [
+   16,
+   30
+  ],
+  "cls": "IntegerOU",
+  "other": [
+   "DoS",
+   "DoSGas",
+   "UnusedReturn"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x81a47e985b7a133728e97efc7f9ec3654b6e73f0.sol",
+  "span": [
+   78,
+   90
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "DoS",
+   "DoSGas"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xc5B2508E878af367Ba4957BDBEb2bBc6DA5BB349.sol",
+  "span": [
+   22,
+   24
+  ],
+  "cls": "UnusedReturn",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x9220d625bd6bea95c865b3c4faf273bfbd6bc48a.sol",
+  "span": [
+   105,
+   107
+  ],
+  "cls": "Timestamp",
+  "other": []
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0x9220d625bd6bea95c865b3c4faf273bfbd6bc48a.sol",
+  "span": [
+   112,
+   117
+  ],
+  "cls": "UnusedReturn",
+  "other": [
+   "IntegerOU"
+  ]
+ },
+ {
+  "path": "contracts/zeus_vulnerable_contracts/0xaed5a41450b38fc0ea0f6f203a985653fe187d9c.sol",
+  "span": [
+   16,
+   23
+  ],
+  "cls": "TOD",
+  "other": [
+   "Timestamp"
+  ]
+ }
+]
