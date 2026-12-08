@@ -17,7 +17,7 @@ Ghi lại để giữ, và để phiên sau không phải rút ra lại. Dữ li
 6. **Kiên trì.** Trong một phiên: 11 giả thuyết bị bác bỏ, 5 lỗi của chính mình, 2 lần phải hoàn lại
    một thay đổi đã ship. Đó là tiến độ bình thường, không phải thất bại.
 
-## Bảy quy tắc đã trả giá để có
+## Tám quy tắc đã trả giá để có
 
 1. **Đo trên HAI benchmark trước khi kết luận.** Hai lần một ý tưởng đúng trên DAppSCAN lại có hại trên
    Salzano. Một luật mạnh trên corpus 0.4.x có thể bằng 0 trên DeFi hiện đại và ngược lại.
@@ -30,7 +30,11 @@ Ghi lại để giữ, và để phiên sau không phải rút ra lại. Dữ li
 5. **`anchors()` phải lọc `KEEP`.** Nếu không thì đo một thứ, chạy một thứ khác. Đã mắc 2 lần.
 6. **Chỉ soi nửa dev.** Tách theo **thư mục audit** (không theo file, vì file trong cùng DApp là gần trùng lặp).
    Nửa hold và benchmark thứ hai chỉ để đo, không để phát triển luật.
-7. **Lấy TỪ VỰNG của công cụ khác, đừng lấy NGƯỠNG của chúng.** Slither/Mythril/Remix đạt precision
+7. **Chạy phép kiểm TRẦN trước khi viết luật.** `preflight_mech.py`: một anchor mới chỉ thêm L1 được trên
+   hàm hiện **không có anchor nào** của lớp đó, nên trần = số hàm `no_anchor` trong `miss_registry`. Ba lần
+   trong một phiên tôi viết luật đúng về cơ chế mà vô dụng làm anchor, vì hàm mang cơ chế đó đã có anchor rồi.
+   `int_v12` có trần 4 hàm / 155 — biết trước thì đã không viết.
+8. **Lấy TỪ VỰNG của công cụ khác, đừng lấy NGƯỠNG của chúng.** Slither/Mythril/Remix đạt precision
    .19/.22/.19 trên dữ liệu nhãn người; chúng mạnh về biết-cần-tìm-gì, không mạnh về độ chính xác.
 
 ## Một giới hạn nói một lần, rồi không bàn lại

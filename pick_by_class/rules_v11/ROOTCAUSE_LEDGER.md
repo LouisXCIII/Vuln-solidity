@@ -155,6 +155,42 @@ không phải định vị. Nên chúng là **feature cho model trên slice**, k
 pid chứ không thêm recall.** Phép kiểm cần làm TRƯỚC khi viết luật: trong các hàm mang cơ chế này, bao nhiêu
 hàm hiện **chưa** có anchor nào của lớp?
 
+### G4. Quy tắc 8 — phép kiểm TRẦN, chạy TRƯỚC khi viết luật. Và kết quả của nó đổi hướng ưu tiên.
+
+`preflight_mech.py` trả lời: một anchor mới **chỉ** có thể thêm L1 trên hàm hiện **không có anchor nào** của
+lớp đó — tức các dòng `no_anchor` của `miss_registry`. Nên
+
+> **TRẦN của mọi luật mới cho lớp C = số hàm `no_anchor` của C.**
+
+| benchmark | npos | miss | `no_anchor` → **trần cho LUẬT** | `wrong_class` → luật KHÔNG chạm được |
+|---|---:|---:|---|---|
+| DAppSCAN | 745 | 318 | 133 → **+0.179 L1** | 185 (**58%** miss) |
+| Salzano | 2,631 | 272 | 82 → **+0.031 L1** | 190 (**70%** miss) |
+
+Tức: **toàn bộ việc viết luật còn lại, nếu hoàn hảo, đưa DAppSCAN từ 0.573 lên nhiều nhất 0.752** và Salzano
+từ 0.944 lên 0.975. Phần còn lại (58–70% miss) là bài toán **phân biệt lớp**, thuộc model trên slice.
+
+Trần theo từng lớp, DAppSCAN:
+
+| lớp | trần (hàm) | npos | L1 tăng tối đa |
+|---|---:|---:|---:|
+| IntegerOU | 33 | 155 | +0.213 |
+| TOD | 30 | 89 | +0.337 |
+| Reentrancy | 22 | 129 | +0.171 |
+| DoSGas | 16 | 112 | +0.143 |
+| AccessControl | 12 | 53 | +0.226 |
+| UnusedReturn | 9 | 103 | +0.087 |
+| CallToUnknown | 5 | 11 | +0.455 |
+| Timestamp | 4 | 69 | +0.058 |
+| DoS | 2 | 24 | +0.083 |
+
+**Và cơ chế trong những hàm đó phần lớn là chung chung** — `ext_call_typed`, `state_write`, `guard_modifier` —
+tức mã bình thường, không có hình đặc trưng để neo vào.
+
+**Kiểm ngược lại `int_v12` (G3):** trong 33 hàm `no_anchor` của IntegerOU chỉ có `narrow_cast=2` và `sign_cast=2`.
+Nên trần của `int_v12` là **4 hàm trên 155 npos = +0.026**. Nó đạt +0. **Hoàn toàn khớp — và tôi đã có thể biết
+điều này trước khi viết một dòng regex nào.** Đó là toàn bộ lý do quy tắc 8 tồn tại.
+
 ## F. Còn mở
 
 1. Đọc FP của `SEM_INT` (1,446) và `ACC_V11_PRIV_FUNDS` (805) — hai nhóm nặng nhất chưa truy nguyên.
