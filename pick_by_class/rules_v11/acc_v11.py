@@ -191,7 +191,11 @@ def fires_priv(body):
 #   DROPPED ACC_V11_ACCT_WRITE    salzano 0 TP / 1357 FP - `X[addressParam] = ...` is ordinary Solidity
 #   DROPPED ACC_V11_PRIV_MINT     1 / 1 / 0 TP against 97 / 98 / 165 FP
 #   DROPPED ACC_V11_WITHDRAW_CALLER 1 / 0 / 0 TP - subsumed by PRIV_FUNDS
-KEEP = {'ACC_V11_PRIV_FUNDS', 'ACC_V11_PRIV_SWEEP', 'ACC_V11_TXORIGIN', 'ACC_V11_PRIV_UPGRADE',
+# (2026-12-08) ACC_V11_PRIV_UPGRADE REMOVED. Its keep above rested on Salzano alone (2 TP, 9 FP, lift 109.9
+# measured standalone over cached spans). The full RULES_V11=1 runs contradict it: pooled over both benchmarks it
+# is 1 TP / 104 FP (DAppSCAN 0 TP / 96 FP; Salzano 1 TP / 8 FP) -> recall 0.0072, fpr 0.0017, lift 4.2. Dropping it
+# costs at most 1 case in 139 and saves 104 false anchors. See RESULTS_rules_v11_full_2026-12-08.md section 6.
+KEEP = {'ACC_V11_PRIV_FUNDS', 'ACC_V11_PRIV_SWEEP', 'ACC_V11_TXORIGIN',
         'ACC_V11_SSTORE_PARAM'}
 
 
