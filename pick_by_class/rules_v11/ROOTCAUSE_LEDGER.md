@@ -1,0 +1,85 @@
+# Sổ nguyên nhân — mỗi lần chạy sai, ghi lại, truy nguyên, sửa, đo
+
+Mục đích: để công việc **tích luỹ**. Mỗi dòng là một lần điều tra: triệu chứng → nguyên nhân **đo được** →
+nguồn lý thuyết đã đọc → cách sửa → kết quả **đo được** → kết luận. Giả thuyết bị bác bỏ **cũng ghi**, vì
+chúng là phần đắt nhất: không ghi thì lần sau lại thử lại.
+
+Dữ liệu thô đi kèm, trong cùng thư mục:
+- `fp_registry_{v12_ds,v11_on_sz}.tsv.gz` — **24,236** ca FP (class, pid, path, hàm, span, dòng, is_view, mã)
+- `miss_registry_{v12_ds,v11_on_sz}.tsv.gz` — **590** ca bỏ sót, chia `wrong_class` / `no_anchor`
+- `fp_samples_*.md`, `miss_samples_*.md` — mã nguồn đọc được của các nhóm nặng nhất
+- sinh lại: `python3 -I pick_by_class/rules_v11/{fp,miss}_registry.py <out-tag> <bench> <kind>`
+
+Quy tắc đã rút ra và phải giữ:
+1. **Đo trên HAI benchmark trước khi kết luận.** Hai lần trong một phiên, một ý tưởng đúng trên DAppSCAN
+   lại có hại trên Salzano (§R7, §R8).
+2. **FP ≠ FP thật.** Phải phân ba loại: FP thật / TP chưa annotate / lệch định nghĩa (§0 của
+   `RESEARCH_fp_rootcause_all_labels`). Veto một TP chưa annotate là phá recall.
+3. **`anchors()` phải lọc `KEEP`**, nếu không thì đo một thứ, chạy một thứ khác (§B1).
+4. Lệch định nghĩa **không chữa được bằng rule** — phải sửa taxonomy.
+
+---
+
+## A. Nguyên nhân đã xác nhận và ĐÃ SỬA, có số
+
+| # | triệu chứng | nguyên nhân đo được | nguồn đã đọc | sửa | kết quả |
+|---|---|---|---|---|---|
+| A1 | AccessControl L1 **0.075** trên DAppSCAN | **không** phải logic guard: trên Salzano họ luật v10 đạt 0.582 trên hàm *có* guard vs 0.355 trên hàm *không* guard → nó là detector **thao tác đặc quyền**; trên DAppSCAN 0.087/0.067 → **lỗi từ vựng** DeFi hiện đại | Oss & Budde (veto layer); Securify2 `unrestricted-write.dl` | `acc_v11.py`, 4 luật, dẫn từ **chỉ nửa dev** | hold chưa soi **0.050 → 0.500**; Salzano **0.500 → 0.698**; fpr ×4.6 |
+| A2 | `EXC_007` recall **0.761 → 0.010** (SBcurated → DAppSCAN) | **không** phải phân tích "giá trị bị bỏ" — cái đó đã đúng (`:2638-2660` có cả `_return_value_checked`). Nguyên nhân là **một dòng**, `:841`: danh sách **4 tên** `send/call/delegatecall/callcode`. SWC-104 hiện đại là boolean ERC-20 bị bỏ | Wake `unchecked_return_value.py` (ISC); Securify2 `unhandled-exception.dl` | `ret_v12.py`: giữ phân tích, mở rộng tập call, từ vựng lấy từ nửa dev | hold **0.500 → 0.773** (+6/22), fpr ×1.4, lift biên **12.1** |
+| A3 | Reentrancy L1 0.349 trên DAppSCAN | họ idiom chính: external call qua interface có kiểu + ghi state sau đó (CEI với call token/protocol, không phải `.call`) | — (đọc 10 ca no-finding ở dev) | `ree_v11.py`, 2 luật | hold **0.241 → 0.333** (+5/54), fpr ×1.2 |
+| A4 | `TOD_V12_ARG` 1 TP / 102 FP | `solidity_cfg_dfg_builder._looks_external_call` chỉ nhận 5 tên method **hoặc** base là cast → **không nhận** `router.swapExact...` (base là Identifier). Dataflow chưa từng nhận được call nào | docstring của chính module đó ("không resolve type qua typeDescriptions") | phép kiểm theo **kiểu callee** (Wake `reentrancy.py:245`): `function` + ` external` + **không** ` view `/` pure ` | predicate đúng (`balanceOf` bị loại, `swapExact*` được nhận); nhưng xem §C3 |
+| A5 | 2,998 FP từ 4 pid, 17 TP | thất bại trên **cả hai** benchmark | — | `fp_suppress_v12.DROP_PIDS`, lọc lúc phát (không xoá mã) | đang đo |
+| A6 | 1,108 FP trong hàm view của 3 pid | luật không kiểm `view`/`pure` của hàm gọi | Wake cơ chế #1; đọc 6 FP của `CTU_002` | `VIEW_VETO_PIDS = {SEM_INT, GAS_002, GAS_006}` | đang đo |
+
+## B. Lỗi của chính tôi — ghi lại vì chúng sẽ lặp lại
+
+| # | lỗi | phát hiện ra sao | bài học |
+|---|---|---|---|
+| B1 | `ret_v12.anchors()` rồi `tod_v12` **không lọc `KEEP`** → analyzer phát cả pid đã bị loại | kiểm thủ công khi gắn dây | **mọi** `anchors()` phải lọc `KEEP`; `selftest_v11.py` giờ khẳng định điều này cho cả 3 module |
+| B2 | `tod_v12.walk()` duyệt mỗi node **hai lần** (dùng cả `get_children()` lẫn quét field keys) | kết quả in lặp 4 lần trên unit test | đúng lỗi mà docstring `solidity_cfg_dfg_builder.py` đã cảnh báo; `get_children()` đã chọn đúng một trong hai |
+| B3 | `_contract_of` **O(n²)** mỗi file | đọc lại code sau khi sửa B2 | — |
+| B4 | ghi "**604 của 1,646** dòng annotation ngoài span" | đếm lại ra 84, truy ra tôi bỏ qua 83 file không có AST | 604 là của **6,268** dòng (annotation nở ra), và **520/604 nằm trong file không có AST**; **90%** dòng có vào đúng span |
+| B5 | patch `vulnerability_analyzer.py` làm hỏng **CRLF toàn file** (5,557 dòng diff) | `git diff --stat` | file là CRLF → phải đọc/ghi với `newline=''` |
+
+## C. Giả thuyết đã BỊ BÁC BỎ — phần đắt nhất của sổ này
+
+| # | giả thuyết | nghe có lý vì | **bác bỏ bằng** |
+|---|---|---|---|
+| C1 | DAppSCAN thấp vì **phiên bản Solidity** (era) | 83.72% corpus công khai là 0.4.x | file `lt08` L1 **0.462** vs `ge08` **0.524** — ngược chiều |
+| C2 | DAppSCAN thấp vì **chất lượng AST** (673/948 file chỉ parse-only) | luật phụ thuộc AST | parse-only **0.547** vs biên dịch đầy đủ **0.527** — không phân biệt được, bản biên dịch còn thấp hơn |
+| C3 | TOD chữa được bằng **định nghĩa dataflow của Securify2** | định nghĩa chuẩn, Apache-2.0, cài được trên DFG có sẵn | **lệch định nghĩa**: chỉ **7%** hàm có annotation TOD có call chuyển ETH, **44% không có external call nào**. Securify2 nói về thứ tự *chuyển ETH*; SWC-114 của DAppSCAN là thứ tự *bất kỳ* → ≥4 cơ chế khác nhau |
+| C4 | `RULES_REEN_V2_BTIER=none` là nguyên nhân Reentrancy miss | cờ mặc định tắt tier B | cờ chỉ **hạ tier B→C**, anchor vẫn được phát (`reentrancy_v2.py:1248`) |
+| C5 | Bỏ veto `lock` ở `:850` lấy lại **12–16%** miss Reentrancy | đó là `return []` cho cả hàm, và 16% miss nằm trên hàm có khoá | lấy lại **3/72 = 4%**, đổi 101 FP, lift biên 5.3. 16% là **chặn trên theo vị trí**, không phải lợi ích |
+| C6 | Đảo cấu trúc (bắt **mọi** call có return bị bỏ) tốt hơn liệt kê tên — luận điểm của Wake | Wake làm vậy và đúng | `RET_V12_ANY` lift 7.3 vs `NAMED` 23.1 trên hold; lift biên của việc thêm ANY = **1.6**. Wake đảo được vì có **kiểu từ AST**; luật text không có |
+| C7 | Veto **mọi** anchor trong hàm `view`/`pure` | 4/6 FP của `CTU_002` là hàm view | FP view = 1,832 (**15.7%** FP) nhưng TP view = 146 (**23.6%** TP) → precision **tệ đi**. Auditor *có* annotate hàm view |
+| C8 | Veto view cho `{SEM_INT, TIME_001, TIME_003, GAS_002}` (chọn theo tỉ giá DAppSCAN) | tỉ giá 19.4:1, 9.6:1, 16.4:1 | trên Salzano `TIME_001` là **1.0:1** (mất 62 TP để bỏ 61 FP), `TIME_003` **3.9:1**. Và `GAS_006` tôi loại ở 7.6:1 thì **miễn phí** trên Salzano |
+| C9 | `DOS_003/005`, `GAS_002` là luật hỏng (số DAppSCAN rất tệ) | 0 TP/107 FP, 40 TP/521 FP | **đặc thù corpus**: `DOS_005` đạt prec **0.448** trên Salzano; `GAS_002` 0 TP trên Salzano. Cần điều kiện theo era, không phải veto |
+| C10 | Label model (Dawid-Skene) cứu được nhãn yếu | tiền đề của weak supervision | DS thắng BEST **0/7** lớp trên Salzano, **2/9** trên DAppSCAN, cả hai ở prec ≤0.10. a_j của DS lệch giá trị có giám sát **3–17 lần** |
+| C11 | Read-only reentrancy bắt được bằng luật | v10 bỏ hoàn toàn hàm view (`:846`) nên có dư địa | `REE_V11_RO_VIEW` lift **1.1** (1 TP / 167 FP). Grep Slither, Wake, Aderyn, 4naly3er: **không công cụ nào** có detector này |
+
+## D. Lệch định nghĩa — rule KHÔNG chữa được, phải sửa taxonomy
+
+| # | nhãn | lệch chỗ nào | số |
+|---|---|---|---|
+| D1 | AccessControl | auditor dùng SWC-105 cho cả **centralization** ("owner rút được hết quỹ"), không chỉ "thiếu guard" | **23/53** annotation nằm trên hàm đã có guard → trần của luật "thiếu guard" là 30/53 = 0.566 |
+| D2 | UnusedReturn | `safeApprove`/`safeTransfer`/`safeIncreaseAllowance` **trả void** nhưng bị auditor đánh dấu (họ đánh dấu call deprecated) | 6/32 miss ở dev |
+| D3 | TOD | SWC-114 của DAppSCAN gộp ≥4 cơ chế: đua `approve`, admin setter, đua vị trí queue, đường phụ thuộc giá | **44%** không có external call nào; chỉ **7%** có call chuyển ETH |
+| D4 | DoSGas, CallToUnknown | F1 nhãn yếu 0.094 và 0.021 (prec 0.011, n=11) | → bước 4 của kế hoạch: bỏ khỏi taxonomy headline |
+
+## E. Nguồn lý thuyết đã đọc, và cái lấy được
+
+| nguồn | giấy phép | lấy được gì |
+|---|---|---|
+| **Wake** (Ackee) `reentrancy.py`, `balance_relied_on.py`, `unchecked_return_value.py` | **ISC** → adapt code được | (1) phép kiểm external call theo **kiểu callee** (A4); (2) **neo ở hệ quả, không ở nguồn**; (3) phân hạng theo **loại** thay đổi state; (4) `references` + CFG reachability |
+| **Securify2** (eth-sri) `abstract-tod-pattern.dl`, `unrestricted-write.dl`, `unhandled-exception.dl` | **Apache-2.0** | định nghĩa TOD bằng dataflow (C3); AccessControl = "ghi storage **không** phụ thuộc `msg.sender`"; "đã kiểm tra" = cờ thành công **chảy vào nhánh** |
+| **Slither**, **Aderyn**, **4naly3er**, **trailofbits/semgrep-rules** | AGPL/GPL → **chỉ đọc predicate** | danh mục từ vựng 0.8.x còn thiếu; 4 detector chưa có |
+| Oss & Budde, 60 contract nhãn người | — | lớp veto đưa precision urv **0.19 → 1.00**; 92% flag của Slither/Mythril/Remix là FP |
+| arXiv 2412.01719 (133 benchmark) | — | 83.72% corpus công khai là 0.4.x, chỉ 12 contract 0.8.x |
+
+## F. Còn mở
+
+1. Đọc FP của `SEM_INT` (1,446) và `ACC_V11_PRIV_FUNDS` (805) — hai nhóm nặng nhất chưa truy nguyên.
+2. Neo ở **hệ quả** cho AccessControl (Wake cơ chế #2) — `PRIV_FUNDS` precision 0.023 là thấp nhất bộ.
+3. Def→use index theo `referencedDeclaration` thay cho khớp theo tên trong `tod_v12`.
+4. Điều kiện theo era cho `DOS_003/005`, `GAS_002` (C9).
+5. `stateVariable: true` để lọc "ghi state" thật trong `ree_v11` (Wake cơ chế #3).
