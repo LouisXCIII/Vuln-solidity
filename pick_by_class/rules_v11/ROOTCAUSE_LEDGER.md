@@ -240,3 +240,40 @@ AccessControl→Reentrancy 11, Timestamp→IntegerOU 7. NB dự đoán Reentranc
 3. Def→use index theo `referencedDeclaration` thay cho khớp theo tên trong `tod_v12`.
 4. Điều kiện theo era cho `DOS_003/005`, `GAS_002` (C9).
 5. `stateVariable: true` để lọc "ghi state" thật trong `ree_v11` (Wake cơ chế #3).
+
+---
+
+## G6 — the IntegerOU regression the SEM_INT veto costs (v13, DAppSCAN)
+
+**Observed.** v13 vs v11, DAppSCAN L1: DoSGas 0.589 -> 0.679 (gas_v12), ALL 0.573 -> 0.583,
+every other class unchanged, **IntegerOU 0.658 -> 0.639 (-3 functions)**. The regression is the
+SEM_INT era veto, the same change that cut SEM_INT from 65 TP / 1565 FP to 61 TP / 1070 FP
+(495 fewer false findings, lift 5.6 -> 7.7, precision 0.040 -> 0.054).
+
+**Root cause, read case by case.** 7 annotated-IntegerOU functions lose their only anchor.
+They are not one phenomenon:
+
+| n | shape | is the veto wrong? |
+|---|---|---|
+| 3 | `>=0.8`, plain `+`/`-` on a guarded balance (`_balances[s] -= amount`; `benchmark + a - total + locked`; `data & (data-1)`) | **No.** In >=0.8 that underflow *reverts*. The annotation is real but it is an unexpected-revert/DoS finding, not integer overflow. Charter rule 4: taxonomy, not rule. |
+| 1 | `>=0.8`, SafeMath `.sub()/.mod()` | **No.** SafeMath sub/mod still revert in >=0.8; they are redundant, not unsafe. |
+| 1 | no arithmetic at all, body is one delegating call | **No.** Annotation-placement artifact. |
+| 2 | `Units.percentage`: ABDKMath64x64 `denorm.divu(PERCENTAGE)` / `.mulu(...)` | **Yes.** The fixed-point libraries do the multiply in `assembly{}`/`unchecked{}` and carry their *own* require, so >=0.8 protects nothing here. |
+
+**Fix attempted and MEASURED, then rejected.** Widen the "arithmetic the compiler cannot see"
+probe past the `/` `%` operators:
+
+- wide probe (every SafeMath-style method `.add/.sub/.mul/.div/.mod/...` + `assembly{`):
+  recovers 3 annotated functions, un-vetoes **470** unannotated ones. Gives the 495 FP straight back.
+- narrow probe (only assembly/unchecked-internal fixed-point: `divu mulu mulDiv mulWad* rayMul
+  wmul rpow percentMul ...` + `assembly{`): recovers **2** annotated functions, un-vetoes **95**
+  unannotated (4 already anchored elsewhere, so <=91 new false-anchor functions).
+  Lift of the increment = (2/155)/(91/6487) = **0.92 — below 1, worse than random. Rejected.**
+
+**Standing decision.** Keep the veto unchanged. -3 L1 functions on IntegerOU is the price of a
+32% cut in the single largest FP source in the system, and 5 of the 7 silenced annotations are
+not IntegerOU under >=0.8 semantics. Revisit only if the fixed-point cases are ever anchored by a
+rule narrow enough to clear lift 1 on its own (an ABDK/PRBMath-specific anchor, not a veto hole).
+
+**Charter note.** This iteration is what rule 7 is for: the fix was written, bounded on real data,
+and killed by its own measurement before it could be shipped. Cost: one afternoon, zero regression.
