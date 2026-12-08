@@ -277,3 +277,54 @@ rule narrow enough to clear lift 1 on its own (an ABDK/PRBMath-specific anchor, 
 
 **Charter note.** This iteration is what rule 7 is for: the fix was written, bounded on real data,
 and killed by its own measurement before it could be shipped. Cost: one afternoon, zero regression.
+
+---
+
+## G7 — the interprocedural route measured, and why it does not pay
+
+The largest single group of Reentrancy `no_anchor` misses (7 of the 21 on the dev half) is
+interprocedural: the external call and the state write are in a callee, the annotation is on the caller.
+`MiniDOGE.transfer -> _transfer`, `BsktEthLPPool.exit -> withdraw/getReward`,
+`BorrowerOperations._moveTokensAndETHfromAdjustment -> _withdrawLUSD`, `_delegate -> _moveDelegates`.
+Every rule in this project is intra-function, so none of them can see any of it. The obvious next move
+is a call graph — `solidity_cfg_dfg_builder.py` builds per-function CFG and DFG but has no inter-function
+edges, so this would be a real build, including a change to the per-function rule interface.
+
+Charter rule 7 says measure first. `probe_rule.py` was extended to hand a candidate the whole file, so
+summary-based interprocedural analysis — Slither's approach, `all_internal_calls` crossed with
+`all_state_variables_written`, closed transitively — could be measured without building anything.
+
+**Attempt A: external call = a fixed list of method names.** 0 TP on dev AND hold, fpr 0.0033.
+Cause, found by running it on the motivating case: `MiniDOGE._transfer`'s external call is
+`uniswapV2Router.swapExactTokensForETH(...)`, which is on no list. A name list cannot define
+"external call" for real DeFi code.
+
+**Attempt B: external call = structural.** Any member call `X.Y(` whose base is not a language namespace
+(`msg block tx abi super this address type`) and whose member is not a pure helper. This is what an
+external call *is* in Solidity, modulo library calls and array builtins.
+
+| depth | dev rec / lift | hold rec / lift | NEW on hold |
+|---|---|---|---:|
+| 1 hop | .063 / **2.7** | .000 / 0.0 | 0 |
+| 2 hops | .063 / **1.9** | .051 / **2.5** | 2 |
+
+**Lift 1.9–2.7.** The predicate fires on 2–3% of every unannotated function in the corpus: roughly 200
+false anchors for 2 true ones. It carries almost no information, and the reason is structural rather than
+a tuning problem: *"calls something that eventually makes a member call and then writes state"* is true
+of a large fraction of all functions in any real codebase. Reachability alone is not a signal.
+
+**What the successful tools have that this does not.** Slither and Securify do not decide on reachability;
+they decide on **variable identity** — the state variable written after the call is the same one read
+before it — and on **callee trust**. Carrying variable identity across the call graph needs the DFG joined
+to the call graph, and this project's DFG is per-function.
+
+**Consequence for the ceiling claim, stated plainly.** The rule ceiling of +0.179 L1 on DAppSCAN (133
+`no_anchor` misses) is an upper bound on *existence*, not on *achievability at useful lift*. Measured per
+group: ~7 of 21 dev Reentrancy misses need cross-function dataflow on a named variable (lift ~2 without
+it), another ~7 come from a single audit directory and are one observation rather than seven, and ~3 are
+guard-present centralization findings that are a taxonomy question. The reachable remainder is what the
+last three iterations actually delivered: 3, 2 and 1 functions.
+
+**Standing decision.** Do not build an inter-function call graph for anchor rules on reachability alone.
+If it is built, build it to carry variable identity, and re-measure against this lift-2 baseline before
+believing it.
