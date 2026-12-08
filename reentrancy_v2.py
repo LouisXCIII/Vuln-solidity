@@ -51,6 +51,15 @@ B_TIER_MODE = _os.environ.get('RULES_REEN_V2_BTIER', 'none')
 # so each can be measured; (3) .call without a later state write is REEN_V10_CALLONLY (measured separately, not a label).
 # Tiers are unchanged. Default off: with the flag off this module behaves exactly as before.
 RULES_V10 = _os.environ.get('RULES_V10', '0') == '1'
+# (2026-12-08) REEN_LOCK_ANCHOR=1: a lock modifier (nonReentrant, mutex, ...) no longer silences the WHOLE
+# function. _detect_core used to `return []` on it, which emitted no anchor of any kind - measured on DAppSCAN
+# that silence accounts for 16% of the dev-split Reentrancy misses and 12% of the hold-split ones
+# (pick_by_class/rules_v11/RESULTS_tod_reentrancy_v11_2026-12-08.md section 1a). A lock on one function does
+# not stop re-entry through a different unguarded function, so the finding is a CANDIDATE, not nothing: with
+# the flag on, the function is analysed normally and every anchor it yields is forced to tier C, never a
+# positive label. The mutex variable's own writes are still skipped, by the existing lockvars test in
+# _classify. Default off: with the flag unset this module behaves exactly as before.
+LOCK_ANCHOR = _os.environ.get('REEN_LOCK_ANCHOR', '0') == '1'
 _V10_PID = {'R1': 'REEN_V10_R1', 'R2': 'REEN_V10_R2', 'R3': 'REEN_V10_R3', 'benign': 'REEN_V10_BENIGN'}
 _V10_READONLY = re.compile(r'^(balanceOf|totalSupply|allowance|decimals|symbol|name|owner|getReserves|latestRoundData|latestAnswer|'
                            r'get[A-Z_]\w*|preview[A-Z]\w*|convertTo[A-Z]\w*|is[A-Z]\w*|has[A-Z]\w*|total[A-Z]\w*|max[A-Z]\w*|'
@@ -839,6 +848,7 @@ class ReentrancyV2:
         return sorted(res + [e for e in extra if e['line'] not in {r['line'] for r in res}], key=lambda a: a['line'])
 
     def _detect_core(self, fn):
+        self._locked = False            # set per function, before any early return, so it can never be stale
         contract = self.contract_of(fn)
         cname = attr(contract, 'name') if contract is not None else None
         body = func_body(fn)
@@ -847,8 +857,9 @@ class ReentrancyV2:
         if contract is not None and attr(contract, 'contractKind') in ('interface', 'library'):
             return []
         owner, lock, lockvars, mdefs = self.function_guards(fn)
-        if lock:
+        if lock and not LOCK_ANCHOR:
             return []
+        self._locked = bool(lock)       # REEN_LOCK_ANCHOR: analysed, but every anchor is forced to tier C
         params = {nid(p) for p in func_params(fn)}
         self._fn, self._params, self._owner, self._lockvars = fn, params, owner, set(lockvars)
         self._events = []          # (call, key, write_line)
@@ -1245,6 +1256,9 @@ class ReentrancyV2:
                 tier = 'C'              # owner-only: ke tan cong khong vao lai duoc chinh ham nay
             if c.kind == 'typed' and tier == 'B' and c.target in ('local', 'admin'):
                 tier = 'C'
+            if tier == 'B' and getattr(self, '_locked', False):
+                tier = 'C'              # REEN_LOCK_ANCHOR: locked function -> candidate region, never a label
+                reason.append('demoted:lock')
             if tier == 'B' and B_TIER_MODE == 'none':
                 tier = 'C'
                 reason.append('demoted:no_B_tier_this_round')
