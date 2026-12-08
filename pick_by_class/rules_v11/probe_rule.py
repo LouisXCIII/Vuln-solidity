@@ -85,9 +85,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cls'); ap.add_argument('tag'); ap.add_argument('bench')
     ap.add_argument('kind', default='dappscan'); ap.add_argument('--salt', default='disc')
+    ap.add_argument('--force-dev', default=None,
+                    help='JSON file holding a list of audit directories to count as dev whatever the hash '
+                         'says. Needed when cases were read under a DIFFERENT split than this one: the miss '
+                         'decomposition for the IntegerOU iteration used sha1%%2, this harness uses '
+                         'md5(salt|audit)%%5<3, and 4 of the 11 audits read fell on this side of hold. '
+                         'Moving them to dev shrinks the held-out set rather than reporting an in-sample '
+                         'number as held-out.')
     a = ap.parse_args()
 
+    forced = set()
+    if a.force_dev:
+        forced = set(json.load(open(a.force_dev)))
+        print('forced to dev (already read under another split): %d audit dirs' % len(forced))
+
     def side(audit):
+        if audit in forced:
+            return 'dev'
         return 'dev' if int(hashlib.md5((a.salt + '|' + audit).encode()).hexdigest(), 16) % 5 < 3 else 'hold'
 
     GT = em.load_gt(a.bench, a.kind)
@@ -366,6 +380,120 @@ CANDIDATES['Reentrancy'] = [c for c in CANDIDATES['Reentrancy'] if c[0] != 'REE_
     ('REE_V12_IP_D1', _mk_interproc_b(0)),
     ('REE_V12_IP_D2', _mk_interproc_b(1)),
 ]
+
+
+# --------------------------------------------------------------------------------------
+# IntegerOU candidates (2026-12-08). The dev half of the v15 no_anchor pool is 18 cases over
+# 11 audit dirs, and 8 of them share one shape: raw arithmetic in a position INT_011
+# deliberately skips. INT_011 drops any line starting with require/assert/for, treats any line
+# carrying a comparison as "arithmetic only to check, result not stored", and skips an operand
+# whose left neighbour is `return`. That is right for the classic overflow idiom
+# `if (a + b < a) throw;` and wrong for `require(getMinterLength() - 1 >= _index)`, where the
+# subtraction underflows BEFORE the comparison runs.
+_INT_PRE08 = re.compile(r'pragma\s+solidity\s*[^;]*?0\s*\.\s*([0-7])\s*\.', re.I)
+_INT_NUM = re.compile(r'^\d')
+_INT_BENIGN = re.compile(r'^(?:now|block\s*\.\s*\w+|msg\s*\.\s*(?:sender|data)|\d)|length$')
+# must admit a numeric literal, or `x - 1` matches nothing at all and the Meta.getMinter case
+# can never be reached
+_INT_OPND = (r'(?:\d+|[A-Za-z_]\w*(?:\s*\.\s*\w+)*(?:\s*\[[^\]\n]*\])?'
+             r'(?:\s*\(\s*[^()\n]*\))?)')
+_INT_RAW = re.compile(r'(' + _INT_OPND + r')\s*([+\-*])\s*(' + _INT_OPND + r')')
+_INT_SAFE_CALL = re.compile(r'\.\s*(?:add|sub|mul|div|mod|safeAdd|safeSub|safeMul|safeDiv)\s*\(')
+
+
+def _int_pre08(fsrc, lines=None, **kw):
+    """Era gate. G6 settled that arithmetic the >=0.8 compiler checks is not IntegerOU, and paid
+    3 L1 for 495 fewer false findings; the same gate has to apply here or the two are inconsistent.
+    The pragma lives in the file, not the function, so it comes from `lines`."""
+    hay = '\n'.join(lines[:40]) if lines else fsrc
+    return bool(_INT_PRE08.search(hay)) or 'unchecked' in fsrc or 'assembly' in fsrc
+
+
+def _int_ops(text):
+    """Raw +,-,* on two operands that are neither literals nor benign (now/block.*/.length)."""
+    out = []
+    for m in _INT_RAW.finditer(text):
+        l, op, r = (re.sub(r'\s+', '', m.group(i)) for i in (1, 2, 3))
+        if _INT_NUM.match(l) and _INT_NUM.match(r):
+            continue
+        # INT_011 calls a literal operand benign ("phep toan voi hang so (x - 1)"). That holds
+        # for + and *, where a small constant does not overflow a 256-bit word, and is wrong for
+        # SUBTRACTION: `x - 1` underflows at x == 0, which is precisely the bug the auditor filed
+        # in Meta.getMinter (`require(_index <= getMinterLength() - 1)`) when the set is empty.
+        benign = (_INT_BENIGN.search(l) or _INT_BENIGN.search(r)) if op != '-' else \
+                 (_INT_BENIGN.search(l) and not _INT_NUM.match(l))
+        if benign:
+            continue
+        out.append((l, op, r))
+    return out
+
+
+def _int_overflow_idiom(text, l, op, r):
+    """The `a + b < a` self-check INT_011 is right to skip: the arithmetic is compared against
+    ONE OF ITS OWN OPERANDS. My first version asked only whether an operand sat next to the
+    comparison, which is true whenever the arithmetic *is* a comparison side - so it swallowed
+    `require(_index <= getMinterLength() - 1)` and `assert(bal >= a + b)`, the two cases this
+    candidate exists for."""
+    flat = re.sub(r'\s+', '', text)
+    expr = l + op + r
+    for cmp in ('>=', '<=', '==', '!=', '>', '<'):
+        parts = flat.split(cmp)
+        for i in range(len(parts) - 1):
+            # the two sides of this comparison: drop the enclosing require(/assert(/if( from the
+            # left, and the trailing revert-message argument from the right. Truncating the right
+            # side at its first ')' would cut `getMinterLength()-1` in half, so only strip.
+            A = parts[i][parts[i].rfind('(') + 1:]
+            B = parts[i + 1].split(',')[0].rstrip(');')
+            if (expr in A and B in (l, r)) or (expr in B and A in (l, r)):
+                return True
+    return False
+
+
+def int_check_arith(fsrc, lines=None, **kw):
+    """Raw arithmetic inside a require/assert condition, excluding the overflow idiom."""
+    if not _int_pre08(fsrc, lines):
+        return False
+    for ln in fsrc.split('\n'):
+        t = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'', '""', ln)
+        if not re.search(r'\b(?:require|assert)\s*\(', t):
+            continue
+        for l, op, r in _int_ops(t):
+            if not _int_overflow_idiom(t, l, op, r):
+                return True
+    return False
+
+
+def int_ret_arith(fsrc, lines=None, **kw):
+    """Raw arithmetic in a return expression - INT_011 skips these as a unary sign."""
+    if not _int_pre08(fsrc, lines):
+        return False
+    for ln in fsrc.split('\n'):
+        t = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'', '""', ln)
+        if not re.match(r'\s*return\b', t):
+            continue
+        if _int_ops(t):
+            return True
+    return False
+
+
+def int_mixed_safemath(fsrc, lines=None, **kw):
+    """A line that calls SafeMath AND does a raw / or * on the same expression, e.g.
+    `amountA.mul(reserveB) / reserveA`. SEM_INT's veto reads the SafeMath call and goes quiet;
+    the auditor is pointing at the raw operator next to it."""
+    if not _int_pre08(fsrc, lines):
+        return False
+    for ln in fsrc.split('\n'):
+        t = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'', '""', ln)
+        if not _INT_SAFE_CALL.search(t):
+            continue
+        if re.search(r'\)\s*[/*]\s*[A-Za-z_(]|[A-Za-z_)\]]\s*[/*]\s*\w+\s*\.\s*(?:add|sub|mul|div)\s*\(', t):
+            return True
+    return False
+
+
+CANDIDATES['IntegerOU'] = [('INT_V13_CHECK_ARITH', int_check_arith),
+                           ('INT_V13_RET_ARITH', int_ret_arith),
+                           ('INT_V13_MIXED_SAFEMATH', int_mixed_safemath)]
 
 
 if __name__ == '__main__':

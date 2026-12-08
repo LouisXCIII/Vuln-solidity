@@ -456,3 +456,85 @@ a taxonomy problem, not something a rule or a parser fixes.
 **Standing decision.** Treat DAppSCAN reachability as closed at 0.972 and stop spending iterations on it.
 If declaration-scope findings are ever wanted, they need a second anchor unit (contract scope) and a
 denominator change, decided before any rule is written for them — not a widening of function spans.
+
+---
+
+## G9. IntegerOU: arithmetic outside an assignment, and the best-attested rejection yet
+
+**Target chosen by ceiling (charter rule 7).** On v15, IntegerOU has the largest `no_anchor` pool —
+42 of 165 — and 8 of them are brand new, from the files `era_downconv` recovered, spread over **7**
+audit directories. The dev/hold split was applied in the harness before a single case was read.
+
+**The dev half is 18 cases over 11 audit directories, and 8 share one shape:** raw arithmetic
+somewhere other than an assignment.
+
+| case | code | position |
+|---|---|---|
+| `Meta.getMinter` | `require(_index <= getMinterLength() - 1, …)` | require condition |
+| `vDSGToken.setMintLimitRatio` | `require((max - min)/10**16 > 0, …)` | require condition |
+| `RCTreasury.balancedBooks` | `assert(address(this).balance >= totalDeposits + totalMarketPots)` | assert, in a **modifier** |
+| `StakingModel.calculateVTHO` | `return ((vetAmount * 5) / (10**9)) * (t2 - t1);` | return expression |
+| `Keep3rV1Oracle.{div,mul,fraction}` | `return uq112x112(self._x / uint224(x));` etc. | return expression |
+| `RICEToken.lockInvestor` | `transferWithLock(…, (amount / 8) * 10 ** decimals(), …)` | call argument |
+
+**INT_011 excludes all of it deliberately**, and its reasons are in the code:
+
+```python
+if re.match(r'(?:function|modifier|event|emit|pragma|import|using|require|assert|for)\b', text):
+    continue
+is_check = ... or bool(re.search(r'[<>]=?|[=!]=', re.sub(r'[\+\-\*]=', '', text)))
+if not hit and not is_check:                  # the binary scan never runs on a comparison line
+...
+if left in ('return', 'throw', 'else', 'emit', 'delete', 'new'):
+    continue                                  # treated as a unary sign
+```
+
+The stated reason — *"phep toan chi de KIEM TRA, khong luu ket qua"* — is right for the classic
+overflow self-check `if (a + b < a) throw;` and **wrong** for `require(getMinterLength() - 1 >= _index)`,
+where the subtraction underflows *before* the comparison runs. Two different things were conflated.
+
+**A second, smaller conflation.** INT_011 also calls a literal operand benign (*"phep toan voi hang so
+(x - 1)"*). That holds for `+` and `*` — a small constant cannot overflow a 256-bit word — and is
+wrong for **subtraction**: `x - 1` underflows at `x == 0`, which is exactly the Meta.getMinter bug.
+
+### Measured, both benchmarks, before anything shipped
+
+The miss decomposition used a `sha1%2` split and `probe_rule` uses `md5(salt|audit)%5<3`. 4 of the 11
+audit directories read fell on probe_rule's hold side, so `--force-dev` was added to move them to dev:
+**the held-out set shrinks rather than an in-sample number being reported as held-out.**
+
+| candidate | dappscan dev rec/lift NEW/aud | dappscan hold | salzano rec/lift NEW | verdict |
+|---|---|---|---|---|
+| `INT_V13_RET_ARITH` | .090 / 10.4 — 0/0 | .063 / 9.8 — 1/1 | .124 / **5.1** — 1 | **KEEP** |
+| `INT_V13_CHECK_ARITH` | .054 / 9.8 — **5/5** | .016 / 3.5 — 0/0 | .013 / **0.6** — 1 | reject |
+| `INT_V13_MIXED_SAFEMATH` | .009 / 7.0 — 1/1 | .000 / 0.0 — 0/0 | .003 / 0.9 — 0 | reject |
+
+### The finding worth keeping is the rejection
+
+`INT_V13_CHECK_ARITH` is **the best-attested candidate this project has produced, and it still fails.**
+Its dev evidence is 5 new annotated functions from **5 distinct audit directories** — five independent
+auditors on five unrelated projects agreeing, which is precisely the evidence shape every earlier
+rejection (`REE_V12_BAL_DELTA`, `ACC_V12_OPEN_INIT`) lacked. On Salzano it scores **lift 0.6: worse than
+random**, at fpr 0.0225 — about 980 false anchors for 15 true.
+
+**So audit-directory diversity inside DAppSCAN does not predict generalisation across benchmarks.** This
+is the same wall as RESULTS_discrimination_v3 (macro-recall 0.430 within DAppSCAN against a 0.125 floor,
+0.180 on Salzano against a 0.143 floor) reached from a completely different direction. Stratifying the
+dev/hold split by project — the strongest internal protocol available here — is still internal
+validation. Nothing but a second corpus tests the thing that matters.
+
+**Standing decision.** Dev-half agreement across N audit directories is not evidence of generalisation,
+however large N is. No candidate ships on DAppSCAN evidence alone, whatever its lift or its spread.
+
+`INT_V13_MIXED_SAFEMATH` was aimed at the Keep3rV1Oracle family, where SEM_INT's veto reads the SafeMath
+call and goes quiet while the auditor points at the raw `/` beside it (`amountA.mul(reserveB) / reserveA`).
+Salzano lift 0.9 — random. **The G6 veto trade stands unchallenged after a second attempt to undo it.**
+
+`INT_V13_RET_ARITH` is kept on the criterion applied to every candidate so far: NEW > 0 on a benchmark it
+was not fitted to, and lift well above 1 on all three measurements. Stated plainly: its L1 contribution is
+about **2 functions**, its fpr (0.0065–0.0244) is higher than `REE_V12_TWO_XFER`'s (0.0031–0.0078), and
+most of what it buys is redundant evidence on functions that already have an anchor — which L1 does not
+score, but a label model can use.
+
+Era-gated to pre-0.8 at the call site (`ERA_PRE08_ONLY`), because `anchors()` sees only a function body
+and G6 settled that arithmetic the ≥0.8 compiler checks is not IntegerOU.
