@@ -431,6 +431,11 @@ def main():
                          "block.timestamp (RULES_WEAK_LABELS_99_PLAN section 4.9 TS_RANDOMNESS = 'block metadata -> hash/"
                          "modulo -> winner/amount'), and DoSGas counts for a DoS annotation on benchmarks whose taxonomy "
                          "does not split the two (SmartBugs-curated has one denial_of_service category).")
+    ap.add_argument('--resume', action='store_true',
+                    help='analyse the files the cache does not already hold and append them to it. '
+                         'Without it an existing cache is reused as-is, as before. Added because the '
+                         '2 h background limit kills the Salzano run twice out of twice at ~1900/2182 '
+                         'files, and the partial cache then had to be repaired by hand.')
     a = ap.parse_args()
     BLOCKMETA = re.compile(r'\bnow\b|block\.(timestamp|number|difficulty|coinbase|prevrandao|blockhash)|\bblockhash\s*\(')
     POOL = {'DoS': {'DoS', 'DoSGas'}} if a.map_variant == 'spec' else {}
@@ -456,14 +461,40 @@ def main():
     OUT = os.path.join(a.root, 'pick_by_class/rules_v11', a.out_tag)
     os.makedirs(OUT, exist_ok=True)
     cache = os.path.join(OUT, 'ext_findings.jsonl.gz')
+    R = {}
     if os.path.exists(cache):
-        R = {o['path']: o for o in map(json.loads, gzip.open(cache, 'rt'))}
+        # A gzip truncated by a killed run still yields every complete record before the cut, so read
+        # defensively rather than discarding the whole cache.
+        try:
+            for ln in gzip.open(cache, 'rt'):
+                try:
+                    o = json.loads(ln)
+                except Exception:
+                    break
+                R[o['path']] = o
+        except (EOFError, OSError) as e:
+            print('  cache was truncated (%s); kept the %d complete records' % (type(e).__name__, len(R)),
+                  flush=True)
         print('reusing %s (%d files)' % (cache, len(R)), flush=True)
-    else:
-        R, t0 = {}, time.time()
-        with gzip.open(cache, 'wt') as fo:
-            R = run_pool(items, a.workers, a.root, fo, a.hard_timeout, a.batch, a.clean_input)
-        print('analysed %d files in %.1f min' % (len(R), (time.time() - t0) / 60), flush=True)
+    todo = [it for it in items if it[0] not in R]
+    if todo and (a.resume or not R):
+        if R:
+            print('resuming: %d of %d files still to analyse' % (len(todo), len(items)), flush=True)
+        t0 = time.time()
+        # rewrite the cache from the records already held, then append the rest, so a truncated gzip is
+        # repaired by the same pass that continues it
+        tmp = cache + '.part'
+        with gzip.open(tmp, 'wt') as fo:
+            for o in R.values():
+                fo.write(json.dumps(o) + '\n')
+            R.update(run_pool(todo, a.workers, a.root, fo, a.hard_timeout, a.batch, a.clean_input))
+        os.replace(tmp, cache)
+        print('analysed %d files in %.1f min (%d in cache)'
+              % (len(todo), (time.time() - t0) / 60, len(R)), flush=True)
+    elif todo:
+        print('  %d files are NOT in the cache and --resume was not given: scoring the %d that are'
+              % (len(todo), len(R)), flush=True)
+    if True:
         nto = sum(1 for o in R.values() if str(o.get('fail') or '').startswith('hard_timeout'))
         if nto:
             print('  %d file(s) hit the hard timeout and are recorded as failures, not dropped' % nto, flush=True)
