@@ -434,3 +434,25 @@ The hook in `ext_measure.job()` runs **only** when every other compile path has 
 so no file that compiles can be affected. That is why the v15 caches could be seeded from v14 with just the
 `no_ast` records removed instead of re-analysing 3 273 files, and why the claim "no regression" is
 structural here rather than something to be hoped for and checked.
+
+### G8b. The residual 2.8% is a unit mismatch, not a bug — reachability is closed
+
+After `era_downconv`, 583/600 locatable CL10 annotations reach a rule (was 528). The remaining 17 were
+read individually (16 outside every span, 1 in a file that still will not parse):
+
+| what the annotated line actually is | n |
+|---|---:|
+| a **comment** line — `/// @param _symbol Symbol.`, `// SWC-107-Reentrancy: L79`, `/**`, or `<eof>` | 8 |
+| a contract-level **state variable declaration** — `uint256 public constant INITIAL_SUPPLY = 2623304 * (10 ** 18);`, `bool lockPresale;`, `uint16 public maxCurrencyId;` | 6 |
+| `using SafeMath for uint;` — the auditor annotated the import as the IntegerOU evidence | 2 |
+| file still unparseable | 1 |
+
+None of these is a span-extraction fault. The 8 comment-line cases are ground-truth location artifacts. The
+other 8 are **declaration scope**: an IntegerOU finding on `INITIAL_SUPPLY = 2623304 * (10 ** 18)` or a
+Timestamp finding on `uint256 public fundingStartBlock;` sits outside every function body, so a
+function-level anchor cannot represent it *by definition*. That is charter rule 4 — a definition mismatch is
+a taxonomy problem, not something a rule or a parser fixes.
+
+**Standing decision.** Treat DAppSCAN reachability as closed at 0.972 and stop spending iterations on it.
+If declaration-scope findings are ever wanted, they need a second anchor unit (contract scope) and a
+denominator change, decided before any rule is written for them — not a widening of function spans.
