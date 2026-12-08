@@ -26,6 +26,7 @@ Usage (from the dataset root, with the analyzer's production flags set - see run
 import os, sys, re, json, gzip, time, signal, argparse, collections, multiprocessing as mp
 
 for _k, _v in dict(PIPELINE_FIX_V3='1', PIPELINE_FIX_V3_PARSEONLY='1', PIPELINE_SLICE_TRIM='1',
+                   ERA_DOWNCONV='1',
                    PIPELINE_INTERPROC_BUDGET='160').items():
     os.environ.setdefault(_k, _v)                      # same pinning as v11_repro, without pulling in the tokenizer
 
@@ -349,6 +350,26 @@ def job(item):
         ast = first.get('ast') if first else None
         out['solc'] = str(ver)
         out['parse_only'] = bool(first.get('parse_only')) if first else None
+        if not ast and os.environ.get('ERA_DOWNCONV') == '1':
+            # (2026-12-08) Last resort, and only where every other path already returned no AST, so
+            # a file that compiles cannot be affected. 81 of DAppSCAN's 948 files reach here and
+            # strand 57 CL10 annotations - 12% of the benchmark's locatable annotations never reach a
+            # rule at all. See era_downconv.py for why both halves of the existing fallback fail.
+            import era_downconv as _ED
+            signal.alarm(150)
+            try:
+                comp2, ver2 = _ED.ast_for(text)
+            except Exception:
+                comp2, ver2 = None, None
+            finally:
+                signal.alarm(0)
+            if comp2:
+                comp, ver = comp2, ver2
+                first = next(iter(comp.values()))
+                ast = first.get('ast')
+                out['solc'] = str(ver) + '/downconv'
+                out['parse_only'] = True
+                out['downconv'] = True
     except TO:
         out['fail'] = 'compile_timeout'
         return out

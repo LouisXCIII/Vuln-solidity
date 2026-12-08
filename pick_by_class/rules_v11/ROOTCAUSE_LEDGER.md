@@ -328,3 +328,109 @@ last three iterations actually delivered: 3, 2 and 1 functions.
 **Standing decision.** Do not build an inter-function call graph for anchor rules on reachability alone.
 If it is built, build it to carry variable identity, and re-measure against this lift-2 baseline before
 believing it.
+
+---
+
+## G8. 12% of DAppSCAN's annotations never reach a rule, and the cause is in the compiler stage
+
+**How this was found.** Not by looking for it. `ACC_V12_RECV_WRITES` fired 60 times on Salzano but was
+absent from the DAppSCAN and SmartBugs per-rule tables altogether — neither a TP nor an FP. The single
+DAppSCAN finding turned out to sit at `Token.sol:158`, and the span lookup returned `spans near: []`: the
+finding was in no function span, so the per-function accounting counted it in neither column. That file is
+`pragma ^0.4.4` with `throw` and `var`, and it produces no AST.
+
+So I stopped and measured the thing itself instead of the rule.
+
+### The measurement (`/tmp/.../span_loss.py`, DAppSCAN, v14 cache)
+
+| fate of a locatable CL10 annotation | n |
+|---|---:|
+| inside some function span (a rule can see it) | 528 |
+| in a file with **no AST** — contributes no spans at all | **57** |
+| in a parsed file but outside every span | **15** |
+| | **600** |
+
+**12.0% of the benchmark's locatable CL10 annotations never reach a rule.** The headline
+`L1 = 0.593` is therefore *recall conditional on the file compiling*. Against the annotation set it is
+528/600 = 0.880 reachable, so end-to-end ≈ 0.593 × 0.880 = **0.522**.
+
+Loss is spread across every class (frac lost: Timestamp 0.208, IntegerOU 0.155, DoS 0.143, DoSGas 0.140,
+AccessControl 0.122, Reentrancy 0.104, UnusedReturn 0.069, TOD 0.053), and across audit directories — the
+worst single one loses 3. It is not one project's fault.
+
+**This matters more than it looks.** 57 annotations is roughly ten times what the last three rule
+iterations recovered put together (3 + 2 + 1 = 6 functions, G6/G7).
+
+### Why the files fail — a scissor, each blade solved by the other
+
+The existing `_fixv3_parse_only_ast` fallback is well built and covers 668 DAppSCAN files, yet it returns
+`None` for **all 81**. Measured per version (`po_why.py`, `stub_why.py`), every candidate fails with
+`ParserError`, for two opposite reasons:
+
+| versions | has `settings.stopAfter='parsing'` | parser accepts 0.4 grammar | why it fails here |
+|---|---|---|---|
+| 0.8.19, 0.7.6 | yes — imports are never resolved | **no** | `Expected a state variable declaration. If you intended this as a fallback function…` (37/54), `Expected '{' but got 'constant'`, `throw`, `var`, `finney` |
+| 0.4.11, 0.4.12 | **no** — standard-json calls the import read callback | yes | `Source "CrowdsaleBase.sol" not found: Unknown exception in read callback` |
+
+79 of the 81 files carry `import`. And the dependencies are mostly **not in the corpus**: 50 bare imports of
+`zeppelin-solidity`, 42 `@openzeppelin`, 26 `@0x`, 19 `@aragon`, plus 61 relative imports whose target file
+does not exist. DAppSCAN-source is a partial extraction. Real compilation was never going to work:
+`solcx.compile_files` with the file's own directory as base path recovers only 20 of 81, and the other 61
+die on `File outside of allowed directories`.
+
+Note also that `compile_with_correct_solidity_version(source_code)` takes **text, not a path**, so
+`import "./Sibling.sol"` has nothing to resolve against even when the sibling is right there on disk.
+
+### The fix — `pick_by_class/rules_v11/era_downconv.py`
+
+Two parts, both small:
+
+1. **Stub the imports.** standard-json resolves an import from its own `sources` map, so one empty entry per
+   import target means the read callback never fires. This alone took the 81 from 0 to 27.
+2. **Down-convert the 0.4-era tokens the *parser* objects to**, so 0.8.19 accepts the file: nameless
+   `function ()` → `fallback ()`, function-header `constant` → `view`, `throw;` → `{    }`, `var` → blank,
+   `finney`/`szabo` → `ether`, bare Yul builtins → `0`, reserved words (`apply`, `supports`) → `appl_`,
+   `support_`, extra pragmas blanked, and the version pragma widened to `*`.
+
+**Every rewrite keeps the exact byte length** — the same contract `blank_comments_keep_bytes` already
+honours — so solc `src` offsets and line numbers stay valid. `downconv` asserts it.
+
+That byte-preserving contract is what makes the *semantics-destroying* rewrites safe. `gas` → `0` and
+`var` → blank change what the code means. They are only ever used to obtain **function spans**: this AST is
+already marked `parse_only=True` (no types, no `referencedDeclaration`), and the rules read the original
+cleaned text, never the down-converted bytes. Nothing downstream of spans sees them.
+
+### Measured result
+
+| step | files of 81 with an AST |
+|---|---:|
+| as shipped | 0 |
+| + import stubs | 27 |
+| + fallback / constant / throw | 45 |
+| + remaining rewrites | 75 |
+| of which also needed the pragma widened | (4 → 75; see below) |
+
+The pragma matters: without widening it, 0.8.19 refuses the file outright, and the first run of this module
+read **4/81** instead of 75/81. Worth recording as a near-miss — the module was already correct and the
+measurement was wrong.
+
+**On cleaned source, 55 of the 57 stranded annotations now fall inside a function span.** Reachability
+528/600 → **583/600 = 0.972**. Recovered by class: IntegerOU 15, DoSGas 10, Timestamp 8, Reentrancy 7,
+AccessControl 6, UnusedReturn 4, DoS 3, TOD 2. Six files still have no AST; two annotations stay lost.
+
+### What this does NOT do, stated plainly
+
+**It will not move L1.** A file that starts producing spans adds its annotated functions to the
+*denominator* at the same time as the numerator. If the rules fire on the recovered functions at the
+current per-class rate, the L1 rate is unchanged by construction. What improves is end-to-end recall
+against the annotation set, which is the only number that can honestly be compared with a "99+" target.
+
+So the honest statement of the target changes shape: the ceiling on DAppSCAN is not one number but two —
+reachability (now 0.972, was 0.880) times detection-given-reachability (0.593).
+
+### Blast radius
+
+The hook in `ext_measure.job()` runs **only** when every other compile path has already returned no AST,
+so no file that compiles can be affected. That is why the v15 caches could be seeded from v14 with just the
+`no_ast` records removed instead of re-analysing 3 273 files, and why the claim "no regression" is
+structural here rather than something to be hoped for and checked.
