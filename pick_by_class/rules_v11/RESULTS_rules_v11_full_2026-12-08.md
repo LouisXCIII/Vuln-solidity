@@ -123,3 +123,53 @@ Sau v11, L2 là chỉ số yếu hơn trước; chỉ nên đọc L1.
    AccessControl được +26/+17 ca nhưng fpr ×4.6, tức nhiều slice AccessControl phải gán nhãn hơn.
 3. Bỏ veto `lock` ở `reentrancy_v2.py:850` (đổi `return []` thành anchor tier C) — còn đáng
    thêm 12–16% miss Reentrancy mà v11 chưa với tới.
+
+---
+
+## 9. Vì sao chưa đạt trên mẫu thật — phân rã có số
+
+Phân rã 328 miss của run `RULES_V11=1` trên DAppSCAN:
+
+| | số | % |
+|---|---:|---:|
+| **sai lớp** (L2 bắt được vùng, L1 không) | **184** | **56%** |
+| không có anchor nào | 144 | 44% |
+
+Theo từng lớp, tỉ lệ sai-lớp: Reentrancy 68%, UnusedReturn 67%, DoSGas 61%,
+Timestamp 54%, TOD 51%, AccessControl 48%, IntegerOU 38%, CallToUnknown 0%.
+
+**Hỏng chính trên mã thật là gọi sai tên lỗ hổng trong một vùng mà pipeline ĐÃ tìm
+thấy, không phải không tìm thấy.** L2 = 0.807 so với L1 = 0.560.
+
+### Nguyên nhân, theo thứ tự đã đo được
+
+1. **Sai lớp (56% miss).** Vùng đúng, nhãn sai.
+2. **Từ vựng gắn với idiom 0.4.x (44% miss).** Đo cụ thể: `EXC_007` recall 0.761 trên
+   SmartBugs-curated so với **0.010** trên DAppSCAN, vì nó chỉ khớp
+   `.send/.call/.delegatecall/.callcode`, còn SWC-104 trong mã hiện đại là một boolean
+   ERC-20 `transfer`/`approve` bị bỏ qua. `RET_001` thì ngược lại: 0 TP trên
+   SmartBugs-curated, 49 TP trên DAppSCAN (lift 28.1).
+3. **Định nghĩa nhãn khác nhau.** 23/53 annotation AccessControl nằm trên hàm **đã có
+   guard** — auditor dùng SWC-105 cho cả phát hiện centralization. Luật "thiếu guard"
+   không thể thắng ở đó theo chính định nghĩa của nó.
+4. **Veto cứng trong code.** `reentrancy_v2.py:850` trả `[]` cho **cả hàm** khi có modifier
+   khoá; `:846` trả `[]` cho mọi hàm `view`. Chiếm 16% miss dev / 12% miss hold của Reentrancy.
+5. **Thuộc tính ngữ nghĩa, không phải hình chữ.** Miss TOD còn lại là admin setter đổi
+   tham số mà tx pending phụ thuộc, đua vị trí proposal queue, đường exchange phụ thuộc
+   giá — cần DFG, không thêm regex nào bắt được.
+6. **83/948 file không sinh được AST**, mất 520 trong 6 268 dòng annotation (8%).
+
+### Đã loại trừ, mỗi cái đều đo
+
+| giả thuyết | bằng chứng loại trừ |
+|---|---|
+| phiên bản Solidity (era) | file `lt08` L1 0.462 vs `ge08` 0.524 |
+| class map sai | `clsNone` = 0% ở **mọi** lớp |
+| **chất lượng AST** | parse-only L1 **0.547** vs biên dịch đầy đủ **0.527** (n=129) — không phân biệt được, bản biên dịch còn hơi thấp hơn |
+| comment SWC chèn trong input | làm sạch chỉ đổi 4 ca trong 745 |
+
+### Gốc rễ, một câu
+
+Bộ rule được dựng và chỉnh trên các corpus mẫu, nơi nhãn là **thực thể được tạo ra** của
+một lỗ hổng; còn nhãn DAppSCAN là **phát hiện của auditor** về protocol thật — khác idiom,
+khác định nghĩa, và thường là thuộc tính thứ tự/ngữ nghĩa chứ không phải hình chữ.

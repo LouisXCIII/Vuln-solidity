@@ -167,8 +167,14 @@ annotated functions that were located.
 - `partition` = the audit directory (`<firm>-<project>`), 606 of them. That is the right grouping unit: files inside
   one audited DApp are near-duplicates of each other, so a dev/hold split must cut between audits (`HANDOFF.md §2`).
 - The `function` field (named in 1 235 of 1 646 annotations) is used as a fallback when the annotated line falls
-  outside every function span — it points at a declaration or was given approximately. 604 of 1 646 annotated lines
-  fall outside all spans and are counted, not hidden.
+  outside every function span — it points at a declaration or was given approximately. 604 of the 6 268 lines those annotations
+  expand to (9.6%) fall outside all spans and are counted, not hidden.
+  **Correction (2026-12-08).** An earlier version of this line read "604 of 1 646 annotated lines", which
+  conflated annotations with lines: a line-range annotation expands to many lines. Of the 604, **520 are in
+  the 83 files that produce no AST at all**, so there are no spans for them to fall inside, and only **84 are
+  in a parsed file** - 88% of those being a `}` or a blank line, i.e. an annotation pointing at a closing
+  brace. 90% of mapped annotated lines do land inside a function span, so out-of-span placement is a small
+  effect, not the large coverage hole the original wording implied.
 - 83 of 948 files yield no AST (81 `no_ast`); their annotations contribute no `npos`, so they reduce coverage rather
   than depress L1. 673 files were analysed from a parse-only AST, which still yields function spans.
 
