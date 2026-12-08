@@ -76,11 +76,12 @@ imports torch, so the three pinned definitions are executed out of the file verb
 |---|---:|---:|
 | raw identifiers | **0.430** (floor 0.125) | 0.180 (floor 0.143) |
 | name-class abstraction | 0.403 | 0.146 |
-| both concatenated | 0.403 | see run log |
+| both concatenated | 0.402 | **0.134 — below the 0.143 floor** |
 
 The abstraction redistributes predictions on transfer — `UnusedReturn` 14/358 -> 63/358, `DoS` 3/242 ->
 18/242 — while losing `IntegerOU` 625/1114 -> 369/1114. Net macro-recall is unchanged and still at the
-floor. **The name-class lexicon is not the era-invariant representation this needs.** That is worth
+floor; concatenating the two views is *worse* than the floor (0.134 vs 0.143), i.e. the extra
+features only add era-specific noise. **The name-class lexicon is not the era-invariant representation this needs.** That is worth
 knowing before the pipeline trains on it.
 
 ## What this changes
