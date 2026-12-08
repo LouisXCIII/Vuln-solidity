@@ -1,0 +1,71 @@
+"""fp_suppress_v12.py - drop the anchor families that measurement says cost more than they are worth.
+
+Behind RULES_V11, so it is reversible and the v10 baselines are untouched. Nothing here deletes rule code: the
+pids still exist and still fire, they are filtered at emit time, which keeps every number in the repo's older
+reports reproducible by turning the flag off.
+
+Every decision below was checked on BOTH benchmarks. That matters: the first draft of the view veto was chosen on
+DAppSCAN alone and two of its four pids turned out to be harmful on Salzano. Full working:
+RESEARCH_fp_rootcause_all_labels_2026-12-08.md.
+
+-------------------------------------------------------------------------------------------------- 1. DROP_PIDS
+Four pids fail on BOTH benchmarks, so this is removal, not a veto:
+
+  pid                     DAppSCAN        Salzano        pooled
+  DOS_V10_PUSH_ADMIN      0 TP /  424     1 /  525       1 TP for   949 FP
+  DOS_V10_PUSH_OTHER      2 TP /  587     0 /  144       2 TP for   731 FP
+  CTU_002                12 TP / 1205     0 /   20      12 TP for 1,225 FP
+  DOS_V10_TOKEN_RCV       0 TP /   95     2 /   30       2 TP for   125 FP
+
+17 TPs against 2,998 FPs. CTU_002's root cause was read from the code: it fires on read-only calls and inside
+view functions (getAmountsIn, maxCuratorFee() inside a require, getReserves(), borrowBalance) and tests neither.
+
+NOT dropped, though their DAppSCAN numbers look just as bad: DOS_003 (1 TP / 123 FP on DAppSCAN but 37 / 93,
+precision 0.285 on Salzano), DOS_005 (0 / 107 vs 77 / 95, precision 0.448) and GAS_002 (40 / 521 vs 0 / 438).
+Those are not broken rules, they are two different code eras, and a veto tuned on one benchmark breaks the other.
+They need an era condition instead.
+
+--------------------------------------------------------------------------------------------- 2. VIEW_VETO_PIDS
+Reading CTU_002's false positives suggested vetoing every anchor inside a view/pure function. Measured across all
+nine labels BEFORE implementing, that is WRONG: 1,832 FPs sit in view functions (15.7% of FPs) but so do 146 TPs
+(23.6% of TPs) - auditors do annotate view functions, because an overflow in a getter is still an overflow. So the
+veto is per-pid, and only where the exchange rate holds on both benchmarks:
+
+  pid        DAppSCAN FP:TP   Salzano FP:TP      kept?
+  SEM_INT      637:33  19.3   no firings         yes
+  GAS_002      180:11  16.4   94:0   free        yes
+  GAS_006      106:14   7.6   91:0   free        yes
+  TIME_001      97:5   19.4   61:62  1.0         NO - would lose 62 TPs to remove 61 FPs
+  TIME_003     220:23   9.6   116:30 3.9         NO - marginal on Salzano
+  INT_011      188:48   3.9   378:30 12.6        NO - DAppSCAN says no
+
+Expected effect of the two sets together: about 4,100 of 24,236 FPs across both benchmarks (17%), against
+17 + 58 = 75 of 619 + ... TPs. Measured for real in RESULTS_fp_suppress_v12.
+"""
+import re
+
+DROP_PIDS = frozenset({'CTU_002', 'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'})
+VIEW_VETO_PIDS = frozenset({'SEM_INT', 'GAS_002', 'GAS_006'})
+
+_VIEW = re.compile(r'\b(view|pure)\b')
+
+
+def is_view_function(func_source):
+    """True when the DECLARATION (everything before the first '{') carries view or pure."""
+    i = func_source.find('{')
+    return bool(_VIEW.search(func_source if i < 0 else func_source[:i]))
+
+
+def suppress(vulns, func_source):
+    """-> (kept, dropped). `vulns` is the analyzer's per-function list; each item has .pattern_id."""
+    if not vulns:
+        return vulns, []
+    view = is_view_function(func_source)
+    kept, dropped = [], []
+    for v in vulns:
+        pid = getattr(v, 'pattern_id', None)
+        if pid in DROP_PIDS or (view and pid in VIEW_VETO_PIDS):
+            dropped.append(v)
+        else:
+            kept.append(v)
+    return kept, dropped
