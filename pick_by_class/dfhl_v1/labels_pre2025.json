@@ -1,0 +1,2759 @@
+[
+ {
+  "date": "2017-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xbec591de75b8699a3ba52f073428822d0bfc0d7e",
+  "entry_points": [
+   "execute",
+   "initWallet",
+   "isOwner"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2017-07/Parity_first_hack_exp.sol"
+  ]
+ },
+ {
+  "date": "2018-04",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x55f93985431fc9304077687a35a1ba103dc1e081",
+  "entry_points": [
+   "transferProxy"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2018-04/SmartMesh_exp.sol"
+  ]
+ },
+ {
+  "date": "2018-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xf91546835f756da0c10cfa0cda95b15577b84aa7",
+  "entry_points": [
+   "LCOpenTimeout"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2018-10/SpankChain_exp.sol"
+  ]
+ },
+ {
+  "date": "2020-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb983e01458529665007ff7e0cddecdb74b967eb6",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2020-09/bzx_exp.sol"
+  ]
+ },
+ {
+  "date": "2021-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xacd43e627e64355f1861cec6d3a6688b31a6f952",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2021-02/Yearn_ydai_exp.sol"
+  ]
+ },
+ {
+  "date": "2021-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x32dffc3fe8e3ef3571bf8a72c0d0015c5373f41d",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2021-05/JulSwap_exp.sol"
+  ]
+ },
+ {
+  "date": "2021-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb390b07fcf76678089cb12d8e615d5fe494b01fb",
+  "entry_points": [
+   "deposit",
+   "emergencyWithdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2021-05/bEarn_exp.sol"
+  ]
+ },
+ {
+  "date": "2021-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xc4ff55a4329f84f9bf0f5619998ab570481ebb48",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2021-08/Popsicle_exp.sol"
+  ]
+ },
+ {
+  "date": "2021-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x844fa82f1e54824655470970f7004dd90546bb28",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2021-11/Ploutoz_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x207e9def17b4bd1045f5af2c651c081f9fdb0842",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-03/Agave_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xa0787daad6062349f63b7c228cbfd5d8a3db08f1",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-05/Novo_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x39360ac1239a0b98cb8076d4135d0f72b7fd9909",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-06/XCarnival_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-08",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x93c175439726797dcee24d08e4ac9164e88e7aee",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-08/EGD_Finance_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xae461ca67b15dc8dc81ce7615e0320da1a9ab8d5",
+  "entry_points": [
+   "burn"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-08/Circle_exp1.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-08/Circle_exp2.sol"
+  ]
+ },
+ {
+  "date": "2022-08",
+  "chain": "ftmscan.com",
+  "chainid": 250,
+  "victim": "0xcda5dea176f2df95082f4dadb96255bdb2bc7c7d",
+  "entry_points": [
+   "balanceOf",
+   "redeem"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-08/ReaperFarm_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x27539b1dee647b38e1b987c41c5336b1a8dce663",
+  "entry_points": [
+   "deposit"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-09/BXH_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xe48b75dc1b131fd3a8364b0580f76efd04cf6e9c",
+  "entry_points": [
+   "approve",
+   "balanceOf",
+   "excludeFromReward",
+   "includeInReward",
+   "setBuyFee",
+   "setLiquidityFeePercent",
+   "setSellFee",
+   "setTaxFeePercent",
+   "transfer",
+   "transferOwnership"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-09/ROI_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x00000000000a47b1298f18cf67de547bbe0d723f",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/MEVa47b_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x007fe7c498a2cf30971ad8f2cbc36bd14ac51156",
+  "entry_points": [
+   "redeem"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/OlympusDao_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x32b166e082993af6598a89397e82e123ca44e74e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/HEALTH_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x418c24191ae947a78c99fdc0e45a1f96afb254be",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/Uerii_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x48d118c9185e4dbafe7f3813f8f29ec8a6248359",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/TeamFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x4bbfae575dd47bcfd5770ab4bc54eb83db088888",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/RL_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x5c9f1a9ced41ccc5dcecda5afc317b72f1e49636",
+  "entry_points": [
+   "takerWithdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/BabySwap_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x8785bb8deae13783b24d7afe250d42ea7d7e9d72",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/TransitSwap_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x8f9036732b9aa9b82d8f35e54b71faeb2f573e2f",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/XaveFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x9cb928bf50ed220ac8f703bce35be5ce7f56c99c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/ATK_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc342774492b54ce5f8ac662113ed702fc1b34972",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/BEGO_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xcff086ead392ccb39c49ecda8c974ad5238452ac",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/Carrot_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xd2869042e12a3506100af1d192b5b04d65137941",
+  "entry_points": [
+   "migrateStake",
+   "withdrawAll"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/Templedao_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe39fd820b58f83205db1d9225f28105971c3d309",
+  "entry_points": [
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/EFLeverVault_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xe9bc03ef08e991a99f1bd095a8590499931dcc30",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/HPAY_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xeccd8b08ac3b587b7175d40fb9c60a20990f8d21",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/RES_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-10/RES_exp2.sol"
+  ]
+ },
+ {
+  "date": "2022-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x28d949fdfb5d9ea6b604fa6fee3d6548ea779f17",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-12/MEVbot_0x28d9_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x2b806e6d78d8111dd09c58943b9855910bade005",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-12/DFS_exp.sol"
+  ]
+ },
+ {
+  "date": "2022-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xf2919d1d80aff2940274014bef534f7791906ff2",
+  "entry_points": [
+   "balanceOf",
+   "sell"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2022-12/JAY_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-01",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x31a4f372aa891b46ba44dc64be1d8947c889e9c6",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-01/SHOCO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-01",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc6cb12df4520b7bf83f64c79c585b8462e18b6aa",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-01/BEVO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-01",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xce1b3e5087e8215876af976032382dd338cf8401",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-01/ThoreumFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-02",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0x8f55d884cad66b79e1a131f6bcb0e66f4fd84d5b",
+  "entry_points": [
+   "depositStake",
+   "getStakeAmount",
+   "submitValue"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-02/BonqDAO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x274b3e185c9c8f4ddef79cb9a8dc0d94f73a7675",
+  "entry_points": [
+   "addLiquidity",
+   "sell"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/SELLC_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x6feac5f3792065b21f85bc118d891b33e0673bd8",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/NOON_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x765b8d7cd8ff304f796f4b6fb1bcf78698333f6d",
+  "entry_points": [
+   "doExchange"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/ERC20TokenBank_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x7b8c378df8650373d82ceb1085a18fe34031784f",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/LW_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x9d6d817ea5d4a69ff4c4509bea8f9b2534cec108",
+  "entry_points": [
+   "Lock_Token",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/Bitpaidio_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc748673057861a797275cd8a068abb95a902e8de",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/BabyDogeCoin_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/BabyDogeCoin02_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xeaf83465025b4bf9020fdf9ea5fb6e71dc8a0779",
+  "entry_points": [
+   "claim",
+   "stake"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/SELLC02_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xf3f1abae8bfeca054b330c379794a7bf84988228",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/FAPEN_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-05",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0xfc604b6fd73a1bc60d31be111f798dd0d4137812",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-05/LFI_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x1f90bdeb5674833868ee9b36707b929024e7a513",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/STRAC_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x75f805e2fb248462e7817f0230b36e9fae0280fc",
+  "entry_points": [
+   "borrow",
+   "setUserUseReserveAsCollateral",
+   "supply"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/Themis_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x76577603f99eae8320f70b410a350a83d744cb77",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/Contract_0x7657_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x7ba5dd9bb357afa2231446198c75bac17cefcda9",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/ARA_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x84be9475051a08ee5364fba44de7fe83a5ecc4f1",
+  "entry_points": [
+   "sendMiner"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/SELLC03_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x85018cf6f53c8bbd03c3137e71f4fca226cda92c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/Pawnfi_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x9f72dc67cec672bb99e3d02cbea0a21536a2b657",
+  "entry_points": [
+   "borrow",
+   "getUserAccountData",
+   "liquidationCall",
+   "setUserUseReserveAsCollateral"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/Sturdy_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xa5564a2d1190a141cac438c9fde686ac48a18a79",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/MIMSpell_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xa963ee460cf4b474c35ded8fff91c4ec011fb640",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/SHIDO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xaf274e912243b19b882f02d731dacd7cd13072d0",
+  "entry_points": [
+   "deposit"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/CompounderFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb3a636ac4c271e6cd962cad98eae9cf71f5a49c8",
+  "entry_points": [
+   "currenyId",
+   "items",
+   "listItem",
+   "sellItem"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/DDCoin_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xdb103fd28ca4b18115f5ce908baaeed7e0f1f101",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/MyAi_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xdd9b223aec6ea56567a62f21ff89585ff125632c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/CFC_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xf8527dc5611b589cbb365acacaac0d1dc70b25cb",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-06/MidasCapitalXYZ_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "optimistic.etherscan.io",
+  "chainid": 10,
+  "victim": "0x13c0ef5f1996b4f119e9d6c32f5e23e8dc313109",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/ArcadiaFi_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x1f415255f7e2a8546559a553e962de7bc60d7942",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/WGPT_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x369cbc5c6f139b1132d3b91b87241b37fc5b971f",
+  "entry_points": [
+   "deposit",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Conic02_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x6326debbaa15bcfe603d831e7d75f4fc10d9b43e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Curve_exp01.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x637de69f45f3b66d5389f305088a38109aa0cf7c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/LUSD_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x6b869795937dd2b6f4e03d5a0ffd07a8ad8c095b",
+  "entry_points": [
+   "swapExactTokensForTokensSupportingFeeOnTransferTokens"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/GYMNET_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x7caec5e4a3906d0919895d113f7ed9b3a0cbf826",
+  "entry_points": [
+   "uniswapV3MintCallback"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Civfund_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x80121da952a74c06adc1d7f85a237089b57af347",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/FFIST_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x8189afbe7b0e81dae735ef027cd31371b3974feb",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/AzukiDAO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x8301ae4fc9c624d1d396cbdaa1ed877821d7c511",
+  "entry_points": [
+   "exchange",
+   "remove_liquidity",
+   "remove_liquidity_one_coin"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Curve_exp02.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0x9c80a455ecaca7025a45f5fa3b85fd6a462a447b",
+  "entry_points": [
+   "deposit",
+   "exit"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Libertify_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Platypus02_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb0f8fe96b4880adbdede0ddf446bd1e7ef122c4e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Bao_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb1da08c472567eb0ec19639b1822f578d39f3333",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Utopia_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb47955b5b7eaf49c815ebc389850eb576c460092",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/ApeDAO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb8dc09eec82cab2e86c7edc8dd5882dd92d22411",
+  "entry_points": [
+   "Invest"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/NewFi_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xbb787d6243a8d450659e09ea6fd82f1c859691e9",
+  "entry_points": [
+   "deposit",
+   "handleDepeggedCurvePool",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Conic_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Conic_exp2.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xd990094a611c3de34664dd3664ebf979a1230fc1",
+  "entry_points": [
+   "purchasePlp",
+   "unstakeAndRedeemPlp"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Palmswap_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xdbf1c56b2ad121fe705f9b68225378aa6784f3e5",
+  "entry_points": [
+   "buyTokens"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/MintoFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xdca503449899d5649d32175a255a8835a03e4006",
+  "entry_points": [
+   "emergencyWithdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/BNO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xed56784bc8f2c036f6b0d8e04cb83c253e4a6a94",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/Bamboo_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xf075c5c7ba59208c0b9c41afccd1f60da9ec9c37",
+  "entry_points": [
+   "tokenPrice"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/SUT_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xf169bd68ed72b2fdc3c9234833197171aa000580",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/CIVNFT_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-07",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0xf3721d8a2c051643e06bf2646762522fa66100da",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-07/RodeoFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "optimistic.etherscan.io",
+  "chainid": 10,
+  "victim": "0x16748cb753a68329ca2117a7647aa590317ebf41",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/Exactly_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x4306b12f8e824ce1fa9604bbd88f2ad4f0fe3c54",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/Uwerx_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x4ae2cd1f5b8806a973953b76f9ce6d5fab9cdcfd",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/EHIVE_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x786b374b5eef874279f4b7b4de16940e57301a58",
+  "entry_points": [
+   "execute"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/CurveBurner_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x863e572b215fd67c855d973f870266cf827aea5e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/EarningFram_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x9210f1204b5a24742eba12f710636d76240df3d0",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/Balancer_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x94dac4a3ce998143aa119c05460731da80ad90cf",
+  "entry_points": [
+   "_transferFeesSupportingTaxTokens",
+   "sync"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/Leetswap_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb40b6608b2743e691c9b54ddbdee7bf03cd79f1c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-08/Zunami_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x29d2bcf0d70f95ce16697e645e2b76d218d66109",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/0x0DEX_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x319ec3ad98cf8b12a8be5719fec6e0a9bb1ad0d1",
+  "entry_points": [
+   "depositTokens",
+   "lockTokens",
+   "withdrawTokens",
+   "withdrawTokensWithAlt"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/DAppSocial_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x595eac4a0ce9b7175a99094680fbe55a774b5464",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/BFCToken_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0x5e9cd0861f927adeccfeb2c0124879b277dd66ac",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/FireBirdPair_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb8a5890d53df78dee6182a6c0968696e827e3305",
+  "entry_points": [
+   "initialize",
+   "upgradeToAndCall"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/CEXISWAP_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc98e183d2e975f0567115cb13af893f0e3c0d0bd",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/Kub_Split_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xd3c41c85be295607e8ea5c58487ec5894300ee67",
+  "entry_points": [
+   "balanceOf",
+   "deposit",
+   "setApprovalForAll",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/uniclyNFT_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xfadda925e10d07430f5d7461689fd90d3d81bb48",
+  "entry_points": [
+   "swapXSDForETH"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-09/XSDWETHpool_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x12b3b6b1055b8ad1ae8f60a0b6c79a9825bcb4bc",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/ZS_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x15a024061c151045ba483e9243291dee6ee5fd8a",
+  "entry_points": [
+   "deposit",
+   "quotePotentialWithdraw",
+   "swap",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/BelugaDex_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x2033b54b6789a963a02bfcbd40a46816770f1161",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/pSeudoEth_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x53fbcada1201a465740f2d64ecdf6fac425f9030",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/Hopelend_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x84524baa1951247b3a2617a843e6ece915bb9674",
+  "entry_points": [
+   "borrowExactAmount",
+   "depositExactAmount",
+   "getPseudoTotalPool",
+   "getTotalDepositShares",
+   "withdrawExactAmount"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/WiseLending_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xae60ac8e69414c2dc362d0e6a03af643d1d85b92",
+  "entry_points": [
+   "route"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/DePayRouter_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xbaa87546cf87b5de1b0b52353a86792d40b8ba70",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/Astrid_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xcc61cc9f2632314c9d452aca79104ddf680952b5",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/BH_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-10",
+  "chain": "snowtrace.io",
+  "chainid": 43114,
+  "victim": "0xe5c84c7630a505b6adf69b5594d0ff7fedd5f447",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-10/Platypus03_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x0506e571aba3dd4c9d71bed479a4e6d40d95c833",
+  "entry_points": [
+   "swap"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/EEE_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x11cd2168fc420ae1375626655ab8f355f0075bd6",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/Token8633_9419_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x13b1f2e227ca6f8e08ac80368fd637f5084f10a5",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/ShibaToken_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x15b1ed79ca9d7955af3e169d7b323c4f1eeb5d12",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/KR_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x26fe408bbd7a490feb056da8e2d1e007938e5685",
+  "entry_points": [
+   "userBalance"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/CAROLProtocol_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x33adbf5f1ec364a4ea3a5ca8f310b597b8afdee3",
+  "entry_points": [
+   "deposit",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/SwampFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x5578f2e245e932a599c46215a0ca88707230f17b",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/MetaLend_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x570ce7b89c67200721406525e1848bca6ff5a6f3",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/XAI_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x6524a5fd3fec179db3b3c1d21f700da7abe6b0de",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/LinkDao_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x6844ef18012a383c14e9a76a93602616ee9d6132",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/AIS_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x9ab6b21cdf116f611110b048987e58894786c244",
+  "entry_points": [
+   "liquidate",
+   "managePosition"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/Raft_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xa44e79a2c9a8965e7a6fa77bf0ca8faf50e6c73e",
+  "entry_points": [
+   "balanceOf",
+   "deposit",
+   "emergencyWithdraw",
+   "totalShares",
+   "transfer",
+   "withdrawableTotalLPs"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/Burntbubba_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xd672b766d66662f5c6fd798a999e1193a7945451",
+  "entry_points": [
+   "deposit"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/WECO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xe1747a23c44f445062078e3c528c9f4c28c50a51",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/EHX_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xfd11aba71c06061f446ade4eec057179f19c23c4",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/MahaLend_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xfd7b111aa83b9b6f547e617c7601efd997f64703",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-11/KyberSwap_exp.eth.1.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x0dabdc92af35615443412a336344c591faed3f90",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/DominoTT_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/HNet_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/Bob_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x2405913d54fc46eeaf3fb092bfb099f46803872f",
+  "entry_points": [
+   "flashLoan"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/PineProtocol_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x37177ccc66ef919894cef37596bbebd76e7a40b2",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/CCV_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x3d9819210a31b4961b30ef54be2aed79b9c9cd3b",
+  "entry_points": [
+   "claimComp",
+   "enterMarkets"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/GoodCompound_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x40c31236b228935b0329eff066b1ad96e319595e",
+  "entry_points": [
+   "finalizeERC20Withdrawal",
+   "initialize"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/HYPR_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x4308d314096878d3bf16c9d8db86101f70bbebf1",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/PHIL_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x4b0e9a7da8bab813efae92a6651019b8bd6c0a29",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/TIME_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0x56bcadff30680ebb540a84d75c182a5dc61981c0",
+  "entry_points": [
+   "initialize"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/Telcoin_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x5813d7818c9d8f29a9a96b00031ef576e892def4",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/MAMO_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x7dda132dd57b773a94e27c5caa97834a73510429",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/KEST_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x7f3fe9d492a9a60aebb06d82cba23c6f32cad10b",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/bZx_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x88b3eb62e363d9f153beab49c5c2ef2e785a375a",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/BCT_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x8cf0a553ab3896e4832ebcc519a7a60828ab5740",
+  "entry_points": [
+   "sweep"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/ElephantStatus_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x93790c641d029d1cbd779d87b88f67704b6a8f4c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/ChannelsFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xc310e760778ecbca4c65b6c559874757a4c4ece0",
+  "entry_points": [
+   "editCounterPart"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/NFTTrader_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xc538d17a6aacc5271be5f51b891e2e92c8187edd",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/FloorProtocol_exp.sol"
+  ]
+ },
+ {
+  "date": "2023-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xca797539f004c0f9c206678338f820ac38466d4b",
+  "entry_points": [
+   "borrow"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2023-12/Channels_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a",
+  "entry_points": [
+   "chain",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/OrbitChain_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x1f1ca4e8236cd13032653391db7e9544a6ad123e",
+  "entry_points": [
+   "deposit"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/Gamma_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x37e49bf3749513a02fa535f0cbc383796e8107e4",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/WiseLending02_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/WiseLending03_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x3a23f943181408eac424116af7b7790c94cb97a5",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/SocketGateway_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xa898b78b7cbbabacf9d179c4c46c212c0ac66f46",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/Shell_MEV_0xa898_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xae3ada8787245977832c6dab2d4474d3943527ab",
+  "entry_points": [
+   "buyToken"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/Freedom_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-01",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb38c2d2d6a168d41aa8eb4cead47e01badbdcf57",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-01/MIC_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x2b9dc65253c035eb21778cb3898eab5a0ada0cce",
+  "entry_points": [
+   "unwrap"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/SwarmMarkets_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x2ba9d4a8c41c60b71ff7df2c3f54b008644b954e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/MINER_bsc_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x2c7112245fc4af701ebf90399264a7e89205dad4",
+  "entry_points": [
+   "init",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/DN404_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x50ce56a3239671ab62f185704caedf626352741e",
+  "entry_points": [
+   "getUnderlyingPrice"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/CompoundUni_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x5e5e28029ef37fc97ffb763c4ac1f532bbd4c7a2",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/DualPools_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x732276168b421d4792e743711e1a48172ea574a2",
+  "entry_points": [
+   "swap"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/Miner_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x971d08bba900230298add23e61e04b04226b5073",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/Babyloogn_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb57e874082417b66877429481473cf9fcd8e0b8a",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/DeezNutz404_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe4764f9cd8ecc9659d3abf35259638b20ac536e4",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/ParticleTrade_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xfb35de57b117fa770761c1a344784075745f84f9",
+  "entry_points": [
+   "check"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/EGGX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xfe380fe1db07e531e3519b9ae3ea9f7888ce20c6",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/RuggedArt_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xffadb0bba4379dfabfb20ca6823f6ec439429ec2",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-02/BlueberryProtocol_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x17bd2e09fa4585c15749f40bb32a6e3db58522ba",
+  "entry_points": [
+   "N_holders",
+   "NextBuybackMemberCount",
+   "doBuyback",
+   "transfer"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/ETHFIN_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x7746872c6892bcfb4254390283719f2bd2d4da76",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/LavaLending_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x8584ddbd1e28bca4bc6fb96bafe39f850301940e",
+  "entry_points": [
+   "harvest",
+   "stake"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/Juice_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xd3f64baa732061f8b3626ee44bab354f854877ac",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/UnizenIO_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xe56842ed550ff2794f010738554db45e60730371",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/Binemon_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-03",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0xeff23b4be1091b53205e35f3afcd9c7182bf3062",
+  "entry_points": [
+   "poolSize",
+   "swap"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-03/Woofi_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x23811c17bac40500decd5fb92d4feb972ae1e607",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/SumerMoney_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x354cca2f55dde182d36fe34d673430e226a3cb8c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/XBridge_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x389a9ae29fbe53cca7bc8b7a4d9d0a04078e1c24",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/BNBX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x3b4ffd93ce5fcf97e61aa8275ec241c76cc01a47",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/Yield_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x598c6c1cd9459f882530fc9d7da438cb74c6cb3b",
+  "entry_points": [
+   "flash"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/Rico_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x80a0d7a6fd2a22982ce282933b384568e5c852bf",
+  "entry_points": [
+   "swap"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/ChaingeFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xa45d4359246dbd523ab690bef01da06b07450030",
+  "entry_points": [
+   "sellRewardToken"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/BigBangSwap_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xa608985f5b40cdf6862bec775207f84280a91e3a",
+  "entry_points": [
+   "approve",
+   "balanceOf",
+   "delegateCallReserves",
+   "reserveMultiSync",
+   "setProxySync"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/NGFS_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb000f121a173d7dd638bb080fee669a2f3af9760",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/Z123_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xbc452fdc8f851d7c5b72e1fe74dfb63bb793d511",
+  "entry_points": [
+   "cancelCampaign",
+   "createLockedCampaign"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/HedgeyFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc0afd0e40bb3dcaebd9451aa5c319b745bf792b4",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/WSM_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xe8a290c6fc6fa6c0b79c9cfae1878d195aeb59af",
+  "entry_points": [
+   "getAmountOut",
+   "hourBurn",
+   "transfer"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/FIL314_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xf436f8fe7b26d87eb74e5446acec2e8ad4075e47",
+  "entry_points": [
+   "borrow",
+   "liquidate"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/OpenLeverage2_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xfc7599cffea9de127a9f9c748ccb451a34d2f063",
+  "entry_points": [
+   "initialize",
+   "upgradeToAndCall"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/PikeFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-04",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xfd80a436da2f4f4c42a5dbfa397064cfeb7d9508",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-04/SATX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x47c4b3144de2c87a458d510c0c0911d1903d1686",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/GFOX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x58637aaac44e2a2f190d9e1976e236d86d691542",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/MixedSwapRouter_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x5d78cfc8732fd328015c9b73699de9556ef06e8e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/TCH_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x71e3056aa4985de9f5441f079e6c74454a3c95f0",
+  "entry_points": [
+   "counter",
+   "playGame"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/RedKeysCoin_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x75ac62ea5d058a7f88f0c3a5f8f73195277c93da",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/TSURU_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x7b8b944ab2f24c829504a7a6d70fce5298f2147c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/PredyFinance_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x9bdf251435cbc6774c7796632e9c80b233055b93",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/SATURN_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "optimistic.etherscan.io",
+  "chainid": 10,
+  "victim": "0xe3b81318b1b6776f0877c3770afddff97b9f5fe5",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/Sonne_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe51d3de9b81916d383ef97855c271250852ec7b7",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-05/SCROLL_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x2409af0251dcb89ee3dee572629291f9b087c668",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/UwuLend_First_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/UwuLend_Second_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x56ff4afd909aa66a1530fe69bf94c74e6d44500c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/APEMAGA_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb7d0a1adafa3e9e8d8e244c20b6277bee17a09b6",
+  "entry_points": [
+   "sell",
+   "updateAllowance"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/SteamSwap_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-06",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xee6de822159765daf0fd72d71529d7ab026ec2f2",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/Crb2_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xefb4e3cc438ef2854727a7df0d0baf844484edab",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-06/Bazaar_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-07",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xdb4b73df2f6de4afcd3a883efe8b7a4b0763822b",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-07/GAX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x02e7b8511831b1b02d9018215a0f8f500ea5c6b3",
+  "entry_points": [
+   "swapAndRepay"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-08/AAVE_Repay_Adapter.sol"
+  ]
+ },
+ {
+  "date": "2024-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x09a80172ed7335660327cd664876b5df6fe06108",
+  "entry_points": [
+   "buyBack"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-08/OMPxContract_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x1bbf25e71ec48b84d773809b4ba55b6f4be946fb",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-08/VOW_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-08",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x8de7eaba58efb23b6f323984377af582b23134e9",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-08/unverified_667d_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-08",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe3a0bc3483ae5a04db7ef2954315133a6f7d228e",
+  "entry_points": [
+   "transferFee"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-08/YodlRouter_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x03f911aedc25c770e701b8f563e8102cfacd62c0",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/unverified_03f9_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x047d41f2544b7f63a8e991af2068a363d210d6da",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/Bedrock_DeFi_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x05c2dd9cf547c6cccf91245346e6e1bc9926cae7",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/WXETA_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x12050e4355a392162698c6cf30eb8c9e0777300d",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/AIRBTC_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x16d0dc96c1bdf283ce1ff10e01924ac76b06c95c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/unverified_16d0.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x240cd7b53d364a208ed41f8ced4965d11f571b7a",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/DOGGO_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x564d4126af2b195ffaa7fb470ed658b1d9d07a54",
+  "entry_points": [
+   "buyFor",
+   "dividendsOf",
+   "myTokens",
+   "sell",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/Bankroll_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x641249db01d5c9a04d1a223765ffd15f95167924",
+  "entry_points": [
+   "approve",
+   "mint"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/Shezmu_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x766a0936ff0ad045d39871846194edbd5df63a58",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/unverified_766a_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb3094734fe249a7b0110dc12d66f6c404ada28cb",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/unverified_a89f_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xb3912b20b3abc78c15e85e13ec0bf334fbb924f7",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/HANAToken_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xdb27d4ff4be1cd04c34a7cb6f47402c37cb73459",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/INUMI_exp.sol",
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/IUNMI_db27_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe0c218e1633a5c76d57ff4f11149f07bfff16aea",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/PLN_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xe2910b29252f97bb6f3cc5e66bfa0551821c7461",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/Pythia_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xf10bc5be84640236c71173d1809038af4ee19002",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/OnyxDAO_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xf2c8e860ca12cde3f3195423ecf54427a4f30916",
+  "entry_points": [
+   "claim",
+   "withdraw"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-09/OTSeaStaking_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x18775475f50557b96c63e8bbf7d75bfeb412082d",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/FireToken_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x43dc865e916914fd93540461fde124484fbf8faa",
+  "entry_points": [
+   "erc20TransferFrom"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/Erc20transfer_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x6700b021a8bcfae25a2493d16d7078c928c13151",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/LavaLending_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x6beee2b57b064eac5f432fc19009e3e78734eabc",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/P719Token_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x93d619623abc60a22ee71a15db62eede3ef4dd5a",
+  "entry_points": [
+   "getUnderlyingPrice"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/CompoundFork_exploit.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/MorphoBlue_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-10",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xbe779d420b7d573c08eee226b9958737b6218888",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-10/AIZPTToken_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x050163597d9905ba66400f7b3ca8f2ef23df702d",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/ChiSale_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x280a8955a11fcd81d72ba1f99d265a48ce39ac2e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/vETH_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x29ee4526e3a4078ce37762dc864424a089ebba11",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/MFT_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x326fb70ef9e70f8f4c38cfbfaf39f960a5c252fa",
+  "entry_points": [
+   "claim"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/Matez_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x5fbbb391d54f4fb1d1cf18310c93d400bc80042e",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/NFTG_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "arbiscan.io",
+  "chainid": 42161,
+  "victim": "0x62cf82fb0484af382714cd09296260edc1dc0c6c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/DeltaPrime_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x7d1a69302d2a94620d5185f2d80e065454a35751",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/RPP_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "ftmscan.com",
+  "chainid": 250,
+  "victim": "0x867faa51b3a437b4e2e699945590ef4f2be2a6d5",
+  "entry_points": [
+   "borrow",
+   "deposit",
+   "getReserveData",
+   "getUserAccountData"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/PolterFinance_exploit.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "victim": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/CoW_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xb7e1d1372f2880373d7c5a931cdbaa73c38663c6",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/proxy_b7e1_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xc3b1b45e5784a8efececfc0be2e28247d3f49963",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/Ak1111_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-11",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0xedd632eaf3b57e100ae9142e8ed1641e5fd6b2c0",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-11/X319_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x061944c0f3c2d7dabafb50813efb05c4e0c952e1",
+  "entry_points": [
+   "swapTokenU"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/Pledge_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x2ff960f1d9af1a6368c2866f79080c1e0b253997",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/LABUBU_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x40cd735d49e43212b5cb0b19773ec2a648aaa96c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/JHY_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0x6a0b87d6b74f7d5c92722f6a11714dbeda9f3895",
+  "entry_points": [
+   "burn"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/CloberDEX_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "bscscan.com",
+  "chainid": 56,
+  "victim": "0x72c114a1a4abc65be2be3e356eede296dbb8ba4c",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/SlurpyCoin_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "polygonscan.com",
+  "chainid": 137,
+  "victim": "0x968e1c984a431f3d0299563f15d48c395f70f719",
+  "entry_points": [
+   "claim"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/BTC24H_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "basescan.org",
+  "chainid": 8453,
+  "victim": "0xd6a7cfa86a41b8f40b8dfeb987582a479eb10693",
+  "entry_points": [],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/Bizness_exp.sol"
+  ]
+ },
+ {
+  "date": "2024-12",
+  "chain": "optimistic.etherscan.io",
+  "chainid": 10,
+  "victim": "0xd9b45e2c389b6ad55dd3631abc1de6f2d2229847",
+  "entry_points": [
+   "executeOperation"
+  ],
+  "pocs": [
+   "/home/user/SunWeb3Sec/DeFiHackLabs/src/test/2024-12/Moonhacker_exp.sol"
+  ]
+ }
+]
