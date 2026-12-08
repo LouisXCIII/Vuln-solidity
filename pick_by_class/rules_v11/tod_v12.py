@@ -89,6 +89,13 @@ def type_str(node):
     return ''
 
 
+def _member_node(node):
+    """-> the MemberAccess node of a member call, whose own typeString is the CALLEE's type."""
+    expr = get_field(node, 'expression') if not is_old_format(node) else \
+        (get_children(node)[0] if get_children(node) else None)
+    return expr if (expr is not None and get_type(expr) == 'MemberAccess') else None
+
+
 def _member_base(node):
     """-> (member_name, base_expression) for a FunctionCall on a MemberAccess, else (None, None)."""
     expr = get_field(node, 'expression') if not is_old_format(node) else \
@@ -112,11 +119,24 @@ def is_external_call(node):
         return False
     if get_type(base) == 'Identifier' and (get_attr(base, 'name') in ('this', 'super')):
         return False
+    # (2026-12-08) Wake's test, which is the right one: read the CALLEE's type, not the receiver's.
+    # reentrancy.py:245 gates on function type + kind EXTERNAL/BARE_CALL + state_mutability not PURE/VIEW.
+    # The MemberAccess node's own typeString IS the callee's type, e.g.
+    #   balanceOf                -> 'function (address) view external returns (uint256)'   -> reject
+    #   swapExactTokensForTokens -> 'function (...) external returns (...)'                -> accept
+    # My previous version tested the RECEIVER ('contract IRouter'), which accepts token.balanceOf(x): a
+    # read-only call that can neither re-enter nor be TOD-relevant. See RESEARCH_wake_detectors_2026-12-08.md.
+    member_ts = type_str(_member_node(node))
+    if member_ts.startswith('function'):
+        if ' view ' in member_ts or ' pure ' in member_ts:
+            return False
+        if ' external' in member_ts:
+            return True
     ts = type_str(base)
     if ts.startswith('type(') or ts.startswith('library '):
         return False                       # a library call is internal (or a type expression)
-    if EXT_BASE.match(ts):
-        return True
+    if EXT_BASE.match(ts) and not member_ts.startswith('function'):
+        return True                        # no type info for the callee: fall back to the receiver's type
     return get_type(base) == 'FunctionCall'    # IFoo(x).m(), kept for files with no type info
 BALANCEY = re.compile(r'\bbalance$|\bbalanceOf$')
 
@@ -354,7 +374,33 @@ class TodV12:
         return self.src.encode('utf-8', 'surrogateescape')[:off].count(b'\n') + 1
 
 
-KEEP = frozenset()          # set once the hold splits have spoken
+# --- measured outcome: NEGATIVE, twice, and the root cause is a DEFINITION MISMATCH -------------------------
+# DAppSCAN, RULES_V11=1:
+#   attempt 1, external call by name (_looks_external_call):  ARG 1 TP / 102 FP lift 2.3; GUARD 0/38; CALLVALUE never fired
+#   attempt 2, external call by RECEIVER type:                ARG 3 TP / 137 FP lift 5.2; GUARD 2/73 lift 6.5; CALLVALUE never fired
+#   TOD L1 after both: 0.315, i.e. +0 cases.
+#
+# Narrowing the external-call predicate was the wrong axis. Only 3 of 89 TOD positives are reached at all, so the
+# binding constraint is recall, and the reason is measured, not guessed. Of the 87 TOD-annotated functions that
+# place into a span:
+#       have an ETH-transferring call           6   7%
+#       have any external call                 49  56%
+#       are an approval/allowance write        20  23%
+#       have NO external call at all           38  44%
+#
+# Securify2's tod-amount / tod-transfer require `callValue(call, amount), amount != 0`. That applies to at most
+# 7% of these labels, which is exactly why TOD_V12_CALLVALUE never fired. The definition is about the ordering of
+# ETHER TRANSFERS; DAppSCAN's SWC-114 is about ordering dependence of any kind, and is at least four mechanisms:
+#   (1) the ERC-20 approve race - no external call; tod_v11 measured it unusable as an anchor (lift 2.2, 1,407 FP)
+#   (2) an admin setter changing what pending transactions depend on - no external call
+#   (3) proposal-queue / position races - no external call
+#   (4) price-dependent exchange paths - the one Securify2 covers
+# One anchor family cannot serve four mechanisms. This is the third definition mismatch measured this session,
+# after AccessControl centralization (23/53 annotations on guarded functions) and safeApprove returning void.
+#
+# So: nothing here enters the anchor set, and the recommendation is to split TOD by mechanism or drop it from the
+# headline taxonomy (step 4 of the agreed plan), not to attempt a third implementation.
+KEEP = frozenset()
 
 
 def kept(anchors):
