@@ -37,8 +37,40 @@ import _common_v11 as C
 # unchecked_low_level_calls lands on UncheckedCall, which norm_cls merges into UnusedReturn, matching measure_rules.py.
 CAT2CLS = {'access_control': 'AccessControl', 'arithmetic': 'IntegerOU', 'denial_of_service': 'DoS',
            'front_running': 'TOD', 'reentrancy': 'Reentrancy', 'time_manipulation': 'Timestamp',
-           'bad_randomness': 'Timestamp', 'unchecked_low_level_calls': 'UnusedReturn'}
+           'bad_randomness': 'Timestamp', 'unchecked_low_level_calls': 'UnusedReturn',
+           # Salzano 2025 spells two of them differently
+           'denial_service': 'DoS', 'unchecked_low_calls': 'UnusedReturn'}
 SKIP_CAT = {'short_addresses', 'other'}
+
+
+def load_gt(bench, kind):
+    """-> [{'path': relative .sol path, 'vulnerabilities': [{'lines': [...], 'category': str}]}]
+
+    smartbugs: vulnerabilities.json as shipped.
+    salzano:   csvs/sample_of_interest.csv, where `tag` is the line-level ground truth, written as
+               '<line>: <category>; <line>: <category>;' and 'no' / 'no;' for a contract with no finding in the
+               taxonomy. A 'no' contract is kept with an empty vulnerability list: it contributes only to the
+               negative pool, which is the point of the zeus_safe partition. The paper's own caveat applies - 'no'
+               means no finding in this taxonomy, not proven safe.
+    """
+    if kind == 'smartbugs':
+        return json.load(open(os.path.join(bench, 'vulnerabilities.json')))
+    import csv as _csv
+    DIRS = {'smartbugs_results': 'sb_results_contracts', 'zeus_vulnerable': 'zeus_vulnerable_contracts',
+            'zeus_safe': 'zeus_safe_contracts', 'smartbugs_curated': 'smartbugs_curated'}
+    out = []
+    with open(os.path.join(bench, 'csvs', 'sample_of_interest.csv')) as fh:
+        for r in _csv.DictReader(fh):
+            d = DIRS.get(r['label'])
+            if not d:
+                continue
+            rel = os.path.join('contracts', d, r['contract'] + '.sol')
+            byc = collections.defaultdict(list)
+            for m in re.finditer(r'(\d+)\s*:\s*([a-z_]+)', r['tag'] or ''):
+                byc[m.group(2)].append(int(m.group(1)))
+            out.append(dict(path=rel, partition=r['label'],
+                            vulnerabilities=[dict(lines=sorted(set(v)), category=k) for k, v in byc.items()]))
+    return out
 
 
 class TO(Exception):
@@ -203,7 +235,9 @@ def job(item):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bench', required=True, help='smartbugs-curated checkout')
+    ap.add_argument('--bench', required=True, help='benchmark checkout')
+    ap.add_argument('--bench-kind', default='smartbugs', choices=['smartbugs', 'salzano'])
+    ap.add_argument('--partition', default=None, help='salzano only: restrict to one label, e.g. zeus_vulnerable')
     ap.add_argument('--out-tag', default='sbcurated')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--tol', type=int, default=2, help='line tolerance for the line-level variant')
@@ -218,13 +252,21 @@ def main():
     BLOCKMETA = re.compile(r'\bnow\b|block\.(timestamp|number|difficulty|coinbase|prevrandao|blockhash)|\bblockhash\s*\(')
     POOL = {'DoS': {'DoS', 'DoSGas'}} if a.map_variant == 'spec' else {}
 
-    GT = json.load(open(os.path.join(a.bench, 'vulnerabilities.json')))
+    GT = load_gt(a.bench, a.bench_kind)
+    if a.partition:
+        GT = [e for e in GT if e.get('partition') == a.partition]
     items = []
     for e in GT:
         p = os.path.join(a.bench, e['path'])
         if os.path.exists(p):
             items.append((e['path'], open(p, encoding='utf-8', errors='surrogateescape').read()))
-    print('benchmark: %d contracts in ground truth, %d readable' % (len(GT), len(items)), flush=True)
+    GT = [e for e in GT if os.path.exists(os.path.join(a.bench, e['path']))]
+    print('benchmark %s: %d contracts in ground truth, %d readable' % (a.bench_kind, len(GT), len(items)), flush=True)
+    if a.bench_kind == 'salzano':
+        print('  partitions: ' + ', '.join('%s=%d' % kv for kv in
+              collections.Counter(e.get('partition') for e in GT).most_common()), flush=True)
+        print('  contracts with no annotation (negative pool): %d'
+              % sum(1 for e in GT if not e['vulnerabilities']), flush=True)
 
     OUT = os.path.join(a.root, 'pick_by_class/rules_v11', a.out_tag)
     os.makedirs(OUT, exist_ok=True)
@@ -249,7 +291,7 @@ def main():
     rule = collections.defaultdict(collections.Counter)         # (cls,pid) -> TP/FP
     negfn = collections.Counter()                               # cls -> number of unannotated functions
     fails = collections.Counter()
-    solcs, pos_rows, miss_rows = collections.Counter(), [], []
+    solcs, pos_rows, miss_rows, lf_rows = collections.Counter(), [], [], []
 
     for e in GT:
         o = R.get(e['path'])
@@ -313,6 +355,14 @@ def main():
                     k['L2_line'] += 1
                 pos_rows.append(dict(path=e['path'], span=[s, t], cls=c, L1=bool(same), L2=bool(inside),
                                      pids=sorted({str(x['pid']) for x in same})))
+        # one LF row per function: what every rule said, and what the ground truth says. This is the
+        # labelling-function matrix a Dawid-Skene / Snorkel label model consumes (RULES_WEAK_LABELS_99_PLAN section 5).
+        for _n, s, t in spans:
+            inside = [x for x in F if s <= x['line'] <= t]
+            lf_rows.append(dict(path=e['path'], partition=e.get('partition'), span=[s, t], fn=_n,
+                                gold=sorted(ann.get((s, t), set())),
+                                fired=sorted({'%s/%s' % (x['cls'], x['pid']) for x in inside if x['cls']}),
+                                fired_nocls=sorted({'%s/%s' % (x['type'], x['pid']) for x in inside if not x['cls']})))
         # negatives: every function with no annotation of class c
         for _n, s, t in spans:
             inside = [x for x in F if s <= x['line'] <= t]
@@ -368,11 +418,16 @@ def main():
     print('\nunannotated-function pool per class: ' + ', '.join('%s=%d' % (c, negfn[c]) for c in sorted(negfn)))
 
     json.dump(dict(per_class={c: dict(res[c]) for c in res}, per_rule=rl, neg_pool=dict(negfn),
-                   solc=dict(solcs), fails=dict(fails), tol=a.tol, bench=a.bench, map_variant=a.map_variant,
+                   solc=dict(solcs), fails=dict(fails), tol=a.tol, bench=a.bench, bench_kind=a.bench_kind,
+                   partition=a.partition, map_variant=a.map_variant,
                    rules_v10=os.environ.get('RULES_V10', '0')),
               open(os.path.join(OUT, 'ext_report_%s.json' % a.map_variant), 'w'), indent=1)
     json.dump(pos_rows, open(os.path.join(OUT, 'ext_positives_%s.json' % a.map_variant), 'w'), indent=1)
     json.dump(miss_rows, open(os.path.join(OUT, 'ext_misses_%s.json' % a.map_variant), 'w'), indent=1)
+    with gzip.open(os.path.join(OUT, 'ext_lf_%s.jsonl.gz' % a.map_variant), 'wt') as fo:
+        for r in lf_rows:
+            fo.write(json.dumps(r) + '\n')
+    print('LF matrix: %d functions, %d with a gold class' % (len(lf_rows), sum(1 for r in lf_rows if r['gold'])))
     print('\nmap variant: %s' % a.map_variant)
     print('wrote %s/{ext_report,ext_positives,ext_misses}_%s.json' % (OUT, a.map_variant))
 
