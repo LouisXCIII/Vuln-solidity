@@ -669,3 +669,35 @@ and 5–12× worse than every other rule kept so far:
 **The criterion I had been applying was incomplete.** "NEW > 0 out of sample and lift > 1" has no floor
 on false anchors per gain, and the last two candidates cost ten times what the first three did. Deciding
 both on the v16/v17 numbers together rather than shipping one and then arguing about the other.
+
+### G10b. 32 rules fire and hit nothing on any benchmark — but most cannot be judged
+
+With TP = 0 the lift is undefined, so G10's test does not see these. 32 rules produce ≥5 false anchors
+and **zero** true positives on all three corpora: **1 511 false anchors in total**.
+
+The number that matters is the breakdown, not the total: **only 201 of those 1 511 come from rules that
+are testable on ≥2 benchmarks.** For the rest, the class has positives on just one corpus, so "0 TP" is
+one observation. Deleting on that would be the mistake G9 made standing: acting on single-corpus
+evidence. **No mass prune.**
+
+One family is an exception, and it is not really about the rules:
+
+| CallToUnknown rule | TP (all 3) | FP (all 3) |
+|---|---:|---:|
+| `CTU_002` | 5 | 854 |
+| `CTU_003` | 1 | 47 |
+| `CTU_007` | **0** | 213 |
+| `CTU_008` | **0** | 165 |
+| `CTU_006` | **0** | 99 |
+| `CTU_010` | **0** | 63 |
+| `CTU_009` | **0** | 13 |
+
+Five of seven never hit anything, and the whole class has **11 positives on DAppSCAN and none on either
+other benchmark** (L1 0.545 = 6 of 11). CallToUnknown is not measurable in this project: 11 cases on one
+corpus cannot separate a working rule from a lucky one, and the 1 241 false anchors the family produces
+are paid on every corpus.
+
+This is the evidence for **step 4 of the 5-step plan** (drop DoSGas/CallToUnknown from the headline
+taxonomy), which has been pending since before this ledger started. For CallToUnknown the case is now
+quantified: report it separately or not at all, and do not spend iterations on it. DoSGas is different -
+112→126 positives on DAppSCAN and a rule at lift 21 - so that half of step 4 should not be done.
