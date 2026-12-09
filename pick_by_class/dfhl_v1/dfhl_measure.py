@@ -56,6 +56,11 @@ def main():
     ap.add_argument('--labels', default=os.path.join(HERE, 'labels_pre2025.json'))
     ap.add_argument('--sources', required=True, help='directory written by fetch_sources.py')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--out-contracts', default=None,
+                    help='per-contract dump: which classes fire anywhere in each contract. The row '
+                         'dump written by --out carries one row per gold pair or located entry point, '
+                         'so a negative corpus - no pairs, no entry points - writes an empty list and '
+                         'leaves only the printed aggregate. This keeps the contract detail.')
     ap.add_argument('--limit', type=int, default=0)
     a = ap.parse_args()
 
@@ -85,6 +90,7 @@ def main():
     l1 = collections.defaultdict(collections.Counter)
     pid_on_entry = collections.Counter()
     rows = []
+    crows = []
     for i, r in enumerate(labels, 1):
         d = os.path.join(a.sources, have[r['victim']]['dir'])
         files = sorted(glob.glob(os.path.join(d, '**', '*.sol'), recursive=True))
@@ -136,6 +142,8 @@ def main():
             contracts_scored += 1
             for c in here:
                 cls_contract[c] += 1
+            crows.append(dict(victim=r['victim'], classes=sorted(here), functions=len(spans),
+                              functions_with_anchor=len(hit_any)))
 
         eps = r.get('entry_points') or []
         located = [e for e in eps if e in byname]
@@ -243,6 +251,9 @@ def main():
     if a.out:
         json.dump(rows, open(a.out, 'w'), indent=1)
         print('\nwrote %s' % a.out)
+    if getattr(a, 'out_contracts', None):
+        json.dump(crows, open(a.out_contracts, 'w'), indent=1)
+        print('wrote %s  (%d contracts)' % (a.out_contracts, len(crows)))
 
 
 if __name__ == '__main__':
