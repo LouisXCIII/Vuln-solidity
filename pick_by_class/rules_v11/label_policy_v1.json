@@ -1,0 +1,98 @@
+{
+ "fit": "v17_dappscan",
+ "floor": 0.1,
+ "min_support": 20,
+ "families": {
+  "REEN_V10": "^REEN_V10_",
+  "REE_V11_CEI": "^REE_V11_CEI",
+  "TOD_DEFI": "^TOD_DEFI_",
+  "TOD_T": "^TOD_T\\d",
+  "ACC_V10": "^ACC_V10_",
+  "ACC_V11": "^ACC_V11_",
+  "EXC": "^EXC_\\d",
+  "CTU": "^CTU_\\d",
+  "DOS": "^DOS_[DV\\d]"
+ },
+ "withdrawn": [
+  "INT_V13_RET_ARITH"
+ ],
+ "per_class": {
+  "AccessControl": {
+   "policy": "ABSTAIN",
+   "reason": "no policy reached precision 0.10 on fit",
+   "best_fit_prec": 0.0417
+  },
+  "CallToUnknown": {
+   "policy": "ABSTAIN",
+   "reason": "no policy reached precision 0.10 on fit",
+   "best_fit_prec": 0.0385
+  },
+  "DoS": {
+   "policy": "ABSTAIN",
+   "reason": "no policy reached precision 0.10 on fit",
+   "best_fit_prec": 0.0168
+  },
+  "DoSGas": {
+   "policy": "BEST",
+   "fit_prec": 0.1311,
+   "fit_rec": 0.1111,
+   "fit_f1": 0.1203,
+   "best_pid": "GAS_G1",
+   "gate": 0.15,
+   "gated_pids": [],
+   "min_support": 20
+  },
+  "IntegerOU": {
+   "policy": "BEST",
+   "fit_prec": 0.1316,
+   "fit_rec": 0.3704,
+   "fit_f1": 0.1942,
+   "best_pid": "INT_011",
+   "gate": 0.15,
+   "gated_pids": [],
+   "min_support": 20
+  },
+  "Reentrancy": {
+   "policy": "FAMILY-2",
+   "fit_prec": 0.1538,
+   "fit_rec": 0.0845,
+   "fit_f1": 0.1091,
+   "best_pid": "REE_V11_CEI_PROTO",
+   "gate": 0.15,
+   "gated_pids": [
+    "REE_V11_CEI_PROTO"
+   ],
+   "min_support": 20
+  },
+  "TOD": {
+   "policy": "BEST",
+   "fit_prec": 0.1379,
+   "fit_rec": 0.1159,
+   "fit_f1": 0.126,
+   "best_pid": "TOD_T5",
+   "gate": 0.15,
+   "gated_pids": [],
+   "min_support": 20
+  },
+  "Timestamp": {
+   "policy": "FAMILY-2",
+   "fit_prec": 0.1103,
+   "fit_rec": 0.2459,
+   "fit_f1": 0.1523,
+   "best_pid": "TIME_012",
+   "gate": 0.15,
+   "gated_pids": [],
+   "min_support": 20
+  },
+  "UnusedReturn": {
+   "policy": "BEST",
+   "fit_prec": 0.1151,
+   "fit_rec": 0.5246,
+   "fit_f1": 0.1888,
+   "best_pid": "RET_001",
+   "gate": 0.15,
+   "gated_pids": [],
+   "min_support": 20
+  }
+ }
+}

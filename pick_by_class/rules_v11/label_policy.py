@@ -126,7 +126,15 @@ def main():
                     help='a rule must fire this often on the fit split to be eligible for BEST or '
                          'the gate; without it BEST selects 1-firing rules and measures noise')
     ap.add_argument('--summary', action='store_true', help='one best-policy line per class and set')
+    ap.add_argument('--select', action='store_true',
+                    help='choose one policy per class on the fit split and report it on every '
+                         'held-out set; with --out-policy, write the choice to JSON')
+    ap.add_argument('--floor', type=float, default=0.10,
+                    help='precision floor on the fit split; a class whose best policy is below it '
+                         'ABSTAINS rather than emit labels that are mostly wrong')
+    ap.add_argument('--out-policy', default=None, help='write the selected per-class policy here')
     a = ap.parse_args()
+    chosen = {}
 
     allrows = load(a.fit_tag, a.root)
     side = lambda p: 'dev' if int(hashlib.md5(('lp|' + p).encode()).hexdigest(), 16) % 5 < 3 else 'hold'
@@ -147,7 +155,9 @@ def main():
         pol = [('OR', lambda fam, pids: bool(pids)),
                ('BEST', lambda fam, pids, b=best: b in pids),
                ('PREC-GATE', lambda fam, pids, g=gated: bool(pids & g)),
-               ('FAMILY-2', lambda fam, pids: len(fam) >= 2)]
+               ('FAMILY-2', lambda fam, pids: len(fam) >= 2),
+               ('FAMILY-3', lambda fam, pids: len(fam) >= 3),
+               ('GATE+FAM2', lambda fam, pids, g=gated: bool(pids & g) and len(fam) >= 2)]
         res = collections.defaultdict(dict)
         for name, fn in pol:
             for sname, rows in sets:
@@ -156,7 +166,34 @@ def main():
                     continue
                 tp, fp, fnn = score(rows, cls, fn)
                 res[sname][name] = (npos,) + prf(tp, fp, fnn)
-        if a.summary:
+        if a.select:
+            # Choose ONE policy per class on the fit split only, maximising F1 subject to a
+            # precision floor. If nothing clears the floor the class ABSTAINS: for training data a
+            # missing label costs recall, a wrong label teaches the model the wrong thing, and
+            # RESULTS_label_model measured OR at precision 0.003-0.087 on real audited code.
+            cand = {n: v for n, v in res.get('dappscan-dev', {}).items() if v[1] >= a.floor}
+            if cand:
+                pick = max(cand, key=lambda k: cand[k][3])
+                chosen[cls] = dict(policy=pick, fit_prec=round(cand[pick][1], 4),
+                                   fit_rec=round(cand[pick][2], 4), fit_f1=round(cand[pick][3], 4),
+                                   best_pid=best, gate=a.gate, gated_pids=sorted(gated),
+                                   min_support=a.min_support)
+            else:
+                topf1 = max(res.get('dappscan-dev', {}).items(), key=lambda kv: kv[1][3], default=(None,(0,0,0,0)))
+                chosen[cls] = dict(policy='ABSTAIN', reason='no policy reached precision %.2f on fit'
+                                   % a.floor, best_fit_prec=round(topf1[1][1], 4))
+            c = chosen[cls]
+            print('%-14s -> %-10s %s' % (cls, c['policy'],
+                  ('fit p=%.3f r=%.3f F1=%.3f' % (c['fit_prec'], c['fit_rec'], c['fit_f1']))
+                  if c['policy'] != 'ABSTAIN' else c['reason']))
+            for sname in [s for s, _ in sets]:
+                if sname in ('dappscan-dev',) or sname not in res: continue
+                if c['policy'] == 'ABSTAIN': continue
+                npos, pp, rr, ff = res[sname][c['policy']]
+                _n, p0, r0, f0 = res[sname]['OR']
+                print('                 %-16s npos=%-5d p=%.3f r=%.3f F1=%.3f   (OR F1=%.3f %s)'
+                      % (sname, npos, pp, rr, ff, f0, ('x%.2f' % (ff / f0)) if f0 else ''))
+        elif a.summary:
             for sname in [s for s, _ in sets]:
                 if sname not in res or 'OR' not in res[sname]:
                     continue
@@ -175,6 +212,14 @@ def main():
                     if name in res.get(sname, {}):
                         npos, p, r, f = res[sname][name]
                         print('   %-12s %-16s %6d %7.3f %7.3f %7.3f' % (name, sname, npos, p, r, f))
+
+
+    if a.select and a.out_policy:
+        json.dump(dict(fit=a.fit_tag, floor=a.floor, min_support=a.min_support,
+                       families={f: r.pattern for r, f in [(rx, fam) for rx, fam in FAMILY_RULES]},
+                       withdrawn=sorted(WITHDRAWN), per_class=chosen),
+                  open(a.out_policy, 'w'), indent=1)
+        print('\nwrote %s' % a.out_policy)
 
 
 if __name__ == '__main__':

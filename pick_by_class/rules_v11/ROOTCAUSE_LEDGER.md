@@ -931,3 +931,85 @@ wins outright on IntegerOU, UnusedReturn and TOD.
 one global OR - a measured improvement to the actual product that costs no new rules. Absolute
 numbers on DAppSCAN stay low (best F1 0.247): on that corpus the labels are not usable at any
 policy, which G14 explains.
+
+---
+
+## G16. Per-class labelling policy: worth exactly one class. Signature model: worth exactly one class.
+
+Two things were asked for and both are now measured rather than argued.
+
+### The per-class policy (`label_emit.py`)
+
+**First attempt, and its failure.** Selecting the policy per class on DAppSCAN dev and applying it
+everywhere is **worse** on the other corpora: UnusedReturn F1 0.509 → 0.002 on Salzano, 0.876 →
+0.000 on SmartBugs. Cause: `BEST` pins a rule identity, and `RET_001` barely fires on 0.4-era code
+where `EXC_007` dominates at lift 392. **A labelling policy fitted on one corpus transfers no better
+than a classifier does** (G9 again, now at the labelling layer).
+
+**Second attempt: the worst-case ceiling.** Choosing per class to maximise the *minimum* F1 across
+all three corpora — an illegitimate selection, since it uses the check sets, used only to bound the
+idea — beats OR on **3 of 9 classes**: AccessControl ×2.28, IntegerOU ×1.88, Timestamp ×1.24. Of
+those, only AccessControl and Timestamp use a corpus-invariant policy (`FAMILY-2`); IntegerOU's win
+pins a rule identity and is not portable.
+
+**A bug in that criterion, caught by running it.** max-min F1 chose `FAMILY-2` for Timestamp
+(DAppSCAN hold 0.089 → 0.110) because it ignores losses *above* the minimum — and the losses are
+large: Salzano 0.564 → 0.156, SmartBugs 0.326 → 0.214. Trading +0.016 for −0.52 is wrong on any
+accounting. Timestamp was reverted to OR.
+
+**Shipped: `AccessControl` requires two independent mechanism families; every other class stays OR.**
+
+| AccessControl | precision | F1 |
+|---|---|---|
+| DAppSCAN | 0.030 → **0.080** (2.7×) | 0.057 → 0.047 |
+| Salzano | 0.031 → **0.344** (11×) | 0.060 → **0.291** |
+| SmartBugs | 0.150 → **0.353** (2.4×) | 0.255 → **0.316** |
+
+**The per-class policy is worth exactly one class.** That is the measured answer, not the one I
+expected when I proposed it.
+
+### The signature model (`signature_features.py`, `signature_model.py`)
+
+Designed against the three recorded failures: family-level votes for the **correlation** that killed
+Dawid-Skene, **structural non-lexical** features for the **non-transfer** that killed
+`discriminate_v3`, and a **per-function** decision with abstention for the limit of a fixed policy.
+Full design and the measurement behind each choice: `ARCHITECTURE_signature_model.md`.
+
+Gate: model precision ≥ policy precision on DAppSCAN hold **and** Salzano **and** SmartBugs.
+
+**One class of nine passes: UnusedReturn.** Precision 0.084 → **0.222** (DAppSCAN hold), 0.348 →
+**0.467** (Salzano), 0.779 → **0.852** (SmartBugs). That is the first time anything in this project
+raised label precision on a corpus it was not fitted on. Recall falls hard (0.950 → 0.111 on
+Salzano), so **F1 drops** there — the right trade for training labels, but it must be stated, not
+hidden.
+
+`DoSGas` also "passes" and the pass is **vacuous**: neither gate corpus has a single DoSGas positive,
+so nothing was tested. Not counted.
+
+**Why the other eight fail, and what the limiting factor actually is.** Fit precision is 0.64–1.00
+and collapses on the gates: the model fits **DAppSCAN's label distribution**, and G14 established
+what that distribution is — 248 of 335 misses sit on functions that do not contain their own class's
+semantic precondition, because the annotations are auditors' findings about contract-level and
+cross-function properties. A model trained there learns that, and it does not describe the
+single-function textbook bugs in Salzano and SmartBugs.
+
+**So the limiting factor is the training corpus, not the architecture.** DAppSCAN is the only corpus
+this project may fit on, and its labels are not the labels the model needs.
+
+A consistent signal worth recording: **UnusedReturn was also the only usable class in the earlier
+label-model work** (F1 0.880 on Salzano; every other class below 0.21). Two unrelated methods, same
+single class. Its signature is genuinely learnable; the others' are not, with this feature basis and
+this training corpus.
+
+**An ablation that refuted my own hypothesis.** `own_best_family_prec` carries DAppSCAN-measured
+family precision into the gates, where the same family scores differently (`RET_001`: 0.35 vs 0.002),
+so I expected removing it to improve transfer. Measured: Timestamp/Salzano precision 0.328 → **0.633**,
+but UnusedReturn/SmartBugs 0.852 → 0.600 and it **loses the gate**, and IntegerOU/Salzano 0.440 →
+0.200. Adding or removing features moves the win between classes rather than creating one. The full
+basis is kept.
+
+**Standing decision.** Do not widen the feature basis for the eight failing classes before a second
+training corpus exists. The measured bottleneck is label provenance: `dfhl_v1`'s 248 confirmed
+on-chain exploits are the only available source of labels that are both **certain** and
+**function-local**, and that work is blocked on one Bash permission, with `fetch_sources.py` written
+and the host already approved.

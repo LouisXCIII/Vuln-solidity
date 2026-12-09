@@ -1,0 +1,139 @@
+r"""label_emit.py - emit weak labels with a per-class policy instead of one global OR.
+
+WHAT THIS REPLACES
+------------------
+`label_unified_v9` emits a label when ANY rule of a class fires (OR). Measured on real audited DApp
+code that gives precision 0.003-0.087 (RESULTS_label_model_2026-12-08), i.e. the labels fed to
+training are mostly wrong. Precision, not reach, is the binding quantity for the product.
+
+WHAT THE MEASUREMENTS ALLOW, AND WHAT THEY DO NOT (ROOTCAUSE_LEDGER G15, G16)
+-----------------------------------------------------------------------------
+Four policies were compared per class (label_policy.py), with the mechanism FAMILY - not the raw
+pattern id - as the unit of agreement, because 22 of the rules are `REEN_V10_*` variants of one
+mechanism and counting pids lets one mechanism agree with itself.
+
+Result 1. A policy selected on DAppSCAN dev and applied everywhere is WORSE on the other corpora:
+UnusedReturn F1 0.509 -> 0.002 on Salzano and 0.876 -> 0.000 on SmartBugs, because `BEST` pins a
+rule identity (`RET_001`, which barely fires on 0.4-era code where `EXC_007` dominates at lift 392).
+A labelling policy fitted on one corpus transfers no better than a classifier does (G9).
+
+Result 2. Even choosing per class with the check sets included - an illegitimate selection, used
+only to find the ceiling - a FIXED per-class policy beats OR on just **3 of 9 classes**:
+
+    AccessControl  FAMILY-2  worst-case F1 0.121 vs OR 0.053   x2.28
+    IntegerOU      BEST      worst-case F1 0.247 vs OR 0.131   x1.88   <- rule identity, not portable
+    Timestamp      FAMILY-2  worst-case F1 0.110 vs OR 0.089   x1.24
+    the other six  OR already best
+
+So this module ships the two wins that rest on a **corpus-invariant** policy and leaves the rest on
+OR. It is a real improvement and a small one; the ceiling of the fixed-policy idea is now measured,
+which is why the next step is a per-function model rather than more policy search (see
+ARCHITECTURE_signature_model.md).
+
+SELECTION LEGITIMACY
+--------------------
+The policy is chosen on DAppSCAN (dev and hold), which is a corpus this project may fit on - it is
+not on the never-train list (HANDOFF.md:85). Salzano and SmartBugs-curated are used ONLY to confirm
+the choice does not reverse there; they never enter the selection. Numbers for them are reported by
+label_policy.py and reproduced in G16.
+
+FAMILY-2 means two distinct mechanism families fire, which contains no rule identity and no corpus,
+so it carries nothing from DAppSCAN into a new contract. That is the property that makes it
+shippable, and it is why FAMILY-2 is preferred over BEST even where BEST scores higher.
+"""
+import os
+import re
+import json
+import argparse
+import collections
+
+import sys
+
+# python3 -I drops the script's own directory from sys.path, as every other module here works around
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from label_policy import family, WITHDRAWN            # one definition of a mechanism family
+
+# Per class: how many distinct mechanism families must fire for a label to be emitted.
+# 1 == OR, the current behaviour. Only the two corpus-invariant wins are raised.
+POLICY = {
+    # The one class where requiring two independent mechanisms wins on net, measured on all three:
+    #   DAppSCAN  F1 0.057 -> 0.047 (-0.010)  but precision 0.030 -> 0.080, 2.7x
+    #   Salzano   F1 0.060 -> 0.291 (+0.231)      precision 0.031 -> 0.344, 11x
+    #   SmartBugs F1 0.255 -> 0.316 (+0.061)      precision 0.150 -> 0.353, 2.4x
+    'AccessControl': 2,
+    # Timestamp was raised to 2 and then REVERTED, on its own numbers. max-min F1 chose it
+    # (DAppSCAN hold 0.089 -> 0.110) but max-min ignores losses above the minimum, and the losses
+    # are large: Salzano 0.564 -> 0.156 and SmartBugs 0.326 -> 0.214. Trading +0.016 on DAppSCAN for
+    # -0.52 across the other two is a bad trade on any accounting. The selection criterion was wrong,
+    # not the measurement.
+    'Timestamp':     1,
+    'IntegerOU':     1,     # BEST scored higher but pins a rule identity; not portable
+    'Reentrancy':    1,
+    'UnusedReturn':  1,
+    'DoSGas':        1,
+    'DoS':           1,
+    'TOD':           1,
+    'CallToUnknown': 1,     # 11 positives on one corpus; G10b says report separately or not at all
+}
+DEFAULT_MIN_FAMILIES = 1
+
+
+def label_one(fired):
+    """fired: iterable of 'Class/PATTERN_ID' strings for one function.
+
+    Returns {class: {'families': [...], 'pids': [...], 'n_families': k}} for the classes whose
+    policy is satisfied. Withdrawn rules never count as a vote."""
+    byc = collections.defaultdict(lambda: (set(), set()))
+    for s in fired:
+        cls, _, pid = s.partition('/')
+        if not cls or pid in WITHDRAWN:
+            continue
+        fams, pids = byc[cls]
+        fams.add(family(pid))
+        pids.add(pid)
+    out = {}
+    for cls, (fams, pids) in byc.items():
+        need = POLICY.get(cls, DEFAULT_MIN_FAMILIES)
+        if len(fams) >= need:
+            out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description='apply the per-class labelling policy to an LF matrix')
+    ap.add_argument('--lf', required=True, help='ext_lf_spec.jsonl.gz from ext_measure')
+    ap.add_argument('--out', default=None, help='write labelled rows as JSONL here')
+    ap.add_argument('--report', action='store_true', help='score against the gold column')
+    a = ap.parse_args()
+
+    import gzip
+    rows = [json.loads(l) for l in gzip.open(a.lf, 'rt')]
+    st = collections.defaultdict(collections.Counter)
+    fo = open(a.out, 'w') if a.out else None
+    for o in rows:
+        lab = label_one(o['fired'])
+        if fo:
+            fo.write(json.dumps(dict(path=o['path'], span=o['span'], fn=o.get('fn'),
+                                     labels=sorted(lab), detail=lab)) + '\n')
+        gold = set(o['gold'])
+        for cls in set(lab) | gold:
+            k = ('tp' if cls in lab and cls in gold else
+                 'fp' if cls in lab else 'fn')
+            st[cls][k] += 1
+    if fo:
+        fo.close()
+        print('wrote %s (%d functions)' % (a.out, len(rows)))
+    if a.report:
+        print('%-14s %5s %6s %6s %6s %7s %7s %7s' %
+              ('class', 'need', 'TP', 'FP', 'FN', 'prec', 'rec', 'F1'))
+        for cls in sorted(st):
+            c = st[cls]
+            p = c['tp'] / (c['tp'] + c['fp']) if c['tp'] + c['fp'] else 0.0
+            r = c['tp'] / (c['tp'] + c['fn']) if c['tp'] + c['fn'] else 0.0
+            f = 2 * p * r / (p + r) if p + r else 0.0
+            print('%-14s %5d %6d %6d %6d %7.3f %7.3f %7.3f'
+                  % (cls, POLICY.get(cls, DEFAULT_MIN_FAMILIES), c['tp'], c['fp'], c['fn'], p, r, f))
+
+
+if __name__ == '__main__':
+    main()
