@@ -81,7 +81,7 @@ def parse_issue_list(repo):
     return out
 
 
-def resolve(gold, declared, ctor_names):
+def resolve(gold, declared, ctor_names, failed_ctor_names=()):
     """Gold function names for one contract.
 
     gold        - one entry from parse_issue_list
@@ -93,8 +93,19 @@ def resolve(gold, declared, ctor_names):
     if gold is None:
         return [], 'bug type not present in sec-bit issue list'
     if gold['constructor']:
-        got = sorted(ctor_names)
-        return got, None if got else 'no constructor found in source'
+        # G26. This used to return ctor_names, the functions whose name matches their contract's
+        # EXACTLY - which is what a working constructor is, and therefore never the bug. A14
+        # constructor-case-insensitive, A22 constructor-mistyping and A25 constructor-naming-error are
+        # all about a function that was MEANT to be the constructor and is not one: `function owned()`
+        # in `contract Owned`, or `function constructor()` in pre-0.4.22 source. Those are ordinary
+        # public functions, and in these contracts each assigns `owner = msg.sender`, so whoever calls
+        # first owns the contract. Pointing the gold at the real constructor mislabelled all 8 rows of
+        # this family and they counted as AccessControl rule misses when no rule could have been right.
+        got = sorted(failed_ctor_names)
+        if got:
+            return got, None
+        return [], ('no failed constructor in source: no function matches a contract name except '
+                    'exactly, so the naming defect sec-bit reports is not visible in this source')
     present = [f for f in gold['fns'] if f in declared]
     if present:
         return present, None

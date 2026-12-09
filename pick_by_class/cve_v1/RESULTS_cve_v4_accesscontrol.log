@@ -1,0 +1,65 @@
+##### cve_v1 POSITIVE with ACC_V12_ECRECOVER_ZERO in KEEP #####
+victims with source: 820 of 836   (with entry points: 652)
+  100/820  {'victim_analysed': 100, 'functions_total': 2582, 'functions_with_any_anchor': 705, 'entry_points_listed': 82, 'entry_points_located': 82, 'entry_points_with_anchor': 78, 'pairs_scored': 82, 'pairs_L1': 78, 'entry_points_without_anchor': 4}  last=0x1a52ef12ca
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  200/820  {'victim_analysed': 200, 'functions_total': 4847, 'functions_with_any_anchor': 1345, 'entry_points_listed': 165, 'entry_points_located': 165, 'entry_points_with_anchor': 159, 'pairs_scored': 165, 'pairs_L1': 159, 'entry_points_without_anchor': 6}  last=0x34f940a031
+  300/820  {'victim_analysed': 300, 'functions_total': 7473, 'functions_with_any_anchor': 2058, 'entry_points_listed': 250, 'entry_points_located': 250, 'entry_points_with_anchor': 242, 'pairs_scored': 250, 'pairs_L1': 240, 'entry_points_without_anchor': 8}  last=0x537033d437
+  400/820  {'victim_analysed': 400, 'functions_total': 10025, 'functions_with_any_anchor': 2774, 'entry_points_listed': 329, 'entry_points_located': 329, 'entry_points_with_anchor': 316, 'pairs_scored': 330, 'pairs_L1': 314, 'entry_points_without_anchor': 14}  last=0x73c452b7ce
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  500/820  {'victim_analysed': 500, 'functions_total': 12228, 'functions_with_any_anchor': 3401, 'entry_points_listed': 422, 'entry_points_located': 422, 'entry_points_with_anchor': 409, 'pairs_scored': 424, 'pairs_L1': 405, 'entry_points_without_anchor': 15}  last=0x93fbd5814e
+  600/820  {'victim_analysed': 600, 'functions_total': 14451, 'functions_with_any_anchor': 4044, 'entry_points_listed': 514, 'entry_points_located': 514, 'entry_points_with_anchor': 493, 'pairs_scored': 515, 'pairs_L1': 488, 'entry_points_without_anchor': 22}  last=0xb33d73a8ae
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  700/820  {'victim_analysed': 700, 'functions_total': 17158, 'functions_with_any_anchor': 4755, 'entry_points_listed': 599, 'entry_points_located': 599, 'entry_points_with_anchor': 576, 'pairs_scored': 600, 'pairs_L1': 570, 'entry_points_without_anchor': 24}  last=0xd71e21055f
+  800/820  {'victim_analysed': 800, 'functions_total': 19835, 'functions_with_any_anchor': 5520, 'entry_points_listed': 683, 'entry_points_located': 683, 'entry_points_with_anchor': 656, 'pairs_scored': 684, 'pairs_L1': 650, 'entry_points_without_anchor': 28}  last=0xf55acf113c
+
+{
+ "entry_points_listed": 701,
+ "entry_points_located": 701,
+ "entry_points_with_anchor": 675,
+ "entry_points_without_anchor": 28,
+ "functions_total": 20338,
+ "functions_with_any_anchor": 5663,
+ "pairs_L1": 669,
+ "pairs_scored": 703,
+ "victim_analysed": 820
+}
+
+anchor on the ATTACKED function: 675 of 701 located entry points = 0.963
+anchor on ANY function of these contracts: 5663 of 20338 = 0.278  <- false-positive pressure
+lift of the rule set on attacked vs all functions: 3.46
+
+class           attacked    recall   all_fns      rate    lift
+IntegerOU            658     0.939      3059     0.150    6.24
+AccessControl        106     0.151      1101     0.054    2.79
+DoSGas                20     0.029       316     0.016    1.84
+DoS                   20     0.029       174     0.009    3.33
+TOD                    3     0.004      1217     0.060    0.07
+Timestamp              2     0.003       511     0.025    0.11
+
+--- L1 on the ANNOTATED function, per (class, function) gold pair ---
+class            npos     L1 L1 rate  wrong_class  no_anchor  no_span
+IntegerOU         577    574   0.995            2          1        0
+AccessControl     124     95   0.766            4         25        0
+CallToUnknown       2      0   0.000            0          2        0
+ALL               703    669   0.952
+
+--- CONTRACT level: share of contracts where the class fires anywhere ---
+class           contracts      share
+TOD                   780      0.951
+IntegerOU             728      0.888
+AccessControl         508      0.620
+Reentrancy            254      0.310
+DoSGas                172      0.210
+Timestamp             139      0.170
+CallToUnknown         135      0.165
+DoS                   120      0.146
+UnusedReturn           73      0.089
+?                       9      0.011
+(scored)              820          -
+
+classes that fired on attacked functions: {'IntegerOU': 658, 'AccessControl': 106, 'DoSGas': 20, 'DoS': 20, 'TOD': 3, 'Timestamp': 2}
+top rules on attacked functions: {'INT_011': 1118, 'INT_008': 216, 'ACC_V10_OBJ': 70, 'TOD_T1': 34, 'ACC_V12_ECRECOVER_ZERO': 22, 'DOS_003': 11, 'GAS_V12_LOOP_HOISTED_LEN': 11, 'DOS_005': 11, 'GAS_002': 9, 'ACC_MINT': 8, 'ACC_OWN': 3, 'INT_009': 3}
+
+wrote /tmp/claude-0/s/831440846204/scratchpad/cve_rows_v4.json
+##### DONE #####

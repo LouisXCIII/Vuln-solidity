@@ -33,6 +33,14 @@ _LINE = re.compile(r'//[^\n]*')
 
 
 def declared(d):
+    """-> (function names, exact constructors, failed constructors).
+
+    G26. The third set is the one the constructor bug types are about. Before solc 0.4.22 the
+    constructor was the function whose name matched the contract's EXACTLY, so a function named
+    `owned` inside `contract Owned` is not a constructor at all - it is an ordinary public function,
+    and in every one of these contracts its body is `owner = msg.sender`. The second set, the exact
+    matches, is what a correct constructor looks like and is NOT the bug.
+    """
     names, contracts = set(), set()
     for p in sorted(glob.glob(os.path.join(d, '**', '*.sol'), recursive=True)):
         try:
@@ -43,7 +51,13 @@ def declared(d):
         s = _LINE.sub('', _BLOCK.sub('', s))
         names |= set(_FUNC.findall(s))
         contracts |= set(_CONTRACT.findall(s))
-    return names, (names & contracts)
+    lower = {c.lower(): c for c in contracts}
+    failed = {f for f in names if f.lower() in lower and f != lower[f.lower()]}
+    # `function constructor(...)` in pre-0.4.22 source: `constructor` was not a keyword then, so
+    # this declares an ordinary function and the contract has no constructor at all.
+    if 'constructor' in names:
+        failed.add('constructor')
+    return names, (names & contracts), failed
 
 
 def main():
@@ -82,8 +96,8 @@ def main():
         d = os.path.join(a.sources, have[v]['dir'])
         if d not in cache:
             cache[d] = declared(d)
-        names, ctors = cache[d]
-        fns, why = G.resolve(gold.get(slug), names, ctors)
+        names, ctors, failed_ctors = cache[d]
+        fns, why = G.resolve(gold.get(slug), names, ctors, failed_ctors)
         if fns:
             src = 'secbit_constructor' if (gold.get(slug) or {}).get('constructor') else 'secbit_problem_block'
         else:

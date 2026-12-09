@@ -1735,3 +1735,144 @@ CallToUnknown), and for IntegerOU 947 of the sites are one name, `mintToken`, in
 Per G20.4 that family must be counted as one family, not 947 independent samples. cve_v1 is
 therefore a corpus for the AccessControl work and for contract-level shape; it is not a benchmark
 to quote an aggregate recall from.
+
+---
+
+## G26. AccessControl 0.605 -> 0.766, and the eight misses that were my labelling, not a rule miss
+
+G25 named AccessControl as the next target: 124 gold pairs over 16 distinct function names, L1 0.605,
+35 no_anchor and 14 wrong_class. The misses were not spread out. `transferProxy` 10 and
+`approveProxy` 10, none hit by any rule, were one mechanism; eight more were one labelling defect.
+
+### The mechanism: ACC_V12_ECRECOVER_ZERO
+
+CVE-2018-10376; sec-bit A12 `transferProxy-keccak256`, A13 `approveProxy-keccak256`. `ecrecover`
+returns `address(0)` when recovery fails - it does not revert. So
+
+```solidity
+if (_from != ecrecover(h, _v, _r, _s)) revert();
+```
+
+is satisfied by `_from == address(0)` together with any malformed signature, and the caller is then
+authorised AS `0x0` - which is exactly the account burned tokens accumulate in. The authority of the
+whole function rests on the failure value of the recovery primitive being an acceptable principal.
+OpenZeppelin's `ECDSA.recover` exists because of this: it reverts instead of returning zero.
+
+The predicate needs three things, and the second is what makes it a rule rather than a grep:
+
+1. a comparison between `ecrecover`'s result and a named address, directly or through a local;
+2. the compared address is a PARAMETER of the same function, i.e. the attacker chooses it;
+3. neither side is rejected when zero.
+
+Condition 2 separates the two populations rather than describing one of them:
+
+```
+cve_sources      compared to a PARAMETER 20   to non-parameter  0   (all 20 in the two gold functions)
+cve_neg_sources  compared to a PARAMETER 67   to non-parameter 92   (signerAddress 65, msg.sender 26)
+```
+
+`is_guarded()` abstains on guarded and unreachable functions, which is load-bearing here and not
+cosmetic: the examined-clean corpus contains `ShortOrder.claimDonations`, the identical shape behind
+`onlyAdmin`, where the signature is not the authorisation boundary and an outsider cannot reach it.
+Its sibling `nonActivationWithdrawal` is the same shape `external` with no modifier, compared against
+the parameter array `tokenUser[1]` - read by hand, that is the same bug, unreported. G20.5 again.
+
+Measured before it was kept:
+
+```
+corpus                      functions   fires   TP(AccessControl)     rate      lift
+cve_v1 CVE-listed  (dev)        18809      20      20 of 20         0.00106   131.2
+cve_v1 examined-clean           22369      60      - (unlabelled)   0.00268      -
+Salzano            (test)       39654       8       0               0.00020      -
+DAppSCAN           (test)      172800      25       0               0.00014      -
+SmartBugs                         936       0       0               0.00000      -
+```
+
+Kept under the SECOND clause of the criterion acc_v11.py states for this family, written before this
+rule existed - "near-zero fpr and a lift above 50 on dev" - at fpr 0.0012 and lift 131.2.
+ACC_V12_OPEN_INIT was rejected under that same sentence because its dev lift was 36.0.
+
+The two zeros are recorded as zeros and they are the weak part of the case. They are not a
+refutation: of 1510 annotated Salzano files only 6 contain `ecrecover` at all and none of those is
+AccessControl-annotated, and DAppSCAN's two overlapping spans are annotated TOD. Neither benchmark
+can currently test this mechanism.
+
+### A defect in a shared helper, found by the 8 bodies that would not fire
+
+`acc_v11.is_guarded` read a missing visibility keyword as internal, on the comment "default
+visibility in modern solc = internal". Omitting visibility is a COMPILE ERROR from solc 0.5.0 on, so
+a body that really compiled and carries no `public`/`external` must be pre-0.5 source, where the
+default is public. These corpora are almost entirely 0.4, so the helper was reading 0.4-era code as
+unreachable: 8 of the 20 known-vulnerable proxy bodies declare no visibility at all and the rule
+abstained on every one. `is_guarded` gained a `default_public` flag, left False so rules measured
+before this keep their behaviour until re-measured one at a time. This rule passes True: 12 -> 20.
+Whether the other ACC rules gain recall from the same correction is a separate experiment.
+
+### Result through the full analyzer
+
+```
+class            npos     L1 L1 rate  wrong_class  no_anchor        was
+AccessControl     124     95   0.766            4         25   75  0.605 / 14 / 35
+ALL               703    669   0.952            -          -  649  0.923
+```
+
+Exactly 20 pairs flipped, exactly the expected ones (`approveProxy` 10, `transferProxy` 10), and 0
+pairs were lost. 10 came from wrong_class - they had an IntegerOU anchor and now carry the right
+class - and 10 from no_anchor. False-positive cost on this corpus is nil:
+`functions_with_any_anchor` 5653 -> 5663 (+10 of 20338; the other 10 functions already had an
+IntegerOU anchor) and AccessControl `all_fns` 1081 -> 1101, i.e. +20, exactly the 20 gold functions.
+No function outside the gold set received an AccessControl anchor. The 20/20 precision measured by
+text scan holds through the real analyzer.
+
+### MAP defect 5: the constructor family was labelled backwards
+
+Eight of the 49 misses were `constructor-case-insensitive` (A14, 4 addresses) and
+`constructor-mistyping` (A22, 2 addresses). Reading the source:
+
+```solidity
+contract Owned {
+    address public owner;
+    function owned() public { owner = msg.sender; }      // contract "Owned", function "owned"
+    modifier onlyOwner { require(msg.sender == owner); _; }
+}
+```
+
+Before solc 0.4.22 the constructor was the function whose name matched the contract's EXACTLY. So
+`owned` is not a constructor - it is an ordinary public function, and whoever calls it first owns the
+contract. The bug is `owned`. All four A14 cases are this, identical. The two A22 cases are
+`function constructor(...)` inside `contract owned`: `constructor` was not a keyword in 0.4 either.
+
+`secbit_gold.resolve()` returned `ctor_names`, the functions whose name matches their contract's
+exactly - which is what a WORKING constructor is, and therefore never the bug. Backwards. All 8 rows
+pointed at valid constructors and counted as AccessControl rule misses when no rule could have been
+right. `declared()` now also returns the functions that match a contract name case-insensitively but
+not exactly, plus any function literally named `constructor`; `resolve()` uses that set for the
+constructor slugs and abstains with a reason when it is empty (2 rows). Gold for the class is now
+`transferFrom` 82, `approveProxy` 10, `transferProxy` 10, `zero_fee_transaction` 6, `owned` 4,
+`constructor` 3, `getToken` 3, `setOwner` 3.
+
+`relabel.py` does blank comments before scanning, so the bogus contract names ("contract to",
+"contract with") that showed up while investigating were my throwaway script's fault, not the
+repository's. Recorded so it is not carried as a defect that does not exist.
+
+### Why no rule for the constructor family yet
+
+The body of a real constructor and of a failed one are character-for-character the same -
+`{ owner = msg.sender; }` - so a rule that sees only the function body cannot separate them. Measured
+rather than assumed, a body-only predicate (reachable, unguarded, assigns an authority variable from
+msg.sender) gives:
+
+```
+cve_sources      838 fires / 18805 functions   for 7 TP   -> lift ~1.3
+cve_neg_sources  579 / 22319      salzano 930 / 38320      dappscan 142 / 106845
+```
+
+Rejected on those numbers. Separating these needs the ENCLOSING CONTRACT NAME, which
+`_detect_v11(func_source, func_name)` does not receive. `function_node` is in scope at the call site
+(vulnerability_analyzer.py:3316), so the route exists, but it changes the rule interface and will be
+measured on its own rather than folded into this change.
+
+### Remaining 29 misses
+
+`transferFrom` 12 (2 wrong_class), `zero_fee_transaction` 6 (1), `getToken` 3, and the 8 constructor
+rows whose labels are now corrected and await the interface change above.
