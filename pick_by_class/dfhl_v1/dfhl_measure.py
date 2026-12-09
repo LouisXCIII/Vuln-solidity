@@ -166,8 +166,21 @@ def main():
                     l1[g]['no_span'] += 1
                     st['pair_fn_not_located'] += 1
                     continue
-                p, lo, hi = byname[e][0]
-                cs = hit_any.get((p, lo, hi), set())
+                # G27. byname[e][0] used to be scored, and solc emits a FunctionDefinition node for
+                # an INTERFACE DECLARATION too - a 1-line src range with no body. In an ERC20 file the
+                # declaration almost always precedes the definition, so the first span for
+                # transferFrom / transfer / approve is often `('transferFrom', 26, 26)`, which no
+                # finding can ever fall inside. A correct detection was recorded as no_anchor. The
+                # label names a FUNCTION of this contract, so every span of that name is scored and the
+                # pair counts as L1 if any of them carries the gold class.
+                spans_e = byname[e]
+                if len(spans_e) > 1:
+                    st['pair_fn_multi_span'] += 1
+                cs = set()
+                for _p, _lo, _hi in spans_e:
+                    cs |= hit_any.get((_p, _lo, _hi), set())
+                if cs and not hit_any.get(tuple(spans_e[0]), set()):
+                    st['pair_rescued_by_later_span'] += 1
                 st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
                 l1[g]['pos'] += 1
                 st['pairs_scored'] += 1
@@ -180,16 +193,20 @@ def main():
                     l1[g]['no_anchor'] += 1
                 for c in cs:
                     cls_on_entry[c] += 1
-                for q, f in finds:
-                    if q == p and lo <= f['line'] <= hi:
-                        pid_on_entry[f.get('pid') or '?'] += 1
+                for _p, _lo, _hi in spans_e:
+                    for q, f in finds:
+                        if q == _p and _lo <= f['line'] <= _hi:
+                            pid_on_entry[f.get('pid') or '?'] += 1
                 rows.append(dict(victim=r['victim'], chain=r.get('chain'), date=r.get('date'),
                                  fn=e, gold=g, hit=(g in cs), classes=sorted(cs)))
             continue
 
         for e in located:
-            p, lo, hi = byname[e][0]
-            cs = hit_any.get((p, lo, hi), set())
+            spans_e = byname[e]                      # G27: every span of that name, declarations included
+            cs = set()
+            for _p, _lo, _hi in spans_e:
+                cs |= hit_any.get((_p, _lo, _hi), set())
+            p, lo, hi = spans_e[0]
             st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
             if gold:
                 # L1 on a corpus that HAS classes: did a rule of the RIGHT class fire in the
