@@ -67,6 +67,14 @@ def main():
     st = collections.Counter()
     cls_on_entry = collections.Counter()
     cls_all = collections.Counter()
+    # Contract-level accounting. G20: cve_v1's function-level labels are scraped from
+    # write-up prose and are unreliable; resolving them from the code would restate the
+    # rule's own predicate and score 1.0 by construction. What these corpora DO label
+    # reliably is the contract: sec-bit says this address carries bug type X. So the
+    # measure this corpus supports is per class the share of contracts where the class
+    # fires anywhere - comparable between the vulnerable and the examined-clean corpus.
+    cls_contract = collections.Counter()
+    contracts_scored = 0
     l1 = collections.defaultdict(collections.Counter)
     pid_on_entry = collections.Counter()
     rows = []
@@ -111,9 +119,14 @@ def main():
         # precision 0.006 on DAppSCAN, ACC_V11_PRIV_FUNDS with 0.027 - so an any-class number mostly
         # measures breadth. Per class, recall on attacked functions against the firing rate on all
         # functions of the same contracts is the number that says whether a class carries signal.
+        here = set()
         for cs in hit_any.values():
             for c in cs:
                 cls_all[c] += 1
+                here.add(c)
+        contracts_scored += 1
+        for c in here:
+            cls_contract[c] += 1
 
         eps = r.get('entry_points') or []
         located = [e for e in eps if e in byname]
@@ -174,6 +187,12 @@ def main():
                   % (c, d['pos'], d['L1'], d['L1'] / d['pos'] if d['pos'] else 0,
                      d['wrong_class'], d['no_anchor']))
         print('%-14s %6d %6d %7.3f' % ('ALL', tp, tl, tl / tp if tp else 0))
+    print('\n--- CONTRACT level: share of contracts where the class fires anywhere ---')
+    print('%-14s %10s %10s' % ('class', 'contracts', 'share'))
+    for c, n in sorted(cls_contract.items(), key=lambda kv: -kv[1]):
+        print('%-14s %10d %10.3f' % (c, n, n / contracts_scored if contracts_scored else 0))
+    print('%-14s %10d %10s' % ('(scored)', contracts_scored, '-'))
+
     print('\nclasses that fired on attacked functions:', dict(cls_on_entry.most_common()))
     print('top rules on attacked functions:', dict(pid_on_entry.most_common(12)))
     if a.out:

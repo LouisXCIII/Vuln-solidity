@@ -1198,3 +1198,165 @@ warning fires; with `env_prod.sh` sourced it prints all nine as 1.
 **Standing decision.** Launch a measurement only through a script that sources `env_prod.sh` in the
 same shell and then `exec`s the command. Never `source` and `nohup` on one `&`-terminated line, and
 never invoke `ext_measure.py` directly from an interactive shell for a number that will be compared.
+
+## G20. The CVE corpus' best numbers were measured against prose-scraped labels. One of them was a label bug, one is a single clone family - and a matched-pair test rescues the mechanism
+
+Context. G17-G19 ended with the cve_v1 corpus reporting the one measure DeFiHackLabs cannot
+give - class-aware L1 on the annotated function:
+
+    class            npos     L1 L1 rate  wrong_class  no_anchor
+    IntegerOU         480    476   0.992            1          3
+    AccessControl     118     76   0.644           14         28
+    CallToUnknown      20      0   0.000           10         10
+    ALL               618    552   0.893
+
+I reported 0.893 and 0.992 with the caveat that precision was not yet computable. That caveat
+was the wrong one to lead with. The deeper problem was in the labels, not the missing
+denominator, and I found it by taking the charter's instruction literally on the smallest
+miss set: CallToUnknown is 0 of 20, and 20 functions can simply be read.
+
+### 20.1 CallToUnknown 0.000 was my labelling bug, not a rule miss
+
+The 20 gold functions are ten contracts x two names:
+
+    0x01f2acf291  approveProxy    fired: []
+    0x01f2acf291  transferProxy   fired: ['IntegerOU']
+    ... eight more addresses, same two names ...
+
+Reading the first one (cve_sources/1_0x01f2acf2.../MESH.sol) settles it. `approveProxy` is an
+ecrecover signature-authorised approve, with a nonce, and it contains no call at all:
+
+    function approveProxy(address _from, address _spender, uint256 _value,
+        uint8 _v,bytes32 _r, bytes32 _s) public returns (bool success) {
+        uint256 nonce = nonces[_from];
+        bytes32 hash = keccak256(_from,_spender,_value,nonce,name);
+        if(_from != ecrecover(hash,_v,_r,_s)) revert();
+        allowed[_from][_spender] = _value;
+
+The bug sec-bit actually reported for these addresses - bug type `custom-call-abuse`, their
+code A16, "arbitrary call with caller-supplied target/data" - is three functions further down:
+
+    function approveAndCallcode(address _spender, uint256 _value, bytes _extraData) ... {
+        allowed[msg.sender][_spender] = _value;
+        if(!_spender.call(_extraData)) { revert(); }    // target AND calldata from the caller
+
+Caller-supplied target and caller-supplied calldata. That is A16 exactly, and there are two
+more sites in the same file (`approveAndCall` line 267, `getBackToken` line 283).
+
+Probing the rule set on that file with the production flags:
+
+    transferProxy         206-226  [IntegerOU/INT_008, IntegerOU/INT_011]
+    approveProxy          238-248  []
+    approveAndCall        260-269  [CallToUnknown/CTU_007, Reentrancy/REEN_V10_CALLONLY, TOD/TOD_T1]
+    approveAndCallcode    272-279  [AccessControl/ACC_V10_SETTER, CallToUnknown/CTU_007, ...]
+    getBackToken          282-284  [CallToUnknown/CTU_007, Reentrancy/REEN_V10_CALLONLY]
+
+CTU_007 fires on all three real arbitrary-call sites and on nothing else in the file. The rule
+set found this bug, in the right place, with the right class. The measurement scored it 0
+because the gold function name was wrong.
+
+### 20.2 Root cause: every entry point in cve_v1 is scraped from the write-up's prose
+
+`pick_by_class/cve_v1/build_labels.py:138`:
+
+    cl10=cls, entry_points=[fn] if fn else (meta.get('functions') or [])[:3],
+
+`fn` is the explicit function name in `MAP`. When `MAP` has none, the fallback takes names
+harvested out of the issue page's descriptive text by
+
+    functions=sorted({f for f in re.findall(r'`(\w+)\s*\(\s*\)`', body)})
+
+- every backtick-quoted `name()` in the prose. A write-up names whatever functions it
+discusses: the correct usage, a related getter, an illustrative example. For
+`custom-call-abuse` the prose names `approveProxy()` and `transferProxy()`, so those became
+the gold sites and the actual vulnerable function was never scored.
+
+How much of the corpus rests on that fallback:
+
+    fetch_list rows with class + entry points : 607
+      explicit (MAP named the function)       :   0
+      prose-scraped                           : 607
+
+All of it. Zero rows have an explicitly named function. So 0.893 and 0.992 are both measured
+entirely against prose-derived labels. This is not a rule result and I should not have
+presented it as one without saying where the labels came from.
+
+### 20.3 IntegerOU 0.992 is 486 clones of one function name
+
+    IntegerOU entry-point names used, all 501:
+       mintToken       486
+       batchTransfer    13
+       burn              2
+
+The 480 scored positives are, to 97%, one name. `mintToken` in this token template is always
+
+    function mintToken(address target, uint256 mintedAmount) onlyOwner public {
+        balanceOf[target] += mintedAmount;
+        totalSupply += mintedAmount;
+
+so "does an IntegerOU rule fire inside mintToken" is close to "does INT_011 see an unguarded
+`+=`", answered 486 times over on redeployments of the same contract. HANDOFF.md's own NO-GO
+list names this: *counting clones of one family as independent*. 480 independent positives is
+in truth one mechanism and one family. AccessControl is the same shape but milder: 83 of its
+106 entry points are `transferFrom`.
+
+### 20.4 The matched-pair test, which is what actually defends the mechanism
+
+Clone-heavy labels do not prove the rule is wrong; they prove the number is uninformative.
+The informative test is a matched pair: the same template, the same function name, with and
+without the guard. `mintToken` appears in 516 of 820 CVE-listed contracts and in 9 analysable
+functions of the 774 sec-bit-examined contracts that carry no exploitable finding. Probing
+those 9:
+
+    IntegerOU fired in mintToken, examined-clean corpus: 4 of 9   (0.444, vs 0.992 vulnerable)
+
+The five that did NOT fire, read individually, all carry the guard - and are otherwise the
+identical template, down to the `freezeAccount` function that follows:
+
+    0x489ddc20  balanceOf[target] = safeAdd(balanceOf[target], mintedAmount);
+    0x5a82de35  balanceOf[target] = safeAdd(balanceOf[target], mintedAmount);
+    0x691a75b0  balanceOf[target] = balanceOf[target].add(mintedAmount);
+
+The rule is guard-sensitive, not name-sensitive. That is the claim the 0.992 was supposed to
+support, and the matched pair supports it properly where the clone count did not.
+
+### 20.5 The four that fired are not false positives, and that breaks the precision plan
+
+Reading them:
+
+    0x6012ad64  var totalTokenToMint = tokensToMint * (10 ** 18);
+                balanceOf[owner] += totalTokenToMint;      SafeMath/safeAdd/.add( in file: 0
+    0x8237796f  balanceOf[target] += initialSupply;
+                totalSupply += initialSupply;              SafeMath/safeAdd/.add( in file: 0
+    0x3bb831e1  var totalTokenToMint = tokensToMint * (10 ** 18);
+                balanceOf[owner] += totalTokenToMint;      SafeMath/safeAdd/.add( in file: 0
+
+Unguarded `+=` with no SafeMath anywhere in the file, and an unchecked `* (10 ** 18)` on top.
+Mechanically identical to the family sec-bit listed. These addresses are absent from the CVE
+csv because that crawl is not exhaustive, not because the bug is absent.
+
+On the matched set the rule set is therefore 9 for 9: it fires on the four that are genuinely
+unguarded and declines the five that are genuinely guarded. Zero errors.
+
+And the consequence for the measurement I had queued: **the examined-clean corpus cannot
+measure IntegerOU precision.** Membership in sec-bit's list reflects crawl coverage, not
+absence of the bug, so for this class every "false positive" it reports has to be read
+one by one before it counts. The pre-registered caveat - "a negative that really does carry
+an unreported bug is counted as a false positive when it is not one" - is not a footnote
+here, it is the dominant term. The corpus stays useful for classes whose bug is not endemic
+to the ERC20 template (CallToUnknown, Reentrancy, TOD, Timestamp), where an audited contract
+that fires is much more likely to be a real error.
+
+### 20.6 What to change
+
+1. `build_labels.py` must stop scraping entry points from prose. For `custom-call-abuse`
+   the vulnerable site is found in the code, not the text: the function containing a
+   `.call(` / `.delegatecall(` whose target is a parameter. Same for the other `MAP` rows
+   with `fn=None`. Until then, cve_v1 L1 is a lower bound of unknown tightness.
+2. cve_v1 must report a family count beside every npos. 480 IntegerOU positives = 1 family;
+   118 AccessControl = 2-3; 20 CallToUnknown = 1.
+3. Any future per-class claim on this corpus needs the matched-pair form of 20.4, not the
+   clone-counted L1 of 20.3.
+4. The withdrawn claim: I should not repeat "cve_v1 L1 ALL 0.893, IntegerOU 0.992" as a
+   result. The defensible statements are: CTU_007 locates A16 correctly in 10 of 10 contracts
+   of that family; and IntegerOU is guard-sensitive, 4/9 vs 5/9 correct on matched clean twins.
