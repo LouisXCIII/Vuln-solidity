@@ -66,6 +66,7 @@ def main():
 
     st = collections.Counter()
     cls_on_entry = collections.Counter()
+    cls_all = collections.Counter()
     pid_on_entry = collections.Counter()
     rows = []
     for i, r in enumerate(labels, 1):
@@ -105,6 +106,13 @@ def main():
                     hit_any[(q, lo, hi)].add(f.get('cls') or '?')
                     break
         st['functions_with_any_anchor'] += len(hit_any)
+        # Per-class accounting. The aggregate lift is driven by the broad rules - CTU_002 fires with
+        # precision 0.006 on DAppSCAN, ACC_V11_PRIV_FUNDS with 0.027 - so an any-class number mostly
+        # measures breadth. Per class, recall on attacked functions against the firing rate on all
+        # functions of the same contracts is the number that says whether a class carries signal.
+        for cs in hit_any.values():
+            for c in cs:
+                cls_all[c] += 1
 
         eps = r.get('entry_points') or []
         located = [e for e in eps if e in byname]
@@ -136,6 +144,11 @@ def main():
     if el and ft and fa:
         print('lift of the rule set on attacked vs all functions: %.2f'
               % ((ea / el) / (fa / ft)))
+    print('\n%-14s %9s %9s %9s %9s %7s' % ('class', 'attacked', 'recall', 'all_fns', 'rate', 'lift'))
+    for c, n in cls_on_entry.most_common():
+        r = n / el if el else 0
+        q = cls_all[c] / ft if ft else 0
+        print('%-14s %9d %9.3f %9d %9.3f %7.2f' % (c, n, r, cls_all[c], q, (r / q) if q else 0))
     print('\nclasses that fired on attacked functions:', dict(cls_on_entry.most_common()))
     print('top rules on attacked functions:', dict(pid_on_entry.most_common(12)))
     if a.out:
