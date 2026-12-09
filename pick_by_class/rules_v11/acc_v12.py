@@ -43,7 +43,7 @@ authenticate, so state it writes is written by whoever sends value.
 """
 import re
 
-from acc_v11 import split_decl, is_guarded, params_of
+from acc_v11 import split_decl, is_guarded, params_of, VIS_CLOSED
 
 # receive() / fallback(), including the pre-0.6 nameless `function ()` form
 RECV = re.compile(r'\breceive\s*\(\s*\)|\bfallback\s*\(\s*\)|\bfunction\s*\(\s*\)')
@@ -160,9 +160,183 @@ def _ecrecover_zero(decl, rest, body):
     return False
 
 
+# --- ACC_V12_SPEND_NO_ALLOW / ACC_V12_ALLOW_UNCHECKED_SUB ---------------------------------------
+# sec-bit A18 allowAnyone, C1 centralAccount-transfer-anyone (CVE-2018-1000203, Soarcoin).
+#
+# MECHANISM, one sentence: the function moves tokens FROM an address parameter TO another address
+# parameter, and nothing in the body constrains whether the first account consented.
+#
+# Both halves of that sentence are load-bearing.
+#
+#   debit of a parameter, not of msg.sender.  `balances[msg.sender] -= v` is an ordinary transfer and
+#   is the caller spending their own money; `balances[_from] -= v` spends a third party's.
+#
+#   credit to a second parameter.  Without this the rule also fires on privileged burn / withdraw /
+#   seize / sweep functions - DSToken.destroy carries the comment "do not require allowance" - and
+#   acc_v11.py's docstring already settled that a missing-access-control rule firing on an
+#   auditor's centralization finding is a false positive by its own definition.  Requiring a credit
+#   to a second account states the claim as "moves A's tokens to B", which is the defect sec-bit
+#   reports, and not "the admin has power", which is a taxonomy question.  On DAppSCAN that one
+#   condition takes the fires from 50 to 11.
+#
+# is_guarded is deliberately NOT consulted. Soarcoin's zero_fee_transaction is `onlycentralAccount`
+# and that modifier is the vulnerability: the central account can move any holder's balance, which is
+# what CVE-2018-1000203 is about. A modifier naming authority cannot exempt a function whose defect
+# is that it exercises authority over someone else's property. Visibility IS consulted, because an
+# internal/private function has an in-contract caller that may have done the check (OpenZeppelin's
+# _transfer is the common case) and the body alone cannot see it.
+#
+# Two shapes, kept as separate pids because they do not have the same era behaviour:
+#
+#   S1 ACC_V12_SPEND_NO_ALLOW        no allowance keyed by that account appears in the body at all.
+#                                    Theft in any compiler era: the debit succeeds whenever the
+#                                    balance suffices. This is C1 / zero_fee_transaction.
+#   S2 ACC_V12_ALLOW_UNCHECKED_SUB   an allowance exists and is DECREMENTED but never CHECKED:
+#                                        require(balances[_from] >= _value);
+#                                        balances[_from] -= _value;
+#                                        allowed[_from][msg.sender] -= _value;   <- never required
+#                                    Exploitable only below 0.8, where that subtraction underflows
+#                                    silently. From 0.8 the compiler reverts and the allowance is
+#                                    enforced by the arithmetic, so the pid is era-gated (the one
+#                                    0.8.10 fire measured on DAppSCAN, LunaFi claimToken, is exactly
+#                                    this and is correctly dropped). This is A18 proper.
+#
+# CHECK vs WRITE is the distinction the whole rule rests on, and getting it wrong is what the first
+# measurement showed: 127 of 155 fires on the negative corpus were the Zeppelin-era StandardToken
+# `allowed[_from][s] = safeSub(_allowance, v)`, where the allowance IS enforced - by a subtraction
+# that throws. A checked subtraction, a comparison, a comparison of a local the allowance was
+# assigned to, an ERC721 `isApprovedForAll`/`getApproved` predicate, and an allowance keyed the wrong
+# way round (CashMockup's `allowances[msg.sender][_from]`, a different defect) all count as checked.
+BAL_NAME = re.compile(r'^_?(?:balances?|balanceOf|tokenBalance\w*|_balances?|holders?)$', re.I)
+ALLOW_NAME = re.compile(r'allow|approv', re.I)
+_CMP = r'(?:<=|>=|==|!=|<|>)'
+_SAFE_LIB = re.compile(r'\b(?:safeSub|safeMath|SafeMath)\b', re.I)
+_IDX_CHAIN = re.compile(r'\b([A-Za-z_]\w*)\s*((?:\s*\[[^\]\n]*\]|\s*\.\s*\w+)+)')
+
+
+def _bal_maps(text):
+    return {m.group(1) for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\[', text) if BAL_NAME.match(m.group(1))}
+
+
+def _debited(text, name, bals):
+    n = re.escape(name)
+    for b in bals:
+        idx = re.escape(b) + r'\s*\[\s*' + n + r'\s*\]'
+        if (re.search(idx + r'\s*-=', text)
+                or re.search(idx + r'\s*=\s*' + idx + r'\s*-', text)
+                or re.search(idx + r'\s*=\s*\w*[Ss]ub\s*\(\s*' + idx, text)
+                or re.search(idx + r'\s*=\s*' + idx + r'\s*\.\s*sub\s*\(', text)):
+            return True
+    return False
+
+
+def _debit_pos(text, name, bals):
+    """-> offset of the debit of <bal>[name] in `text`, for the anchor line. -1 if not found."""
+    n = re.escape(name)
+    best = -1
+    for b in bals:
+        idx = re.escape(b) + r'\s*\[\s*' + n + r'\s*\]'
+        for pat in (idx + r'\s*-=', idx + r'\s*=\s*' + idx + r'\s*-',
+                    idx + r'\s*=\s*\w*[Ss]ub\s*\(\s*' + idx, idx + r'\s*=\s*' + idx + r'\s*\.\s*sub\s*\('):
+            m = re.search(pat, text)
+            if m and (best < 0 or m.start() < best):
+                best = m.start()
+    return best
+
+
+def _credited(text, name, bals):
+    n = re.escape(name)
+    for b in bals:
+        idx = re.escape(b) + r'\s*\[\s*' + n + r'\s*\]'
+        if (re.search(idx + r'\s*\+=', text)
+                or re.search(idx + r'\s*=\s*\w*[Aa]dd\s*\(\s*' + idx, text)
+                or re.search(idx + r'\s*=\s*' + idx + r'\s*(?:\+|\.\s*add\s*\()', text)):
+            return True
+    return False
+
+
+def _allow_mentioned(text, name):
+    n = re.escape(name)
+    for m in _IDX_CHAIN.finditer(text):
+        if ALLOW_NAME.search(m.group(1)) and re.search(r'\[\s*' + n + r'\s*\]', m.group(2)):
+            return True
+    return False
+
+
+def _allow_checked(text, name):
+    """is an allowance for `name` CONSTRAINED, by a comparison or by arithmetic that throws?"""
+    n = re.escape(name)
+    if re.search(r'(?:require|assert|if)\s*\([^;{]{0,300}?'
+                 r'(?:isApprovedForAll\s*\(|getApproved\s*\(|approvedAddress|allowance\s*\()', text):
+        return True
+    for m in _IDX_CHAIN.finditer(text):
+        if not ALLOW_NAME.search(m.group(1)):
+            continue
+        if not re.search(r'\[\s*' + n + r'\s*\]', m.group(2)):
+            return True            # keyed by something else: wrong-key check, not a missing one
+        after = text[m.end():m.end() + 60]
+        before = text[max(0, m.start() - 60):m.start()]
+        if re.match(r'\s*' + _CMP, after) or re.search(_CMP + r'\s*$', before):
+            return True
+        if re.match(r'\s*=\s*(?:\w*[Ss]ub\s*\(|[A-Za-z_][\w\s.\[\]]*\.\s*sub\s*\()', after):
+            return True
+        if re.match(r'\s*=\s*[A-Za-z_][\w.\[\]]*\s*-\s*', after) and _SAFE_LIB.search(text):
+            return True
+        am = re.search(r'([A-Za-z_]\w*)\s*=\s*$', before)
+        if am:
+            loc = re.escape(am.group(1))
+            if (re.search(r'\b' + loc + r'\s*' + _CMP + r'|' + _CMP + r'\s*' + loc + r'\b', text)
+                    or re.search(r'\b' + loc + r'\s*\.\s*sub\s*\(|\w*[Ss]ub\s*\(\s*' + loc + r'\b', text)):
+                return True
+    return False
+
+
+def _self_consent(text, name):
+    n = re.escape(name)
+    return bool(re.search(r'(?:require|assert|if)\s*\([^;{]{0,120}?(?:' + n + r'\s*==\s*msg\.sender|'
+                          r'msg\.sender\s*==\s*' + n + r')', text))
+
+
+def _spend_victim(decl, rest, shape):
+    """-> the debited parameter name, or None."""
+    if VIS_CLOSED.search(decl):
+        return None
+    bals = _bal_maps(rest)
+    if not bals:
+        return None
+    addrs = [n for t, n in params_of(decl) if t.startswith('address') and n != 'msg']
+    for p in addrs:
+        if not _debited(rest, p, bals):
+            continue
+        if not any(_credited(rest, q, bals) for q in addrs if q != p):
+            continue
+        if _allow_checked(rest, p) or _self_consent(rest, p):
+            continue
+        if (_allow_mentioned(rest, p)) != (shape == 'S2'):
+            continue
+        return p
+    return None
+
+
+def _spend_no_allow(decl, rest, body):
+    return _spend_victim(decl, rest, 'S1') is not None
+
+
+def _allow_unchecked_sub(decl, rest, body):
+    return _spend_victim(decl, rest, 'S2') is not None
+
+
 RULES = (('ACC_V12_RECV_WRITES', _recv_writes),
          ('ACC_V12_OPEN_INIT', _open_init),
-         ('ACC_V12_ECRECOVER_ZERO', _ecrecover_zero))
+         ('ACC_V12_ECRECOVER_ZERO', _ecrecover_zero),
+         ('ACC_V12_SPEND_NO_ALLOW', _spend_no_allow),
+         ('ACC_V12_ALLOW_UNCHECKED_SUB', _allow_unchecked_sub))
+
+# ACC_V12_ALLOW_UNCHECKED_SUB is unexploitable from solc 0.8, where the unchecked decrement it looks
+# for reverts instead of wrapping. The body alone cannot see the pragma, so the gate lives in
+# vulnerability_analyzer._detect_v11 next to the existing int_v13 one; ERA_PRE08_PIDS is the per-pid
+# form of int_v13's module-wide ERA_PRE08_ONLY, because the other rules in this module are era-free.
+ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 
 # ACC_V12_ECRECOVER_ZERO, measured before it was kept:
 #
@@ -192,7 +366,41 @@ RULES = (('ACC_V12_RECV_WRITES', _recv_writes),
 # `require(recoveredAddress != address(0) && recoveredAddress == owner)` precisely for this - and
 # whether each is exploitable turns on whether address(0) can hold a balance in that contract, which
 # is not something this rule claims to decide.
-KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO'})
+# ACC_V12_SPEND_NO_ALLOW / ACC_V12_ALLOW_UNCHECKED_SUB, measured before the keep decision:
+#
+#   corpus                     functions   fires   TP(AccessControl)    rate      lift
+#   S1  cve_v1 CVE-listed (dev)    16453      41      16 of 128        0.00250    50.2
+#   S1  cve_v1 examined-clean      18560       3      - (unlabelled)   0.00016      -
+#   S1  Salzano         (test)     39654       8       0               0.00020      -
+#   S1  DAppSCAN        (test)    157377   11 (1 new anchor)  0        0.00007      -
+#   S1  SmartBugs                   864       0       0               0.00000      -
+#   S2  cve_v1 CVE-listed (dev)    16453       4       4 of 128        0.00024   128.5
+#   S2  cve_v1 examined-clean      18560       0       -               0.00000      -
+#   S2  Salzano / DAppSCAN / SmartBugs    2 / 1 / 0 new false anchors, 0 TP
+#
+# S1 is kept. 16 of its 41 dev fires are gold; of the 16, SIX carry no AccessControl anchor at all
+# today (all six zero_fee_transaction, sec-bit C1 / CVE-2018-1000203) and those six are what it buys.
+# Its plain dev lift is 50.2 against the bar of 50 written in acc_v11.py, which is too thin a margin
+# to decide on, so the decision rests on the marginal numbers from the full A/B below and on the
+# other 25 dev fires having been READ: every one is the same mechanism under another name
+# (com_fee_transaction x5 in the same Soarcoin-family contracts, transferFromAdmin, transferFromSystem,
+# settlvlement, tokenTransfer, _fulfillPayment - each an owner or relay moving a holder's balance),
+# and all 3 fires on the examined-clean corpus were read too (Talentum.ForceCoinTransfer onlyOwner,
+# NeterContract.transferViaProxy, a Token.transfer(from,to,...) onlyToken). Not one is a case where
+# the predicate misread the code. That is not a claim that those 28 are vulnerabilities - this
+# project does not treat "no CVE filed" as a certain negative in either direction - it is the reason
+# the lift denominator is what it is.
+#
+# S2 is REJECTED, on its marginal number rather than its lift. All 4 of its dev TPs are the sec-bit
+# A18 allowAnyone family (VRToken, BAI20, EduCoin, PDAToken, four byte-identical bodies), and ALL
+# FOUR already carry an AccessControl anchor from ACC_V10_FROM on the SAME LINE. So it adds no
+# function that was not already anchored - mlift 0 - while it would add 3 false anchors on the two
+# test benchmarks. A true positive on an already anchored function is absorbed by production dedupe
+# and a false positive is not; that is the rule this project adopted after INT_V13_RET_ARITH probed
+# at lift 5.1 and shipped at 0.1, and it applies here even though the lift is 128.5. The code and the
+# era gate stay, measured and documented, for the first corpus where the A18 shape is NOT already
+# covered by ACC_V10_FROM.
+KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW'})
 
 
 def fires(body):
@@ -221,7 +429,16 @@ def anchors(body):
         m = re.search(r'\becrecover\s*\(', rest)      # the recovery call itself is the anchor line
         out.append(('ACC_V12_ECRECOVER_ZERO',
                     body.count('\n', 0, len(decl) + (m.start() if m else 0))))
-    rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO'})
+    for pid in ('ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB'):
+        if pid not in kept:
+            continue
+        victim = _spend_victim(decl, rest, 'S2' if pid.endswith('SUB') else 'S1')
+        off = _debit_pos(rest, victim, _bal_maps(rest)) if victim else -1
+        # the debit of the third party's balance is the anchor: it is the statement that spends
+        # money the caller was never authorised to spend.
+        out.append((pid, body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
+    rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO',
+                               'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB'})
     if rest_pids:
         m = ANY_W.search(rest)
         ln = body.count('\n', 0, len(decl) + (m.start() if m else 0))

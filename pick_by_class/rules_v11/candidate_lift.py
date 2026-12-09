@@ -38,7 +38,20 @@ FUNC = re.compile(r'\b(?:function\s+([A-Za-z_]\w*)|(constructor)|(fallback)\s*\(
 
 
 def split_functions(src):
-    """-> [(name, body)] by brace matching from each header. No compiler, no AST."""
+    """-> [(name, body)] by brace matching from each header. No compiler, no AST.
+
+    Comments are blanked first. Without that, the word "function" inside a comment ("// function
+    called by owner only") starts a header, brace matching runs on into the real function below it,
+    and the SAME body is counted twice under a junk name. That inflated every rate this harness has
+    reported: 3 of the 44 ACC_V12_SPEND_NO_ALLOW fires on cve_v1 were this. The production analyser
+    does not have the defect - it blanks comments before the rules run - so only this harness's
+    numbers were affected. blank_comments_keep_bytes keeps byte offsets, so spans stay valid.
+    """
+    try:
+        from label_unified_v9 import blank_comments_keep_bytes as _bc
+        src = _bc(src)
+    except Exception:
+        pass
     out = []
     for m in FUNC.finditer(src):
         name = m.group(1) or m.group(2) or m.group(3) or m.group(4)
@@ -79,8 +92,18 @@ def load_candidates():
         d, rest = acc_v12.split_decl(body)
         return acc_v12._ecrecover_zero(d, rest, body)
 
+    def spend_no_allow(body):
+        d, rest = acc_v12.split_decl(body)
+        return acc_v12._spend_no_allow(d, rest, body)
+
+    def allow_unchecked_sub(body):
+        d, rest = acc_v12.split_decl(body)
+        return acc_v12._allow_unchecked_sub(d, rest, body)
+
     return [('ACC_V12_OPEN_INIT', open_init, 'AccessControl'),
             ('ACC_V12_ECRECOVER_ZERO', ecrecover_zero, 'AccessControl'),
+            ('ACC_V12_SPEND_NO_ALLOW', spend_no_allow, 'AccessControl'),
+            ('ACC_V12_ALLOW_UNCHECKED_SUB', allow_unchecked_sub, 'AccessControl'),
             ('SLI_V15_ARB_FROM', S._arb_from, 'AccessControl'),
             ('SLI_V15_SHIFT_MIXUP', S._shift_mixup, 'IntegerOU'),
             ('SLI_V15_TAUTOLOGY_UINT', S._tautology_uint, 'IntegerOU')]

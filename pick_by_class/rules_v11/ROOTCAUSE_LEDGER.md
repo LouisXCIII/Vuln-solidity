@@ -1876,3 +1876,198 @@ measured on its own rather than folded into this change.
 
 `transferFrom` 12 (2 wrong_class), `zero_fee_transaction` 6 (1), `getToken` 3, and the 8 constructor
 rows whose labels are now corrected and await the interface change above.
+
+## G27. The measurement scored only the FIRST span of a function name, which for ERC20 is an interface declaration - 8 correct detections were recorded as misses
+
+Found while investigating the 12 `transferFrom` misses left after G26. I wrote a text probe that
+pulls function DEFINITIONS out of each source, and its first version brace-matched past the `;` of
+an interface declaration into the following contract, so the "body" it fed to `detect()` was junk.
+Fixing my probe is what exposed the real defect, because the probe and the measurement disagree about
+declarations on purpose: my probe skips them, `func_spans` keeps them.
+
+solc emits a `FunctionDefinition` node for a declaration too. In a single-file ERC20 the order is
+almost always
+
+```solidity
+contract ERC20Interface {
+    function transferFrom(address from, address to, uint tokens) public returns (bool);   // span 1, 1 line
+}
+contract Token is ERC20Interface {
+    function transferFrom(address from, address to, uint tokens) public returns (bool) {  // span 2, the code
+        ...
+    }
+}
+```
+
+`dfhl_measure.py` resolved a gold function name to `byname[e][0]` - the first span of that name -
+which is the one-line declaration. No rule fires on a declaration, so the pair was recorded as
+`no_anchor` no matter what the detector found on the real body.
+
+### The fix, and the counter that measures it
+
+A pair now counts as L1 if ANY span carrying that name holds an anchor of the class. Two counters
+were added so the effect size is visible rather than asserted: `pair_fn_multi_span` (names with more
+than one span) and `pair_rescued_by_later_span` (pairs that a span other than the first rescued).
+
+```
+pair_fn_multi_span          15
+pair_rescued_by_later_span  14
+```
+
+Known limitation, stated rather than discovered later: if one file defines the same name in two
+different contracts, a pair can be credited from the wrong one. In this corpus it does not happen -
+all 82 `transferFrom` addresses have exactly 1 definition, every multi-span case being
+declaration + definition - and `pair_fn_multi_span` is the counter that will show it when a corpus
+does.
+
+### What it changed, decomposed so that two fixes are not credited as one
+
+v6 = labels v5 (G26) + this fix. AccessControl L1 **95/124 = 0.766 -> 108/123 = 0.878**, ALL
+669/703 = 0.952 -> 683/702 = 0.973, `entry_points_with_anchor` 675/701 = 0.963 -> 694/700 = 0.991.
+
+```
+pairs flipped miss -> L1 with NO label change  = +8   this fix alone, all 8 transferFrom
+new pairs from the G26 constructor label fix   =  7   of which 5 L1 (owned x4, constructor x1), 2 miss
+wrong pairs removed by G26                     = -8   all 8 had been misses
+pairs lost                                     =  0
+```
+
+The 8 are exactly the 8 predicted before the fix was written. `ACC_OWN` went 3 -> 8 fires, which is
+the 4 `owned` cases arriving once the label pointed at the right function.
+
+14 rescues but only 8 L1: the other 6 are 5 AccessControl `wrong_class` (4 -> 9) and 1
+CallToUnknown. The counter counts a rescue even when the class surfaced is wrong, so
+**14 = 8 + 5 + 1** reconciles exactly. That is the check that this fix moved scoring and not firing:
+`functions_with_any_anchor` is 5663/20338 = 0.278 in both v4 and v6, unchanged to the function.
+
+## G28. AccessControl 0.878 -> 0.927: a rule for "spends a third party's balance without their consent", and a second rule rejected at lift 128 because it bought nothing
+
+The 15 AccessControl misses left after G27 fell into three groups, each with a different mechanism:
+
+```
+zero_fee_transaction  6   sec-bit C1 centralAccount-transfer-anyone  (CVE-2018-1000203, Soarcoin)
+transferFrom          4   sec-bit A?? verify-reverse-in-transferFrom (CVE-2018-10468)
+getToken              3   sec-bit getToken-anyone
+constructor           2   awaiting the enclosing-contract-name interface change (G26)
+```
+
+Ten of the fifteen already carried an `IntegerOU` anchor. `INT_011` fires correctly on
+`balances[_from] -= _value` because it is an unguarded subtraction; what is actually wrong is that
+there is no check on `allowed[_from][msg.sender]` anywhere. One line, two mechanisms, and the class
+being surfaced was the wrong one.
+
+### The predicate, and what each half of it is for
+
+> the function debits a balance-like mapping at an address PARAMETER, credits a SECOND address
+> parameter, and nothing in the body constrains whether the first account consented.
+
+`is_guarded` is deliberately not consulted. Soarcoin's `zero_fee_transaction` is
+`onlycentralAccount`, and that modifier IS the vulnerability - the central account can move any
+holder's balance. A modifier naming authority cannot exempt a function whose defect is that it
+exercises authority over someone else's property. Visibility still is consulted: an `internal`
+function has an in-contract caller that may have checked, and the body alone cannot see it.
+
+The credit-to-a-second-parameter condition is what keeps the rule off auditors' centralization
+findings. Without it the rule also fires on privileged burn / withdraw / seize / sweep - DSToken's
+`destroy` carries the comment "do not require allowance" - and acc_v11.py settled that firing there
+is a false positive by the rule's own definition. On DAppSCAN that one condition takes 50 fires to
+11.
+
+### CHECK vs WRITE, which is where the first two measurements went
+
+First measurement: 155 fires on the examined-clean corpus. 127 of them were one shape:
+
+```solidity
+uint _allowance = allowed[_from][msg.sender];
+balances[_from] = safeSub(balances[_from], _value);
+allowed[_from][msg.sender] = safeSub(_allowance, _value);     // <- enforced, by a throw
+```
+
+The Zeppelin-era StandardToken. `safeSub` reverts on underflow, so the allowance IS a constraint -
+it is just not a comparison. Reading "no comparison" as "no check" was my defect, not the corpus's.
+Second measurement, after teaching it that a checked subtraction is a check: 30 fires. Then
+`allowed[from][msg.sender].sub(tokens)` - the same thing with the receiver indexed - another 16 gone.
+Final: **3**. The four shapes that each cost a measurement are now in
+`acc_v12_allowanyone_cases.py` as must-not-fire cases, together with ERC721 approval vocabulary and
+`allowances[msg.sender][_from]` - keys the wrong way round, which is a DIFFERENT defect and left to
+a rule of its own rather than absorbed into this one.
+
+CVE-2018-10468 (the 4 reversed-comparison `transferFrom`) is also a must-not-fire here: the
+allowance IS in a condition, with the comparison inverted. Folding it in would have made the two
+mechanisms impossible to measure apart.
+
+### Two pids, because they do not have the same era behaviour
+
+```
+S1 ACC_V12_SPEND_NO_ALLOW        no allowance for that account in the body at all -> theft in any era
+S2 ACC_V12_ALLOW_UNCHECKED_SUB   allowance decremented but never checked -> wraps only below 0.8
+```
+
+S2 needed a per-pid era gate; `int_v13`'s existing `ERA_PRE08_ONLY` is module-wide and the other
+rules in `acc_v12` are era-free, so `ERA_PRE08_PIDS` was added next to it in
+`vulnerability_analyzer._detect_v11`. The one 0.8.10 fire measured on DAppSCAN (LunaFi `claimToken`)
+is exactly the shape the gate exists for.
+
+### The A/B, run in the same harness because subtraction from an older run is not attribution
+
+The examined-clean baseline on record (4780 anchored functions) came from an earlier code state, so
+the first +35 could not be assigned to these rules. Re-run with the two pids patched out of `KEEP`
+and nothing else changed:
+
+```
+                                   both OFF        both ON       delta
+cve_v1 CVE-listed, AccessControl L1  108/123  ->   114/123        +6
+  ... no_anchor                            6  ->        1
+  ... wrong_class                          9  ->        8
+cve_v1 ALL L1                        683/702  ->   689/702        +6
+anchor on the attacked function      694/700  ->   699/700
+AccessControl all_fns                   1101  ->     1129        +28
+functions_with_any_anchor (positive)    5663  ->     5688        +25
+functions_with_any_anchor (clean)       4814  ->     4815         +1  of 24261
+AccessControl contracts (clean)      337/774  ->   337/774         0
+```
+
+The both-OFF run reproduces v6 to the function, which is the check that the surrounding changes
+(the analyzer edit, the candidate_lift fix) changed no measurement.
+
+**+6, all six `zero_fee_transaction`, 0 pairs lost.** 28 new AccessControl anchors for 6 functions
+gained = 3.7 false anchors per function. Shipped rules in this project sit at 48-115.
+
+### S2 rejected at lift 128.5
+
+All 4 of its dev true positives are the sec-bit A18 `allowAnyone` family (VRToken, BAI20, EduCoin,
+PDAToken - four byte-identical bodies), and **all four already carry `ACC_V10_FROM` on the same
+line**. Checked directly: with the new pids patched out, `ACC_V10_FROM` is the AccessControl anchor
+in each; with them in, S2 replaces it by line dedupe. So S2's marginal recall is 0 while it would
+add 3 false anchors across the two test benchmarks. A true positive on an already-anchored function
+is absorbed by dedupe and a false positive is not - the rule adopted after INT_V13_RET_ARITH probed
+at Salzano lift 5.1 and shipped at 0.1 - so lift 128.5 does not save it. Code and era gate stay,
+measured and documented, for the first corpus where the A18 shape is not already covered.
+
+### S1's own lift is 50.2 against a bar of 50, and that is too thin to decide on
+
+So the decision rests on the marginal numbers above and on the other 25 dev fires and 3 clean-corpus
+fires having been read by hand. Every one is the same mechanism under another name:
+`com_fee_transaction` x5 (the sibling of `zero_fee_transaction` in the same Soarcoin-family
+contracts, not in sec-bit's list), `transferFromAdmin`, `transferFromSystem`, `settlvlement`,
+`tokenTransfer`, `_fulfillPayment`, `transfer(from,to,...) onlyToken`, and on the clean corpus
+`Talentum.ForceCoinTransfer onlyOwner` and `NeterContract.transferViaProxy`. Not one is a case where
+the predicate misread the code. That is not a claim that those 28 are vulnerabilities - this project
+does not treat "no CVE filed" as a certain negative in either direction - it is why the lift
+denominator is what it is.
+
+### A harness defect found on the way
+
+`candidate_lift.split_functions` did not blank comments, so the word "function" inside a comment
+("// function called by owner only") started a header and brace matching ran on into the real
+function below it, counting the same body twice under a junk name. 3 of 44 fires. Every rate this
+harness has printed was slightly inflated; ACC_V12_ECRECOVER_ZERO's dev lift moves 131.2 -> 128.5.
+The production analyser blanks comments before the rules run, so only this harness was affected.
+
+### Remaining AccessControl misses: 9, in three groups, none of them a labelling problem
+
+```
+getToken      3   balances[msg.sender] += _value from an unguarded public function: free self-credit
+transferFrom  4   CVE-2018-10468, reversed comparison - deliberately not folded into this rule
+constructor   2   needs the enclosing contract name (G26)
+```
