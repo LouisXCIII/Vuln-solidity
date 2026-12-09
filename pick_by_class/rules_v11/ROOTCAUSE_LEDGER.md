@@ -1484,3 +1484,106 @@ A21's address has no source, `owner-SelfDestruct` had none, `fake-burn` already 
 fetch_list_v2 stays valid. The fixes matter for the next corpus built from this source, not
 for this one - which is the right time to find them, and only visible because the mapping was
 checked row by row instead of trusted.
+
+## G23. A non-circular, human, function-level ground truth does exist for this corpus - and it corrects 33 addresses
+
+G20 withdrew cve_v1's function-level numbers because the gold came from prose. G22 replaced
+that with sec-bit's problematic-implementation block, which is honest but GENERIC: it names
+one function per bug type, so it cannot say which function of a particular contract carries
+the bug, and it abstains wherever sec-bit's example used a token-specific name. The open
+question was whether anything better exists that is not a detector's output.
+
+It does. Two independent human sources, joinable to sec-bit by address:
+
+**VeriSmart-benchmarks** (kupl/VeriSmart-benchmarks; artifact of VeriSmart, IEEE S&P 2020, and
+SmarTest, USENIX Security 2021). `labels/cve_labels.csv` gives ID, LINE, VALIDITY, FUCNTION
+per CVE; `metadata/cve-meta.csv` gives each CVE's deployed address, which is what makes the
+join possible - sec-bit's own csvs carry no CVE id. The authors marked 58 of 308 CVEs
+VALIDITY=X, rejecting them as not actually vulnerable; that is human judgement overriding the
+CVE, so this is annotation, not advisory transcription. 242 valid rows with a named function.
+
+**EtherTokens** (BlockChainsSecurity/EtherTokens, Venustech ADLab, 2018). One markdown
+advisory per token per bug, each carrying the Etherscan address and the full quoted vulnerable
+function. Pre-LLM, human-written; these folders are the third-party advisory a large batch of
+2018 NVD entries points at. 374 addresses with a quoted function.
+
+### 23.1 What was verified here before using any of it
+
+- **The line labels are real.** 25 of 25 sampled VeriSmart rows (VALIDITY=O, named function)
+  have their LINE land on the declaration of the function the same row names. 0 misses.
+- **Two-annotator agreement.** 177 addresses carry a label from both sources; on 173 of them
+  (0.977) VeriSmart's function is among the functions ADLab quotes. Neither annotator is a
+  detector, so this is a genuine inter-rater check on a function-level label.
+- **The 4 disagreements are not errors.** Three are contracts carrying two distinct bugs - one
+  source describes the mint overflow, the other the sell overflow - and one is a typo pair
+  (`mintlvToken` / `mintlvlToken`). A bug-specific label behaving bug-specifically.
+- **Coverage:** 264 of sec-bit's 4418 addresses get a label from at least one source (155 from
+  VeriSmart, 236 from ADLab). Concentrated on the arithmetic families A1/A2/A4/A5/A6/A8/A10/
+  A12; essentially nothing for A3, A7, A9, A11, A13-A25, B1-B7, C1. A high-confidence subset,
+  not a replacement.
+
+The class is NOT taken from these sources, which label a site and not a taxonomy. It comes
+from the sec-bit bug type whose own problematic block names the same function: the humans say
+the bug is in F, sec-bit says bug type s is the one about F, so s's class applies to F. Where
+no bug type of that address names F, ADLab's advisory type supplies it where that type is
+unambiguous ("mint integer overflow", "sell integer overflow" are arithmetic by definition),
+and otherwise the row abstains on class rather than guessing. No rule predicate is consulted
+anywhere in this chain.
+
+### 23.2 The override bug, caught before it reached a number
+
+The first wiring let the per-address human label REPLACE the per-bug-type one. That moved 33
+addresses, 30 of them from `mintToken` to `sell`, and the change looked like a straight
+correction - exactly the story I wanted, which is why it was worth checking rather than
+reporting. Reading three of the thirty:
+
+    0x070c9244a543  sec-bit bug types: totalsupply-overflow, owner-decrease-balance-by-mint-
+                    by-overflow, transfer-no-return, no-Approval
+       declares mintToken  True   balanceOf[target] += mintedAmount; totalSupply += mintedAmount;
+       declares sell       True   balanceOf[this] += amount; balanceOf[msg.sender] -= amount;
+
+All thirty declare BOTH functions, each with unguarded arithmetic. sec-bit lists them under
+A2/A6 for the mint overflow; ADLab filed a separate advisory for the sell overflow. Two real
+bugs in one contract. Replacing one gold site with the other would have silently discarded 30
+valid labels while reporting it as an improvement. Changed to a union.
+
+### 23.3 Result
+
+v3 is a strict superset of v2: **703 gold pairs against 670**, nothing lost.
+
+    30 addresses  ['mintToken']  ->  ['mintToken', 'sell']
+     1 address    ['mintToken']  ->  ['mint', 'mintToken']
+     1 address    []             ->  ['mintlvlToken']
+     1 address    []             ->  ['mint']
+
+    IntegerOU gold sites: mintToken 947, sell 59, batchTransfer 11, mint 8, distributeBTR 7,
+                          buyTokensICO 4, burnWithDecimals 2, mintlvlToken 2
+
+The `sell` family is the substantive gain: sec-bit's A4 csv lists a single address, so the
+generic labels had essentially no `sell` coverage at all, while ADLab filed 39 sell advisories.
+Those 59 pairs are sites no sec-bit-derived label could have reached.
+
+Because v2's pairs are a subset of v3's and the row dump carries a per-pair hit flag, both
+numbers come out of one measurement run - the v2 figure is recoverable by filtering the v3
+rows, so the comparison costs nothing extra.
+
+### 23.4 What is still not obtainable
+
+- **A16 custom-call-abuse has no per-address human label.** The two references sec-bit cites
+  for it are both dead: `atn.io/resource/aareport.pdf` returns 404, and the CSDN article
+  returns 521 behind anti-bot JS. Reachable equivalents (SlowMist's disclosure, SECBIT's own
+  OpenZeppelin issue #1044, SECBIT's ERC223/ERC827 article) describe the ERC223/ERC827 pattern
+  and the single ATN incident, naming `transferFrom(..., string _custom_fallback)` as the entry
+  point and `setOwner` as the attack target - but they do not label the other 143 A16
+  addresses. So A16 stays contract-level only, as G22 already had it.
+- **No paper annotates sec-bit's address lists at function level.** The works that reuse
+  sec-bit use it contract-level only. The FSE 2024 SAST benchmark IS expert-labelled at
+  function level by three auditors over 11 person-months, but it is assembled from SolidiFI
+  and SmartBugs-curated - both on this project's forbidden list - and its only clean portion is
+  120 vulnerabilities in 113 BscScan contracts, which are BSC tokens and cover none of A1-A25.
+  Recorded as unusable rather than quietly skipped.
+- **smartbugs-results** publishes per-function output from 9 tools over 47,398 addresses, of
+  which 2904 overlap sec-bit (66%). That is detector output, category (b): usable to triage
+  which addresses deserve manual labelling, never as a label for scoring detectors. Its
+  `curated/` tree is SmartBugs-curated and forbidden; only the `icse20/` wild tree may be read
+  at all.

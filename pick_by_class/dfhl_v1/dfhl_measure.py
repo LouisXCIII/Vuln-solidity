@@ -39,6 +39,12 @@ import glob
 import argparse
 import collections
 
+# A stuck contract is invisible at a stride of 25, and ext_measure's signal.alarm
+# cannot interrupt a regex running inside the C engine, so a pathological pattern
+# hangs with no output and no timeout. PROGRESS_EVERY=1 names each contract as it
+# starts being reported, which is what identifies the offender.
+_EVERY = max(1, int(os.environ.get('PROGRESS_EVERY', '25')))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'pick_by_class', 'rules_v11'))
@@ -135,6 +141,9 @@ def main():
         located = [e for e in eps if e in byname]
         st['entry_points_listed'] += len(eps)
         st['entry_points_located'] += len(located)
+        if i % _EVERY == 0:
+            print('  %d/%d  %s  last=%s' % (i, len(labels), dict(st), r['victim'][:12]), flush=True)
+
         gold = set(r.get('cl10s') or [])          # cve_v1 rows carry a class; dfhl_v1 rows do not
 
         # G21: score explicit (class, function) pairs when the labels carry them. The old
@@ -194,8 +203,6 @@ def main():
                     pid_on_entry[f.get('pid') or '?'] += 1
             rows.append(dict(victim=r['victim'], chain=r['chain'], date=r['date'], fn=e,
                              classes=sorted(cs)))
-        if i % 25 == 0:
-            print('  %d/%d  %s' % (i, len(labels), dict(st)), flush=True)
 
     print('\n' + json.dumps(dict(sorted(st.items())), indent=1))
     el, ea = st['entry_points_located'], st['entry_points_with_anchor']

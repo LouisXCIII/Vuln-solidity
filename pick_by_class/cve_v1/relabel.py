@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import secbit_gold as G
+import human_gold as H
 
 _FUNC = re.compile(r'\bfunction\s+(\w+)\s*\(')
 _CONTRACT = re.compile(r'\b(?:contract|library|interface)\s+(\w+)')
@@ -51,11 +52,19 @@ def main():
     ap.add_argument('--sources', required=True, help='directory written by fetch_sources.py')
     ap.add_argument('--repo', default='/home/user/sec-bit/awesome-buggy-erc20-tokens')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--human', action='store_true',
+                    help='prefer the per-address human label (VeriSmart + ADLab) where it exists')
     ap.add_argument('--out-victim', default=None,
                     help='one row per address, carrying explicit (class, function) gold pairs')
     a = ap.parse_args()
 
     gold = G.parse_issue_list(a.repo)
+    vs = H.load_verismart() if a.human else {}
+    ad = H.load_adlab() if a.human else {}
+    slugs_of = collections.defaultdict(set)
+    for _r in json.load(open(a.labels)):
+        if _r.get('bug_type'):
+            slugs_of[_r['victim']].add(_r['bug_type'])
     index = json.load(open(os.path.join(a.sources, 'index.json')))
     have = {r['victim']: r for r in index if r.get('status') == 'ok'}
     rows_in = json.load(open(a.labels))
@@ -79,6 +88,32 @@ def main():
             src = 'secbit_constructor' if (gold.get(slug) or {}).get('constructor') else 'secbit_problem_block'
         else:
             src = 'abstain'
+
+        # A per-address human label, where one exists, overrides the per-bug-type one: it was
+        # written about THIS contract, so it can say which of several candidate functions
+        # carries the bug, and it covers the rows sec-bit's generic name could not reach.
+        hpairs = []
+        if a.human:
+            hp, hnotes = H.gold_for(v, slugs_of.get(v, ()), gold, vs, ad, names)
+            hpairs = [(c, f) for c, f, _s, _w in hp if c == cls or c in (cls,)]
+            if hp:
+                st['human_pairs_available'] += 1
+            if hpairs:
+                # UNION, not override. Checked: in all 30 addresses where sec-bit's generic
+                # name said mintToken and the human advisory said sell, the contract declares
+                # BOTH, each with unguarded arithmetic - sec-bit lists them under A2/A6 for the
+                # mint overflow while ADLab filed a sell overflow. Two real bugs in one
+                # contract, so replacing one gold site with the other discards a valid label.
+                extra = sorted({f for _c, f in hpairs} - set(fns))
+                if extra:
+                    st['human_added_sites'] += len(extra)
+                fns = sorted(set(fns) | {f for _c, f in hpairs})
+                src = ('secbit+human' if src != 'abstain' else 'human') + '_' + (
+                    '+'.join(sorted({x[2].split(':')[0] for x in hp})))
+                why = None
+            elif hnotes:
+                for n in hnotes:
+                    st['human_note'] += 1
         st[src] += 1
         if cls:
             per_class[cls][src] += 1
