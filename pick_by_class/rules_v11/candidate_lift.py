@@ -75,7 +75,12 @@ def load_candidates():
         d, rest = acc_v12.split_decl(body)
         return acc_v12._open_init(d, rest, body)
 
+    def ecrecover_zero(body):
+        d, rest = acc_v12.split_decl(body)
+        return acc_v12._ecrecover_zero(d, rest, body)
+
     return [('ACC_V12_OPEN_INIT', open_init, 'AccessControl'),
+            ('ACC_V12_ECRECOVER_ZERO', ecrecover_zero, 'AccessControl'),
             ('SLI_V15_ARB_FROM', S._arb_from, 'AccessControl'),
             ('SLI_V15_SHIFT_MIXUP', S._shift_mixup, 'IntegerOU'),
             ('SLI_V15_TAUTOLOGY_UINT', S._tautology_uint, 'IntegerOU')]

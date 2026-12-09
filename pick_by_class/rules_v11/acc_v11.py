@@ -60,10 +60,23 @@ def params_of(decl):
     return out
 
 
-def is_guarded(body):
+def is_guarded(body, default_public=False):
+    """-> True if the function cannot be reached by an arbitrary caller, or checks who the caller is.
+
+    default_public. Omitting the visibility keyword is a COMPILE ERROR from solc 0.5.0 on, so a
+    function body that really compiled and carries no `public`/`external` must be pre-0.5 source,
+    where the default visibility is public. Reading it as internal therefore mislabels 0.4-era code
+    as unreachable - and the sec-bit, Salzano and SmartBugs corpora are almost entirely 0.4. It was
+    measured: of the 20 transferProxy/approveProxy bodies in the CVE-listed contracts, 8 declare no
+    visibility at all, and ACC_V12_ECRECOVER_ZERO abstained on every one of them for that reason.
+    The flag stays False by default so the rules measured before this was found keep their behaviour
+    until they are re-measured one at a time; a rule written for 0.4 code passes True.
+    """
     decl, rest = split_decl(body)
-    if VIS_CLOSED.search(decl) or not VIS_OPEN.search(decl):
-        return True                      # internal/private, or default visibility in modern solc = internal
+    if VIS_CLOSED.search(decl):
+        return True
+    if not VIS_OPEN.search(decl) and not default_public:
+        return True                      # default visibility in modern solc = internal
     return bool(GUARD_MOD.search(decl) or GUARD_INLINE.search(rest))
 
 
