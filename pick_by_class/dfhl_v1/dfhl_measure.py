@@ -67,6 +67,7 @@ def main():
     st = collections.Counter()
     cls_on_entry = collections.Counter()
     cls_all = collections.Counter()
+    l1 = collections.defaultdict(collections.Counter)
     pid_on_entry = collections.Counter()
     rows = []
     for i, r in enumerate(labels, 1):
@@ -118,10 +119,24 @@ def main():
         located = [e for e in eps if e in byname]
         st['entry_points_listed'] += len(eps)
         st['entry_points_located'] += len(located)
+        gold = set(r.get('cl10s') or [])          # cve_v1 rows carry a class; dfhl_v1 rows do not
         for e in located:
             p, lo, hi = byname[e][0]
             cs = hit_any.get((p, lo, hi), set())
             st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
+            if gold:
+                # L1 on a corpus that HAS classes: did a rule of the RIGHT class fire in the
+                # attacked function? This is the one measure dfhl_v1 cannot give.
+                st['labelled_entry_points'] += 1
+                for g in gold:
+                    l1[g]['pos'] += 1
+                    if g in cs:
+                        l1[g]['L1'] += 1
+                        st['entry_points_L1'] += 1
+                    elif cs:
+                        l1[g]['wrong_class'] += 1
+                    else:
+                        l1[g]['no_anchor'] += 1
             for c in cs:
                 cls_on_entry[c] += 1
             for q, f in finds:
@@ -149,6 +164,16 @@ def main():
         r = n / el if el else 0
         q = cls_all[c] / ft if ft else 0
         print('%-14s %9d %9.3f %9d %9.3f %7.2f' % (c, n, r, cls_all[c], q, (r / q) if q else 0))
+    if l1:
+        print('\n--- L1 on the ATTACKED function (this corpus has class labels) ---')
+        print('%-14s %6s %6s %7s %12s %10s' % ('class', 'npos', 'L1', 'L1 rate', 'wrong_class', 'no_anchor'))
+        tp = tl = 0
+        for c in sorted(l1, key=lambda k: -l1[k]['pos']):
+            d = l1[c]; tp += d['pos']; tl += d['L1']
+            print('%-14s %6d %6d %7.3f %12d %10d'
+                  % (c, d['pos'], d['L1'], d['L1'] / d['pos'] if d['pos'] else 0,
+                     d['wrong_class'], d['no_anchor']))
+        print('%-14s %6d %6d %7.3f' % ('ALL', tp, tl, tl / tp if tp else 0))
     print('\nclasses that fired on attacked functions:', dict(cls_on_entry.most_common()))
     print('top rules on attacked functions:', dict(pid_on_entry.most_common(12)))
     if a.out:
