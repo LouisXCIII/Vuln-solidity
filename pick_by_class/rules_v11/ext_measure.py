@@ -313,18 +313,32 @@ def off2line(starts, off):
     return lo + 1
 
 
+_WALK_KEYS = ('nodes', 'children', 'body', 'statements', 'declarations', 'parameters', 'returnParameters')
+
+
 def walk(node):
-    """Yield every dict node of a solc AST, compact or legacy."""
+    """Yield every dict node of a solc AST, compact or legacy.
+
+    G24. The generic `node.values()` sweep below used to re-enter the keys the named loop had
+    already descended - `children` is both in _WALK_KEYS and in node.values() - so every node was
+    visited twice per level and a node at depth d was visited 2**d times. func_spans dedupes by
+    `src`, so the result was correct and the cost was exponential in AST depth: one deeply nested
+    contract in the sec-bit examined-clean corpus burned 65 min of CPU in here without finishing,
+    and func_spans is the one step job() runs outside any signal.alarm window, so nothing stopped
+    it. Skipping the named keys in the generic sweep keeps the same reachable set at linear cost.
+    """
     if isinstance(node, dict):
         yield node
-        for k in ('nodes', 'children', 'body', 'statements', 'declarations', 'parameters', 'returnParameters'):
+        for k in _WALK_KEYS:
             v = node.get(k)
             if isinstance(v, list):
                 for x in v:
                     yield from walk(x)
             elif isinstance(v, dict):
                 yield from walk(v)
-        for v in node.values():
+        for k, v in node.items():
+            if k in _WALK_KEYS:
+                continue
             if isinstance(v, list):
                 for x in v:
                     if isinstance(x, dict) and ('nodeType' in x or 'name' in x):
@@ -415,10 +429,15 @@ def job(item):
         return out
     _b, starts = line_index(text)
     if ast:
+        signal.alarm(60)                       # G24: the one step that used to run unguarded
         try:
             out['spans'] = func_spans(ast, starts)
+        except TO:
+            out['fail'] = 'span_timeout'
         except Exception as e:
             out['fail'] = 'span_error:' + repr(e)[:60]
+        finally:
+            signal.alarm(0)
     else:
         out['fail'] = 'no_ast'
     import tempfile
