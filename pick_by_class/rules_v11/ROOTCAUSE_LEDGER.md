@@ -538,3 +538,134 @@ score, but a label model can use.
 
 Era-gated to pre-0.8 at the call site (`ERA_PRE08_ONLY`), because `anchors()` sees only a function body
 and G6 settled that arithmetic the ≥0.8 compiler checks is not IntegerOU.
+
+---
+
+## G10. The rules already shipped had never been audited across all three benchmarks at once
+
+Every *candidate* gets the lift test before shipping. The rules **already in the set** never did, on
+all corpora simultaneously. Keyed by (class, pattern_id) — one pid can serve two classes, and
+collapsing them hides exactly these cases — three rules are **below random somewhere**:
+
+| class | rule | DAppSCAN | SmartBugs | Salzano | total |
+|---|---|---|---|---|---|
+| UnusedReturn | `RET_001` | lift **28.6** | 0 TP / 5 FP | lift **0.23** | 52 TP / 871 FP |
+| DoS / DoSGas | `GAS_GFB` | **0 TP** / 497 FP | **0 TP** / 28 FP | lift **0.41** | **1 TP / 993 FP** |
+| IntegerOU | `INT_003` | lift 2.4 | 0 TP / 15 FP | lift **0.87** | 7 TP / 286 FP |
+
+### `RET_001`: the measurement stopped me from deleting a good rule
+
+The obvious read of lift 0.23 is "era-specific, gate it to ≥0.5". Measured instead of assumed:
+
+| | pre-0.5 | ≥0.5 |
+|---|---|---|
+| DAppSCAN | 7 TP / 13 FP — **precision 0.35** | 58 TP / 446 FP |
+| Salzano | 1 TP / **505 FP** — precision 0.002 | 0 TP / 2 FP |
+
+Same rule, **same compiler era**, precision differing **175×**. So the difference is not in the code
+and not in the era: **Salzano's UnusedReturn label set does not cover this sub-kind.** Salzano annotates
+unchecked `.send`/`.call` returns — which `EXC_007` catches at lift 392 — and not ignored ERC-20
+`transfer`/`approve` return values, which is what `RET_001` is for.
+
+**`RET_001` is kept.** An era gate would have cost 7 real DAppSCAN detections to remove a Salzano
+labelling artifact. This is charter rule 4 (a definition mismatch is a taxonomy problem) and charter
+rule 1 (measure on both before concluding) catching a prune that looked obvious.
+
+### `GAS_GFB`: pruned, and its provenance says why
+
+No corpus likes it: 0 TP on DAppSCAN, 0 TP on SmartBugs-curated, and on Salzano — the only corpus where
+it has a single true positive — **lift 0.41, below random**. 1 TP against 993 false anchors.
+
+Its own docstring in `dos_v2.py` names the source: *"HuangGai DosByComplexFallback"*. **HuangGai is a
+synthetic bug-injection set that this project forbids training or measuring on** (`HANDOFF.md:85`). The
+rule was fitted to injected bugs and does not transfer, for a reason that is visible once stated: a
+payable fallback that writes state is ordinary in real contracts, and only becomes a denial of service
+if someone pays in with a 2300-gas `transfer`/`send`. The injection set made that the common case.
+
+Pruned behind `RULES_PRUNE_V1=1`, default **off** so no other session's measurement moves, and pinned in
+`env_prod.sh`. Takes effect from v17; v16 ran without it on all three benchmarks and stays internally
+consistent.
+
+**Standing decision.** Audit the shipped set the same way candidates are audited, keyed by (class, pid),
+whenever a benchmark is added. And before pruning on a bad lift, split the rule's own findings by era and
+by corpus: `RET_001` shows a corpus labelling difference can look exactly like a broken rule.
+
+---
+
+## G11. TOD: the obvious import from a reputable tool cannot reach a single case
+
+TOD is the weakest class on **both** large benchmarks (DAppSCAN 0.308, Salzano 0.357), which by G9's
+standard is the best kind of target — two independent corpora pointing at one place.
+
+**Research step (charter: read the theory in reputable repos).** `eth-sri/securify2` is on disk. Its TOD
+family is the canonical formalisation, in Datalog:
+
+```
+// abstract-tod-pattern.dl
+violationInContext(callContext, "") :- applicableInContext(callContext),
+    dependency(call, dependency), mustDepeondOnState([dependency, context]).
+mustDepeondOnState(element) :- dataflow.isDerivedFrom(element, load),
+    storageAnalysis.mustDependOnPrecedingTransaction(load).
+```
+
+with three instantiations — `tod-amount` (the value), `tod-receiver` (the address), `tod-transfer`
+(whether it executes) — and **all three share one applicability condition**:
+
+```
+externalCall(call), callValue(call, amount), !valueOf([amount, context], "0")
+```
+
+an external call sending **non-zero ether**.
+
+**Ceiling check before writing anything (charter rule 7):** of DAppSCAN's 33 TOD `no_anchor`
+functions, how many contain such a call?
+
+| | n |
+|---|---:|
+| contains an ether-sending call | **0** |
+| contains any external call | 10 |
+| contains **no call at all** | **23** |
+
+**Securify's TOD definition cannot reach one single case.** Ten minutes of measurement instead of a day
+of implementation. Taking the vocabulary of a reputable tool (charter rule 8) still requires checking
+that the vocabulary describes the data.
+
+### What DAppSCAN actually calls TOD
+
+The 9 dev `no_anchor` cases, from 9 distinct audit directories, read after the split:
+
+| n | shape |
+|---:|---|
+| **3** | literally `approve()` — the ERC-20 approve race, SWC-114's own textbook example |
+| 1 | `Synthetix.exchange` — exchange front-running |
+| 1 | `ImpossibleWrappedToken.deposit` — balance-delta accounting |
+| 1 | `StrategyUtils.getAmountOut` — spot quote from a router |
+| 3 | setter / initializer / commit-reveal ordering (`setRequesterBlockStatus`, `initializeHermez`, `convict`) |
+
+Three candidates measured on both benchmarks:
+
+| candidate | dappscan dev | dappscan hold | salzano | verdict |
+|---|---|---|---|---|
+| `TOD_V14_APPROVE_RACE` | .086 / 9.6 — 3/3 | .097 / **10.1** — **2/2** | .071 / 3.2 — 0 | see below |
+| `TOD_V14_SPOT_UNBOUNDED` | .069 / 10.8 — 1/1 | .065 / 11.9 — 2/2 | .000 / **0.0** — 0 | reject |
+| `TOD_V14_APPROVE_STRICT` | .052 / 21.9 — 1/1 | .032 / 14.1 — **0/0** | .071 / 3.2 — 0 | reject |
+
+`TOD_V14_SPOT_UNBOUNDED` looked good on both DAppSCAN halves and fires on **0 of 14** Salzano positives:
+another instance of G9's rule.
+
+`TOD_V14_APPROVE_RACE` is the first TOD candidate with consistent lift across dev and hold (9.6 / 10.1)
+and NEW > 0 on hold from two distinct audit directories. It also costs about **1 180 false anchors across
+the three corpora for 2 held-out functions** — the same bracket as `INT_V13_RET_ARITH` (~1 150 for ~2)
+and 5–12× worse than every other rule kept so far:
+
+| kept rule | FP over 3 corpora | NEW functions | FP per function |
+|---|---:|---:|---:|
+| `GAS_V12_LOOP_HOISTED_LEN` | 143 | 3 | 48 |
+| `ACC_V12_RECV_WRITES` | 63 | 1 | 63 |
+| `REE_V12_TWO_XFER` | 344 | 3 | 115 |
+| `INT_V13_RET_ARITH` | ~1 150 | ~2 | **~575** |
+| `TOD_V14_APPROVE_RACE` | ~1 180 | 2 | **~590** |
+
+**The criterion I had been applying was incomplete.** "NEW > 0 out of sample and lift > 1" has no floor
+on false anchors per gain, and the last two candidates cost ten times what the first three did. Deciding
+both on the v16/v17 numbers together rather than shipping one and then arguing about the other.

@@ -35,6 +35,15 @@ import os
 import re
 
 ENABLED = os.environ.get('RULES_DOS_V2', '0') == '1'
+# (2026-12-09, RULES_PRUNE_V1=1) GAS_GFB off. Measured across all three benchmarks it scores
+# 1 TP / 993 FP: 0 TP on DAppSCAN (497 FP), 0 TP on SmartBugs-curated (28 FP), and on Salzano
+# lift 0.41 - BELOW RANDOM, the only corpus where it has a true positive at all. Its own docstring
+# cites HuangGai (DosByComplexFallback), a synthetic bug-injection set that this project's own rules
+# forbid training or measuring on, which is the likely reason it does not transfer: a payable
+# fallback that writes state is ordinary in real code and only matters if someone pays in with a
+# 2300-gas transfer/send. Default OFF so no other session's measurement changes.
+PRUNE_V1 = os.environ.get('RULES_PRUNE_V1', '0') == '1'
+PRUNED = frozenset({'GAS_GFB'}) if PRUNE_V1 else frozenset()
 
 # tier theo quy tac PREREG (can duoi Wilson95 >= 0,80 -> A; P >= 0,60 -> B; con lai C), cham mu kho 54k pool M,
 # nguoi cham = Phan bien Nhan (ids-only, 345 muc): D1 31/32 [0,84] A; D2 19/31 = 0,61 B; D3 19/32 = 0,59 C;
@@ -796,7 +805,9 @@ def detect_file(src, ctx=None):
         is_fb = f['kind'] in ('fallback', 'receive') or (f['kind'] == 'function' and not f['name'])
         if is_fb and re.search(r'\bpayable\b', _tail(f)):
             inner = body[1:-1]
-            if re.search(r'\S', inner) and _costly_body(ctx, f, inner) or _state_changing(ctx, f, re.sub(r'\bemit\b[^;]*;', '', inner)):
+            if 'GAS_GFB' not in PRUNED and (
+                    re.search(r'\S', inner) and _costly_body(ctx, f, inner)
+                    or _state_changing(ctx, f, re.sub(r'\bemit\b[^;]*;', '', inner))):
                 add('GAS_GFB', f['start'], f)
     # khu trung (pid, dong)
     seen, out = set(), []

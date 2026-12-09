@@ -10,3 +10,4 @@ export RULES_ACC_V2=1 RULES_DOS_V2=1
 export EMIT_SAFE_ANCHORS=0 AST_OK_COL=1
 export RULES_V10=1 RULES_V11=1
 export CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0
+export RULES_PRUNE_V1=1   # GAS_GFB off: 1 TP / 993 FP over three benchmarks, below random on Salzano; see ROOTCAUSE_LEDGER G10

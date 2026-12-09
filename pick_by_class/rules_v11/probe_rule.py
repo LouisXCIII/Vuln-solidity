@@ -496,5 +496,63 @@ CANDIDATES['IntegerOU'] = [('INT_V13_CHECK_ARITH', int_check_arith),
                            ('INT_V13_MIXED_SAFEMATH', int_mixed_safemath)]
 
 
+# --------------------------------------------------------------------------------------
+# TOD candidates (2026-12-09). Ceiling check first, per charter rule 7, and it killed the
+# obvious idea: Securify2's three TOD patterns (tod-amount, tod-receiver, tod-transfer) all
+# require `externalCall(call), callValue(call, amount), !valueOf(amount, "0")` - an external call
+# sending non-zero ether - and of DAppSCAN's 33 TOD no_anchor functions, **0** contain one.
+# 23 of 33 contain no call at all. Securify's definition cannot reach any of them.
+#
+# Reading the 9 dev cases instead: 3 of 9 are literally `approve()` - the ERC-20 approve race,
+# the textbook SWC-114 instance. The remaining 6 are one-offs (exchange front-run, balance-delta
+# deposit, spot-price read, setter/initializer/commit-reveal ordering).
+_TOD_APPROVE_DECL = re.compile(r'\bfunction\s+(?:approve|increaseAllowance|setAllowance)\s*\(')
+# an allowance written to an ABSOLUTE value (not += / -=)
+_TOD_ALLOW_W = re.compile(r'\b(?:_?allowances?|_?allowed|allowance)\b[^;\n=]*=(?!=)')
+_TOD_APPROVE_CALL = re.compile(r'\b_approve\s*\(')
+# the two guards that make an approve race-free: require the current allowance to be zero, or
+# compare-and-set against the caller's expectation
+_TOD_CAS = re.compile(r'require\s*\([^;\n]*\ballowance\w*\b[^;\n]*==\s*0|'
+                      r'require\s*\([^;\n]*==\s*_?current\w*|'
+                      r'\bcompareAndApprove\b|\bapproveAndCall\b|'
+                      r'require\s*\(\s*(?:_?allowances?|_?allowed)\s*\[[^\]]*\]\s*\[[^\]]*\]\s*==')
+
+
+def tod_approve_race(fsrc, **kw):
+    """SWC-114's own example: approve() setting an allowance to an absolute value with no
+    zero-check and no compare-and-set. The race is real in every such contract - the question
+    the probe answers is whether the benchmarks annotate it often enough to be worth firing on."""
+    if not _TOD_APPROVE_DECL.search(fsrc):
+        return False
+    if _TOD_CAS.search(fsrc):
+        return False
+    return bool(_TOD_ALLOW_W.search(fsrc) or _TOD_APPROVE_CALL.search(fsrc))
+
+
+def tod_approve_strict(fsrc, **kw):
+    """Narrower: the allowance write must be visible IN this function, so a one-line
+    `approve(){ _approve(...) }` wrapper does not count."""
+    if not _TOD_APPROVE_DECL.search(fsrc) or _TOD_CAS.search(fsrc):
+        return False
+    return bool(_TOD_ALLOW_W.search(fsrc))
+
+
+_TOD_SPOT = re.compile(r'\.\s*(?:getAmountsIn|getAmountsOut|getAmountIn|getAmountOut|'
+                       r'getReserves|latestAnswer|getPrice|price0CumulativeLast|slot0)\s*\(')
+_TOD_BOUND = re.compile(r'\b(?:minOut|amountOutMin|minAmountOut|maxIn|amountInMax|slippage|'
+                        r'deadline|minReturn|_minOut)\b', re.I)
+
+
+def tod_spot_unbounded(fsrc, **kw):
+    """A spot quote read with no slippage bound or deadline anywhere in the function - case 6
+    (StrategyUtils.getAmountOut) and the shape TOD_DEFI_SPOT aims at but keyed differently."""
+    return bool(_TOD_SPOT.search(fsrc)) and not _TOD_BOUND.search(fsrc)
+
+
+CANDIDATES['TOD'] = [('TOD_V14_APPROVE_RACE', tod_approve_race),
+                     ('TOD_V14_APPROVE_STRICT', tod_approve_strict),
+                     ('TOD_V14_SPOT_UNBOUNDED', tod_spot_unbounded)]
+
+
 if __name__ == '__main__':
     main()
