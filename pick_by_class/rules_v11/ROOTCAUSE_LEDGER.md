@@ -1587,3 +1587,151 @@ rows, so the comparison costs nothing extra.
   which addresses deserve manual labelling, never as a label for scoring detectors. Its
   `curated/` tree is SmartBugs-curated and forbidden; only the `icse20/` wild tree may be read
   at all.
+
+---
+
+## G24. The measurement harness visited every AST node 2**depth times, and the one step that could hang had no deadline
+
+**Symptom.** The negative-corpus measurement (sec-bit examined-clean, 774 contracts) sat at
+99% CPU for 65 minutes and printed not one progress line. No `.sol` file descriptor was open,
+no `solc` child was running, 64.5 min of pure user time.
+
+**What I had said before, and it was wrong.** I had attributed stalls of this shape to
+catastrophic backtracking inside `re`, on the argument that a Python signal handler runs only
+between bytecodes and so `signal.alarm` cannot interrupt a single long `re` call. That argument
+is true, and it is not what was happening here. `py-spy dump` on the live process:
+
+```
+walk (ext_measure.py:322) / walk (:331) / walk (:324)   x 35 frames
+func_spans (ext_measure.py:340)
+job (ext_measure.py:419)
+```
+
+Pure Python recursion, no regex in the stack.
+
+**Root cause, part 1 - exponential traversal.** `walk()` descended the named child keys and then
+swept `node.values()` again:
+
+```python
+for k in ('nodes', 'children', 'body', 'statements', 'declarations', 'parameters', 'returnParameters'):
+    ...                       # descends `children`
+for v in node.values():       # `children` is in values() too -> descends it a SECOND time
+    ...
+```
+
+Every node was therefore entered twice per level, so a node at depth *d* was entered **2**d**
+times. `func_spans` dedupes its output by `src`, so the spans were always correct - only the
+cost was exponential. That is why this survived every earlier run: it is invisible until a
+contract is deep enough.
+
+**Root cause, part 2 - the unguarded gap.** `job()` wraps the compile attempts in
+`signal.alarm(120)` / `signal.alarm(150)` and the analyzer call in `signal.alarm(150)`, but calls
+`func_spans` at `:419`, *between* those windows, with no alarm set. So the exponential walk had
+no deadline at all and the stall was unbounded. The `hard_timeout` rows in earlier runs (Salzano
+v17 had 3) come from `run_pool`'s batch deadline, which only applies to pooled runs; a single-
+process measurement had nothing.
+
+**Fix.** Skip the named keys in the generic sweep - same reachable set, linear cost - and wrap
+`func_spans` in `signal.alarm(60)` -> `fail='span_timeout'`.
+
+**Verification** (`/tmp/.../g24_verify2.py`, 25 real contracts from the examined-clean corpus,
+old and new `func_spans` run on the *same* AST object):
+
+```
+identical 24   different 0   old_hang 1   no_ast 0
+func_spans on the comparable files: new 0.053s   old 4.800s   speedup 90.7x
+```
+
+Not one span differed. The speedup rises with nesting, not with function count:
+`TokenERC20.sol` 9 spans 36x, `MintableToken.sol` 38 spans 127x, `PreICOProxyBuyer.sol` 84
+spans 236x. The one file where the old code blew the 20 s cap is **`POWHClone.sol`** - 23 spans
+only, so it is expression depth, not size: new 0.002 s, old > 20 s, a factor above 10,000.
+
+**Evidence the fix works end to end.** The same negative corpus that had hung for 65 minutes
+completed all 774 contracts, 24,261 functions, with zero `span_timeout`.
+
+**What this invalidates.** Nothing measured, because the walk's output was always correct. What
+it does mean: any contract dropped as a timeout in an earlier run may have been dropped for this
+reason and not for anything about the contract. Re-run the three benchmarks before quoting their
+timeout counts again.
+
+---
+
+## G25. Re-measurement on the human-corrected labels: the labels moved, the number did not
+
+The question G23 left open was whether better labels change measured recall. They do not.
+
+```
+                        npos     L1   L1 rate
+v3 (secbit UNION human)  703    649     0.923
+v2 (secbit alone)        670    618     0.922
+pairs the humans ADDED    33     31     0.939
+```
+
+The 33 pairs that VeriSmart + ADLab contributed score 0.939, against 0.995 for the IntegerOU
+pairs sec-bit's own problem blocks gave. So the human-sourced sites are **harder** than the
+prose-scraped ones, as expected - they are not `mintToken` clones - but there are too few of
+them to move the aggregate. The aggregate held at 0.92 because 577 of 703 pairs are still
+IntegerOU and IntegerOU still scores 0.995.
+
+Per class on v3:
+
+```
+class            npos     L1  L1 rate  wrong_class  no_anchor
+IntegerOU         577    574    0.995            2          1
+AccessControl     124     75    0.605           14         35
+CallToUnknown       2      0    0.000            0          2
+```
+
+**AccessControl 0.605 is the real finding here** and it is not a labelling artefact: 124 pairs
+across 16 distinct function names, 35 with no anchor of any class and 14 anchored to the wrong
+class. That is the next rule target.
+
+**CallToUnknown 2/2 no_anchor.** Both pairs are A16 (`custom-call-abuse`). Per G20 the A16 call
+site is `approveAndCallcode`, which `CTU_007` does fire on - but the gold pair names
+`approveProxy`/`transferProxy`, the functions sec-bit's prose discusses. These two rows are the
+residue of the prose-scrape and should be dropped, not chased: A16 has no per-address human
+label (both sec-bit references are dead), so there is no sound gold for it at function level.
+
+### Contract-level firing share, 820 CVE-listed against 774 examined-clean
+
+```
+class            CVE n=820  clean n=774   ratio    delta
+TOD                  0.951        0.765    1.24   +0.186
+IntegerOU            0.888        0.730    1.22   +0.158
+AccessControl        0.620        0.435    1.43   +0.185
+Reentrancy           0.310        0.386    0.80   -0.076
+DoSGas               0.210        0.238    0.88   -0.028
+Timestamp            0.170        0.324    0.52   -0.154
+CallToUnknown        0.165        0.019    8.68   +0.146
+DoS                  0.146        0.120    1.22   +0.026
+UnusedReturn         0.089        0.244    0.36   -0.155
+```
+
+**Read this as a lower bound and nothing more.** Membership in sec-bit's examined-clean list
+means sec-bit's crawl found no *reported* issue, not that the contract is free of the bug - G20.5
+proved that directly: on the 9 analysable `mintToken` functions inside these "clean" contracts,
+IntegerOU fires 4/9 and all 4 have unguarded `+=` with no SafeMath in the file, i.e. they are
+unreported instances of the same bug. So **for IntegerOU this corpus cannot measure precision at
+all**, and its 0.730 is not a false-positive rate.
+
+What the table is still good for is the *shape*:
+
+- `TOD` fires on 76.5% of examined-clean contracts, ratio 1.24. Combined with its function-level
+  recall of 0.004 on attacked functions (3 of 703) and lift **0.07** - below 1, i.e. TOD fires
+  *less* often on the attacked function than on an average function of the same contract - TOD is
+  firing on ERC20 `approve` shape, not on the exploited path. This is the same signal that made
+  `TOD_V14_APPROVE_RACE` 1 TP / 969 FP on Salzano.
+- `Timestamp` 0.52, `UnusedReturn` 0.36 and `Reentrancy` 0.80 fire *more* on the clean corpus than
+  on the CVE one. For these three the two corpora are not separated by the rules at all.
+- `CallToUnknown` ratio 8.68 (0.165 vs 0.019) is the one clean separation in the table, which is
+  the opposite of its function-level 0/2 - the class finds the right *contracts* and the function
+  gold for it is the part that is broken.
+
+### What cve_v1 can and cannot be used for
+
+It carries function-level gold for **three** CL10 classes only (IntegerOU, AccessControl,
+CallToUnknown), and for IntegerOU 947 of the sites are one name, `mintToken`, in one clone family.
+Per G20.4 that family must be counted as one family, not 947 independent samples. cve_v1 is
+therefore a corpus for the AccessControl work and for contract-level shape; it is not a benchmark
+to quote an aggregate recall from.
