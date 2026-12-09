@@ -30,6 +30,35 @@ for _k, _v in dict(PIPELINE_FIX_V3='1', PIPELINE_FIX_V3_PARSEONLY='1', PIPELINE_
                    PIPELINE_INTERPROC_BUDGET='160').items():
     os.environ.setdefault(_k, _v)                      # same pinning as v11_repro, without pulling in the tokenizer
 
+# (2026-12-09) The governing rule flags, recorded in the report and printed at startup.
+# This guard exists because the SAME error was made twice: a run launched without sourcing
+# env_prod.sh silently uses the v1 rule families instead of v10/v11/v12, and the only symptom is a
+# quiet regression. v14 lost TOD (0.315 -> 0.022); v17 Salzano lost 72 rules and read ALL 0.911
+# instead of 0.946. The second time the cause was shell precedence: in
+#     cd X && source env.sh && nohup A &
+#     nohup B &
+# the `&` backgrounds the whole first chain, so B runs in a parent shell that never sourced env.sh.
+# A mis-flagged run must be detectable from its own output, not by diffing rule tables afterwards.
+PROD_FLAGS = ('RULES_V10', 'RULES_V11', 'RULES_ACC_V2', 'RULES_DOS_V2', 'RULES_REEN_V2',
+              'RULES_TOD_V2', 'PIPELINE_FIX_V3', 'PIPELINE_FIX_V4', 'ANALYZER_RULES_V4')
+
+
+def flag_state():
+    return {k: os.environ.get(k, '0') for k in PROD_FLAGS}
+
+
+def warn_if_not_production():
+    st = flag_state()
+    off = [k for k, v in st.items() if v != '1']
+    print('rule flags: ' + ' '.join('%s=%s' % kv for kv in sorted(st.items())), flush=True)
+    if off:
+        print('*** WARNING: %d production rule flag(s) are NOT set: %s' % (len(off), ', '.join(off)),
+              flush=True)
+        print('*** The v1 rule families will run instead of v10/v11/v12 and the numbers will NOT be '
+              'comparable. Source pick_by_class/rules_v11/env_prod.sh in the SAME shell.', flush=True)
+    return st
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import _common_v11 as C
@@ -466,6 +495,7 @@ def main():
                          '2 h background limit kills the Salzano run twice out of twice at ~1900/2182 '
                          'files, and the partial cache then had to be repaired by hand.')
     a = ap.parse_args()
+    _flags = warn_if_not_production()
     BLOCKMETA = re.compile(r'\bnow\b|block\.(timestamp|number|difficulty|coinbase|prevrandao|blockhash)|\bblockhash\s*\(')
     POOL = {'DoS': {'DoS', 'DoSGas'}} if a.map_variant == 'spec' else {}
 
@@ -679,7 +709,7 @@ def main():
     json.dump(dict(per_class={c: dict(res[c]) for c in res}, per_rule=rl, neg_pool=dict(negfn),
                    solc=dict(solcs), fails=dict(fails), tol=a.tol, bench=a.bench, bench_kind=a.bench_kind,
                    partition=a.partition, map_variant=a.map_variant,
-                   rules_v10=os.environ.get('RULES_V10', '0')),
+                   rules_v10=os.environ.get('RULES_V10', '0'), rule_flags=flag_state()),
               open(os.path.join(OUT, 'ext_report_%s.json' % a.map_variant), 'w'), indent=1)
     json.dump(pos_rows, open(os.path.join(OUT, 'ext_positives_%s.json' % a.map_variant), 'w'), indent=1)
     json.dump(miss_rows, open(os.path.join(OUT, 'ext_misses_%s.json' % a.map_variant), 'w'), indent=1)

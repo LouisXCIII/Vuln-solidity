@@ -1153,3 +1153,48 @@ DAppSCAN-based evaluation says.
 **Standing decision.** Do not import further detectors from tools without first measuring whether
 the mechanism occurs in the corpora at all. `candidate_lift.py` does that in about a minute per
 corpus and needs no compiler.
+
+---
+
+## G19. The dropped-flags error, made twice. A guard so it cannot happen silently a third time
+
+**v17 Salzano read ALL 0.911 against v16's 0.946** — AccessControl 0.713 → 0.540, Reentrancy 0.816 →
+0.713, TOD 0.357 → 0.214. The numbers are void, not a regression.
+
+Diffing which rules fired: **72 rules present in v16 were absent in v17** (`ACC_V11_PRIV_FUNDS`,
+`ACC_V12_RECV_WRITES`, `ACC_V10_*`, `GAS_G1`, `DOS_D*`, …), replaced by **27 rules from the v1
+families** (`ACC_001`, `ACC_CTX`, `REEN_005`, `TOD_001`, …). The production flags never loaded.
+
+**The cause was shell operator precedence, and it is worth writing down:**
+
+```sh
+cd X && source env_prod.sh && nohup A &     # `&` backgrounds the WHOLE chain
+nohup B &                                   # B runs in a parent shell that never sourced env_prod.sh
+```
+
+Two measurements were launched on consecutive lines. The first chain, including the `source`, went
+into a background subshell. The second inherited nothing.
+
+**This is the same error as G8's `run_v14.sh`, which lost TOD (0.315 → 0.022).** I wrote `env_prod.sh`
+then so a measurement could not silently run a different rule set, and then bypassed it by invoking
+python directly. Pinning the flags in a file does not help if the file is not sourced in the shell
+that runs the command.
+
+### The guard
+
+`ext_measure.py` now prints its governing flag state at startup, warns loudly when any production
+flag is missing, and **records `rule_flags` in the report JSON**:
+
+```
+rule flags: ANALYZER_RULES_V4=1 PIPELINE_FIX_V3=1 ... RULES_V10=1 RULES_V11=1
+*** WARNING: 3 production rule flag(s) are NOT set: RULES_V10, RULES_V11, RULES_ACC_V2
+*** The v1 rule families will run instead of v10/v11/v12 and the numbers will NOT be comparable.
+```
+
+A mis-flagged run is now detectable **from its own first line of output and from its stored report**,
+instead of from diffing rule tables after the fact. Verified both ways: with the flags unset the
+warning fires; with `env_prod.sh` sourced it prints all nine as 1.
+
+**Standing decision.** Launch a measurement only through a script that sources `env_prod.sh` in the
+same shell and then `exec`s the command. Never `source` and `nohup` on one `&`-terminated line, and
+never invoke `ext_measure.py` directly from an interactive shell for a number that will be compared.
