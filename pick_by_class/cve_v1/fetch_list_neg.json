@@ -1,0 +1,6562 @@
+[
+ {
+  "victim": "0xf9dd354be4a35ba3f44f8b51564e9d5110b16357",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x26d5bd2dfeda983ecd6c39899e69dae6431dffbb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6c5208924c5b302f756a79776a8b2918a041ad4d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfce10cbf5171dc12c215bbcca5dd75cbaea72506",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa9931def75784c50e27506d9acc4c58611bd5103",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc77add231ef94ca78968aa6ce7e4f4474362c544",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x432bbc9e977d2700e15333c792e846751c03f81b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbf409362f6ec3c2e327fd4d2056c237ec6da02fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0dfb5d0960a40dae7cace8820e55afcdd4a9d5ab",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb4b21c7a8a7b3f01129b7bb4ca1ec9fbd58f3a76",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0f7524d64ceb92dae1d1a56b20b6d520134795d4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9cfce10368a46daabc90fc125dbed71e426bb608",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0152471c309c39c86f4fce05669a92adf456c1c6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5c508f6bdcde0c809a28fa58e61e280500da4677",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x37dad2f4f477b085c5e91a10d6a5eab6dab6a445",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0fc05c36c5cc95b516a696bdb4b9dfafca3a397f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6abf810730a342add1374e11f3e97500ee774d1f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa8b75fb9c1a157298281040e05c468fd3da60913",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb97048628db6b661d4c2aa833e95dbe1a905b280",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x293993ac7b6f8502b383ed7a1b784f5a49695e18",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0ef009ad1899f1f3228073d1bff8f3db67d1061a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7a5ad48978ea7476c4baa65bfb0e1f566bb21855",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c6c8e0c6b93b81c0ab3ca4e16eac96f02175f73",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdfe315d117ebd8b6ca2315a779d33a0e358f1ab5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa69463ded7b06608085109152f8fd9d3d4c856f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x88ed2e15dcabeaae5a9bf35c3196c8d2505b8a1c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc9c5418f53e86bad4eccc6eb1fdfe851ef55796b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x672b577823a3b630edbd8fad28dee21e2fc29534",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe058f7c39c7540dd0ad8f5080b437028f945d3ea",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8ed6ae0903c66484bcafd7528d284b324207f620",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf6e4167819ed8ce74ec6eb7e8854a6438df17002",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x57cf28470d31306bc4154f07a15b2fd79c91536f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe2458f579d48b666e00a1c7f38918fd39ab21628",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc0506ceb264b057182a4c3ab8a0b910a545479f0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xad111a1d34045df921259ff91f8096eec1afd7a9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x45d147c800d401350b24fc1cd5fbc98040b177c8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8756db667e7433d0aa666cfb9c3a08f3566866d5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x24c629d4913681b82ae7f9b30befd80e5229c36e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe272053703ddf3c1fae2d37767805217b2fd6232",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3b49296772fe527b54803e97f650f9b1289c3e94",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x72fa5c5067cd1aa4144d0423d289e2efb3ae1f9c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaf57b0671e85bdb8ddc47ff6ef0b210d73e485cb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd2c211b46c9266f5a7f3d6207a90a9c34c5ed80b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x311438013f823a9f8155033af1987c3771fb4563",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x68f56a196cb406bf8677bccb6e891f4e46560273",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0c94c26d41332070976ef0b4ce3441e430a2db81",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe43e2041dc3786e166961ed9484a5539033d10fb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x572c20ef9c8eca7f8743064adf9cee19317d61c4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x69cca8df17623f18a001b96ba4d958ce72bc6bdc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8c2dc2971a5c899c8925a3cdb33ba0b662c87c06",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc68d1fc21e05d135eaf640aae84a2a9dada69672",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4f2e42e35f8bf1ab1ec0509b6d481dacc933eadf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc6f988e3851837a091b3ea1659bf70c8c3a0fd03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2b4fc40240fb32b1d1881a37c370328fc11ce780",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x54fe56d168a8c847dbf13dd6e0fcfffa4e55d467",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x428801d1777c6f72d7f24e66f63329f161736d2a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb565892f839ed2b0aa48efa7c952b213eaed3166",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf554e9ba1ef7d16fd5b9ca87c1ede40253849f91",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7183169973eda16209f66a602f2e27e1303bf414",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6d997edca04282950416fa380d834f360fc36ebb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9ae4ed3bf7a3a529afbc126b4541c0d636d455f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd68f38076056b9db89a9431f0fdf9c6927a871ee",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x54139aa6fd3a986b83b684d1a928fc79e3f35850",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5a6c11f4ede6b0786fb0dd6d1dc70adfcdd096ff",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xffb74c57def8667afadb4e05b64a928047e1c55c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe1aeed13df84fecc91e2682c386caa151fcf34c2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x73e3538603ac6fc042706ee90e43f1f581ae275b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x985b4599515b4a8fc7157955abec6a8c129efbbb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfaf88679401cc130529c3fd8e7b7ef3bb3f5d2db",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x96d0b9aa47356dc088b50d4e4ce72af31c8ae9b5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9c4f41cafb97a959bd05b11b0680e8083e234a9e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x790bebd41943056f19bae6be94d3e03828f00b4a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f17e2b62a19bbd9f5b128bf1136c17ceb4f2a2a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x47f383f5acbacc18a3d9ff6f7af8b49bfed27c61",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x69294da06fe22d2e1bfe59467ba22e31c0953dcf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x40fdba87e66fdcdf04cab199fa4a7684e78c3edf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdae049562763d6a4236af188a05f4f29603b41cc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x330af357405171800e7c5e54ee79c044d56f9844",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xadc82b35e5c29babfb0023cdf837f361d4d03848",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd571788859897023b500c6c7fd295bba1e7ff71c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xab16e0d25c06cb376259cc18c1de4aca57605589",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb04a6089fab9691c3ad9ab72974da30246f1046f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f500a7e3783fbd228ddb894de2db110eed83a5b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x56bd12014d0cefe6633fab1d55e515f81a24a7d5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9bb7be377c7e130f2189514226396cfa26eff3cd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5bf79762869f3af9dd1c9385e59d35be5b32cc8d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x14b233a46cd4bdfdb7ca29aa0fd2406f667f8ff6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x34a2ed225a6628597865432cdb88934dc33d795d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6b80bbebc52d0b1fa4c349bf45a68aa89cbee75e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf5ce566843abc2c673e23f08a219c2f377c914eb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x03209bde47da583547c17c47e7ca74bfa3dfb404",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5925f67d2767d937f47141dac24166b469558222",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9ea031b85b208f8d7a1906e72820a09bb06c7f22",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d2c21400f7ced43369bd4a8373e561878bb8a2e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f864c77e4361baaf676acef3830220aed0f5b0f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6e939629f97cdadf6d6d2f3f1d675383e0046039",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4aea7cf559f67cedcad07e12ae6bc00f07e8cf65",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x94b528763fb16c7d8de1fcd4e751fbe487ab3c7c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6292cec07c345c6c6953e9166324f58db6d9f814",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x98307e036c5d024447ea59296f6e41cb998b38d0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6b609d9095d069c805650234ab67595b3a6ab934",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xefabe332d31c3982b76f8630a306c960169bd5b3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdb7c83df286f5d9c44aec3d128dad6fee05dc6d1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0445ae32d33066a29e4573bf15d4a2a9690ab754",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08a84018c36ef8f7daaabbd167eb41b225041453",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0efcff63812f93bd0f26296165c0c26a7a240def",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9130790d79d7d739079369660a59b8bead6c1b4d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2136bbba2edca21afdddee838fff19ea70d10f03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfb45976900acb13084cdc230169bb061b2c501bf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x42b6728aff7b813fe651b6bddb8448cb3cf18aba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x19e657fc2ee039da76aff32bf58c2ddcb9b0f9ba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x70396c561849d1ed656c6e0d2a04b83131c0c645",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa1040f6b54a0bb563da22820fcf25d6cc57f6b6b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8e6675eb37c7a655f51485d3ba528ad158255047",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xebb1c93db9c9a46352369c1ed940a5bc75c13d38",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x06d8ba8da81a60ab4254fd04c34e3f8d38e5cb71",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2c1bbd9b5a708f4fc79204e1b3ffb5d2f0b14e60",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x53562419e435cbae65d73e7eae2723a43e6cd887",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb12c94a581ed60802fc6cd494532487afab70c86",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3659e8daa4bab9a263b3e43ec63c068dfbc1246f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbf01186bd42d27d602dfb4a6187fa09f3c7a1c87",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x31ff7cd977516062cda99c56616f03073a678545",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x12a35383ca24ceb44cdcbbecbeb7baccb5f3754a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x36d302f0847a1245df13218d923151d8d2365107",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0af1b410a7915ce6b4754b355d37cc38e59b7edd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe5cff4de133f7c23898ce49dad5a3715f507d85d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6513878ebe2b7082bdef0038849a6e399f629873",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdfa0a65cd0c0b83d27baeaaa785e786e2a3cad82",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x87a6d6b84e2c53b5178084c6bf513c569afc17f8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfc46db6dec302a649dee1b5b0e23db305e1ebc8e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfaac705fb942836070fd11c6fb1bd784e9ce48a5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa9b85cf72ab3e94799270710149baf19f2cdf014",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x53b8dc2dc30f6e7283c47f3384fc64de5e69a9a1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xce75e5aa182ee99ea1be60aa13b3f2eed172730e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xda25e5b939643a51375eee932aed11b92a9bc003",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x989fa6b401d1a3dcf21e4bd789df2b7609b32a4f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd1b4fdf2fdeb790df015bf0b74bf43253b9ac2da",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd20098bde28e409ed99f16fed8a21e515148be3f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd586ebd3361c25123b74298c006ae36883d01048",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6fc2a418d752e4b26dc372ccd766696f9c462e30",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9599831db08d8a571665dc8aac3b69cc147bbc34",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7ae79d424b81081990870ce6c606ca762db67676",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3249fd8a52e69552b3a691ac4beff3d2cd51fbd6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0d547f8b8d7201523a834addbb27e40140ee6f18",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9860e59993eb5998286c150a8e14bb9e4a36dd28",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08cdcf9ba0a4b5667f5a59b78b60fbefb145e64c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6cdc55813f10ace2b056cb52338adc623a83ef22",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x47333a2dfc39ca1802c4220d8fc8db830abea5b6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c98eea5fe5e15d77feeabc0dfcfad32314fd481",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1a3139caa6c660547d37857a4612b3ceaa41c19f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf53cbc0a85bc81e1b99d6197d74d735df749f8a5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd4e179eadf65d230c0c0ab7540edf03715596c92",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x83f602311629f84929804b7e00adc67e17eda7fb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xed0f59d483977b2bde55fecc81e7534fe7e605e7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8dfffd951b02f795b582596bc27f624be7cf3c90",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x80ad7b37c4468cfd8273bd3fe5badcda925720bd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc36b7ce1bfa6981a56ff72a63d32bc4371921a69",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xac0007d373df6ee6f0df62e85084d5af4db3740f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf5f01f5cc75b29c277ec4ea82874bc443c4167b0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f8eb9e89976021cfd80d8c729203d5e3f723491",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x89d20470713b6d7a004b54e703705363f0faa1d4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x27488aa37d95a2ccf3df736908fe4ebfa39e0ef2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5bee2e78c76f27b9e2a01ac41e0e35aabe6953cb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x730cedeadb5905c7a28760dccf204f587fafa1df",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd7ee73ee5a1456c1c644692685608b4b0338063d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbb0aaa4413263240c57e14f0f8919c82c5fe62c0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcf28bf20b662f746a4b487fa81de5a40ac0af49c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x97d1761564c564fe0325e5538d35687a73970cd4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1770be2455d7563ec0466a4b182a3fae5e62c7cf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x56ba2ee7890461f463f7be02aac3099f6d5811a8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x60aa9e02dd75407a9fef5c8437ae8852b6318e58",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x24d91950de5d72740adfdf1f21828d11df146124",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xde115bd181400de3140719417164f838605f3f34",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb589ef3af084cc5ec905d23112520ec168478582",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x491559dd3dfdbca13edc74569e86c8a0d517975b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbd16cc777ea601316a349a5a326ebef6e4aa5dc4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc7896a070d1a2516f8c3436bd439862416d355f5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9163bdd7de1fb782e24c4b865a3acbc59a550f8a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcff9e94af4864a52232fc632002b31fe1c8eed60",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7ee1d660efc3a2339b4cc91c4dedd8a9405ac5b2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd0556c909e816779fb3c98b6a25c56f1b84957ce",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7e81344b8d0819f18c1ce6c2792c56efb51b9256",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x74303d9d085a0d647ef47f9c0c424c73f3bfa6ca",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa120fd6cec5733b544bc5276a815716f31951c35",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa71d6145af6f8782b5da19894dbf6ebd3eedb6b2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x97282a7a15f9beadc854e8793aae43b089f14b4e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xabd32ad5a44d0939a34455cfa38558784b878fcc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7e4e0f9b3a5272314ee037a81a09553470801457",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x377748ddc51b3075b84500a6ed95d260a102d85f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9d8b33f8719470478dbd48711d004a0736d86956",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x96cd0f2e608a38b37d4420fc073c94b72cc2c6a0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x014b50466590340d41307cc54dcee990c8d58aa8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x48de9c6454d9da324d7908a6472ca4fb77a3e4fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x26b06b2b76220e36b40fa206543184fcf96ed362",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2084c73cdaf9766525a125e44741dfde8d3daa02",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xabea06495abd2498ef7371bda82b0c5269cb8eff",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf0f8b0b8dbb1124261fc8d778e2287e3fd2cf4f5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb4cbd93f9f1c8b4ab4ea8c4591ddce2bdbc7fe6b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9f7eaeb7d987b33db953fca515642a1def0cc39e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbb0002850a8b3f7cffefbe56804cf864332039d6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x49ab5a64b3eaed6c2e2e46adc8ee7974e8e88de3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x16e97a7b1e88483acc236da29a53bf97279eb994",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfc07251450048bf4e9fa60b856c1e0abd1574d1c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9b7593aae6b48d02668808c2dfbfc4bef35ef957",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe8fb5559bf622f582af9cd7e80c84776beab79fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x393b5fd2b993eaf419fbadab630bc9bd3d5792e9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08bbeaee46dd5628e1e3383cdc09dd38f89e58c6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9e9eccd8df960fe1c4ed48ce65b28b11a81ee84a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0470c8c6546e4eb668aead38dc024ec6ab48980e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x555eedd21fbef9789ad25a531e342df0d020d98d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc4a43cbae3a93c560f2e5bfe3b144a4a940220fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x74a61caefc683e9404692595f12855c69291b807",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8629d3046de139afdb4f559b2c6eaba46fd6335c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x15f263cdd529c7e987260fc586252bf1894b952c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5d1f5db1ae19575d261b40cd6a60f049fb4c3678",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6cf1b38cefe57377fd4bbc7df7c38dfe013ff91a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf5f5e8c926395653811f0fc350cd5135a26db9b4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xab1ec397ad92cdf7ed3ef2f2b4b454cff1ca74cc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x55e23440c062d60a7ed88a4c02d460650a03f194",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd0691eff48d64e93469c7560f9ed7b8a5efb019f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x98ee18d7a1f7510b78b36f5a16471c7cd0c1c531",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4af328c52921706dcb739f25786210499169afe6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x422cbc58b99e14b670b31767916dff4435d9546e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdf92943422308ddda0abfd5f241b62c7c1ec5de3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x505a098ecc396b2974e57d106e2523497c36c3c2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa24e3ec82d4aa6c32d45f54b362d2dbd43c41c37",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6de126fe427b7556328038a400afa99b857760b7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x622dffcc4e83c64ba959530a5a5580687a57581b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe1a6b457841ec3201a541e823b916bbd0885e1db",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd7a27d8d58f0c9e378fb3cb2816bde94c5e34059",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc42de4250ca009c767818ec6f8fb1eacba859f38",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4b9a0aff904d59ea42bafa0474d794024ada8fa7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa0acc9fe716c39a68dafb8f10c75b1276b08a17c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x31efffabec343ab9d026e0c64bb6d55754aeee01",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x898ce869627e341ff08d32cd43b6555923b90777",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x62b0d1de606a34a6d2bee1493481b015391005f0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1f52b87c3503e537853e160adbf7e330ea0be7c4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d44cfcbc3a067d56d02749dbc0926dc814aa801",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbe2bb215192a8297027cdcf7e29a41031e6fda7a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe256bb0b2a3457e54db3a41cf5a8b826aca222a8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4bbdb878c651c7009e84c22e3347bf71519c5087",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xea2a9fb5e6b0f33c36d17ac743781b5335937053",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x45ff79f0b2a9ec945126da3d75bbc3c84d6937fc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x767cbe22d9019e391fbd3f5b32453978c96f1412",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd64f93182d37df63d53567b2ccad9a0f308570c2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4c44d51cf0d35172fce9d69e2beac728de980e9d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x508404d6f5342b4a11a08e8be3f9bb2ddbdc189f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa7313a8d152b7c8860e8ab697c072becb474101e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbdd813fbbde7821128037f1ffb2cc33400e05a95",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x95411d0acaa34aaaf85c0ea55a8fde2cefb3d610",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9fff4bc5166f50eae026e6a57972a149e4fd140f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x341027eccd7449ce0058ca5ef7ae17cb15a29ae7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8b34fbc553db3462ad4909f2e5577cc22f63c216",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfbb66c9c216df990898c4127958e740b4ac6aa83",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9bb7eb467eb11193966e726f3397d27136e79eb2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6dc8080072e834a1d8e22cede668a3b373e505ec",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1cbd296ad51cacd77a3f4750027ab15057b7b5e4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaf1119ac13da83961883773f715e58d43e2aae07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xccde5365c6171b2f39041857c9cc45177ef7f618",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x09678741bd50c3e74301f38fbd0136307099ae5d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0e783f74942e8bacbed3b48a7ec0830b3236edc9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfe7c20b169bbd7fd7588fcf2ce42fb77b46f1731",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7119adfad3c95f679d5a0a1282db35736eaa9d38",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d64dd42ddbdd99108000aa3fab98e4cde363945",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe7dc501cb9ca414cf9211af214d5065ca3a30768",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x29ebf9893f12364635161cbea15a7553bcf1a58d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x83b5c924b74e0dc12386fa110c28faa1efedb07b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7095e151abd19e8c99abdfb4568f675f747f97f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc19d40a3659520c11fba9d37599cd945eb6f9fad",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xed245191c54dde17b2ecaa09373deba27800a574",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x835a77b2dbd77a9da5707f6333350315b3e01537",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xde083e40fe84835cbbd6c69f6595cae1e85551dc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x07ba910f747b472ba4840c184f6b6e92b0e7495e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7bd24234b5e9f5e968280db50a7095fe8df469dd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1ca8a24361e5063887db2d5bfdf4990b7537296f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x377d7480849cd03dc4048243ee4a397fc00bfaaf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2e3090c13a545d37f3d8c1158040e6b6dc229e58",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcf0010af06edff540af798d06e866d95cbdc8488",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe029d93dbf50331d1380c67c6d88f7efa954d27b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x96e666c387b1d25b490a33cdb5a32b8a1f91d3b6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xee97c0e0bcb326065432db2c2230fab369a0a1b0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x06012c8cf97bead5deae237070f9587f8e7a266d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5aad8436ec6320e846084aa4e6e6231387e8950a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7cf2e4469d48f3e414df46cdd41a0e7286a7afb0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3749e72840b320b3d9d25edb71c935ab1c90cef2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0eb97f708e3ca1b3c87f1e9b6d22bb0c45963bb7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe09b8b76bc46e81980d74755b83e835cf4b2d0d1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2376f06047f161257fda663b071c76c52239ddcd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb5abdeb81161ff05e1d5c018c929b297a47e229b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaa6da59f02ac6335ff0dbb896323181a8431a675",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd030e4b885532144aa3c9c10efeb283e51a4a3ee",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x109a9ef1e2a10a5bd859df1fb64cd2c860232839",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbcf50295941171d4c51e39cf04e884c5eb677804",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9140764f812ee8c8a5e05f946a01174ba7791f4e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcea5776eda9d544526d9daf0f47ad2217adf4bc7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x848ae4cc01c97297cdb4465bc06b8bcdf27996ba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb7da39352aa33cdd6e82ff3138df4bfdfce814cb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd3e892757eabe5d80a6584d08e933452cd8d5dc2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x010583963f3ae4929253975ebd6bab0066870828",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x05acecc73ff68c850e0ff5a068262678966d9f4d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x564da083eeef740bfab40edbf1a4fa2935b0d7f5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe919d801cc95b9dc6be99889104119c21d273aaa",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc2e8595bf77533e5e9c16d30fa6379f5bbc9ed96",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5b7079dd5aec0a3ec12ab5c287fb64fdac077030",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfd95392e1ce28a6debff90feb0a28a1392df738b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xda36819cfa6167ab5d7932aa8a7852b377a15ab9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xeead881ecaf0c853f4fb80498b5ce99a6df6ecdd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xadd33eafa3e75e8b56fac37e25ccaf6d1eb44ab4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x59524c5088fa3a7a1c441940061219c65b486474",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8105cac7ae60fa550c58dfd1999ea7c34827802c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x79650799e7899a802cb96c0bc33a6a8d4ce4936c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbd0859be5dc147d6900ce693f09d7e561f19ff78",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x31fe7e62254b239305cbbdda71822186a0b3b38c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6f6deb5db0c4994a8283a01d6cfeeb27fc3bbe9c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf51e826a2deb6e32bda3127a4d83d2ec2e5cf67a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5ee430fd04cae74dd2717c76652e3766adb46059",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf5b9fcc3e47cbbd65112f392056b1e124a2747ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0936be17e1dec264bfaf6936167e8d2b9de20d0e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xeb9951021698b42e4399f9cbb6267aa35f82d59d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdfec3af8c11617bee53743b436e8724ba3e6f1f2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1040613788e99c1606bd133db0ed7f7dbdf0cc80",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc939a768bca271e0c69c2c530a8c20dc1cfb60be",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xad1bcecbe23bf97a781094438c359650e5ed7560",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7705faa34b16eb6d77dfc7812be2367ba6b0248e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe49b7e5cf4da520b7ff5f22f1cfa700f66f7de9c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc3ac10385ba8fb5cedd8519059767d28dd52664b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x703805ae406016d5fb716f805f07821018a38922",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb59fdff77a6175dfa4fe7af4281a52f61611eaa2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0224943341178a0b54716572b66dce3fde77fd03",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe18f9f1b9f07fde8ca4801eb41f16e4b0a91c38f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3fcee23add6e86dde3c4d395cbce1cae7f16d06d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9774126f3f470fb5c45d3ea8fd6198efb07c8eac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xac0179761ac1e385b8fc58e20943dfd5d052a50b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x68bbb2461d7c4c30902621e5b6e6e3e45890c1ff",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe1adb04a93d76588bba237e042202ac83942689e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x24c45187bf3c5338ab4c92858f7390800099d605",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0cf713b11c9b986ec40d65bd4f7fbd50f6ff2d64",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb70735a91c889c02f606179593c7cd669a5b1a97",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xddb0aeb7d8e592d1cae34625dffdad0d762b5388",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4702d2c2a715e1c3a738b923236d12fe834b61d1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8d46facfb889740a345755e624942257dc87b5ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaa0ad6c0db34f150f72839c76ed8beaad8413c21",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x70e66333d3cd65a50182790daa704f49344a4d78",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8392ed7150497cf0e153f57179e2a7d002ff141c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x88cbf34997e5219e103c2d348c5d4eb4d27371de",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdafae9d2ecfa1f8bba620680f296c3404770e6fe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe0a8a9b7c821d9bbd66b826129d4cf1b219ebb3a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4dae902c26eb05e910d6616c1845b259df6e330f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x96588bb069dbb219bd17678d51ebd1dd000bdd7a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbad8e5bbb4fad4029ab444a10855539850a91fb9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xda9f43015749056182352e9dc6d3ee0b6293d80a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdcafac0a993f9875bf28d740519e13219eb586c0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x83af943b741b568bcd93c5664fcda75dbbda4161",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6b59ea6d4f3a61c2bd1efbdeec3cb4620aacfe07",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcc34366e3842ca1bd36c1f324d15257960fcc801",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5f9020a24870115a5256c7004c0d5c9259aa7128",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3a5d621b17b3e28de84d88050b460b8435e3966c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4373d59176891da98ca6faaa86bd387fc9e12b6e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x285e24c62b716a4d08a903dcfe1e9156bf9069e7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x83e8872210ec6aafb4ec0d92b0f37f927faabedb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd318914b05ad3c4be34e71e02d4fab8dbf66dc57",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xda57fc370d6f446c6d24258a65f6853c0dd09298",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x33fe0408a1cf345dc14f3a6144ed22847a186964",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x990c2463c7c4dcb435948e3110006f352da8e666",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x92579f2fa430b20bf6ce9d19938fe061aad992e2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x98ca85c59dee34dbc26667eac04f13e39f5f765a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3893b9422cd5d70a81edeffe3d5a1c6a978310bb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdca726c80520e9ae4bf1786a1fce32538ee11e79",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x70a8629c1b9a50133c5325502232bd54447beee7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x837a953836366e2b27b589affe080622882d11fe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x841b42c7ee6a15904d1926bf15ffdb6d30a77723",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x16d0095d9e12b9e7ced8ce40e76c90a08222d10e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaac6348866ddcefe551ebf70af5969594cf90db3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x69570b7a8a27d197a8333f18eee7dba0947f2d6c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x20a6df7f5511bff9fd58850b21bbc7d43b4fbbfc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d0e79ce3935f2e15b25e1581441b43d8e97db40",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x91417a1f7a5c289feec3a509d6052d8b28ab68f2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe71ebc4639620be7383867352a5f2f7d12ec2545",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x974bc71358d5d342229bf12d13d8cd14d4f8b85c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc7c11eb6983787f7aa0c20abeeac8101cf621e47",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x29337fcb169f2457787f3e6c2f2bc64c62b2d34d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc1d7ccb5cc1b4e0b1bba69657392e28f0c0514bc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe02d1cf96c2d6dc085f475ce61579c9538119b86",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe347c064d8535b2f7d7c0f7bc5d6763125fc2dc6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdfc5dce1a27e6110107817a352ebe4dd9dc6b157",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf85953f59bcd58a35f5a8ac2b2bb07b6fa376d99",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbf7c350591ffa4907ce2ed40a6a7e011f368d5d3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xec02c9fb523cb1d8f61bd5e34db8de990bcea99c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x44e6d9ae9053a16e9311fd9702291c5516804359",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2d66e75ad68c4a4f24eafca690ee3b1e6e0ffea3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd92d62ce8504e5c61aa17d9a9b13c65dbd77c268",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x55f72715f192fba653024b4739bb17bd8a3da768",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe2f45f1660dc99daf3bd06f637ab1e4debc15bde",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9fa3c807992d749485a8f177d8a08842f1412e6f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0587eb954974000cc6588de6702b3beaeb0215f4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7d12b308e7eb688d4d36e1b91f35d6dbd2fd3f17",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x475a8101fdde7f7246e31be77dd7dcb80f25d735",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd1613bfb12c53bff3fb19f6a8bc69c4a3a6cdf2d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6fd570c64568a05b9cf3afcd7d31aa5e3c9b8350",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf4991089fdc65a9e23771adef47544742a0096c4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8bc7468bfd4c09d334071e954e1b06eb0e6c67e3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x608d02d535b56a861d1eb44b7e3c990ebf244f65",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe3818504c1b32bf1557b16c238b2e01fd3149c17",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0694d5eda9d49d371f47aaf8f94dbcfe44d54405",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x21ca8ee818f008692d3a6abd1a1beda5aaecf0e3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x80002ac729a5651da4db3b9dca8dc79044dafedc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcd05538c4e6e8cb1d4f909d9c9db6f479764f834",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x075a5d77e17502aba0388746aa229bb33682f521",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5388c18927597292f82593a1bd2a1bd7355aa8a8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe697a883c3a9feb713b69fc06fb9b3421f978dc1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x949f335fe05b4df0c01d128763baf0cf5e9e785d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb796ad9c43bf40c24637e1a6833a526f7b795664",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe9cef5d87dbe063c0ed3194bc8830227e1916d6d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe746f3be8c69b05e3ca38760f1eb8c55d24da2c9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x788b7f9f1200fa3dff1fdf02ebb8b50cce949895",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x583f562dcfb83fb77372255bd9897cc0d8b88564",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x427d8e92be999dffca7c623a946363feba257233",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2cd8e422b3466a93cfca53caedead16d81f37acc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x935b118412c93ee969051fd14ef96c70ecd7839d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe894d2b82df198822ede0918e8c1c2fe606d14e0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d9562d5f3b53316e25952079227621adca9eb49",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc9b242a67bc2e96d51b79bf4c4f5d26c25396847",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb67b88a25708a35ae7c2d736d398d268ce4f7f83",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5e39a5d846dfda5c66538ce9ed6043e42089eb0a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5f8c9b69a2b5290bb8d7f8f549635cea5af34205",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6eef1677aa5bb4bb71fa676020d13068eb0357bd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x76a09dc62b5543c359bffb9921e3150aaf3aa566",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1ef07a7888f70a1b0dfa9e482885b437b1d44f16",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x691a75b0b17862f10242f89cfb356797373bdf18",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0c37198ba896a0988f1ae289cd9d2b28428b038c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf45d4dd1cc92440172a8704b98f87f62844a33a7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1552168924fba0aa0a0e3587497d3865acb16f58",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x94f5d800a5e9e7cdc45c4fe919a2537d5ddf419e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x33d2da15f86b1aa9a896db4daccf54d8f9992c7f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc38b02ec15c3d516c294a9fe271ddfd9b2016977",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfba8d67c720cf3a876fd1825329c33060ddbc2ae",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8cd14d7d30572c85f456f0cf0b28ebe4b7edf91d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xee3dfe33e53deb5256f31f63a59cffd14c94019d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6cd81d35b3b8dc27a54ae20baec956586383d34b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd60cd22c3d417065878981b2ab17cecf77086d2a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa614bbfc9f7411ac008c78bfdd1a7f9e0e5180db",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7bf7cda359e01ea987b2b5063d10f39b5b951fdc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x07e7f1d3d11eb974983ade99029394fa9a2b3fdb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcafda83c50843e755cb4315ef0fb30923335a376",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x98d178fffb226cc6d53157663573d7b3d66c1446",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x43a65ba72a91c18bb16e3aa4cdf150ced9657645",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8636ebeb9f6e5486409314f5128941b5448d2da8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x43bf02d311f807af775eb6ef78d48b84a13015c0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe848bf049b34a47b01d869e0c3d0950ddbd460e7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaeb282ab15cbf8ebcaa48ee93e1a95b2517754ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6012ad64342641d261d032758087e21e5737c68e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1b693a49a2fba5d5c814ffdf7f695c3ed9764534",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7b22713f2e818fad945af5a3618a2814f102cbe0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc1ef465527343f68bb1841f99b9adeb061cc7ac9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2716d9189adc5ee2fb35f193b79b5578c3d7bcda",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x05e1f62c2f3c0ab2acbacb5f9a2e4b53da5c64e6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x70da2b13b670ff2a1b45d83550089631aa20e882",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x020357707453376823f2fa427243d8906e4d8a20",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x31be2a2cde326b7910b3eade8b0db7ebed4d11f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa29d3d850d169eca564e71a02c13b7d76bc0eff4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe803267c5086252425befe8e1f9c4cec0ea3a952",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x70b0505c0653e0fed13d2f0924ad63cdf39edefe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x854a847d410e3863b60a7026e087203081903e94",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4f3afec4e5a3f2a6a1a411def7d7dfe50ee057bf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2134057c0b461f898d375cead652acae62b59541",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1a930f5fbd08d86c78cda6bd2d48e17a639880fe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x277ef3ffe8faf7320726233ac4413bedd24ab3ef",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x748ddddfcf0f50c9866faaf37254a57cb2ae097e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x203cd33614a46e365221c173fd9470aa8f5f7df7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4830c97fcb6a40e09fa67ba20806c80a6dbc55a8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x352f1dd3ac41bae74e307b1f188b5ced72d6ebc8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfe53d681d34cf379782d25af69990f6a707d30d8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x449574c69f3a658794829ed81639a7a9ece041e1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x28b07e3fe42cd85177bcbbad8e4b60e9e19aac0e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8f8e5e6515c3e6088c327257bdcf2c973b1530ad",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaf71b19e6292c6e1491ff3a54b3e63dbd41ef023",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08ddf9befbd9d9b5a6caab525ecf8c8cca0b9840",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa6925e30ff46f82f1170d59c516cda1a82a51625",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x50e7495d1ca652fd8812d7e20facf67c09574d0e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x14934ebc9f06aee47c7199de7f5b98cd96c514cc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x202e295df742befa5e94e9123149360db9d9f2dc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x99d439455991f7f4885f20c634c9a31918d366e5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1f844685f7bf86efcc0e74d8642c54a257111923",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x255389b9cd5a5863bddbb8f2b8a8a6047a47dcf5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa7ca36f7273d4d38fc2aec5a454c497f86728a7a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x07222fc4cdacedfbcfc03cbed6e72fb329e8d0b6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0167ea36024d646ee38062cd07f041e1e1d3a89a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaa33983acfc48be1d76e0f8fe377ffe956ad84ad",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x50cf00e2b1887c162ce13f8cd9ebb3fdf5c99e70",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x710ecab9d5d016c4de4e1469fbd6970c76a31dc2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9cf0f1e78922e8eaeb0b91d3b4dcd7b8a103c1d9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x201916ad6b61df24a0982f885376d382e764ee5e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb375d24ffc46885c3bdd5ed275a248efe76a25c9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x97ee999f562fb8ceec6e2636fe13dfe43505e6df",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x842b8c18381922efd9df1d4f3619ccf92c71bbea",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0a1506fb907eed471b1b4ac07511c19ea2ec5266",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf23d93917530ab33616ac5c3494b8c8771a6a68b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0adcae90088fae1007555733b4d3d63f24f4a2a3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x07a5d8476226bcf28ae17b883786feb17257829a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfd743691ac893000f29c893ba21ed46f465c4de4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xacad29db83879b8a248d1782febf5e7afc1bd747",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xccfadbb9bd330452a7ea6e63787bed33e32d09fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x033fd9f42f7e1566b893b31078a62b2b959ebd72",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb56c4cbf54c0287043ae1aabcc68b42b4a084d15",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9259b4e90c5980ad2cb16d685254c859f5eddde5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7690e62c3c7b99a86b98793692f9e417379a5080",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2c41e86b5c19af863b774e0a7146923fe3952dcf",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5849de6c1e13c671f462baf37d7defde1a49cbf0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x15d92e219cfe22b7515dd6d1cf5a6a65a4e2acf1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x066eee2be6388f8c19983185906ed89724c7b4cd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb64e6bef349a0d3e8571ac80b5ec522b417faeb6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9f6090bb1bdb4bed9f122fe52bf4ac2e65bfb54c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf28a521cc13f6698ddcf9b197608052632fc3ea3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe4ef6df2c125b61e7dba539734d84f31d52dddfe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x77f6d161aa09ea14ccecea3359514b0512842a83",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x60ee2042153d3f0f63a28d41c3d05cd0b255fa05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3cb6c45a7689769de60d423ee6c546d3ca4b15a6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x55100b6e3e1cc3018881a4a68edf229a80bac944",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xff3212bdda5e2a00d4015599654169e4643b96a8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfad9da192e088369c3d43517b96e5fabc17666f0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcbc99b988301df3bccfc1dca3706019c336f47f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x836a5f830d695b4f9975ee87b0b0be68c44ff585",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x554afa7d9b747b91fa07b0d1ccb979b7c123be2e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x225b1116b67e4b8069cb12962e1e3bd1fb26af57",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c7675d1224e5ff1ffe6eed18b7e8eece5d9e491",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaa8611212840c82c1e288d0d6edc58b693252e5b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdbe22a77660b1261fb6830e48e0fa84438f7940d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f98c788830d1732953527444c6eba94a72b7d34",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x73dd069c299a5d691e9836243bcaec9c8c1d8734",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7802ab7bb21da4dab4d7f8fefbbd278fc1068417",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4583465051cb9cda193e53703bc96523d41020c7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c2e72abe1a7ca2d058e51872a45b39df5ea6b2a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9b8eb7a73a3c65fc3c892b494ab29cb061cf05ae",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xafe4eb0f65f94e1bae3c31b0f1dca72bc10b36aa",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xea5ab833aff71bd7d280f0a0bc86423d1703288a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x914774d266f39100b56c53c0563c3792f9403e0c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2d3691fe85d6400957a3356e0afdc17ea6d1de09",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x20ba6d154e59e02a33b02b0dc3fe0a63f9968e51",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x89afa608488592cef2f337f36eaf4cbfb05d9289",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa9f801f160fe6a866dd3404599350abbcaa95274",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x219014ef0fdf1b9b0d4e9e453e021573b7082bed",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xef68e7c694f40c8202821edf525de3782458639f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfc5c0c3cd5ba03c12424b0f936905a1d59e01985",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8cd3bac9875b1945d1d3469947236d8971bf3174",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x77929546407e49f804096511c0d8b16b22039f4b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2455af478f58d11924f9aec152e1c9ce7b6aff94",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x309f87bccc19738042b8ede15affecad9961e1a9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc0e8d45453cb4ff288138e40ccc515a4a07a122b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb9e0fc2a1c9d567af555e07e72f27e686f2c6872",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfa38485a4913e18c66f79f1bec6e4a3ba2a8b58a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2d85707324dd03251ef928d5d8325f28c686ecc9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5a82de3515fc4a4db9ba9e869f269a1e85300092",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4f4d8b0115d9c849403dd6215e65d284296585f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x87be146d2e2d2ae71a83895a3ad15c66546af5e2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9698ee671bb90728e89a36ab5eb40ef05fc24c6f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa6d3ab499f7b20ce2a9ab5660415ccc19e42c4df",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6aedbf8dff31437220df351950ba2a3362168d1b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x48523d4c738591c3ae8bcfc3c5171991a15ad301",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6e0ae69d262420b8ccd7ecdc11f12bb8b38104fc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x36eafcf412718774440ed934a81f3e6f90cdd54c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xeb9c0138d8ac10dd659640a4cc3d135c58b17b1b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdc2d29bd5b31487ef051011e0566a27761e264fc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa76f28a8fb0570de9f34e88e71a59a7bbf6cf423",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x97a3afedb51931a66ae86811de981e80082af56d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xca6bea8e144b0a6aebbb412e6ad0e7ff1959235e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa373fa8f3d6616b243b7bef8835027a22c6eeb8b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x33adb1613254c57ca2dad0617917b13ebc2e5cbc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbcd954a95940a74570b3fcf0908da975c1dd72d4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7d225b77cbb5f826c1a45ea23b15a0b317bd7840",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9bc5418ceded51db08467fc4b62f32c5d9ebda55",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd2fe66006884712cf809d99e6b23af3fa5333f8b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x482c51c333bb7c16881964ea2e3a88d6865b6839",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdfc85c08d5e5924ab49750e006cf8a826ffb7b13",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c2699cbb862c6bfccd9ff8c80734263cd486578",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xae080d87b45b029ac4999226afcf653d363949ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x553b4546d26f383d4f4a056b7f50dadff07fb252",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x43b4ad21b8585de3f758d9829dd5d6b61ffff3c7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4b1b222e40c549887e64349a3a8762a7403edd8d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc304fb0d2def2c934fdf76a9dff11f4c9a469dad",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4df47b4969b2911c966506e3592c41389493953b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x74c1e4b8cae59269ec1d85d3d4f324396048f4ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6fd8f3cfdd99953eb489596dedc5eb3e0ec42499",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc7d020d8c92d099b3ade17321310b4815ef20a90",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9e0df46561fd40c5a4ef6056a0bc029a823b7e6a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdd9773a3f80ec5af8d9c2a517ddceab73877c038",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xee919e1ee6d08ae90ebe4dad81cafcbf05c2a98b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x823c6b71f4668e391f3774fe7d5effcae53fd03d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9c6a4e63f449edc45bd9962225a6e3470d060c7b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa3fa17c51a77a79808f3c21948de3ea70391ce6a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x439935b1060c7f48e5f59f92aeb52fdbc5faff29",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x51ffc1b089392a5bb65bf24eaf04d07d0e6f88b5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb66e4dde0d884c88192fd5b1274a98f9d8959a05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1a9c17043a10d650eb42ffb37162412beca10910",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa3d48af5b7541658e7b663905f11433f1b4074f5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa67bbacdf289facd7c67ea2c18deaed4d72fdaa0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xea1f346faf023f974eb5adaf088bbcdf02d761f4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4df68a54cb7b1a93bedd4353921a5ccce2f9f396",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa87d9fce01d66b54e3351d94e25dd6032628caaa",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3acce1678985013da47d44423166b206ec967e31",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f214f938e4e02c3823b852ab0f275f6c7352ec8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x652c7e43e82e6b45fc6265c02174cf1a91339b5b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x024cb480c6bf81eea0067c2682a706e5da5c6024",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x749bfd76a91fc84d6ec66b595ef4c4fc7ddb4e85",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe197529709d7cbaf31756c6d9b8742718e17fca5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0570318951cfb0e0c4c2af3070c1c040e0e8790b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x41c4413c7a2dcaa95b5e3441d8401f13e24d337c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdac8da3e58c11b4e0e8dfaefe191107e143ac29b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xef0f5d9a8435e217038d6417670013cc06aa5e38",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1ddefcc0cb8b4a6a20bc97c8cf81123b01288c27",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd2da4b7805ca8003a167186d1c9a8180e0d57b96",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0f8c94e34de4ccd378ed53d5622039d39f74fded",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5dd03e3965806ed6be628f41d6844eeaa01f7f8d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x97b91b7ff065e14e6372526b65216ed3f662f7d0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x91657c0176c91e1f953fba2929560b9699ae37be",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe5c943efd21ef0103d7ac6c4d7386e73090a11af",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x84a68f203ded4f2df6d00df42fb90f8f25dbced4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9a33a92b408b07d3be90e9828731b21a7d794af4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9550e05cdf0e3776eea6fdbce4dc4e1570df5f2b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1d1452a107e2bf2cffba3049464331de8d79c448",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb4cf9076e75c4ef1d2572eb43c540ba97f89a37b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x67123afd93dd99c2b7587ea506843bfd9485d95e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdab328d4c8d85d2622542e5aff48f9a1e7164218",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0605b8eca9fb798cba00f87970a62e90448eedb5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc385ef4a44de4e31fc83e0a31579df681b64ba8e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f580f24a460f90484d1f80fb491b1a072033ec3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x235dcf36b309ea22d00903c28534e0e34a42e90b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8b9efa58b9f1ffd33032cd7e68d5f2dc9fb03c0f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x815a7c1283c802c61933d3fe6f86f6a890443f84",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb145d37bb120501ce2083b9e077982ba6123d849",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6291a36dafce228f110024aaec02d3092a7cf26a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x51257ce076e3b4a2c4de2763e442ea2bf2c61e2c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1c7c802297dc4919d5af28c2f6454e2b23503ed5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8237796f6c89e6a55c8d7af9c5e5b715490eda2b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4eca34ef140253056621ef9d5bf1f4efdd120a24",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f78c83f85fe41621e3cf81c38ccf917e3852a0a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd7eca747dce356ee507bdd58d8c86998d585b6ba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x91aa9212c69df5c175891d36f4756eadd709966a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x17ba01ca261a8daca30cd2b4b12c96e62cca359e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf9a7b3fafc7608925566668e332d7708271062a7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x90b12b97a52451f38090f49bce8bc2962dde4902",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x083da6ad785894d4f249236ec52c13ca3c689ca7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4219e0d5cc63f6d7d757b2b104e80d7eda88afeb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xef80158b7db893e74fac82fe32415d9420e60ffd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd216c12e89ac892e944edf6c947c860681ef18da",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6d500e4b6565c3c25a6edd51839d52269e3d293f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x14cf6193935b17fc72649ba420fdd5bfdf1f0001",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4490ed5fbbffa9f7446e9fa8716b12eeab79dc44",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x50ffce0811ebf81cd4a7df02d476d8d696bdd60f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x91c2283d4680ed100e9474a3ced0310ae4168d6c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x989fd377e9454784789646f8e30ec6f05338a987",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xddeac1d37ff4c3423fc6e6426815caf16bdd900c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd44bb6663936cab1310584a277f7daa6943d4904",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x62abe91c6b411d689ea472df7be6db885cb6b7e9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x11f8dd7699147566cf193596083d45c8f592c4ba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6bfa4c3c887fdc965bda1f09ff65fbf1f3d8b58d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7110bb5e18842646438320ca56c0a064ccd99235",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x78d30c42a5f9fb19df60768e4c867b697e24b615",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2c06e48f6e655bcfc7e46586784fb6da82c4ca3d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x066dc885fd8ed7a6e8adcafcea40621a86367fd3",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x47820c26a40d22c0e9c9f25e4466fd040248cb4b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2ccdcfe7cc79174417480463ed429e7e48fd8341",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd95294fecb64478541ca7b0e5c0a278f4f9d7ee5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7287bef78619e10c32a1eee82046fa3c4a29f17d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08f63c012ad7a1cfaaddd401a34c5e8e31167a55",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2a47794f5abd0073fdb499a56321013e027153eb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xeaf503fd64d0cf9278f29775b78c6f31001ffebc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xab3d76c8f13ec8af3444f5da74401e9cb6f784a7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd759e3a9f425d64c00b20d756b6f7ad6053b99f5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbbff862d906e348e9946bfb2132ecb157da3d4b4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2927f3a7bc9b9e59318b2ae0f97964a67853418c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x35d01fc1ee086586aedeab42160219eb20c07d0b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1eda70885560eb299423b9239bd7133994fcb78f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x419cad2516763f39d21fe85d3e99ca32649d3ead",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe631c110cfd301b0faa45a3d9ff597ee6e5ab756",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc2752063c9a01a3a0a11c84dd5a463373f133cfe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc25e76101bac0181dfa9e767eb579723217d29b0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2d3a9fa81b1b7be63d70d8d4c04e3941f802ba6d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8de9abc2d27b363ac4c23e08c67ea5f43db9bf6f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x65be44c747988fbf606207698c944df4442efe19",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xca672019b062af2d3525625c23243784c5249a75",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x61d0407edb149dc453c47fe31139fae9c1472da6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe4b2acd9d84e29fba1939a76e15f4cb530cbb52c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8160727f431786d037f8bd5ee480d468f8179039",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2c38b6023509aeb6437491dbce27d87e3ad37310",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x310b15ad0a8b282ee8011d91c79feba80cb179c8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdd8c6e99e8641ed9946e2b4de524e335a9840321",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf1be3fe59d11f80adf85e5e0399a5286a8bd0255",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xca3c18a65b802ec267f8f4802545e7f53d24c75e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2ff9c09becd301bcf7d5fa057e01c39a370985cb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x16f3c79f914315ef3370cb6fcebc6f50b10df6fd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x48df4e0296f908ceab0428a5182d19b31fc037d6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4b43d8a35257f42a2d0d4d774409208efc31b406",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8d415c27f7fcc06a7173720682120681c77b0042",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfd1db05574d71c5a536dffa9787b0a74ef4a349e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcbd619e2a77182353dbae59000275c7c81d6f615",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8185e8c1f1cbc1eb7accbead3fb4cbbd06a0922f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb4e4a785de5a9caefad3912a1344febf04c7d2ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x355aca372adbc5e2930d4620f2bbb425561f8598",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf36fb419a6bd6ebfe8a16797519dea43e164ca70",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xae9a010d43933b63b132862d886e8b34a15a7c27",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe40ff9509e9e82e4f643e472513f6416c7183f67",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc7af722472dc3268cd57c7554bde50c4f1c20cc8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdd1d5ce9f8e26a3f768b1c1e5c68db10a05d5fc0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1b0af1dd82a371be79dae1796baeabdf118fa404",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdf68995f07882120b44da1d0fabf41ca1681deec",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdbcd2ae616e5886c36463ecb45a639c0fa7583a4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8da0d80f5007ef1e431dd2127178d224e32c2ef4",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd3fa03c67cfba062325cb6f4f4b5c1e642f1cffe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x203dad4c2af33c0ff1b60b4579cf956a60a6cb23",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7a3aa244cb5520cd40876c604953c269044f6599",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0772928b3dc59acad8783f01506fe2cba4f6a775",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3543638ed4a9006e4840b105944271bcea15605d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x156b4778c38e1311b41d884f735dca0278cf69e1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xebf3c6195d781eb17c9742406e5b93253d3b6cdd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x494915babe0763b08498093b807417e0ab68b875",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf072f26100522ff1d5ecf40e74db5c25643b3e36",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x50e8423d8141252c8437a3bdca651e6672099143",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x08218bee367909e86c909edd463730ff28a79346",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xd1dd24d4bcba675ee2c2d7ed841a2d63ed9654a2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbd35aefa375b57a801ddc87615aef1e9f353df28",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x450d10a0c61f2b007384128b626f28b757a75e49",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3a23fe4ecf13895f86d21f16e6327d314cdece0a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xca82cfcfbe9eed35f7afee9c17755c679be13241",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0bb622a8c564bdc98e8f40f23e5077cd4a8699ea",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x60cfb02266310e66dd99b1635e702c519a564726",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x58c00e18cbc5c64302e745ff12af1cf02784aaa6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x976a9408d2b885e5a313cc3594affac89d0294b9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3bb831e1ae1b9abacb2e9626994483e0b3759c1c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x4a496a4e5559dfbc2435bec0fdfbfe84326dc725",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfebe4e1dc472653e811759e3fa9fbd10e531e281",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x489ddc201d1f9c0c527cebe928946ceb7a09baad",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xaf7d69fc8a14eb37ae07ddef4b209d157cbe4738",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa42bc6227dde3962a4950a59f3c2fc6233a30ed0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x947c209c9c7ab214c54127c906a0cf58a715956a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9f00f10e226ec430e888d6311e3f65e62093a9ac",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x05d379b48a8622ae4018309e116420db4a38a225",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb31ffc2eca634937a1acc375811d8a2c969ae61b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x13ea82d5e1a811f55bda9c86fdd6195a6bd23aed",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1844b21593262668b7248d0f57a220caaba46ab9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x40607c8be5e35502b319b598350f4da745fb46af",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8a9ec3aa052946071fa87d7a5ead90d17108d905",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5b36208992284cefa4de83f2fb34b33d1a75d4b7",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6fbcf353cbdb10cafd500b26a979f2c999d4fefb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3bd75061dc050fb1158be6bc423698f4bd702df6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfc5ecc864a5f3ebbc0d63f4c4a968cab99a6c580",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x843d0a4524c7b13e333781f8716a891c8248277f",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x404803e04be686f70f69ea2c2bbd59c33fbb4db2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x78b7fada55a64dd895d8c8c35779dd8b67fa8a05",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdc8ddc224bcddeee6d3695f41554c8cbd4091ef2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x57dab934f21901f22ac444bfb33c88bef1796ebc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2efaf60bbd75b9430a8446bd58d12fbc3f5dbb71",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc7b9fa1a178d9b888d491dff122e8563e8bf314b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe357b7fe05dea64774864a551b02075cd6a2d8ff",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe2e6d4be086c6938b53b22144855eef674281639",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3b96990a8ef293cdd37c8e1ad3d210a0166f40e1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xcc41f21b7981b5154d8f53f1fbcfa4d594bf5219",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0623be8b9a16427a08818936238e5e1f5d7daa13",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x264063f49a36c2355af84faa744627bf69e81cef",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7c3e0b97c050b32fc1127096537b6c77230d21fe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x841a9e46f99a315e06a97eed6a8e0287be11872a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3d8a10ce3228cb428cb56baa058d4432464ea25d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8f64dcd3d43567afa274339e351d4388220bda1b",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdd94de9cfe063577051a5eb7465d08317d8808b6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe23611dbae1556c041e6ad04c98e9f18ee98b50c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfab494bf3a1a314df49ecbfe4301dc2e51674816",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x9c6fa13fc06262762c97789a9bac3f28e4ee5dfe",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x00416b9d728069edb0ceb04bc2b203fa7336d1f1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xec0538a6a5835e72910bd26e67b566faf6aa1879",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x54c6acad21fcda13f318268335b10d7b809da327",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8f505f82c7ba9e3bb760e11fd126d0bd49020d7e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x87766c251f604163b23802c6b30dae398f49528c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbd808d06f913de3dddcf1149e47c42086d3fc550",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2cf3a4af0c34c4f12f4bc391bd123d13eeefd7fc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf728b0abdd7f796a79c3de6af7b7819418be20be",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xdefb56dc3bc4b295a47477282c828c9a34555530",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfc8a3dfdde7c6d0408c6e4e0af1193a681a9c5fb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb3c6537b44aef5267173c031011581b32683a2e5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x0d3456099d32e297805c5b07d9bc0b0b579206e1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc8a8d2a81cc86b95beb04e5a320d7e53f3c627dd",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7123027d76a5135e66b3a365efaba2b55de18a62",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb225e6788f6c976834e88c11d948a9b01a93ef11",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x71115dac80958de94264a83cf0675061e6db6c5e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x53344c813fbc35890a7304187dc920358b5acf4a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x88769155591fe9cd88aee367f51357ef1ea111f6",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1ab33bb51de19700e413172cd900a20b0986a37a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x58b53e32fa956957f530fc083fc85a19b91505c8",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3dc9a42fa7afe57be03c58fd7f4411b1e466c508",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2d295c19f405048c576b4c1179ea2458e8e13935",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6f47980674550d8c8240e6eaf3b594f562adc7a9",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb63b95c33b891cdc01cc1456412e58eb8bc74571",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xe129417140b1b4f5f3d5dcb554ddeb8d89c04a92",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x01aeac2635c607137318e217c0c29360c91cbddc",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xed656131a4801a5ede01fe35b39e3178e5b9046c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xee9704a1d61aa2c1401e2303ac7e1f81c29ed860",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xb28c3811ca96ca9e7ffd7e136645c32cd2912614",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6aba1623ea906d1164cbb007e764ebde2514a2ba",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xace62f87abe9f4ee9fd6e115d91548df24ca0943",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1ae00b00b9187e61d0417d4e336625fc343550e2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x995020804986274763df9deb0296b754f2659ca1",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x37aa63c4cbd06a57f1ea35bceee4e46f0a7ce924",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xfa69b360a33aceba81a6ff762150f25b311ce039",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xbf876d43387deafd8cea00e065fb02d9a666046c",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x10cdb3dc1b08d788fd23167083b1071457550ec5",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xa1c23d389a3b5bcf60b09b8daad9d4b2af65fb84",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x55f222eeb56207688892376853ba442fcd91b0bb",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x2e441fad7ab02ed366d9a6608b0103ab3d896da2",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xf8fa1a588cd8cd51c3c4d6dc16d2717f6332e821",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xadfb36ce9ff4e514dbd8d1760599fddcfc568921",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x8a70cf25cf32e728be9e30c20b2781f60cb0ed6d",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3f45d2d5feb6b4b000d2d3b84442eeddf54a735a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x76b31b3539da83db81745aa54370a96e5e96e371",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x994d983dd6a0dd89e9b62d2c1d7be2a95c3eed9e",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x6d48e7b4d6fc5517ce3dbac40a19fb1f7739dc40",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x1b7f9de410d5ba09fd26ce133fdf59515e0bf728",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x66315af28d74e09e049673b4cd30b79db5a47f0a",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x7a7bd6aead42b852fa7949c1e167bad5eff78415",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x5854f05e13d2e87bdea5335c4b1156d727c1e676",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0xc735ba2f48caff798c3a4e9e22cdbf62ff804fd0",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ },
+ {
+  "victim": "0x3ed154e1d39ec872721f7183f23df3bf91674681",
+  "chain": "etherscan.io",
+  "chainid": 1,
+  "date": "cve_neg",
+  "entry_points": [],
+  "cl10s": []
+ }
+]
