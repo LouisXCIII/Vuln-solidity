@@ -60,7 +60,7 @@ MAP = {
     'excess-allocation-by-overflow':                ('IntegerOU', None, 'overflow bypasses an allocation bound'),
     'excess-mint-token-by-overflow':                ('IntegerOU', None, 'overflow bypasses the max-mint check'),
     'excess-buy-token-by-overflow':                 ('IntegerOU', None, 'overflow bypasses a supply limit'),
-    'fake-burn':                                    ('IntegerOU', 'burn', 'power overflow burns 0 instead of the intended amount'),
+    'fake-burn':                                    ('IntegerOU', 'burnWithDecimals', 'power overflow burns 0 instead of the intended amount'),
     # --- missing or inverted authorisation
     'verify-reverse-in-transferFrom':               ('AccessControl', 'transferFrom', 'allowance comparison inverted'),
     'transferProxy-keccak256':                      ('AccessControl', 'transferProxy', 'keccak256/ecrecover check bypassable'),
@@ -70,14 +70,23 @@ MAP = {
     'pauseTransfer-anyone':                         ('AccessControl', None, 'pause callable by anyone'),
     'getToken-anyone':                              ('AccessControl', 'getToken', 'token issuance callable by anyone'),
     'centralAccount-transfer-anyone':               ('AccessControl', None, 'onlycentralAccount can move anyone balance'),
-    'owner-SelfDestruct':                           ('AccessControl', None, 'owner can selfdestruct the token'),
+    # G22: removed. There is no owner-SelfDestruct section, issues.json entry or csv in
+    # sec-bit, and the string 'selfdestruct' appears nowhere in that repo. The key was
+    # unverified and failed silently, because the loop iterates the csv files - so it never
+    # even raised bug_type_unmapped.
     'constructor-case-insensitive':                 ('AccessControl', None, 'constructor name mismatch leaves it callable'),
     'constructor-mistyping':                        ('AccessControl', None, 'ditto'),
     'constructor-naming-error':                     ('AccessControl', None, 'ditto'),
     # --- untrusted outbound call
     'custom-call-abuse':                            ('CallToUnknown', None, 'arbitrary call with caller-supplied target/data'),
     'custom-fallback-bypass-ds-auth':               ('CallToUnknown', None, 'custom fallback bypasses ds-auth'),
-    'check-effect-inconsistency':                   ('Reentrancy', None, 'state effect before the check/call ordering holds'),
+    # G22: NOT Reentrancy. sec-bit's problematic block contains no external call - the bug
+    # is that the guard checks allowed[_from][msg.sender] and the update writes
+    # allowed[_from][_to], a wrong-variable defect whose consequence is an underflow. The
+    # old reason string ('check/call ordering') shows the slug name was read as the
+    # checks-effects-interactions pattern. It was the only Reentrancy row in this corpus,
+    # so that class was 100% mislabelled here. Abstains: CL10 has no wrong-variable class.
+    'check-effect-inconsistency':                   (None, None, 'guard and update touch different allowance entries; no external call, not reentrancy'),
     # --- ERC20 interface non-compliance: NOT a vulnerability. Abstain.
     'transfer-no-return':      (None, 'transfer', 'interface non-compliance, not exploitable'),
     'approve-no-return':       (None, 'approve', 'interface non-compliance'),
@@ -90,7 +99,11 @@ MAP = {
 }
 
 CVE_RE = re.compile(r'CVE-\d{4}-\d{4,7}')
-HEAD_RE = re.compile(r'^###?\s+([A-Z]\d+)\.\s+(\S+)\s*$', re.M)
+# G22: A19's heading in sec-bit's file is indented by one space (' ### A19. ...'), which
+# '^###?' does not match. That dropped A19 from the parse and let A18's section body run
+# on through A19 and A20, so allowAnyone's prose-scraped names picked up 'approve' from
+# the wrong bug and its stored text was A19's. Leading whitespace is now allowed.
+HEAD_RE = re.compile(r'^[ \t]*###?\s+([A-Z]\d+)\.\s+(\S+)\s*$', re.M)
 
 
 def parse_issue_list(path):
@@ -99,7 +112,14 @@ def parse_issue_list(path):
     heads = list(HEAD_RE.finditer(src))
     out = {}
     for i, m in enumerate(heads):
-        body = src[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(src)]
+        if i + 1 < len(heads):
+            stop = heads[i + 1].start()
+        else:
+            # G22: bound the last section at the next heading, not EOF, so C1 does not
+            # absorb the trailing reference list and inherit four unrelated CVE ids.
+            nxt = re.compile(r'^[ \t]*#{1,3}\s', re.M).search(src, m.end())
+            stop = nxt.start() if nxt else len(src)
+        body = src[m.end():stop]
         out[m.group(2)] = dict(code=m.group(1),
                                cves=sorted(set(CVE_RE.findall(body))),
                                functions=sorted({f for f in re.findall(r'`(\w+)\s*\(\s*\)`', body)}),

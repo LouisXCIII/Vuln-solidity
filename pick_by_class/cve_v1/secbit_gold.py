@@ -37,7 +37,7 @@ import re
 
 ISSUE_LIST = 'ERC20_token_issue_list.md'
 
-_HEAD = re.compile(r'^#{2,3}\s*([A-E]\d+)\.\s*(\S+)', re.M)
+_HEAD = re.compile(r'^[ \t]*#{2,3}\s*([A-E]\d+)\.\s*(\S+)', re.M)
 _RECOMMENDED = re.compile(r'Recommended\s+Implementation', re.I)
 _FUNC = re.compile(r'function\s+(\w+)\s*\(')
 
@@ -59,7 +59,13 @@ def parse_issue_list(repo):
     heads = list(_HEAD.finditer(s))
     out = {}
     for i, m in enumerate(heads):
-        end = heads[i + 1].start() if i + 1 < len(heads) else len(s)
+        if i + 1 < len(heads):
+            end = heads[i + 1].start()
+        else:
+            # G22: the last section must stop at the next heading, not at EOF, or it
+            # absorbs the file's trailing reference list.
+            nxt = re.compile(r'^[ \t]*#{1,3}\s', re.M).search(s, m.end())
+            end = nxt.start() if nxt else len(s)
         body = s[m.end():end]
         cut = _RECOMMENDED.search(body)
         problem = body[:cut.start()] if cut else body

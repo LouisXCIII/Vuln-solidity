@@ -798,11 +798,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [
@@ -824,11 +820,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [
@@ -850,11 +842,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [
@@ -876,11 +864,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [
@@ -902,11 +886,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [
@@ -928,11 +908,7 @@
   "bug_type": "centralAccount-transfer-anyone",
   "code": "C1",
   "cves": [
-   "CVE-2018-1000203",
-   "CVE-2018-10299",
-   "CVE-2018-10376",
-   "CVE-2018-10468",
-   "CVE-2018-10705"
+   "CVE-2018-1000203"
   ],
   "cl10": "AccessControl",
   "entry_points": [

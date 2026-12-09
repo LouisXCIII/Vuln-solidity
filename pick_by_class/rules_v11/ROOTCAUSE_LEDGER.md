@@ -1360,3 +1360,127 @@ that fires is much more likely to be a real error.
 4. The withdrawn claim: I should not repeat "cve_v1 L1 ALL 0.893, IntegerOU 0.992" as a
    result. The defensible statements are: CTU_007 locates A16 correctly in 10 of 10 contracts
    of that family; and IntegerOU is guard-sensitive, 4/9 vs 5/9 correct on matched clean twins.
+
+## G22. An independent audit of the bug-type map found a class that was 100% mislabelled, a slug that does not exist, and two parser bugs
+
+After G20/G21 fixed where the gold function comes from, the remaining question was whether
+the CLASS each sec-bit bug type maps to is right at all. That mapping was written by reading
+sec-bit's prose, which is exactly the method G20 showed to be unreliable, so it was audited
+independently against sec-bit's own problematic-implementation blocks and the SWC Registry.
+Everything below was re-verified here before being acted on.
+
+### 22.1 check-effect-inconsistency was mapped to Reentrancy and contains no external call
+
+`MAP` had:
+
+    'check-effect-inconsistency': ('Reentrancy', None, 'state effect before the check/call ordering holds'),
+
+sec-bit's problematic implementation for A21 is:
+
+    function transferFrom(address _from, address _to, uint256 _value) public returns (bool) {
+        require(_value <= allowed[_from][msg.sender]);    // checks msg.sender's allowance
+        allowed[_from][_to] -= _value;                   // but updates _to's allowance
+    }
+
+There is no external call anywhere in it. The bug is that the guard reads one allowance entry
+and the update writes a different one - a wrong-variable defect whose consequence is an
+underflow. The reason string I had written, "check/call ordering", is the tell: I read the
+slug name `check-effect-inconsistency` as the checks-effects-interactions pattern and assigned
+reentrancy from the name alone, without reading the snippet.
+
+This was the ONLY Reentrancy row in the corpus, so Reentrancy drawn from cve_v1 was 100%
+mislabelled. It never reached a measurement - its address has no verified source, so the class
+does not appear in any per-class table - but it would have entered the first training set
+built from this corpus. Now abstains: CL10 has no wrong-variable class, and asserting one of
+its ten would be a second guess on top of the first.
+
+### 22.2 owner-SelfDestruct is a slug that exists nowhere in sec-bit
+
+    'owner-SelfDestruct': ('AccessControl', None, 'owner can selfdestruct the token'),
+
+Verified: no such section in `ERC20_token_issue_list.md`, no entry in `issues.json`, no
+`csv/owner-SelfDestruct.o.csv`, and the string "selfdestruct" does not occur anywhere in the
+sec-bit repository. I invented the key. It affected nothing, because the build loop iterates
+the csv directory rather than `MAP` - which is also why it never raised the
+`bug_type_unmapped` warning that was supposed to catch exactly this. A table whose value rests
+on every row being checkable had an unchecked row in it for as long as it existed. Removed.
+
+### 22.3 Two parser bugs in the issue-list reader
+
+**A19's heading is indented.** Line 1123 is `" ### A19. approve-with-balance-verify"`, with one
+leading space, and both readers anchored on `^#`. Consequences: A19 was dropped from the parse
+(32 sections instead of 33), and A18's section body ran on through A19 and A20, so
+`allowAnyone`'s scraped names came out as `['approve', 'transferFrom']` - `approve` being
+contamination from a different bug - and its stored text was the wrong bug's prose. Fixed by
+allowing leading whitespace; `allowAnyone` now yields `['transferFrom']` alone.
+
+Worth noting why this one did not corrupt the new labels: `secbit_gold` cuts each section at
+its first "Recommended Implementation", and the absorbed A19/A20 text fell after that cut. The
+new reader was immune by construction, not by having got the regex right.
+
+**The last section ran to end of file.** C1 is the final `[A-E]<n>` heading, so its body
+extended to EOF and absorbed the file's trailing reference list. All six
+`centralAccount-transfer-anyone` rows were emitted carrying five CVE ids - the correct
+CVE-2018-1000203 plus four belonging to other bugs - and the "bug types with a CVE" count was
+computed from the same parse (11; it is 13). Both readers now stop the last section at the
+next heading of any level.
+
+**fake-burn's hardcoded function was wrong.** `MAP` pinned `'burn'`; sec-bit's function is
+`burnWithDecimals(uint256 _value, uint256 _dec)`. The new problem-block reader already
+returned `burnWithDecimals`, so this only mattered to the old path, but the hardcode is
+corrected so the two sources agree.
+
+### 22.4 The duplication behind "IntegerOU has ~1000 addresses"
+
+    A2 totalsupply-overflow                      : 520 addresses
+    A6 owner-decrease-balance-by-mint-by-overflow: 487 addresses
+    A2 n A6                                      : 455
+    union                                        : 552
+
+sec-bit quotes the SAME `mintToken` snippet under both bug types, framed once as a totalSupply
+overflow and once as a balance overflow. 455 addresses therefore carry one signature under two
+labels, and a per-row class count double-counts nearly all of them. Measured distinct
+addresses with any CL10 class: 836 - IntegerOU 577, CallToUnknown 144, AccessControl 113 after
+the source filter. This is G20.3 restated with the mechanism named: IntegerOU in this corpus is
+substantially one signature, unchecked `+=` inside an owner-only mint, and the honest class
+size is the deduplicated address count, not the row count.
+
+### 22.5 Classes this corpus cannot supply at all
+
+A20 `re-approve` is the genuine approve/transferFrom front-running bug - SWC-114, CL10's TOD -
+and it is correctly absent from `MAP` because sec-bit publishes no address list for it
+("Buggy Contracts are unlisted"). So nothing is lost there, but the consequence is worth
+stating plainly: cve_v1 feeds exactly three CL10 classes (IntegerOU, AccessControl,
+CallToUnknown) and supplies ZERO data for TOD, Timestamp, DoS, DoSGas, UncheckedCall,
+UnusedReturn, and - after 22.1 - Reentrancy. Any claim about those seven classes has to come
+from DAppSCAN, Salzano, SmartBugs or dfhl_v1, never from here.
+
+### 22.6 Left as they are, deliberately
+
+- **A12/A13 transferProxy/approveProxy-keccak256 -> AccessControl.** A real authentication
+  bypass (CVE-2018-10376): `ecrecover` returns `0x0` for a malformed signature, so `_from ==
+  0x0` passes and anyone spends the zero address's balance. No SWC entry covers this primitive
+  - SWC-122 is about substituting other trust assumptions for signature recovery, SWC-117 is
+  malleability - so the class is the best of the ten available rather than a precise fit. Kept,
+  because abstaining would discard 20 real positives. Flagged for the signature model: their
+  code surface (keccak256 + ecrecover + nonce) shares nothing with the onlyOwner-shaped code
+  that makes up the rest of AccessControl, and 20 of 114 is enough to pull the class.
+- **A15 custom-fallback-bypass-ds-auth -> CallToUnknown.** Its problematic block holds both the
+  arbitrary call and the broken `isAuthorized` (`src == address(this)` returns true), so it is
+  genuinely a composition of the two; sec-bit's description frames the harm as the auth bypass
+  and the custom fallback as the vehicle. Kept as CallToUnknown because its single address is a
+  strict subset of A16's 144 and already carries that class, so the choice changes no label.
+- **All ten IntegerOU mappings.** Checked individually against SWC-101. For the owner-reachable
+  ones (A4, A5, A6, A7, A8) the privilege is the intended design and the defect is the
+  unchecked arithmetic, with SafeMath as sec-bit's own fix, so they are not access-control bugs
+  that an overflow amplifies.
+- **All eight abstains (B1-B7, A19).** ERC20 interface non-compliance, not exploitable.
+
+### 22.7 Effect on the measurement in flight
+
+Re-running the label build end to end after 22.1-22.3 changed the gold of **zero** addresses:
+A21's address has no source, `owner-SelfDestruct` had none, `fake-burn` already resolved to
+`burnWithDecimals` through the problem block, and A19 maps to abstain. So the run measuring
+fetch_list_v2 stays valid. The fixes matter for the next corpus built from this source, not
+for this one - which is the right time to find them, and only visible because the mapping was
+checked row by row instead of trusted.
