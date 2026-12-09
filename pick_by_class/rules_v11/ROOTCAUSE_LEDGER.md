@@ -805,3 +805,129 @@ token code rarely uses the OpenZeppelin `_approve` idiom — which is also why t
 **Standing decision.** Before writing a candidate, grep the existing rule set for the mechanism. Two
 prior implementations of this one existed, one of them disabled for a measured reason, and neither
 turned up until the wiring was already done.
+
+---
+
+## G14. Why DAppSCAN L1 is 0.593, measured: reach is at 85% of its ceiling
+
+Asked directly: if the rule set is not weak, what is it? Answer, per class, using a **semantic**
+precondition - a feature without which no rule that sees only this function can ever fire.
+
+An earlier version of this used loose syntactic preconditions and reported a ceiling of 0.830.
+Tightening showed how much that inflates, and the Reentrancy case is the one to remember:
+
+| Reentrancy's 69 DAppSCAN misses, tightened step by step | n |
+|---|---:|
+| no member call at all | 20 |
+| a member call but no hazard call (`SafeMath.add`, `balanceOf`, …) | 24 |
+| a hazard call but **already guarded** with `nonReentrant` | 4 |
+| a hazard call, unguarded, but **no state write after it** - no CEI violation | 20 |
+| **a real CEI violation the 22 shipped Reentrancy rules still miss** | **1** |
+
+One. Of sixty-nine. The loose measure had called 53 of them reachable.
+
+| class | L1 now | attainable | reachable misses |
+|---|---:|---:|---:|
+| Reentrancy | 0.496 | **0.504** | 1 / 69 |
+| TOD | 0.363 | 0.495 | 12 / 58 |
+| IntegerOU | 0.615 | 0.736 | 21 / 67 |
+| DoSGas | 0.651 | 0.746 | 12 / 44 |
+| UnusedReturn | 0.685 | 0.852 | 18 / 34 |
+| AccessControl | 0.567 | 0.783 | 13 / 26 |
+| Timestamp | 0.807 | 0.830 | 2 / 17 |
+| **ALL** | **0.593** | **0.699** | **87 / 335** |
+
+**248 of the 335 misses are on functions that do not contain their own class's semantic
+precondition.** L1 0.593 is 85% of the 0.699 that is attainable. Reach is nearly exhausted.
+
+### L2 is not a ceiling, and I had been treating it as one
+
+L2 = 0.806 looks like 0.213 of free headroom - "the anchor is in the right function, only the class
+label is wrong". It is not. In **all 175** wrong-class misses the gold class **never fired**:
+
+```
+gold class present among the classes that fired: 0 of 175
+```
+
+So there is nothing to re-rank to; arbitration cannot produce a class no rule emitted. L2 mostly
+measures how broadly the noisy rules fire (`ACC_V11_PRIV_FUNDS` alone: 2 448 false anchors). The
+no_anchor / wrong_class split is cosmetic - both need a detector for the gold class.
+
+### And interprocedural analysis is 9%, not the main cause
+
+I had told the user, and written in G7, that the remaining mass is interprocedural. Measured over
+all 335 misses by asking whether a local callee holds the class's precondition:
+
+| | n | % |
+|---|---:|---:|
+| the function itself has the precondition | 195 | 58% |
+| only a local callee has it → needs cross-function analysis | **29** | **9%** |
+| calls local functions, none has it | 50 | 15% |
+| no local callee at all | 61 | 18% |
+
+(The 195 is the loose measure; tightening it is what produced the table above.) **Cross-function
+analysis would address 9% of the misses.** G7's own finding - reachability-only interprocedural
+analysis at lift 1.9-2.7 - was consistent with a small bucket, and I should have read it that way
+instead of calling it the main blocker.
+
+**Conclusion to state plainly.** 0.593 on DAppSCAN is not a weak rule set. The architecture is
+per-function text/AST anchors; DAppSCAN's annotations are auditors' findings about contract-level
+and cross-function properties, and 30% of them are on functions that do not contain the feature
+their own class names. SmartBugs-curated (0.958) and Salzano (0.946) are textbook single-function
+bugs, which is what this architecture is for.
+
+---
+
+## G15. The product is labels, not anchors - and a per-class policy over the SAME rules is 2-11× better
+
+The objection that reframes everything: *a rule that labels wrongly teaches the model wrongly.* The
+deliverable is weak labels for training, so the binding quantity is **precision**, and
+RESULTS_label_model_2026-12-08 already measured it: OR-voting on real audited DApp code gives
+**precision 0.003-0.087**. The labels fed to training on that code are mostly wrong. That is the real
+ceiling on the 99% goal, and it is in the labels, not the model or the tokenizer.
+
+That document also measured why a label model did not fix it: Dawid-Skene **loses to picking the
+single best rule**, because the rules are **correlated** - many fire on the same line - which breaks
+its conditional-independence assumption. It misestimates rule sensitivity by 3× to 17×.
+
+**That diagnosis names its own fix, and it had never been tried.** 22 of the rules are `REEN_V10_*`
+variants of one mechanism; counting raw pids lets one mechanism agree with itself. `label_policy.py`
+collapses each mechanism family to a single vote and compares four policies, fitted on the DAppSCAN
+dev audit directories only:
+
+| policy | |
+|---|---|
+| `OR` | any rule of the class fires — what `label_unified_v9` does today |
+| `BEST` | the single best rule on the fit split, with a **minimum support of 20** |
+| `PREC-GATE` | OR over rules whose fit precision clears a threshold |
+| `FAMILY-2` | **two distinct mechanism families** must fire — the correlation fix |
+
+Held-out results, versus OR:
+
+| class | set | OR F1 | best policy | F1 | precision |
+|---|---|---:|---|---:|---|
+| AccessControl | salzano | 0.060 | FAMILY-2 | **0.291** | 0.031 → **0.344** (11×) |
+| AccessControl | dappscan-hold | 0.053 | FAMILY-2 | **0.121** | 0.028 → **0.182** (6.5×) |
+| AccessControl | smartbugs | 0.255 | FAMILY-2 | **0.316** | 0.150 → 0.353 |
+| IntegerOU | dappscan-hold | 0.131 | BEST | **0.247** | 0.073 → 0.172 (2.4×) |
+| UnusedReturn | dappscan-hold | 0.144 | BEST | **0.196** | 0.080 → 0.129 |
+| Timestamp | dappscan-hold | 0.089 | FAMILY-2 | 0.110 | |
+| TOD | dappscan-hold | 0.045 | BEST | 0.062 | |
+
+**5 of 8 classes improve on DAppSCAN hold, with precision gains of 2-6.5×, and no new rule was
+written.** On Salzano and SmartBugs OR is already near-optimal except AccessControl, because recall
+there is 0.95+ and gating costs more recall than it buys precision.
+
+The class that moves most, AccessControl, moves under **FAMILY-2** - requiring independent
+mechanisms. That is the correlation fix working exactly where the diagnosis pointed, and it is the
+evidence that a model over rule signatures can help, provided correlated rules are collapsed first.
+
+**A bug found and fixed inside this measurement.** The first run had no minimum support, so `BEST`
+selected rules with 1-3 firings on the fit split (`TOD_T7` n=1, `DOS_006` n=1, `INT_002` n=3) and
+`BEST`/`PREC-GATE` were measuring noise. With a floor of 20 the comparison is fair, and `BEST` then
+wins outright on IntegerOU, UnusedReturn and TOD.
+
+**Next step this implies.** The labelling policy should be chosen **per class**, on dev, instead of
+one global OR - a measured improvement to the actual product that costs no new rules. Absolute
+numbers on DAppSCAN stay low (best F1 0.247): on that corpus the labels are not usable at any
+policy, which G14 explains.
