@@ -146,15 +146,23 @@ def main():
                     hit = False
                 k = 'pos' if pos else 'neg'
                 stat[(sd, pid)]['%s_n' % k] += 1
+                # The MARGINAL pools: functions that carry no anchor of this class today. Those are
+                # the only ones a new rule can change. A candidate's true positives on an already
+                # anchored function are absorbed by dedupe in production while its false positives
+                # are not, so isolation lift is meaningless once a class is near-saturated - that is
+                # how INT_V13_RET_ARITH probed at Salzano lift 5.1 and shipped at 0.1.
+                if not fired_now:
+                    stat[(sd, pid)]['%s_addable' % k] += 1
                 if hit:
                     stat[(sd, pid)]['%s_hit' % k] += 1
-                    if pos and not fired_now:
-                        stat[(sd, pid)]['pos_NEW'] += 1
-                        audits[(sd, pid)].add(e.get('partition') or '?')
+                    if not fired_now:
+                        stat[(sd, pid)]['%s_NEW' % k] += 1
+                        if pos:
+                            audits[(sd, pid)].add(e.get('partition') or '?')
             stat[(sd, '_')]['%s_n' % ('pos' if pos else 'neg')] += 1
 
-    print('\n%-20s %5s %6s %6s %7s %7s %7s %6s %6s' %
-          ('candidate', 'side', 'pos_n', 'hit', 'recall', 'fpr', 'lift', 'NEW', 'audits'))
+    print('\n%-20s %5s %6s %7s %7s %6s %6s %7s %8s %7s' %
+          ('candidate', 'side', 'pos_n', 'recall', 'lift', 'NEW', 'audits', 'NEWFP', 'FP/NEW', 'mlift'))
     for pid, _fn in cands:
         for sd in ('dev', 'hold', 'all'):
             s = stat.get((sd, pid))
@@ -162,12 +170,24 @@ def main():
                 continue
             rec = s['pos_hit'] / s['pos_n']
             fpr = s['neg_hit'] / max(1, s['neg_n'])
-            print('%-20s %5s %6d %6d %7.3f %7.4f %7.1f %6d %6d'
-                  % (pid, sd, s['pos_n'], s['pos_hit'], rec, fpr, (rec / fpr) if fpr else float('inf'),
-                     s['pos_NEW'], len(audits.get((sd, pid), ()))))
-    print('\nNEW = annotated functions of the class that have NO anchor today and this candidate would add.')
-    print('audits = how many distinct audit directories those NEW functions come from; 1 means the')
-    print('candidate is fitted to a single project and will not generalise.')
+            lift = (rec / fpr) if fpr else float('inf')
+            # marginal: restricted to the functions that have no anchor of this class today
+            mrec = s['pos_NEW'] / max(1, s['pos_addable'])
+            mfpr = s['neg_NEW'] / max(1, s['neg_addable'])
+            mlift = (mrec / mfpr) if mfpr else float('inf')
+            fppn = (s['neg_NEW'] / s['pos_NEW']) if s['pos_NEW'] else float('inf')
+            print('%-20s %5s %6d %7.3f %7.1f %6d %6d %7d %8.0f %7.1f'
+                  % (pid, sd, s['pos_n'], rec, lift, s['pos_NEW'],
+                     len(audits.get((sd, pid), ())), s['neg_NEW'], fppn, mlift))
+    print('\nNEW    = annotated functions with NO anchor of this class today that the candidate adds.')
+    print('audits = distinct audit directories those NEW functions come from; 1 = fitted to one project.')
+    print('NEWFP  = unannotated functions with no anchor of this class today that it would also add.')
+    print('FP/NEW = false anchors paid per function gained. Shipped rules sit at 48-115; the two')
+    print('         candidates that cost ~575-590 both turned out to be below random in production.')
+    print('mlift  = lift computed ONLY over functions with no anchor of this class yet. This is the')
+    print('         number to decide on: plain lift ignores that a true positive on an already')
+    print('         anchored function is absorbed by dedupe while a false positive is not, which is')
+    print('         why INT_V13_RET_ARITH probed at Salzano lift 5.1 and measured 0.1 once shipped.')
 
 
 

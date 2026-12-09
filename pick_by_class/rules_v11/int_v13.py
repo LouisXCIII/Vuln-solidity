@@ -95,7 +95,23 @@ def _ret_arith(body):
 
 RULES = (('INT_V13_RET_ARITH', _ret_arith),)
 
-KEEP = frozenset({'INT_V13_RET_ARITH'})
+# WITHDRAWN 2026-12-09, on its own production numbers (ROOTCAUSE_LEDGER G12).
+#
+# Shipped in v16 and measured: DAppSCAN 3 TP / 95 FP (lift 4.1), SmartBugs 0 TP / 5 FP, and
+# Salzano 2 TP / 852 FP - **lift 0.1, far below random**, the same test that pruned GAS_GFB.
+# Net gain over three corpora: +1 annotated function on DAppSCAN and +1 on Salzano, for 952
+# false anchors.
+#
+# It probed at Salzano lift 5.1. The gap was my measurement, not the rule: probe_rule's lift was
+# computed on the candidate in ISOLATION, while production dedupes. On a class already at 0.968
+# (Salzano IntegerOU) almost every annotated function the candidate fires on is already anchored,
+# so its true positives are absorbed and its false positives are not. probe_rule now reports a
+# MARGINAL lift over functions with no anchor of the class yet; on that measure this rule reads
+# mlift 1.3 with 835 false anchors per function gained, which is what should have been read.
+#
+# Kept as code, not deleted, because the mechanism is sound - INT_011 really does skip arithmetic
+# in a return expression - and a corpus where IntegerOU is not already saturated could test it.
+KEEP = frozenset()
 
 
 def fires(body):

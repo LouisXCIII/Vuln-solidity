@@ -701,3 +701,107 @@ This is the evidence for **step 4 of the 5-step plan** (drop DoSGas/CallToUnknow
 taxonomy), which has been pending since before this ledger started. For CallToUnknown the case is now
 quantified: report it separately or not at all, and do not spend iterations on it. DoSGas is different -
 112→126 positives on DAppSCAN and a rule at lift 21 - so that half of step 4 should not be done.
+
+---
+
+## G12. INT_V13_RET_ARITH withdrawn, and the probe that approved it was measuring the wrong thing
+
+**Production numbers after v16 shipped it:**
+
+| benchmark | TP | FP | lift |
+|---|---:|---:|---:|
+| DAppSCAN | 3 | 95 | 4.1 |
+| SmartBugs-curated | 0 | 5 | — |
+| Salzano | 2 | 852 | **0.1** |
+
+Net gain over three corpora: **+1 annotated function on DAppSCAN, +1 on Salzano**, for 952 false
+anchors — and below random on Salzano, which is the exact test that pruned `GAS_GFB` in G10.
+Withdrawn: `int_v13.KEEP` is now empty, the code kept because the mechanism is sound.
+
+### The probe said Salzano lift 5.1. The error was mine, and it was structural
+
+`probe_rule` computed lift on the candidate **in isolation**: its recall over all annotated
+functions of the class, against its fpr over all unannotated ones. Production **dedupes**. On a
+class already near saturation — Salzano IntegerOU is at 0.968 — almost every annotated function the
+candidate fires on is *already anchored by INT_011/INT_008/INT_009*, so:
+
+- its true positives are **absorbed** (138 isolation hits → 2 surviving TPs),
+- its false positives are **not** (nothing else was flagging those functions).
+
+Isolation lift is therefore meaningless once a class is saturated, and it is systematically
+optimistic. `probe_rule` now reports:
+
+| column | meaning |
+|---|---|
+| `NEW` | annotated functions with **no anchor of the class yet** that the candidate adds |
+| `NEWFP` | unannotated functions with no anchor yet that it would also add |
+| `FP/NEW` | false anchors paid per function gained |
+| `mlift` | lift computed **only** over functions with no anchor of the class yet |
+
+Re-measured on the pre-v16 cache, this rule reads **mlift 1.3, FP/NEW 835** on Salzano. That is what
+should have been read, and it predicts the production outcome.
+
+**Standing decision.** Decide candidates on `mlift` and `FP/NEW`, never on isolation lift. Isolation
+lift answers "is this predicate informative about the class", which is not the question; the question
+is "does it add anchors a rule does not already place, and at what price".
+
+### A second correction: the FP-per-gain table in G11 was wrong
+
+G11 reported `TOD_V14_APPROVE_RACE` at ~1 180 false anchors for 2 functions (~590 each) and
+`INT_V13_RET_ARITH` at ~1 150 for ~2. Those came from `fpr × all negatives`, which counts false
+findings on functions that **already carry an anchor of that class** — there no new function is
+falsely flagged, so they are not a cost in the unit the metric uses (charter rule 2). On marginal
+counts:
+
+| rule | FP/NEW, corrected |
+|---|---:|
+| `GAS_V12_LOOP_HOISTED_LEN` | 48 |
+| `ACC_V12_RECV_WRITES` | 63 |
+| `REE_V12_TWO_XFER` | 115 |
+| **`TOD_V14_APPROVE_RACE`** | **30 dev / 36 hold** |
+| `INT_V13_RET_ARITH` (Salzano) | **835** |
+
+So `APPROVE_RACE` is the *cheapest* rule in the set, not the most expensive, and `RET_ARITH` is
+worse than G11 said. The ranking in G11 was inverted for both.
+
+---
+
+## G13. The approve race was already implemented twice. What is actually new is the wrapper
+
+Before shipping `tod_v14`, a check of the existing code found the mechanism already present **twice**:
+
+1. **`TOD_T1`** (via `tod_v2`, active under `RULES_TOD_V2=1` in the production flags) — the approve
+   race, shipped and measured: DAppSCAN 3 TP / 133 FP, Salzano 1 TP / 1 118 FP, SmartBugs 1 TP / 4 FP.
+2. **`TOD_010`** (`_V4_TOD010`, `vulnerability_analyzer.py:13`) — default **off**, with the reason
+   recorded in the flag's own comment: *"INDEP-DEV CGT P 0.957->0.756 -> TAT, giao chuyen gia TOD"*.
+   An earlier session measured a precision drop from 0.957 to 0.756 on an independent dev set,
+   disabled it, and handed the class to `tod_v2`. **That decision stands; nothing here overrides it.**
+
+So the question became: what does `tod_v14` add that `TOD_T1` does not? The probe's own two variants
+isolate it. `TOD_V14_APPROVE_STRICT` requires the allowance write to be *in* the function, as
+`TOD_T1` does (`allowed[a][b] = v`), and adds **NEW 1 on dev, 0 on hold**. `TOD_V14_APPROVE_RACE`
+also accepts the delegating form and adds **NEW 3 on dev, 2 on hold**. The entire difference, and
+therefore all of the gain, is the wrapper:
+
+```solidity
+function approve(address spender, uint amount) public returns (bool) {
+    _approve(msg.sender, spender, amount);     // the write is in ANOTHER function
+    return true;
+}
+```
+
+The annotation sits on the public `approve`; the allowance write sits in the internal `_approve`. Any
+rule keyed on the write inside the function body structurally cannot anchor the annotated function.
+That is 2 of the 3 dev approve cases (`ERC20.approve`, `TokenInfo.approve`); `ERC20Facet.approve`
+writes directly and `TOD_T1` can already see it.
+
+It ships on DAppSCAN evidence, which G9 forbids in general, and the exception is argued on numbers:
+**Salzano cannot test it.** TOD there has 14 positives with 5 anchored, leaving 9 addable; at this
+rule's DAppSCAN marginal recall (~5%) the expected Salzano hits are 0.5, so 0 is uninformative. That
+is not the `INT_V13_CHECK_ARITH` situation, where Salzano had 37 addable positives and `mlift` was
+measurable at 1.4. Cost of shipping anyway: 134 marginal false anchors on Salzano, where 0.4-era
+token code rarely uses the OpenZeppelin `_approve` idiom — which is also why the gain there is 0.
+
+**Standing decision.** Before writing a candidate, grep the existing rule set for the mechanism. Two
+prior implementations of this one existed, one of them disabled for a measured reason, and neither
+turned up until the wiring was already done.
