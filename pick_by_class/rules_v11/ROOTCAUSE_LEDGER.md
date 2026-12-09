@@ -1077,3 +1077,79 @@ class-free and answers two questions that need no class:
 
 Caveat carried forward from the README: the function an attacker calls is the entry point, which is
 not always the function containing the flaw.
+
+---
+
+## G18. Slither's own confidence ratings explain "still catching wrong", and its best mechanisms add nothing here
+
+Asked why the rule set still mislabels when tool rules, CWEs and datasets exist. Measured on
+`crytic/slither`, 105 detectors, split by whether they map onto CL10 and by Slither's own
+`CONFIDENCE` field:
+
+| | n |
+|---|---:|
+| detectors mapping onto CL10 | 23 |
+| of those, `CONFIDENCE = HIGH` | **7** |
+| detectors with HIGH/MEDIUM impact **and** HIGH confidence that fall **outside** CL10 | **26** |
+
+Every reentrancy detector is MEDIUM (`reentrancy-eth` is HIGH impact, MEDIUM confidence). So is
+`timestamp`. So are all three unchecked-return detectors, `calls-loop`, `costly-loop` and
+`divide-before-multiply`. **Trail of Bits does not claim high confidence on five of CL10's nine
+classes.** The project's false anchors on those classes are the state of the art, not a defect
+peculiar to this rule set.
+
+And where Slither *is* precise - `uninitialized-state`, `write-after-write`, `incorrect-equality`,
+`locked-ether`, `shadowing-state`, `mapping-deletion`, `msg-value-in-nonpayable`, `rtlo`,
+`encode-packed-collision` and 17 more - **CL10 has no class to put the finding in.** The limit is
+the taxonomy, not the number of rules.
+
+### The four importable mechanisms were imported and measured. All four add nothing
+
+`slither_v15.py` re-expresses Slither's HIGH/HIGH CL10-mapped mechanisms as text predicates
+(vocabulary, not thresholds - charter rule 8). `protected-vars` is deliberately absent: it fires on
+a `@custom:security write-protection=` NatSpec annotation that no corpus here carries, so it could
+never fire and shipping it would add an unmeasurable rule.
+
+| candidate | DAppSCAN dev | DAppSCAN hold | cve_v1 (820) | dfhl_v1 (196) |
+|---|---|---|---|---|
+| `ACC_V12_OPEN_INIT` | NEW 1 / 1 audit, mlift 49 | **NEW 0** | **0 of 122** | **0 of 111** |
+| `SLI_V15_ARB_FROM` | NEW 0, lift 4.9 | **NEW 0**, lift 4.3 | 0 of 122 | 4 of 111, lift 3.32 |
+| `SLI_V15_SHIFT_MIXUP` | **never fires** | **never fires** | **never fires** | **never fires** |
+| `SLI_V15_TAUTOLOGY_UINT` | NEW 0 | NEW 0 | 0 of 481 | 0 of 111 |
+
+`SHIFT_MIXUP` does not fire **once** across three benchmarks and one exploit corpus - over 60 000
+functions - and it is a mechanism Slither rates HIGH impact, HIGH confidence. **The tools' most
+precise mechanisms are not present in this project's data.** Importing them is measurable, and the
+measurement is zero. `KEEP` stays empty.
+
+### I pushed to restore ACC_V12_OPEN_INIT and the measurement says I was wrong
+
+My argument for reversing G13's rejection was that Salzano is 0.4-era with no proxies and therefore
+structurally cannot test an unprotected-initializer rule, while Slither rates the mechanism HIGH/HIGH.
+Two modern corpora have now tested it: **0 of 122** CVE-labelled AccessControl functions, **0 of 111**
+functions that attackers actually called, and NEW 0 on DAppSCAN hold. The original rejection stands.
+
+Stated precisely, because it matters: `OPEN_INIT` fires on 11 of 17 979 functions in the exploit
+corpus, so at that rate the expected number of hits among 111 attacked functions is ~0.07. The
+mechanism is therefore still **untestable** rather than **refuted**. But untestable on four corpora
+is itself a verdict - a mechanism that nothing in the project's data exercises cannot ship on
+evidence, and "a famous bug class" is not evidence.
+
+### Fourth independent confirmation of one thing
+
+| | finding |
+|---|---|
+| G11 | Securify2's canonical TOD definition reaches 0 of 33 cases |
+| G14 | 248 of 335 misses lack their own class's semantic precondition; ceiling 0.699 |
+| G18 | 26 of Slither's precise detectors fall outside CL10; 5 of 9 CL10 classes are MEDIUM even for Slither |
+| G18 | the 4 importable HIGH/HIGH mechanisms add NEW 0 everywhere |
+
+**Rule vocabulary is saturated against the available data.** Five loop iterations plus four tool
+imports produced about +11 gross anchors on 824 positives. What remains measurable is precision
+(G15: AccessControl ×11 under FAMILY-2; G16: UnusedReturn precision up on all three corpora) and the
+per-class lift of 10-18x on confirmed exploits, which suggests the rule set may be stronger than the
+DAppSCAN-based evaluation says.
+
+**Standing decision.** Do not import further detectors from tools without first measuring whether
+the mechanism occurs in the corpora at all. `candidate_lift.py` does that in about a minute per
+corpus and needs no compiler.

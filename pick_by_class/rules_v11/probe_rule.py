@@ -574,5 +574,33 @@ CANDIDATES['TOD'] = [('TOD_V14_APPROVE_RACE', tod_approve_race),
                      ('TOD_V14_SPOT_UNBOUNDED', tod_spot_unbounded)]
 
 
+# ---------------------------------------------------------------- Slither HIGH/HIGH imports (G18)
+import slither_v15 as _S15
+import acc_v12 as _A12
+
+
+def _sli_arb_from(fsrc, **kw):
+    return _S15._arb_from(fsrc)
+
+
+def _sli_shift(fsrc, **kw):
+    return _S15._shift_mixup(fsrc)
+
+
+def _sli_taut(fsrc, **kw):
+    return _S15._tautology_uint(fsrc)
+
+
+def _acc_open_init(fsrc, **kw):
+    d, rest = _A12.split_decl(fsrc)
+    return _A12._open_init(d, rest, fsrc)
+
+
+CANDIDATES['AccessControl'] = [('ACC_V12_OPEN_INIT', _acc_open_init),
+                               ('SLI_V15_ARB_FROM', _sli_arb_from)]
+CANDIDATES['IntegerOU'] = [('SLI_V15_SHIFT_MIXUP', _sli_shift),
+                           ('SLI_V15_TAUTOLOGY_UINT', _sli_taut)]
+
+
 if __name__ == '__main__':
     main()
