@@ -75,6 +75,7 @@ def main():
     # fires anywhere - comparable between the vulnerable and the examined-clean corpus.
     cls_contract = collections.Counter()
     contracts_scored = 0
+    seen_victims = set()
     l1 = collections.defaultdict(collections.Counter)
     pid_on_entry = collections.Counter()
     rows = []
@@ -124,15 +125,51 @@ def main():
             for c in cs:
                 cls_all[c] += 1
                 here.add(c)
-        contracts_scored += 1
-        for c in here:
-            cls_contract[c] += 1
+        if r['victim'] not in seen_victims:
+            seen_victims.add(r['victim'])
+            contracts_scored += 1
+            for c in here:
+                cls_contract[c] += 1
 
         eps = r.get('entry_points') or []
         located = [e for e in eps if e in byname]
         st['entry_points_listed'] += len(eps)
         st['entry_points_located'] += len(located)
         gold = set(r.get('cl10s') or [])          # cve_v1 rows carry a class; dfhl_v1 rows do not
+
+        # G21: score explicit (class, function) pairs when the labels carry them. The old
+        # path below took the cross product of every gold class with every located entry
+        # point, so an address listed under four bug types demanded that each of its three
+        # classes fire in each of its two annotated functions. Pairs tie each class to the
+        # function its own bug type named.
+        pairs = r.get('gold_pairs')
+        if pairs is not None:
+            for g, e in pairs:
+                if e not in byname:
+                    l1[g]['no_span'] += 1
+                    st['pair_fn_not_located'] += 1
+                    continue
+                p, lo, hi = byname[e][0]
+                cs = hit_any.get((p, lo, hi), set())
+                st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
+                l1[g]['pos'] += 1
+                st['pairs_scored'] += 1
+                if g in cs:
+                    l1[g]['L1'] += 1
+                    st['pairs_L1'] += 1
+                elif cs:
+                    l1[g]['wrong_class'] += 1
+                else:
+                    l1[g]['no_anchor'] += 1
+                for c in cs:
+                    cls_on_entry[c] += 1
+                for q, f in finds:
+                    if q == p and lo <= f['line'] <= hi:
+                        pid_on_entry[f.get('pid') or '?'] += 1
+                rows.append(dict(victim=r['victim'], chain=r.get('chain'), date=r.get('date'),
+                                 fn=e, gold=g, hit=(g in cs), classes=sorted(cs)))
+            continue
+
         for e in located:
             p, lo, hi = byname[e][0]
             cs = hit_any.get((p, lo, hi), set())
@@ -178,14 +215,15 @@ def main():
         q = cls_all[c] / ft if ft else 0
         print('%-14s %9d %9.3f %9d %9.3f %7.2f' % (c, n, r, cls_all[c], q, (r / q) if q else 0))
     if l1:
-        print('\n--- L1 on the ATTACKED function (this corpus has class labels) ---')
-        print('%-14s %6s %6s %7s %12s %10s' % ('class', 'npos', 'L1', 'L1 rate', 'wrong_class', 'no_anchor'))
+        print('\n--- L1 on the ANNOTATED function, per (class, function) gold pair ---')
+        print('%-14s %6s %6s %7s %12s %10s %8s'
+              % ('class', 'npos', 'L1', 'L1 rate', 'wrong_class', 'no_anchor', 'no_span'))
         tp = tl = 0
         for c in sorted(l1, key=lambda k: -l1[k]['pos']):
             d = l1[c]; tp += d['pos']; tl += d['L1']
-            print('%-14s %6d %6d %7.3f %12d %10d'
+            print('%-14s %6d %6d %7.3f %12d %10d %8d'
                   % (c, d['pos'], d['L1'], d['L1'] / d['pos'] if d['pos'] else 0,
-                     d['wrong_class'], d['no_anchor']))
+                     d['wrong_class'], d['no_anchor'], d['no_span']))
         print('%-14s %6d %6d %7.3f' % ('ALL', tp, tl, tl / tp if tp else 0))
     print('\n--- CONTRACT level: share of contracts where the class fires anywhere ---')
     print('%-14s %10s %10s' % ('class', 'contracts', 'share'))
