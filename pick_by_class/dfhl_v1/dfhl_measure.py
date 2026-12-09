@@ -1,0 +1,147 @@
+r"""dfhl_measure.py - run the rule set against contracts that were actually exploited.
+
+WHY THIS CORPUS IS DIFFERENT
+----------------------------
+DAppSCAN and Salzano labels are opinions: an auditor wrote that a function looked wrong. These are
+**confirmed exploits with an on-chain transaction**. A rule that fires here is not
+arguably-a-false-positive, and a function listed as an entry point is one an attacker actually
+called to drain the contract.
+
+G16 put the bottleneck at label provenance: DAppSCAN is the only corpus this project may fit on, and
+G14 showed its annotations are largely about contract-level and cross-function properties, so a model
+trained there does not describe single-function bugs. This corpus is the only available source of
+labels that are both certain and function-local.
+
+WHAT IS MEASURED HERE, AND WHAT IS NOT
+--------------------------------------
+No CL10 class is claimed per exploit. The PoC files give the victim contract and the functions the
+attacker called; turning the DeFiHackLabs write-up titles into CL10 classes is a separate job and
+would re-introduce exactly the opinion-based labelling this corpus is valuable for avoiding.
+
+So the first measurement is class-free and answers two questions that need no class:
+
+  1. **Does the rule set even look at the function that was attacked?** Of the located entry-point
+     functions, how many carry ANY anchor. This is an L2-style number with certain labels.
+  2. **What does it cost on real production code?** The fraction of all other functions in these
+     same contracts that also carry an anchor. On exploited production contracts that is the honest
+     false-positive pressure.
+
+A caveat stated up front, as in the README: the function an attacker CALLS is the entry point, which
+is not always the function containing the flaw - an exploit may call `deposit()` whose callee
+mis-accounts. These are sound for "did any anchor fire in the attacked function" and weaker for
+anything class-level.
+"""
+import os
+import re
+import sys
+import json
+import glob
+import argparse
+import collections
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, 'pick_by_class', 'rules_v11'))
+sys.path.insert(0, ROOT)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--labels', default=os.path.join(HERE, 'labels_pre2025.json'))
+    ap.add_argument('--sources', required=True, help='directory written by fetch_sources.py')
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--limit', type=int, default=0)
+    a = ap.parse_args()
+
+    import ext_measure as X
+    X._init(ROOT, clean=False)
+
+    index = json.load(open(os.path.join(a.sources, 'index.json')))
+    have = {r['victim']: r for r in index if r.get('status') == 'ok'}
+    labels = [r for r in json.load(open(a.labels)) if r['victim'] in have]
+    if a.limit:
+        labels = labels[:a.limit]
+    print('victims with source: %d of %d   (with entry points: %d)'
+          % (len(labels), len(index), sum(1 for r in labels if r.get('entry_points'))))
+
+    st = collections.Counter()
+    cls_on_entry = collections.Counter()
+    pid_on_entry = collections.Counter()
+    rows = []
+    for i, r in enumerate(labels, 1):
+        d = os.path.join(a.sources, have[r['victim']]['dir'])
+        files = sorted(glob.glob(os.path.join(d, '**', '*.sol'), recursive=True))
+        if not files:
+            st['no_sol_file'] += 1
+            continue
+        # spans and findings over every file of the verified bundle
+        spans, finds = [], []
+        for p in files:
+            try:
+                text = open(p, encoding='utf-8', errors='replace').read()
+            except Exception:
+                continue
+            o = X.job((os.path.relpath(p, a.sources), text))
+            if o.get('fail') and not o.get('spans'):
+                st['file_fail'] += 1
+                continue
+            for s in o.get('spans') or []:
+                spans.append((p,) + tuple(s))
+            for f in o.get('findings') or []:
+                finds.append((p, f))
+        if not spans:
+            st['victim_no_spans'] += 1
+            continue
+        st['victim_analysed'] += 1
+        st['functions_total'] += len(spans)
+
+        byname = collections.defaultdict(list)
+        for p, n, lo, hi in spans:
+            byname[str(n)].append((p, lo, hi))
+        hit_any = collections.defaultdict(set)
+        for p, f in finds:
+            for q, n, lo, hi in spans:
+                if q == p and lo <= f['line'] <= hi:
+                    hit_any[(q, lo, hi)].add(f.get('cls') or '?')
+                    break
+        st['functions_with_any_anchor'] += len(hit_any)
+
+        eps = r.get('entry_points') or []
+        located = [e for e in eps if e in byname]
+        st['entry_points_listed'] += len(eps)
+        st['entry_points_located'] += len(located)
+        for e in located:
+            p, lo, hi = byname[e][0]
+            cs = hit_any.get((p, lo, hi), set())
+            st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
+            for c in cs:
+                cls_on_entry[c] += 1
+            for q, f in finds:
+                if q == p and lo <= f['line'] <= hi:
+                    pid_on_entry[f.get('pid') or '?'] += 1
+            rows.append(dict(victim=r['victim'], chain=r['chain'], date=r['date'], fn=e,
+                             classes=sorted(cs)))
+        if i % 25 == 0:
+            print('  %d/%d  %s' % (i, len(labels), dict(st)), flush=True)
+
+    print('\n' + json.dumps(dict(sorted(st.items())), indent=1))
+    el, ea = st['entry_points_located'], st['entry_points_with_anchor']
+    if el:
+        print('\nanchor on the ATTACKED function: %d of %d located entry points = %.3f'
+              % (ea, el, ea / el))
+    ft, fa = st['functions_total'], st['functions_with_any_anchor']
+    if ft:
+        print('anchor on ANY function of these contracts: %d of %d = %.3f  <- false-positive pressure'
+              % (fa, ft, fa / ft))
+    if el and ft and fa:
+        print('lift of the rule set on attacked vs all functions: %.2f'
+              % ((ea / el) / (fa / ft)))
+    print('\nclasses that fired on attacked functions:', dict(cls_on_entry.most_common()))
+    print('top rules on attacked functions:', dict(pid_on_entry.most_common(12)))
+    if a.out:
+        json.dump(rows, open(a.out, 'w'), indent=1)
+        print('\nwrote %s' % a.out)
+
+
+if __name__ == '__main__':
+    main()

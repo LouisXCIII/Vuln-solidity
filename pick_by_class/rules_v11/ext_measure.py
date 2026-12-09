@@ -322,7 +322,15 @@ def func_spans(ast, starts):
         if (o, ln) in seen:
             continue
         seen.add((o, ln))
-        nm = n.get('name') or (n.get('attributes') or {}).get('name') or '?'
+        # In a legacyAST (solc < 0.8, and the 0.4.x parse-only fallback) node['name'] holds the NODE
+        # TYPE and the function's name lives in attributes.name. The old `n.get('name') or ...`
+        # short-circuited on 'FunctionDefinition' and never read attributes, so every legacy-AST file
+        # got span names like 'FunctionDefinition' - which silently disabled ext_measure's own
+        # ann_placed_by_function_name fallback for those files, and made the dfhl_v1 entry-point
+        # matching locate 0 of 2.
+        raw = n.get('name')
+        nm = (n.get('attributes') or {}).get('name') if (not raw or raw == t) else raw
+        nm = nm or '?'
         out.append((nm, off2line(starts, o), off2line(starts, max(o, o + ln - 1))))
     return out
 

@@ -1013,3 +1013,67 @@ training corpus exists. The measured bottleneck is label provenance: `dfhl_v1`'s
 on-chain exploits are the only available source of labels that are both **certain** and
 **function-local**, and that work is blocked on one Bash permission, with `fetch_sources.py` written
 and the host already approved.
+
+---
+
+## G17. dfhl_v1 is live: 196 exploited contracts, and a span-naming bug it exposed
+
+The Bash permission came through. `fetch_sources.py` pulled verified source from Sourcify for the
+pre-2025 DeFiHackLabs victims:
+
+| | |
+|---|---:|
+| victims with a `Vulnerable Contract` header | 248 |
+| **verified source retrieved** | **196 (79%)** |
+| not verified on Sourcify | 52 |
+| on disk | 20 MB, `/home/user/dfhl_sources` |
+
+79% is far better than the README warned: I expected Sourcify's opt-in verification to be thin for
+2018-2021 BSC tokens and said the honest options were a smaller corpus or raising Etherscan's
+query-parameter problem. Neither was needed. **This is the third corpus G9 said the project needs,
+and the only one whose labels are confirmed on-chain exploits rather than opinions.**
+
+### The bug it exposed, which was never about dfhl
+
+`dfhl_measure.py` located **0 of 2** entry-point functions on its first run. The span names were
+`'FunctionDefinition'`, not function names. One line in `ext_measure.func_spans`:
+
+```python
+nm = n.get('name') or (n.get('attributes') or {}).get('name') or '?'
+```
+
+In a **legacyAST** - every solc below 0.8, and the 0.4.x parse-only fallback - `node['name']` holds
+the **node type** and the function's name is in `attributes.name`. The `or` short-circuits on
+`'FunctionDefinition'` and the real name is never read.
+
+**Consequence beyond dfhl: `ext_measure`'s own `ann_placed_by_function_name` fallback has been dead
+for every legacy-AST file since it was written.** The counters show it:
+
+| benchmark | annotations placed by name | unplaceable |
+|---|---:|---:|
+| DAppSCAN | 27 | 23 |
+| **Salzano** | **0** | **24** |
+| SmartBugs-curated | 0 | 2 |
+
+Salzano is almost entirely 0.4.x, so name-based placement never worked there at all - 0 of 24
+candidates. DAppSCAN's 27 successes came from its 0.8-era files, where `node['name']` happens to be
+the real name.
+
+Fixed. The effect is bounded and additive: span **ranges** are unchanged, and name matching is only
+a fallback for annotations that no line resolves (`if not placed`), so at most 24 Salzano and 23
+DAppSCAN annotations join the positive pool. It lands in v18; v17 was already running with the old
+code in its forked workers, so v17 stays internally consistent and comparable with v16.
+
+### What is measured on this corpus first, and what is not
+
+No CL10 class is claimed per exploit. Turning DeFiHackLabs write-up titles into classes would
+re-introduce the opinion-based labelling this corpus exists to avoid. The first measurement is
+class-free and answers two questions that need no class:
+
+1. **Does the rule set look at the function that was actually attacked?** Of located entry points,
+   how many carry any anchor - an L2-style number with certain labels.
+2. **What does it cost on real production code?** The share of all other functions in the same
+   contracts that also carry an anchor - the honest false-positive pressure on exploited mainnet code.
+
+Caveat carried forward from the README: the function an attacker calls is the entry point, which is
+not always the function containing the flaw.
