@@ -3580,12 +3580,31 @@ So of the two defects in this entry, one was real and one was my misreading:
 
   * **real** - the quadratic finding-to-span loop. The fix reproduces the old corpus number for
     number (107 located, 75 anchored, 23796 functions, 3901 with any anchor).
-  * **real as a gap, not as a cause** - `dfhl_measure` genuinely had no per-contract deadline, and
-    `--victim-timeout` is worth having, but it did not fire once and it fixed nothing that was
-    broken. It is kept as a guard, not credited as a repair.
-  * **wrong** - the claim that a pathological contract hung the script. Withdrawn. The lesson is the
-    dull one: a progress stride of 50 on a 196-item corpus makes a slow run indistinguishable from a
-    stuck one, and I should have read the stride before diagnosing the symptom.
+  * **real as a gap, and it did earn its place - just not where I said.** The full proxy-corpus run,
+    once detached from the 30-minute cap with `setsid`, completed and printed exactly one line:
+    `TIMEOUT after 180s: 0x62cf82fb0484af382714cd09296260edc1dc0c6c (1356 files)`. So a victim that
+    exceeds three minutes does exist - a 1356-file bundle - and `--victim-timeout` is what let the
+    run finish instead of dying. It is justified by that run, not by the symptom I built it for.
+  * **wrong** - the claim that a pathological contract hung the script AT 150 OF 196. Withdrawn. That
+    stall was a progress stride of 50 on a 196-item corpus (the next line would have come at 200)
+    plus the harness's 30-minute cap, which is also what ended the old-corpus pass at the same 150.
+    The slow victim is the 184th, not the 151st. Two different things, conflated in the first entry
+    and then over-corrected in the first version of this correction: I wrote that the timeout "did
+    not fire once", and on the completed run it fires once and is the reason there is a result.
+
+### The number the corpus fix actually buys
+
+```
+corpus                  anchor on the attacked function   any-anchor pressure      note
+dfhl_sources (old)              75 of 107 = 0.701          3901 of 23796 = 0.164
+dfhl_sources_px (G45)           84 of 119 = 0.706          4344 of 26168 = 0.166   1 victim timed out
+```
+
+The denominator moves by exactly the +12 the file-level scan predicted (103 -> 115 attacked entry
+points present as a function), and the numerator by +9. **So following proxies is a denominator
+correction, not a recall improvement**: recall is 0.701 -> 0.706, and the rules do about as well on
+the newly visible functions as on the rest. What it buys is that the 12 are now measurable at all -
+one of them being the `LinearVesting.init` that G48 rests on.
 
 ## G48 (2026-12-10) - ACC_V12_OPEN_INIT, measured on the third benchmark and KEPT
 

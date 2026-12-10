@@ -234,9 +234,14 @@ G49  bare `auth` in GUARD_MOD                            APPLIED, zero effect ov
                                                          confirmed end to end (v22 == v21, both tables)
 acc_v11:103  default_public=True, rule by rule           REJECTED for both rules that pass False
 G51  hasRole(role, non-caller)                           REJECTED, +1 FP / 0 TP
-G47  "a contract hung dfhl_measure"                      WITHDRAWN, it was a 50-stride progress print
-                                                         and the 30-minute background cap
-G45  dfhl proxy corpus                                   built; full baseline run in progress
+G47  "a contract hung dfhl_measure at 150/196"           WITHDRAWN for that symptom (50-stride
+                                                         print + 30-minute cap). A genuinely slow
+                                                         victim does exist, 1356 files, and
+                                                         --victim-timeout fires once on the full run
+                                                         and is why it completes
+G45  dfhl proxy corpus                                   built and measured: 75/107 = 0.701 ->
+                                                         84/119 = 0.706, a denominator correction
+                                                         (+12 reachable, +9 anchored), not a gain
 G46  minified blind spot in acc_v12/ree_v12              measured at 0 gained / 0 lost, left alone
 TOD_V15 oracle-wrapper quote routes                      measured at 0 change, left out
 dacian.me and solodit.xyz literature                     STILL BLOCKED (see below)
