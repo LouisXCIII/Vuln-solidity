@@ -38,6 +38,7 @@ import json
 import glob
 import argparse
 import collections
+import multiprocessing as mp
 
 # A stuck contract is invisible at a stride of 25, and ext_measure's signal.alarm
 # cannot interrupt a regex running inside the C engine, so a pathological pattern
@@ -47,14 +48,53 @@ _EVERY = max(1, int(os.environ.get('PROGRESS_EVERY', '25')))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+POOL = None
 sys.path.insert(0, os.path.join(ROOT, 'pick_by_class', 'rules_v11'))
 sys.path.insert(0, ROOT)
+
+
+
+def _analyse_files(args):
+    """Analyse one victim's .sol files. Runs in a POOL CHILD so a contract that hangs costs a
+    timeout instead of the whole measurement.
+
+    G47. This script had no per-contract limit, and its own comment says why one is hard: a regex
+    running inside the C engine ignores signal.alarm. ext_measure solved it by putting each unit of
+    work in a child with a hard deadline; this does the same. A victim that exceeds the deadline is
+    counted as `victim_timeout` and contributes nothing - visibly, in the printed stats, instead of
+    hanging with no output.
+    """
+    import ext_measure as _X
+    root, rel_root, files = args
+    spans, finds, fails = [], [], 0
+    for p in files:
+        try:
+            text = open(p, encoding='utf-8', errors='replace').read()
+        except Exception:
+            continue
+        o = _X.job((os.path.relpath(p, rel_root), text))
+        if o.get('fail') and not o.get('spans'):
+            fails += 1
+            continue
+        for sp in o.get('spans') or []:
+            spans.append((p,) + tuple(sp))
+        for f in o.get('findings') or []:
+            finds.append((p, f))
+    return spans, finds, fails
+
+
+def _init_child(root):
+    import ext_measure as _X
+    _X._init(root)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--labels', default=os.path.join(HERE, 'labels_pre2025.json'))
     ap.add_argument('--sources', required=True, help='directory written by fetch_sources.py')
+    ap.add_argument('--victim-timeout', type=int, default=180,
+                    help='G47: seconds a single victim may take before it is abandoned and counted '
+                         'as victim_timeout. 0 disables the child process entirely (old behaviour).')
     ap.add_argument('--out', default=None)
     ap.add_argument('--out-contracts', default=None,
                     help='per-contract dump: which classes fire anywhere in each contract. The row '
@@ -66,6 +106,10 @@ def main():
 
     import ext_measure as X
     X._init(ROOT, clean=False)
+    # G47. One child, re-created after a timeout. A pool rather than a bare Process because the
+    # analyzer's module-level state is expensive to build and is reused across victims.
+    global POOL
+    POOL = mp.Pool(1, initializer=_init_child, initargs=(ROOT,))
 
     index = json.load(open(os.path.join(a.sources, 'index.json')))
     have = {r['victim']: r for r in index if r.get('status') == 'ok'}
@@ -100,21 +144,19 @@ def main():
         if not files:
             st['no_sol_file'] += 1
             continue
-        # spans and findings over every file of the verified bundle
-        spans, finds = [], []
-        for p in files:
-            try:
-                text = open(p, encoding='utf-8', errors='replace').read()
-            except Exception:
-                continue
-            o = X.job((os.path.relpath(p, a.sources), text))
-            if o.get('fail') and not o.get('spans'):
-                st['file_fail'] += 1
-                continue
-            for s in o.get('spans') or []:
-                spans.append((p,) + tuple(s))
-            for f in o.get('findings') or []:
-                finds.append((p, f))
+        # spans and findings over every file of the verified bundle, in a child with a deadline
+        try:
+            spans, finds, nfail = POOL.apply_async(
+                _analyse_files, ((ROOT, a.sources, files),)).get(a.victim_timeout)
+            st['file_fail'] += nfail
+        except mp.TimeoutError:
+            st['victim_timeout'] += 1
+            print('  TIMEOUT after %ds: %s (%d files)' % (a.victim_timeout, r['victim'], len(files)),
+                  flush=True)
+            POOL.terminate()
+            POOL.join()
+            POOL = mp.Pool(1, initializer=_init_child, initargs=(ROOT,))
+            continue
         if not spans:
             st['victim_no_spans'] += 1
             continue
@@ -124,10 +166,18 @@ def main():
         byname = collections.defaultdict(list)
         for p, n, lo, hi in spans:
             byname[str(n)].append((p, lo, hi))
+        # G47. This was a double loop over every finding x every span of the whole bundle. With one
+        # file per victim that is small; with the implementation bundles G45 adds (1620 files over 13
+        # proxies) it is quadratic, and it hung this script for 28 minutes of CPU on one victim with
+        # no output. Grouping spans by file first changes no result - the match is still the FIRST
+        # span of that file, in span order, whose range contains the line - and removes the product.
+        spans_by_file = collections.defaultdict(list)
+        for sp in spans:
+            spans_by_file[sp[0]].append(sp)
         hit_any = collections.defaultdict(set)
         for p, f in finds:
-            for q, n, lo, hi in spans:
-                if q == p and lo <= f['line'] <= hi:
+            for q, n, lo, hi in spans_by_file.get(p, ()):
+                if lo <= f['line'] <= hi:
                     hit_any[(q, lo, hi)].add(f.get('cls') or '?')
                     break
         st['functions_with_any_anchor'] += len(hit_any)
