@@ -457,12 +457,303 @@ def _free_credit_anchor(decl, rest):
     return -1
 
 
+# --- ACC_V12_VERIFY_REVERSED ---------------------------------------------------------------------
+# sec-bit A10 verify-reverse-in-transferFrom, CVE-2018-10468. sec-bit's own definition: "The
+# developer wrote the opposite comparing sign when checking `allowance` in transferFrom(), thus
+# there would be an overflow or anyone could transfer out balances of any accounts."
+#
+# Their two canonical bad shapes are the two contexts this rule has to tell apart:
+#
+#   bad 1   if ( allowed[from][msg.sender] >= value ) return false;     <- REJECT branch, wrong sign
+#   bad 2   bool sufficientAllowance = allowance <= _value;             <- GATE, wrong sign
+#           if (sufficientFunds && sufficientAllowance && !overflowed) { ...debit... }
+#
+# and their good code 1 is `require( allowed[from][msg.sender] >= value );`. So the SIGN decides
+# nothing on its own: `>=` is correct in a gate and the bug in a reject branch. The predicate pairs
+# every comparison with the control flow it governs and asks one question:
+#
+#     does the debit happen on the branch where the balance or allowance is INSUFFICIENT?
+#
+# Three false-positive families, each found by reading its fires rather than by guessing, and each
+# the reason for one piece of the implementation below:
+#
+#   SoarCoin.transferFrom          a regex that only accepts word characters, dots and brackets
+#     (the `>=` good code)         starts the left operand of `balances[_to] + _value > balances[_to]`
+#                                  at `_value`, so the ERC20 overflow idiom reads as "amount greater
+#                                  than balance" in a gate. Operands are now walked out to the
+#                                  nearest expression boundary instead.
+#   bitqy.transferFrom             `if ((a < b) || (c < d)) return false;` - looking for "the first
+#                                  ) after the comparison" finds the one closing the FIRST group and
+#                                  reads the rest of the condition as the branch. The governing `if`
+#                                  is now found by matching its own parens.
+#   NeterContract (3 functions)    `if (balances[_from] < _amount) { return 55; }` - an error-code
+#                                  convention that a `return false|revert|throw` pattern misses. The
+#                                  context is now decided by whether the branch contains the DEBIT,
+#                                  not by what it returns.
+#   SynthetixDebtShare             a view function comparing `balances[account][i].periodId <=
+#     .balanceOfOnPeriod           periodId`. There is no fallback to "any uint parameter" any more:
+#                                  a body that debits nothing cannot exhibit this mechanism.
+VR_BAL = re.compile(r'^_?(?:balances?|balanceOf|_balances?|tokenBalance\w*)$', re.I)
+VR_ALLOW = re.compile(r'allow|approv', re.I)
+_VR_REJECT = re.compile(r'^\s*\{?\s*(?:return\s+false\s*;|return\s*;|revert\s*\([^;]*\)\s*;|throw\s*;)')
+_VR_FLIP = {'<': '>', '>': '<', '<=': '>=', '>=': '<=', '==': '==', '!=': '!='}
+# "the check passes when there IS enough": the only correct polarity for a gate
+_VR_ENOUGH = ('>=', '>')
+
+
+def _vr_srcs(text, pnames):
+    """-> set of textual expressions that denote an available balance or allowance.
+
+    A bare mapping index on a parameter, and any local assigned from one. Bare only: an additive
+    expression is not an available amount, which is what keeps the rule off the ERC20 overflow idiom
+    `balances[_to] + _value > balances[_to]`.
+    """
+    out = set()
+    for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\[\s*([A-Za-z_]\w*)\s*\]'
+                         r'((?:\s*\[[^\]\n]*\]|\s*\.\s*\w+)*)', text):
+        nm, key, tail = m.group(1), m.group(2), m.group(3)
+        if key not in pnames:
+            continue
+        if VR_BAL.match(nm) or VR_ALLOW.search(nm):
+            out.add(re.sub(r'\s+', '', m.group(0)))
+    locs = {}
+    for m in re.finditer(r'\b(?:u?int\w*|var|bool)\s+([A-Za-z_]\w*)\s*=\s*([^;]+);', text):
+        rhs = re.sub(r'\s+', '', m.group(2))
+        if rhs in out:
+            locs[m.group(1)] = rhs
+    out |= set(locs)
+    return out
+
+
+def _vr_debits(text, pnames):
+    """-> (amount parameters actually subtracted from a balance, offsets of those statements).
+
+    There is NO fallback to "any uint parameter". The mechanism is about the branch on which a DEBIT
+    happens, so a body that debits nothing cannot exhibit it. Without this, SynthetixDebtShare's
+    `balanceOfOnPeriod` - a view function comparing `balances[account][i].periodId <= periodId` -
+    was a fire of the second version of this predicate.
+    """
+    amts, offs = set(), []
+    for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\[\s*([A-Za-z_]\w*)\s*\]'
+                         r'(?:\s*\[[^\]\n]*\])?\s*(?:-=\s*([A-Za-z_]\w*)'
+                         r'|=\s*\w*[Ss]ub\s*\([^,]+,\s*([A-Za-z_]\w*)\s*\))', text):
+        nm, key = m.group(1), m.group(2)
+        if key not in pnames or not (VR_BAL.match(nm) or VR_ALLOW.search(nm)):
+            continue
+        a = m.group(3) or m.group(4)
+        if a in pnames:
+            amts.add(a)
+            offs.append(m.start())
+    return amts, offs
+
+
+_VR_BOUND = ('&&', '||')
+_VR_BOUND1 = set('();{},=!?:')
+
+
+def _vr_operand_left(text, i):
+    """the full operand that ends at text[:i], walked back to the nearest expression boundary."""
+    j = i
+    depth = 0
+    while j > 0:
+        c = text[j - 1]
+        if c in ')]':
+            depth += 1
+        elif c in '([':
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0:
+            if c in _VR_BOUND1 or text[max(0, j - 2):j] in _VR_BOUND:
+                break
+        j -= 1
+    return text[j:i]
+
+
+def _vr_operand_right(text, i):
+    """the full operand that starts at text[i:]."""
+    j = i
+    depth = 0
+    while j < len(text):
+        c = text[j]
+        if c in '([':
+            depth += 1
+        elif c in ')]':
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0:
+            if c in _VR_BOUND1 or text[j:j + 2] in _VR_BOUND:
+                break
+        j += 1
+    return text[i:j]
+
+
+def _vr_comparisons(text):
+    """-> [(op_start, left, op, right)] with FULL operands.
+
+    Operands are taken out to the nearest boundary, not matched by a regex that can stop inside an
+    expression. The ERC20 overflow idiom is why: in `balances[_to] + _value > balances[_to]` a
+    regex that only accepts word characters, dots and brackets starts the left operand at `_value`,
+    and the comparison then reads `_value > balances[_to]`, i.e. "amount greater than balance" in a
+    gate - which is exactly the shape this rule fires on. SoarCoin, whose transferFrom is sec-bit's
+    own GOOD code, was a false positive of the first version for precisely that reason.
+    """
+    out = []
+    for m in re.finditer(r'(<=|>=|<|>)', text):
+        if text[m.start() - 1:m.start()] in '<>=!' or text[m.end():m.end() + 1] == '=':
+            continue                                   # <<, >>, ==, !=, <=/>= already matched
+        raw_left = _vr_operand_left(text, m.start())
+        left = re.sub(r'\s+', '', raw_left)
+        right = re.sub(r'\s+', '', _vr_operand_right(text, m.end()))
+        if left and right:
+            out.append((m.start(), m.start() - len(raw_left), left, m.group(1), right))
+    return out
+
+
+def _vr_governing_if(text, pos):
+    """-> (branch_text, cond_start) for the innermost `if (...)` whose condition contains `pos`.
+
+    The second version looked for "the first ) at depth <= 0 after the comparison", which inside
+    `if ((a < b) || (c < d)) return false;` finds the paren that closes the FIRST group and reads
+    ` || (c < d)) return false;` as the branch. bitqy's transferFrom, whose signs are all correct,
+    fired because of that.
+    """
+    best = None
+    for m in re.finditer(r'\bif\s*\(', text):
+        i = m.end() - 1
+        d, j = 0, i
+        while j < len(text):
+            if text[j] == '(':
+                d += 1
+            elif text[j] == ')':
+                d -= 1
+                if d == 0:
+                    break
+            j += 1
+        if j >= len(text):
+            continue
+        if m.start() < pos < j and (best is None or m.start() > best[1]):
+            k = j + 1
+            while k < len(text) and text[k] in ' \t\r\n':
+                k += 1
+            if k < len(text) and text[k] == '{':
+                d2, e = 0, k
+                while e < len(text):
+                    if text[e] == '{':
+                        d2 += 1
+                    elif text[e] == '}':
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    e += 1
+                branch = text[k:e + 1]
+            else:
+                e = text.find(';', k)
+                branch = text[k:(e + 1) if e >= 0 else len(text)]
+            best = (branch, m.start())
+    return best
+
+
+def _vr_stmt_after(text, pos):
+    """the statement that follows the if-condition whose comparison sits at `pos`."""
+    i = text.find(')', pos)
+    while i >= 0:
+        # the close paren that ends the `if (` condition: the first one at depth 0 going right
+        head = text[max(0, pos - 400):pos]
+        j = head.rfind('if')
+        depth = text[pos:i].count('(') - text[pos:i].count(')')
+        if depth <= 0 and j >= 0:
+            return text[i + 1:i + 120]
+        i = text.find(')', i + 1)
+    return ''
+
+
+def _vr_context(text, pos, debit_offs):
+    """-> 'gate' | 'reject' | None for the comparison at `pos`.
+
+    gate   = the code reaches the debit only when the comparison HOLDS
+    reject = the branch taken when it holds exits before the debit
+
+    Decided by whether the governing if-branch contains the debit, not by the value returned:
+    NeterContract writes `if (balances[_from] < _amount) { return 55; }`, an error-code convention
+    that a `return false|revert|throw` pattern does not match, and all three of its correct checks
+    were fires of the second version because of it.
+    """
+    head = text[max(0, pos - 300):pos]
+    if re.search(r'\b(?:require|assert)\s*\([^;{]*$', head):
+        return 'gate'
+    g = _vr_governing_if(text, pos)
+    if g is None:
+        return None
+    branch, _cs = g
+    if any(text[o:o + 60] and text[o:o + 60] in branch for o in debit_offs):
+        return 'gate'
+    if re.search(r'\b(?:return|revert|throw|continue)\b', branch):
+        return 'reject'
+    return None
+
+
+def _vr_reversed_check(decl, rest, body, want_pos=False):
+    """-> True/offset of the comparison whose branch admits insufficiency, else False/-1."""
+    no = -1 if want_pos else False
+    if VIS_CLOSED.search(decl):
+        return no
+    pars = params_of(decl)
+    pnames = {n for _t, n in pars}
+    srcs = _vr_srcs(rest, pnames)
+    if not srcs:
+        return no
+    amts, debit_offs = _vr_debits(rest, pnames)
+    if not amts:
+        return no
+    for pos, lstart, left, op, right in _vr_comparisons(rest):
+        if left in srcs and right in amts:
+            s_op = op
+        elif right in srcs and left in amts:
+            s_op = _VR_FLIP[op]                       # normalise to `source <op> amount`
+        else:
+            continue
+        ctx = _vr_context(rest, pos, debit_offs)
+        if ctx is None:
+            # assigned to a local? then the local's use decides
+            m = re.search(r'\bbool\s+([A-Za-z_]\w*)\s*=\s*$', rest[max(0, lstart - 80):lstart])
+            if not m:
+                continue
+            loc = m.group(1)
+            neg = bool(re.search(r'!\s*' + re.escape(loc) + r'\b', rest))
+            use = None
+            for um in re.finditer(r'(?<![\w!])' + re.escape(loc) + r'\b', rest[pos:]):
+                u = pos + um.end()
+                c = _vr_context(rest, u, debit_offs)
+                if c:
+                    use = c
+                    break
+            if use is None or neg:
+                continue
+            ctx = use
+        if ctx == 'gate' and s_op not in _VR_ENOUGH:
+            return lstart if want_pos else True    # passes when there is NOT enough
+        if ctx == 'reject' and s_op in _VR_ENOUGH:
+            return lstart if want_pos else True    # rejects when there IS enough
+    return no
+
+
+def _verify_reversed(decl, rest, body):
+    return bool(_vr_reversed_check(decl, rest, body))
+
+
+def _verify_reversed_anchor(decl, rest, body):
+    return _vr_reversed_check(decl, rest, body, want_pos=True)
+
+
 RULES = (('ACC_V12_RECV_WRITES', _recv_writes),
          ('ACC_V12_OPEN_INIT', _open_init),
          ('ACC_V12_ECRECOVER_ZERO', _ecrecover_zero),
          ('ACC_V12_SPEND_NO_ALLOW', _spend_no_allow),
          ('ACC_V12_ALLOW_UNCHECKED_SUB', _allow_unchecked_sub),
-         ('ACC_V12_FREE_CREDIT', _free_credit))
+         ('ACC_V12_FREE_CREDIT', _free_credit),
+         ('ACC_V12_VERIFY_REVERSED', _verify_reversed))
 
 # ACC_V12_ALLOW_UNCHECKED_SUB is unexploitable from solc 0.8, where the unchecked decrement it looks
 # for reverts instead of wrapping. The body alone cannot see the pragma, so the gate lives in
@@ -559,8 +850,44 @@ ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 # The honest statement is that on modern audited code this shape survives only where it is
 # deliberate, which is why the rule is cheap there and why its recall value is confined to 2017-18
 # token contracts.
+# ACC_V12_VERIFY_REVERSED, measured before the keep decision:
+#
+#   corpus                       functions   fires   TP(AccessControl)   rate      lift   new false anchors
+#   cve_v1 CVE-listed  (dev)        16453      79      76 of 128        0.00480   123.7    -
+#   cve_v1 examined-clean           18560       0       -               0.00000      -     -
+#   Salzano            (test)       33152       5       0               0.00015      -     1
+#   DAppSCAN           (test)      155896       0       0               0.00000      -     0 dev / 0 hold
+#   SmartBugs-curated                 854       0       0               0.00000      -     0
+#
+# Kept: lift 123.7, and 0 fires on the examined-clean corpus and on DAppSCAN. The number that makes
+# the case is not the lift but the FAMILY recall: of the 78 addresses sec-bit lists under A10 that
+# this corpus holds, it fires on the annotated function of **76**. A predicate written from 3 bodies
+# that covers 76 of 78 is describing sec-bit's class, not those 3 bodies.
+#
+# Its 3 non-gold dev fires were read, and all three are real A10 instances that sec-bit does NOT
+# list under A10, in contracts it already lists for another bug: RemiCoin and RoyalClassicCoin
+# (`if (allowed[from][msg.sender] >= value) return false;`, listed under totalsupply-overflow) and
+# FansChainToken (`require (_value > allowance[_from][msg.sender]);`, listed under
+# constructor-case-insensitive). Both shapes are literally sec-bit's own "bad code 1".
+#
+# The 2 A10 addresses it does NOT fire on are both worth stating:
+#
+#   0xcda0f7d68e XmasToken   reversed, but in the OVERFLOW check, not the balance or allowance one:
+#                            `bool overflowed = balances[_to] + _value > balances[_to];` - which is
+#                            true when the addition does NOT overflow - and then
+#                            `if (sufficientFunds && sufficientAllowance && !overflowed)`. The gate
+#                            therefore requires an overflow. The balance and allowance signs are
+#                            correct. This sub-shape is deliberately not covered: adding it would
+#                            gain 0 marginal L1 here (the pair already carries an anchor) and the
+#                            rule stays one mechanism wide.
+#   0xd65960facb SoarCoin    has no reversed comparison anywhere. Its transferFrom is
+#                            `if (balances[_from] >= _amount && allowed[_from][msg.sender] >= _amount
+#                            && _amount > 0 && balances[_to] + _amount > balances[_to])`, which is
+#                            sec-bit's own "good code 1". Verified source from Etherscan for that
+#                            address, compiler 0.4.16, one transferFrom definition. A FALSE LABEL in
+#                            the reference dataset - see ROOTCAUSE_LEDGER G30.
 KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW',
-                  'ACC_V12_FREE_CREDIT'})
+                  'ACC_V12_FREE_CREDIT', 'ACC_V12_VERIFY_REVERSED'})
 
 
 def fires(body):
@@ -589,6 +916,10 @@ def anchors(body):
         m = re.search(r'\becrecover\s*\(', rest)      # the recovery call itself is the anchor line
         out.append(('ACC_V12_ECRECOVER_ZERO',
                     body.count('\n', 0, len(decl) + (m.start() if m else 0))))
+    if 'ACC_V12_VERIFY_REVERSED' in kept:
+        off = _verify_reversed_anchor(decl, rest, body)
+        # the comparison with the wrong sign is the anchor
+        out.append(('ACC_V12_VERIFY_REVERSED', body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
     if 'ACC_V12_FREE_CREDIT' in kept:
         off = _free_credit_anchor(decl, rest)
         # the credit itself is the anchor: the statement that creates value out of nothing
@@ -602,7 +933,8 @@ def anchors(body):
         # money the caller was never authorised to spend.
         out.append((pid, body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
     rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_FREE_CREDIT',
-                               'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB'})
+                               'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB',
+                               'ACC_V12_VERIFY_REVERSED'})
     if rest_pids:
         m = ANY_W.search(rest)
         ln = body.count('\n', 0, len(decl) + (m.start() if m else 0))

@@ -104,11 +104,16 @@ def load_candidates():
         d, rest = acc_v12.split_decl(body)
         return acc_v12._free_credit(d, rest, body)
 
+    def verify_reversed(body):
+        d, rest = acc_v12.split_decl(body)
+        return acc_v12._verify_reversed(d, rest, body)
+
     return [('ACC_V12_OPEN_INIT', open_init, 'AccessControl'),
             ('ACC_V12_ECRECOVER_ZERO', ecrecover_zero, 'AccessControl'),
             ('ACC_V12_SPEND_NO_ALLOW', spend_no_allow, 'AccessControl'),
             ('ACC_V12_ALLOW_UNCHECKED_SUB', allow_unchecked_sub, 'AccessControl'),
             ('ACC_V12_FREE_CREDIT', free_credit, 'AccessControl'),
+            ('ACC_V12_VERIFY_REVERSED', verify_reversed, 'AccessControl'),
             ('SLI_V15_ARB_FROM', S._arb_from, 'AccessControl'),
             ('SLI_V15_SHIFT_MIXUP', S._shift_mixup, 'IntegerOU'),
             ('SLI_V15_TAUTOLOGY_UINT', S._tautology_uint, 'IntegerOU')]

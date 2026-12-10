@@ -2198,3 +2198,128 @@ anchors per function**; shipped rules in this project sit at 48-115.
 transferFrom  4   CVE-2018-10468, the allowance compared the wrong way round
 constructor   2   needs the enclosing contract name (G26)
 ```
+
+## G30. AccessControl 0.951 -> 0.976: the sign is not the bug, the branch is - and the reference dataset has a false label
+
+CVE-2018-10468, sec-bit A10 `verify-reverse-in-transferFrom`: the 4 `transferFrom` misses left after
+G29. sec-bit's own definition is the specification, so it was read first rather than inferred from
+the four bodies:
+
+> The developer wrote the opposite comparing sign when checking `allowance` in `transferFrom()`, thus
+> there would be an overflow or anyone could transfer out balances of any accounts.
+
+with two canonical bad shapes and one good one:
+
+```solidity
+bad 1   if ( allowed[from][msg.sender] >= value ) return false;        // REJECT branch, wrong sign
+bad 2   bool sufficientAllowance = allowance <= _value;                // GATE, wrong sign
+        if (sufficientFunds && sufficientAllowance && !overflowed) { ...debit... }
+good 1  require( allowed[from][msg.sender] >= value );
+```
+
+`>=` appears in bad 1 and in good 1. **The sign decides nothing on its own**: it is correct in a gate
+and the bug in a reject branch. A rule that keys on the operator alone cannot exist. So the predicate
+pairs every comparison with the control flow it governs and asks one question:
+
+> does the debit happen on the branch where the balance or allowance is INSUFFICIENT?
+
+### Four false-positive families, each read off a corpus, each paid for one piece of the implementation
+
+```
+SoarCoin.transferFrom      an operand regex accepting word chars, dots and brackets starts the left
+  (sec-bit's GOOD code)    operand of `balances[_to] + _value > balances[_to]` at `_value`, so the
+                           ERC20 overflow idiom reads as "amount > balance" in a gate.
+                           -> operands are walked out to the nearest expression boundary
+bitqy.transferFrom         `if ((a < b) || (c < d)) return false;` - taking "the first ) after the
+                           comparison" finds the one closing the FIRST group and reads the rest of
+                           the condition as the branch.
+                           -> the governing `if` is found by matching its own parens
+NeterContract, 3 functions `if (balances[_from] < _amount) { return 55; }` - an error-code
+                           convention that a `return false|revert|throw` pattern misses.
+                           -> the context is decided by whether the branch holds the DEBIT
+SynthetixDebtShare         a view function comparing `balances[account][i].periodId <= periodId`.
+  .balanceOfOnPeriod       -> no fallback to "any uint parameter": a body that debits nothing
+                           cannot exhibit this mechanism
+```
+
+Firing rate went 5 -> 0 on the examined-clean corpus and 2 -> 0 on DAppSCAN across those four fixes.
+
+### The number that decides it is family recall, not lift
+
+```
+corpus                     functions   fires   TP    rate      lift    new false anchors
+cve_v1 CVE-listed  (dev)      16453      79    76   0.00480   123.7     -
+cve_v1 examined-clean         18560       0     -   0.00000     -       -
+Salzano            (test)     33152       5     0   0.00015     -       1
+DAppSCAN           (test)    155896       0     0   0.00000     -       0 dev / 0 hold
+SmartBugs-curated               854       0     0   0.00000     -       0
+```
+
+Of the **78** addresses sec-bit lists under A10 that this corpus holds, the rule fires on the
+annotated function of **76**. A predicate written from 3 bodies that covers 76 of 78 is describing
+sec-bit's class, not those 3 bodies. That, and 0 fires on both clean corpora, is the case; the lift
+is secondary.
+
+Its 3 non-gold dev fires were read, and all three are **real A10 instances sec-bit does not list
+under A10**, in contracts it already lists for another bug: RemiCoin and RoyalClassicCoin
+(`if (allowed[from][msg.sender] >= value) return false;`, listed under totalsupply-overflow) and
+FansChainToken (`require (_value > allowance[_from][msg.sender]);`, listed under
+constructor-case-insensitive). Both shapes are literally sec-bit's own bad code 1.
+
+### The 2 A10 addresses it does not fire on, and what each one is
+
+**0xcda0f7d68e XmasToken - the label is right and the miss is the rule's.** Its balance and allowance
+signs are correct. The reversal is in the OVERFLOW guard:
+
+```solidity
+bool overflowed = balances[_to] + _value > balances[_to];     // true when it does NOT overflow
+if (sufficientFunds && sufficientAllowance && !overflowed) { ...debit... }
+```
+
+so the gate requires an overflow. Deliberately not covered: adding it would gain 0 marginal L1 here
+(that pair already carries an anchor) and the rule stays one mechanism wide.
+
+**0xd65960facb Soarcoin - a FALSE LABEL in the reference dataset.** Its one `transferFrom` is
+
+```solidity
+if (balances[_from] >= _amount && allowed[_from][msg.sender] >= _amount && _amount > 0 &&
+    balances[_to] + _amount > balances[_to]) { ...debit... }
+```
+
+which is sec-bit's own good code 1, from the verified Etherscan source for that address (compiler
+0.4.16, 151 lines, one `transferFrom` definition, every `balances`/`allowed` comparison listed and
+read). Soarcoin's real defect is the C1 row sec-bit also gives it, `zero_fee_transaction`
+(CVE-2018-1000203), which `ACC_V12_SPEND_NO_ALLOW` catches.
+
+The gold rows are left UNCHANGED, so that the measurement stays comparable with v4-v10, and the
+consequence is stated instead: **AccessControl's achievable L1 on these labels is 122 of 123, not
+123 of 123.** Recorded with the evidence in `pick_by_class/cve_v1/SECBIT_LABEL_DEFECTS.md`. Dropping
+a gold row that a new rule happens to miss is exactly the move that makes a number meaningless, so
+it is not made.
+
+### v10 -> v11
+
+```
+                                        v10           v11        delta
+AccessControl L1                     117/123  ->   120/123       +3    0.951 -> 0.976
+  ... wrong_class                           5  ->        2
+  ... no_anchor                              1 ->        1
+ALL L1                               692/702  ->   695/702       +3    0.986 -> 0.990
+anchor on the attacked function      699/700  ->   699/700
+AccessControl all_fns                   1134  ->      1140       +6
+functions_with_any_anchor (positive)    5688  ->      5688        0    of 20338
+functions_with_any_anchor (clean)       4815  ->      4815        0    of 24261
+AccessControl contracts (clean)      337/774  ->   337/774        0
+```
+
+Exactly the 3 pairs flipped, 0 lost, and not one function anywhere in either corpus gained its first
+anchor. 3 new non-attacked AccessControl anchors for 3 functions gained = **1.0 false anchor per
+function**; shipped rules in this project sit at 48-115. `ACC_V12_VERIFY_REVERSED` is now the third
+most productive rule on attacked functions, behind `INT_011` and `INT_008`.
+
+### Remaining AccessControl misses: 3, of which 1 is the label defect
+
+```
+constructor   2   needs the enclosing contract name (G26)
+transferFrom  1   Soarcoin, sec-bit's false A10 label - unreachable by any rule
+```
