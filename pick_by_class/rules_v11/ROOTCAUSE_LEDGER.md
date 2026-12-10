@@ -3565,10 +3565,27 @@ contract, no output, no timeout. The module's own comment says why this can happ
 > regex running inside the C engine, so a pathological pattern hangs with no output and no timeout."
 
 - and `ext_measure` solves it by running each contract in a pool child with a hard per-batch
-deadline, which `dfhl_measure` does not do. The 1620 implementation files added in G45 include at
-least one contract that triggers it. This is a tooling gap exposed by a corpus change, not a result;
-the offender is being identified with a one-contract-per-child probe carrying a 90-second wall-clock
-limit, which is the only thing that works when `signal.alarm` cannot.
+deadline, which `dfhl_measure` did not do.
+
+**CORRECTION (same day, after the fix was built): there was no hanging contract.** What was seen -
+"150 of 196, then nothing for fifteen minutes at 90% CPU" - is what this script looks like when it is
+simply slow: `PROGRESS_EVERY` was 50, so after the line at 150 the next line would have been at 200,
+which never comes for a 196-victim corpus. The run was then killed by the harness's 30-minute cap on
+a background command, which is also what ended the old-corpus pass at exactly the same 150. Checked
+properly: the 20 victims from the stall point, with `PROGRESS_EVERY=1` and a 120-second per-victim
+deadline, all complete, **no TIMEOUT fires**, 6 of 6 attacked functions anchored. The 28 minutes of
+CPU is 150 victims at about 11 seconds each, not one victim at 28 minutes.
+
+So of the two defects in this entry, one was real and one was my misreading:
+
+  * **real** - the quadratic finding-to-span loop. The fix reproduces the old corpus number for
+    number (107 located, 75 anchored, 23796 functions, 3901 with any anchor).
+  * **real as a gap, not as a cause** - `dfhl_measure` genuinely had no per-contract deadline, and
+    `--victim-timeout` is worth having, but it did not fire once and it fixed nothing that was
+    broken. It is kept as a guard, not credited as a repair.
+  * **wrong** - the claim that a pathological contract hung the script. Withdrawn. The lesson is the
+    dull one: a progress stride of 50 on a 196-item corpus makes a slow run indistinguishable from a
+    stuck one, and I should have read the stride before diagnosing the symptom.
 
 ## G48 (2026-12-10) - ACC_V12_OPEN_INIT, measured on the third benchmark and KEPT
 
@@ -3699,3 +3716,63 @@ spells it exactly `auth`, and `function init(address to) external auth` therefor
 by anyone. `is_guarded` is shared by every acc rule and by ree_v11, so widening it changes six
 shipped rules at once and needs its own A/B rather than a quiet edit. G48 handles it inside
 `_open_init` only, and this entry records the general gap so the experiment can be done on purpose.
+
+
+## G50 (2026-12-10) - the two open questions in `is_guarded`, measured and answered differently
+
+`is_guarded` is shared by `acc_v11.fires` and by `acc_v12._recv_writes`, `_open_init`,
+`_ecrecover_zero`, `_spend_no_allow` and `_named_constructor`. Two notes in the code asked for an
+experiment on it and neither had been run.
+
+### (a) G49: a bare `auth` modifier - APPLIED, with its effect measured at zero
+
+```python
+GUARD_MOD = re.compile(r'\b(only[A-Z]\w*|auth[A-Za-z]\w*|...)\b')   # before
+```
+
+`auth[A-Za-z]\w*` needs two characters after `auth`, so `authorized` matched and a bare `auth` did
+not. dapphub's ds-auth spells it exactly `auth` - the modifier at the centre of the ATN attack in
+G34 - so `function init(address to) external auth` read as reachable by anyone.
+
+Widened to `auth(?:[A-Za-z]\w*)?` and measured over five corpora, 218k functions:
+
+```
+rule                        cve_src   cve_neg    dappscan     salzano   smartbugs
+every ACC_V11_* and ACC_V12_* rule:  every TP and FP cell IDENTICAL, shipped vs +bare_auth
+```
+
+Not one cell moves. The gap is real in the pattern and empty in these corpora; the single case is in
+the DeFiHackLabs proxy corpus. Applied, because it is strictly more correct and costs nothing
+measurable, and because `_open_init` was otherwise carrying a private copy of the same knowledge -
+which is now removed. The risk it buys is a parameter named `auth` reading as a guard; that occurs
+in none of the 218k functions.
+
+### (b) acc_v11:103: `default_public=True` for the rules that still pass False - REJECTED
+
+The note says: *"The flag stays False by default so the rules measured before this was found keep
+their behaviour until they are re-measured one at a time."* Three rules already pass True. The two
+that do not are `ACC_V12_RECV_WRITES` and `ACC_V12_OPEN_INIT` (plus `acc_v11.fires`, whose kept rules
+turn out not to depend on it at all). Measured, TP/FP:
+
+```
+rule                       corpus      False (shipped)   True        verdict
+ACC_V12_RECV_WRITES        salzano          3 / 72       5 / 177     lift 17.7 -> 12.0
+ACC_V12_RECV_WRITES        dappscan         1 / 33       1 / 38      +5 FP, no TP
+ACC_V12_RECV_WRITES        cve_sources      0 / 33       0 / 101     +68 FP
+ACC_V12_RECV_WRITES        cve_neg          0 / 16       0 / 36      +20 FP
+ACC_V12_OPEN_INIT          dappscan         1 / 180      1 / 185     +5 FP, no TP
+ACC_V12_OPEN_INIT          salzano          0 / 7        0 / 11      +4 FP
+ACC_V11_* (all four KEEP)  every corpus     unchanged    unchanged   independent of the flag
+```
+
+`RECV_WRITES` is the only rule that gains anything: +2 TP on Salzano for +105 false anchors, which
+takes its lift from 17.7 to 12.0 and its FP-per-TP from 24 to 35. The rule was kept in the first
+place *because* it earned 21.1 lift on the benchmark it was not fitted to; this change spends that.
+`OPEN_INIT` gains nothing anywhere and costs FPs on three corpora.
+
+So the answer to the open question is: **leave the flag False for both.** The self-evidencing
+argument behind `default_public=True` is sound - a compiled body with no visibility keyword must be
+pre-0.5 - but it is an argument about which functions are REACHABLE, and reaching more 0.4-era
+functions is worth it only for a rule whose mechanism is specific to that era. `ECRECOVER_ZERO` and
+`NAMED_CONSTRUCTOR` are such rules, which is why they pass True and keep it. `RECV_WRITES` and
+`OPEN_INIT` are not.

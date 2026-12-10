@@ -177,14 +177,38 @@ smartbugs ALL        0.958    0.958  =  no row at all; per-class table identical
 **KEPT**, now under both clauses of `acc_v11.py:206`: a TP outside every dev split (a real theft) and
 lift 75.7 at fpr 0.0002. One TP per corpus, one family each - thin, and stated as thin.
 
-Two tooling defects the new corpus exposed, both fixed: `dfhl_measure` matched findings to spans with
-a double loop over the whole bundle (quadratic once implementation files are present; the fix
-reproduces the old corpus number for number), and it had no per-contract deadline, so one contract
-cost 28 minutes of CPU with no output - `--victim-timeout` now bounds it.
+One real tooling defect the new corpus exposed, and one misdiagnosis of mine. Real: `dfhl_measure`
+matched findings to spans with a double loop over the whole bundle, quadratic once implementation
+files are present; the fix reproduces the old corpus number for number. Misdiagnosed: I read "150 of
+196 then nothing for fifteen minutes" as a hung contract and built `--victim-timeout` for it. There
+was no hang - `PROGRESS_EVERY` was 50, so the next line would have come at 200 on a 196-victim
+corpus, and the 30-minute background cap ended the run. Checked with a per-victim deadline over the
+20 victims from the stall point: all complete, the timeout never fires. It is kept as a guard, not
+credited as a repair. See the correction in G47.
 
-Open, recorded, not done: `acc_v11.GUARD_MOD` spells ds-auth as `auth[A-Za-z]\w*`, so a **bare `auth`
-modifier reads as unguarded** in every rule that calls `is_guarded` (G49). Widening it touches six
-shipped rules and needs its own A/B.
+## 6. The two open questions in `is_guarded` (G50)
+
+Both were recorded in the code and neither had been run. They are answered differently.
+
+**A bare `auth` modifier (G49): applied.** `auth[A-Za-z]\w*` needed two more characters, so
+`authorized` matched and dapphub's ds-auth `auth` - the modifier at the centre of the ATN attack in
+G34 - did not. Widened and measured over five corpora, 218k functions: **not one TP or FP cell moves**
+for any ACC rule. Applied because it is strictly more correct and costs nothing measurable; the
+private copy `_open_init` was carrying is removed.
+
+**`default_public=True` for the rules that still pass False: rejected.**
+
+```
+rule                     corpus        shipped      True      verdict
+ACC_V12_RECV_WRITES      salzano       3 / 72     5 / 177     lift 17.7 -> 12.0
+ACC_V12_RECV_WRITES      cve_sources   0 / 33     0 / 101     +68 FP
+ACC_V12_OPEN_INIT        dappscan      1 / 180    1 / 185     +5 FP, no TP
+ACC_V11_* (four KEEP)    every corpus  unchanged  unchanged   independent of the flag
+```
+
+`RECV_WRITES` gains 2 Salzano TPs for 105 false anchors and spends exactly the out-of-sample lift it
+was kept for. The flag stays False for both; `ECRECOVER_ZERO` and `NAMED_CONSTRUCTOR` keep True
+because their mechanisms are specific to the 0.4 era, which is what the argument is actually about.
 
 Files: `acc_v12.py` (G48), `acc_v12_openinit_cases.py` (23/23), `fetch_sources.py` (`--follow-proxy`),
 `dfhl_measure.py` (`--victim-timeout`, quadratic fix).

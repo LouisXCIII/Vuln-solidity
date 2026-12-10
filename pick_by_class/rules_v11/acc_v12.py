@@ -81,10 +81,10 @@ _NONZEROFORM = re.compile(r'!=\s*(?:0|address\s*\(\s*0\s*\)|false)|'
                           r'(?:0|address\s*\(\s*0\s*\)|false)\s*!=|'
                           r'==\s*true|\btrue\s*==')
 _IDENT_A = re.compile(r'[A-Za-z_]\w*')
-# `auth` on its own is a guard; acc_v11.GUARD_MOD spells it `auth[A-Za-z]\w*`, which needs two more
-# characters, so a bare `auth` modifier reads as unguarded. That gap belongs to is_guarded and to
-# every rule that calls it, so it is recorded in the ledger and fixed here only for this rule.
-_INIT_GUARD_MOD = re.compile(r'\b(?:auth|notInitiali[sz]ed|onlyUninitiali[sz]ed|oneTime|initOnce)\b')
+# Initializer-specific run-once modifiers. A bare `auth` used to be listed here too, because
+# acc_v11.GUARD_MOD missed it; G49 fixed that in GUARD_MOD itself after measuring the widening at
+# zero effect over 218k functions, so is_guarded now covers `auth` and this pattern does not repeat it.
+_INIT_GUARD_MOD = re.compile(r'\b(?:notInitiali[sz]ed|onlyUninitiali[sz]ed|oneTime|initOnce)\b')
 
 
 _STR = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'')

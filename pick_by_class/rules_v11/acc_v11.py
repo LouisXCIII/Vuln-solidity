@@ -21,7 +21,16 @@ import re
 # A modifier whose name starts with only/auth/restricted/requires, or names a role or governance check. Matched on
 # the DECLARATION only (between 'function' and the opening brace), so a call to onlyOwner() inside the body of some
 # other function cannot be mistaken for a guard on this one.
-GUARD_MOD = re.compile(r'\b(only[A-Z]\w*|auth[A-Za-z]\w*|restricted|requiresAuth|onlyRole|'
+# (2026-12-10, G49) `auth[A-Za-z]\w*` needed two more characters, so `authorized` and `authOnly`
+# matched and a BARE `auth` did not - and dapphub's ds-auth, the modifier at the centre of the ATN
+# attack in G34, spells it exactly `auth`. Widening it was measured first, because is_guarded is
+# shared by acc_v11.fires, acc_v12._recv_writes, _open_init, _ecrecover_zero, _spend_no_allow and
+# _named_constructor: over cve_sources, cve_neg_sources, DAppSCAN, Salzano and SmartBugs-curated
+# (218k functions) it changes NOT ONE cell of TP or FP for any of those rules. So the gap is real in
+# the pattern and empty in these corpora; the one case found is `function init(address to) external
+# auth` in the DeFiHackLabs proxy corpus (G48). A parameter happening to be named `auth` would now
+# read as a guard, which is the risk this buys; it occurs nowhere in those 218k functions.
+GUARD_MOD = re.compile(r'\b(only[A-Z]\w*|auth(?:[A-Za-z]\w*)?|restricted|requiresAuth|onlyRole|'
                        r'governanceOnly|isAuthorized|permissioned)\b')
 # An inline check that compares the caller with stored authority, in any of the spellings seen in the corpus.
 # (2026-12-10) `isOwner` used to be a bare alternative here, so `require(!isOwner[_owners[i]] && ...)`
