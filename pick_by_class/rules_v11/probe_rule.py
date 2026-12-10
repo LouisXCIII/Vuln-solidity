@@ -616,7 +616,13 @@ def _acc_verify_reversed(fsrc, **kw):
     return _A12._verify_reversed(d, rest, fsrc)
 
 
+def _acc_named_constructor(fsrc, **kw):
+    d, rest = _A12.split_decl(fsrc)
+    return _A12._named_constructor(d, rest, fsrc)
+
+
 CANDIDATES['AccessControl'] = [('ACC_V12_OPEN_INIT', _acc_open_init),
+                               ('ACC_V12_NAMED_CONSTRUCTOR', _acc_named_constructor),
                                ('ACC_V12_VERIFY_REVERSED', _acc_verify_reversed),
                                ('SLI_V15_ARB_FROM', _sli_arb_from),
                                ('ACC_V12_FREE_CREDIT', _acc_free_credit),

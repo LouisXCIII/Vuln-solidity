@@ -747,13 +747,68 @@ def _verify_reversed_anchor(decl, rest, body):
     return _vr_reversed_check(decl, rest, body, want_pos=True)
 
 
+# --- ACC_V12_NAMED_CONSTRUCTOR -------------------------------------------------------------------
+# sec-bit A22 `constructor-mistyping`. A function literally named `constructor`:
+#
+#     pragma solidity ^0.4.7;
+#     contract MDOT is StandardToken {
+#         function constructor() public {                 // anyone, any number of times
+#             totalSupply = 5000000000000;
+#             balances[0xbfC729007CE9CBBE54132Fb9BFa097D80AAC791C] = 5000000000000;
+#         }
+#     }
+#
+# `constructor` was not a keyword before 0.4.22, so this is an ordinary public function and the
+# contract has no constructor at all. solc 0.5.0 turned it into an error, and its message is the
+# whole mechanism in one sentence:
+#
+#     Error: This function is named "constructor" but is not the constructor of the contract. If you
+#     intend this to be a constructor, use "constructor(...) { ... }" without the "function" keyword.
+#
+# NO ERA GATE IS NEEDED, and that was measured rather than remembered: compiling
+# `function constructor() public { owner = msg.sender; }` with the solc versions installed here gives
+#
+#     0.4.15 compiles   0.4.21 compiles   0.4.22 compiles   0.4.26 compiles   0.5.0 REJECTED
+#
+# so a body that compiled and declares a function of that name is pre-0.5 by construction, and in
+# every pre-0.5 version the function is an ordinary one - never the constructor. This is the same
+# self-evidencing argument as `is_guarded(default_public=True)`: the code could not exist otherwise.
+#
+# This also CORRECTS this project's own earlier conclusion. Ledger G26 said the constructor family
+# needs the enclosing contract name, because the body of a real constructor and of a failed one are
+# character-for-character the same. That is true of A14 `constructor-case-insensitive`, where the
+# evidence is `function owned()` inside `contract Owned` - but not of A22, where the NAME alone is
+# decisive and `_detect_v11`'s existing body-only interface is enough. The interface change is
+# therefore still not needed, and is still not made.
+#
+# A state write is required so the claim stays "exploitable" rather than merely "mistyped": both cve_v1
+# cases write accounting state (MDOT sets totalSupply and a balance; MultiSigTokenWallet sets owners,
+# isOwner and required). is_guarded is consulted: `function constructor() onlyOwner` cannot be taken
+# over by a caller, and with no real constructor there is no owner to pass it either.
+#
+# Known limitation, stated rather than discovered later: a contract literally named `constructor`
+# would make `function constructor()` the real constructor pre-0.5, and this rule would be wrong on
+# it. Checked, not assumed - no contract of that name exists in cve_sources, cve_neg_sources,
+# Salzano, DAppSCAN or SmartBugs-curated; the one case-insensitive grep hit in the clean corpus is
+# the words "Contract constructor" inside a comment, and the analyser blanks comments before the
+# rules run.
+_CTOR_NAMED = re.compile(r'\bfunction\s+constructor\s*\(')
+
+
+def _named_constructor(decl, rest, body):
+    if not _CTOR_NAMED.search(decl) or is_guarded(body, default_public=True):
+        return False
+    return bool(ANY_W.search(rest))
+
+
 RULES = (('ACC_V12_RECV_WRITES', _recv_writes),
          ('ACC_V12_OPEN_INIT', _open_init),
          ('ACC_V12_ECRECOVER_ZERO', _ecrecover_zero),
          ('ACC_V12_SPEND_NO_ALLOW', _spend_no_allow),
          ('ACC_V12_ALLOW_UNCHECKED_SUB', _allow_unchecked_sub),
          ('ACC_V12_FREE_CREDIT', _free_credit),
-         ('ACC_V12_VERIFY_REVERSED', _verify_reversed))
+         ('ACC_V12_VERIFY_REVERSED', _verify_reversed),
+         ('ACC_V12_NAMED_CONSTRUCTOR', _named_constructor))
 
 # ACC_V12_ALLOW_UNCHECKED_SUB is unexploitable from solc 0.8, where the unchecked decrement it looks
 # for reverts instead of wrapping. The body alone cannot see the pragma, so the gate lives in
@@ -886,8 +941,23 @@ ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 #                            sec-bit's own "good code 1". Verified source from Etherscan for that
 #                            address, compiler 0.4.16, one transferFrom definition. A FALSE LABEL in
 #                            the reference dataset - see ROOTCAUSE_LEDGER G30.
+# ACC_V12_NAMED_CONSTRUCTOR, measured before the keep decision:
+#
+#   corpus                     functions   fires   TP   rate      lift    new false anchors
+#   cve_v1 CVE-listed  (dev)      16453       3     3   0.00018   128.5    -
+#   cve_v1 examined-clean         18560       0     -   0.00000     -      -
+#   Salzano            (test)     33152       0     0   0.00000     -      0
+#   DAppSCAN           (test)    155896       0     0   0.00000     -      0 dev / 0 hold
+#   SmartBugs-curated               854       0     0   0.00000     -      0
+#
+# Kept: lift 128.5 at fpr 0.00018, and not one fire outside the gold rows anywhere. The reason the
+# zeros are so flat is structural rather than lucky - `function constructor(` occurs 3 times in
+# cve_sources and 0 times in the examined-clean corpus, Salzano, DAppSCAN and SmartBugs-curated - and
+# that is also why those zeros are NOT evidence of generalisation. They say the shape does not occur
+# there, not that the rule would be right if it did. Its 3 dev fires are the 3 gold A22 rows; 2 of
+# them carry no AccessControl anchor today, so the marginal gain is 2.
 KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW',
-                  'ACC_V12_FREE_CREDIT', 'ACC_V12_VERIFY_REVERSED'})
+                  'ACC_V12_FREE_CREDIT', 'ACC_V12_VERIFY_REVERSED', 'ACC_V12_NAMED_CONSTRUCTOR'})
 
 
 def fires(body):
@@ -916,6 +986,9 @@ def anchors(body):
         m = re.search(r'\becrecover\s*\(', rest)      # the recovery call itself is the anchor line
         out.append(('ACC_V12_ECRECOVER_ZERO',
                     body.count('\n', 0, len(decl) + (m.start() if m else 0))))
+    if 'ACC_V12_NAMED_CONSTRUCTOR' in kept:
+        # the name is the defect, so the declaration is the anchor
+        out.append(('ACC_V12_NAMED_CONSTRUCTOR', 0))
     if 'ACC_V12_VERIFY_REVERSED' in kept:
         off = _verify_reversed_anchor(decl, rest, body)
         # the comparison with the wrong sign is the anchor
@@ -934,7 +1007,7 @@ def anchors(body):
         out.append((pid, body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
     rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_FREE_CREDIT',
                                'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB',
-                               'ACC_V12_VERIFY_REVERSED'})
+                               'ACC_V12_VERIFY_REVERSED', 'ACC_V12_NAMED_CONSTRUCTOR'})
     if rest_pids:
         m = ANY_W.search(rest)
         ln = body.count('\n', 0, len(decl) + (m.start() if m else 0))

@@ -2323,3 +2323,147 @@ most productive rule on attacked functions, behind `INT_011` and `INT_008`.
 constructor   2   needs the enclosing contract name (G26)
 transferFrom  1   Soarcoin, sec-bit's false A10 label - unreachable by any rule
 ```
+
+## G31. AccessControl reaches its ceiling, 122 of 123 - and G26's own conclusion was wrong about half the family
+
+The 2 `constructor` misses left after G30, both sec-bit A22 `constructor-mistyping`:
+
+```solidity
+pragma solidity ^0.4.7;                          // MDOT, 0xef7d906fd1
+contract MDOT is StandardToken {
+    function constructor() public {              // anyone, any number of times
+        totalSupply = 5000000000000;
+        balances[0xbfC729007CE9CBBE54132Fb9BFa097D80AAC791C] = 5000000000000;
+    }
+}
+
+pragma solidity ^0.4.15;                         // MultiSigTokenWallet, 0xc0ffeee619
+function constructor(address[] _owners, uint _required) public validRequirement(...) {
+    require(owners.length == 0 && required == 0);     // one-shot, but not deployer-only
+    for (uint i = 0; i < _owners.length; i++) {
+        require(!isOwner[_owners[i]] && _owners[i] != 0);
+        isOwner[_owners[i]] = true;
+    }
+    owners = _owners;
+    required = _required;
+}
+```
+
+`constructor` was not a keyword before 0.4.22, so both are ordinary public functions and neither
+contract has a constructor at all. Whoever calls MultiSigTokenWallet's first owns the multisig;
+MDOT's can be called repeatedly.
+
+### G26 said this family needs the enclosing contract name. That was true of half of it
+
+Ledger G26 concluded: *"The body of a real constructor and of a failed one are character-for-character
+the same - `{ owner = msg.sender; }` - so a rule that sees only the function body cannot separate
+them"*, and it measured and rejected a body-only predicate at 838 fires for 7 TP, lift ~1.3.
+
+That holds for **A14 `constructor-case-insensitive`**, where the evidence is `function owned()` inside
+`contract Owned` and nothing in the body distinguishes it. It does **not** hold for **A22**, where the
+function is literally named `constructor` and the name alone is decisive - and the name is already in
+the body text that `_detect_v11` receives. The interface change G26 queued is therefore still not
+needed and still not made; what was needed was to notice that the family has two halves.
+
+### The era gate this rule does NOT have, settled by compiling rather than by memory
+
+`function constructor() public { owner = msg.sender; }` against the solc versions installed here:
+
+```
+0.4.15 compiles    0.4.21 compiles    0.4.22 compiles    0.4.26 compiles    0.5.0 REJECTED
+```
+
+and 0.5.0's message is the entire mechanism in one sentence:
+
+```
+Error: This function is named "constructor" but is not the constructor of the contract. If you intend
+this to be a constructor, use "constructor(...) { ... }" without the "function" keyword to define it.
+```
+
+So a body that compiled and declares a function of that name is pre-0.5 **by construction**, and in
+every pre-0.5 version it is an ordinary function. No era gate; the same self-evidencing argument as
+`is_guarded(default_public=True)`. Worth recording that solc itself promoted this bug class to a
+compile error, which is as strong a confirmation of a mechanism as this project is likely to get.
+
+### A second defect in the shared guard vocabulary, found because my own fixture was kinder than the code
+
+The rule did not fire on MultiSigTokenWallet, while my hand-written fixture of the same function
+passed - because the fixture had dropped one line. `acc_v11.GUARD_INLINE` carried `isOwner` as a bare
+alternative, so
+
+```solidity
+require(!isOwner[_owners[i]] && _owners[i] != 0);
+```
+
+a test on the ownership flag of a PARAMETER, which says nothing about who is calling, counted as a
+caller check and made the whole function "guarded". `isOwner` must now be indexed or called with
+`msg.sender`. `hasRole(` has the same shape (`hasRole(role, someParameter)` guards nothing either)
+and is left alone for now, because no case in any corpus here shows it; it is a candidate for the
+same treatment with evidence.
+
+Blast radius, counted before the fix shipped - functions whose guarded/unguarded verdict changes:
+
+```
+cve_sources 5 / 16453    examined-clean 9 / 18560    Salzano 30 / 33152
+DAppSCAN 43 / 155896     SmartBugs-curated 4 / 854
+```
+
+Measured on its own, with the new rule out of KEEP, the fix changed **nothing**: 120/123, 695/702,
+5688/20338 on the positive corpus and 4815/24261 on the examined-clean one, identical to v11 in every
+field. None of those 5 positive-corpus functions is a gold row and none triggered a rule. Shipped
+anyway, because it is wrong, and because every ACC rule reads guards through it.
+
+### Measured before the keep decision
+
+```
+corpus                     functions   fires   TP   rate      lift    new false anchors
+cve_v1 CVE-listed  (dev)      16453       3     3   0.00018   128.5    -
+cve_v1 examined-clean         18560       0     -   0.00000     -      -
+Salzano            (test)     33152       0     0   0.00000     -      0
+DAppSCAN           (test)    155896       0     0   0.00000     -      0 dev / 0 hold
+SmartBugs-curated               854       0     0   0.00000     -      0
+```
+
+Not one fire outside the gold rows, anywhere. But the flatness of those zeros is structural, not
+lucky, and it is therefore NOT evidence of generalisation: `function constructor(` occurs 3 times in
+cve_sources and 0 times in each of the other four corpora. The zeros say the shape does not occur
+there, not that the rule would be right if it did. (Checked and not assumed: no contract is named
+`constructor` in any corpus either - the one case-insensitive grep hit in the clean corpus is the
+words "Contract constructor" inside a comment, and the analyser blanks comments before the rules run.
+A contract of that name would make `function constructor()` the real constructor pre-0.5 and this
+rule wrong on it; that limitation is in the rule's own comment.)
+
+### v11 -> v12a (guard fix) -> v12b (+ the rule)
+
+```
+                                        v11          v12a          v12b       delta
+AccessControl L1                     120/123  ->  120/123  ->   122/123       +2    0.976 -> 0.992
+  ... wrong_class                           2  ->       2  ->         1
+  ... no_anchor                             1  ->       1  ->         0
+ALL L1                               695/702  ->  695/702  ->   697/702       +2    0.990 -> 0.993
+anchor on the attacked function      699/700  ->  699/700  ->   700/700       +1    0.991 -> 1.000
+AccessControl all_fns                   1140  ->     1140  ->      1142       +2
+  ... of which on attacked functions      132 ->      132  ->       134       +2
+functions_with_any_anchor (positive)    5688  ->     5688  ->      5689       +1    of 20338
+functions_with_any_anchor (clean)       4815  ->     4815  ->      4815        0    of 24261
+AccessControl contracts (clean)      337/774  ->  337/774  ->   337/774        0
+```
+
+Exactly the 2 pairs flipped, 0 lost. Both new AccessControl anchors are on gold functions, so
+**0 false anchors per function gained**. The one function that gained its first anchor of any class
+is MDOT's `function constructor`, a gold row that had none.
+
+### AccessControl is now at the ceiling these labels allow
+
+`no_anchor` is 0 and the single remaining `wrong_class` is Soarcoin's `transferFrom` - the false A10
+label recorded in G30 and in `pick_by_class/cve_v1/SECBIT_LABEL_DEFECTS.md`, whose source is
+sec-bit's own good code. **122 of 123 is the stated ceiling, and it was stated before this run, not
+after it.** No rule can take the last one, and no rule should.
+
+### What is left across all classes: 5 of 702
+
+```
+IntegerOU      3   0x8ba49452e1 mintToken and sell (both anchored TOD), 0xf121ce76c6 mint (no anchor)
+CallToUnknown  1   0x461733c17b isAuthorized (no anchor)
+AccessControl  1   Soarcoin - the label defect
+```

@@ -24,8 +24,17 @@ import re
 GUARD_MOD = re.compile(r'\b(only[A-Z]\w*|auth[A-Za-z]\w*|restricted|requiresAuth|onlyRole|'
                        r'governanceOnly|isAuthorized|permissioned)\b')
 # An inline check that compares the caller with stored authority, in any of the spellings seen in the corpus.
+# (2026-12-10) `isOwner` used to be a bare alternative here, so `require(!isOwner[_owners[i]] && ...)`
+# - a test on the ownership flag of a PARAMETER, which says nothing about who is calling - counted as
+# a caller check. MultiSigTokenWallet's mistyped `function constructor` contains exactly that line and
+# was read as guarded. An ownership test only guards the function when it is about the caller, so
+# isOwner must now be indexed or called with msg.sender. `hasRole(` has the same shape
+# (`hasRole(role, someParameter)` guards nothing either) and is left as it is for now because no case
+# in any corpus here shows it; it is a candidate for the same treatment with evidence.
 GUARD_INLINE = re.compile(r'(?:require|revert|if)\s*\([^;{]{0,200}?'
-                          r'(?:msg\.sender\s*==|==\s*msg\.sender|hasRole\s*\(|isOwner|_checkOwner|_checkRole|'
+                          r'(?:msg\.sender\s*==|==\s*msg\.sender|hasRole\s*\(|'
+                          r'isOwner\s*[\[(]\s*(?:msg\.sender|_msgSender\s*\(\s*\))|'
+                          r'_checkOwner|_checkRole|'
                           r'_onlyOwner|onlyOwner\s*\(|owner\s*\(\s*\)\s*==|_msgSender\s*\(\s*\)\s*==)')
 VIS_CLOSED = re.compile(r'\b(internal|private)\b')
 VIS_OPEN = re.compile(r'\b(public|external)\b')
