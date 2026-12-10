@@ -15,19 +15,28 @@ detector output:
   of the 308 CVEs as not actually vulnerable (VALIDITY=X), which is human judgement
   overriding the CVE, so only VALIDITY=O rows are used - 242 of them.
 
-  EtherTokens (BlockChainsSecurity/EtherTokens, Venustech ADLab, 2018). One markdown advisory
-  per token per bug, each carrying the Etherscan address and the full quoted vulnerable
-  function. Pre-LLM, human-written; these folders are the third-party advisory that a large
-  batch of 2018 NVD entries points at. Vendored here as adlab_ethertokens.json.
+  EtherTokens (BlockChainsSecurity/EtherTokens, Venustech ADLab, 2018). Two umbrella advisory
+  files - a mint-overflow one and a sell-overflow one - each holding one section per token
+  with that token's Etherscan address and its quoted vulnerable function. Pre-LLM,
+  human-written; these are the third-party advisory that a large batch of 2018 NVD entries
+  points at. Parsed per token by adlab_parse.py and vendored as adlab_ethertokens.json.
 
-Checked before use, in this session:
+Checked before use:
   - 25 of 25 sampled VeriSmart LINE values land on the declaration of the function the same
     row names, so LINE and FUCNTION agree with the source.
-  - 177 addresses carry a label from BOTH sources; on 173 of them (0.977) VeriSmart's function
-    is among the functions ADLab quotes. All 4 disagreements are contracts that carry two
-    distinct bugs - one source describes the mint overflow, the other the sell overflow - plus
-    one typo pair (mintlvToken / mintlvlToken). That is a two-annotator agreement check in
-    which neither annotator is a detector.
+  - 177 addresses carry a label from BOTH sources; on 172 of them (0.972) VeriSmart's function
+    is the one ADLab quotes. The 5 disagreements are contracts that carry two distinct bugs -
+    one source describes the mint overflow, the other the sell overflow - plus one typo pair
+    (mintlvToken / mintlvlToken). That is a two-annotator agreement check in which neither
+    annotator is a detector.
+
+    G32 WITHDREW the earlier version of this check, which read 173 of 177 = 0.977. It was
+    computed against the file-wide function list described in adlab_parse.py, where all 374
+    addresses carried the same four names, so "VeriSmart's function is among ADLab's" only
+    asked whether VeriSmart had named one of mint/mintToken/mintTokens/mintlvlToken. The
+    number was not evidence of anything. The 0.972 above is computed against per-address
+    lists of one or two names, so a match is two independent annotators landing on the same
+    function out of all the contract declares.
   - 264 of sec-bit's 4418 addresses get a label from at least one source.
 
 The class is NOT taken from these sources, which label a site, not a taxonomy. It comes from
@@ -110,13 +119,14 @@ def gold_for(addr, slugs, secbit, verismart, adlab, declared):
         cands.setdefault(v['fn'], []).append('verismart:%s' % v['cve'])
     a = adlab.get(addr)
     if a:
-        # Only the functions ADLab's advisory type is about. A mint advisory quotes the mint
-        # function; it also quotes whatever else the snippet contains, so an unfiltered read
-        # would assert every function in the file.
-        want = [f for f in a['functions']
-                if any(k.split()[0] in f.lower() for k in a['advisories'])]
-        for f in (want or []):
-            cands.setdefault(f, []).append('adlab:%s' % ','.join(a['advisories']))
+        # Each name comes from the advisory section that quotes it for THIS address, so the
+        # pairing is read off the source. G32: this used to filter a file-wide name list with
+        # `advisory.split()[0] in f.lower()`, a substring test, which asserted `mint` for
+        # every mint-overflow address whose contract declared anything called mint - on
+        # EristicaICO that labelled a SafeMath `mint` behind `icoOnly` as IntegerOU.
+        for f in a['functions']:
+            adv = (a.get('fn_advisory') or {}).get(f)
+            cands.setdefault(f, []).append('adlab:%s' % (adv or ','.join(a['advisories'])))
 
     for fn, srcs in cands.items():
         if fn not in declared:
@@ -133,7 +143,8 @@ def gold_for(addr, slugs, secbit, verismart, adlab, declared):
             pairs.append((cls, fn, '+'.join(srcs), 'class from sec-bit bug type %s' % cls))
             continue
         if a:
-            for t in a['advisories']:
+            own = (a.get('fn_advisory') or {}).get(fn)
+            for t in ([own] if own else []) + [t for t in a['advisories'] if t != own]:
                 if t in ADLAB_CLASS:
                     pairs.append((ADLAB_CLASS[t], fn, '+'.join(srcs),
                                   'class from ADLab advisory type %r' % t))

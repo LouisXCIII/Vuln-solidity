@@ -2467,3 +2467,345 @@ IntegerOU      3   0x8ba49452e1 mintToken and sell (both anchored TOD), 0xf121ce
 CallToUnknown  1   0x461733c17b isAuthorized (no anchor)
 AccessControl  1   Soarcoin - the label defect
 ```
+
+---
+
+## G32 (2026-12-10) The ADLab annotation was a PER-FILE label wearing a per-address shape
+
+Chasing the two IntegerOU misses left after G31 - `0xf121ce76 mint` with no anchor at all - led to
+my own label builder, not to a rule.
+
+`ERT.mint` in EristicaICO:
+
+```solidity
+using SafeMath for uint;
+modifier icoOnly { require(msg.sender == ico); _; }
+
+function mint(address _holder, uint _value) external icoOnly {
+   require(_value != 0);
+   balances[_holder] = balances[_holder].add(_value);
+   totalSupply = totalSupply.add(_value);
+}
+```
+
+Both writes revert on overflow, behind a caller check. It is not an instance of A2
+`totalsupply-overflow` and no rule should ever fire on it. sec-bit's A2 problematic block names
+`mintToken`, and `Presale.mintToken` in the same bundle IS the genuine instance, already anchored by
+INT_011 at lines 59-60. So where did `mint` come from?
+
+### The mechanism
+
+`human_gold.load_adlab()` read `adlab_ethertokens.json`, vendored from
+BlockChainsSecurity/EtherTokens (Venustech ADLab, 2018), which I had built by walking the
+repository's one-directory-per-token layout and reading the advisory markdown in each. Counting the
+result is all it took:
+
+```
+addresses: 374      distinct function lists: 3      distinct token names: 2
+ 335  ('mint','mintToken','mintTokens','mintlvlToken')          token 'ABLGenesisToken'
+  31  (those four plus 'sell','sellBuyerTokens')                token 'ABLGenesisToken'
+   8  ('sell','sellBuyerTokens')                                token 'CCindexToken'
+```
+
+374 addresses, 2 token names. Every one of the 398 advisory files in that repository is a SYMLINK:
+
+```
+EnterToken/mint integer overflow.md -> ../GEMCHAIN/mint integer overflow.md   (137109 bytes)
+EnterToken/sell integer overflow.md -> ../ETHEREUMBLACK/sell integer overflow.md (31716)
+find . -name '*.md' -type l  ->  398        find . -name '*.md' -type f  ->  2
+```
+
+There are exactly TWO advisories. Reading "the file for token X" read a 137 KB umbrella listing 370
+tokens and harvested every address and every function name in it. The vendored JSON was therefore
+not a per-address label at all, and my own docstring's claim - "one markdown advisory per token per
+bug, each carrying the Etherscan address and the full quoted vulnerable function" - was false of the
+file it described.
+
+Then `gold_for` filtered that list with
+
+```python
+want = [f for f in a['functions'] if any(k.split()[0] in f.lower() for k in a['advisories'])]
+```
+
+`'mint' in 'mint'.lower()` - a substring test, under a comment claiming it kept "only the functions
+ADLab's advisory type is about". On the old data it removed NOTHING: all four mint-file names contain
+`mint` and both sell-file names contain `sell`. It was a filter that never filtered.
+
+### The agreement check that measured nothing
+
+`human_gold`'s docstring also carried a two-annotator check: *"177 addresses carry a label from BOTH
+sources; on 173 of them (0.977) VeriSmart's function is among the functions ADLab quotes."* With one
+4-name list stamped on every address, that only asked whether VeriSmart had named one of
+mint/mintToken/mintTokens/mintlvlToken. **0.977 was not evidence of anything and is WITHDRAWN** - the
+NO-GO list's "99% that measures nothing", in my own notes, written by me.
+
+Recomputed against per-address lists of one or two names: **172 of 177 = 0.972**, and now a match is
+two independent human annotators landing on the same function out of all the contract declares. The
+5 disagreements are nameable: `mintlvToken`/`mintlvlToken` is a typo pair; `0x9653cfd086`
+(transferFrom vs mintToken), `0xab3a93b317` and `0xe2fa3d7b29` (mintToken vs sell) are contracts
+carrying two distinct bugs, one per source; `0x2d6669c810` (mintToken vs mint) is the remaining one.
+
+### The repair
+
+`pick_by_class/cve_v1/adlab_parse.py` parses each umbrella into per-token sections - `###` for the
+primary token, `##### <Token>` for each entry under "Similar Vulnerabilit[i]es" - taking each
+section's own address and its own quoted function, and records which advisory quoted it so the
+consumer needs no substring guess. The two files spell that heading differently (GEMCHAIN
+"Vulnerabilities", ETHEREUMBLACK "Vulnerabilies", a typo in the source); requiring the full word
+matched only the first file and silently dropped all 39 sell-overflow labels, which is why the first
+count came back 366 instead of 373.
+
+```
+                      addresses  distinct fn lists  distinct tokens  fns/address
+old (file-wide)             374                  3                2  4 or 6
+new (per-token)             373                  7              372  1 (372), 2 (1)
+```
+
+The one address that leaves is `0x8000000000000000000000000000000000000000` - not an address but the
+40-hex-digit CONSTANT in ETHEREUMBLACK's prose ("the owner could set sellPrice to 0x8000...").
+
+### Blast radius on the measured corpus: one row
+
+`relabel.py` reproduces `fetch_list_v5.json` byte-identically from the old JSON, so the A side is
+pinned. With the new JSON exactly one gold pair changes, across all 820 addresses:
+
+```
+0xf121ce76c6470fa3b0a5d4240f55eff10c8b221e   A-only: [('IntegerOU','mint')]   B-only: []
+gold pairs 702 -> 701      IntegerOU 577 -> 576      AccessControl 123, CallToUnknown 2 unchanged
+```
+
+An extraction defect spanning 374 addresses cost exactly one row here, because the phantom names
+happen not to be declared in the other contracts. That is luck, not design, and it is worth saying
+plainly: **the repair does not improve L1 by catching anything.** A row no rule could ever satisfy
+stops being counted. Written to `fetch_list_v6.json`; v5 is kept so every earlier number stays
+reproducible.
+
+---
+
+## G33 (2026-12-10) Every line-oriented rule is blind to minified source, and skips the body it reads
+
+The other IntegerOU misses after G31 were `0x8ba49452e1 mintToken` and `sell` (GMile). The file
+compiles (solc 0.4.24), the analyzer finds all 18 functions, TOD_T1 fires on every one of them - and
+not one IntegerOU anchor appears, on a contract whose mint is the textbook unguarded one:
+
+```solidity
+function mintToken(address target, uint256 mintedAmount) onlyOwner {
+    balanceOf[target] += mintedAmount;   // no SafeMath, no check, pre-0.8
+    totalSupply += mintedAmount;
+```
+
+GMile.sol is **one line of 3862 characters**: the whole contract, minified. `_get_function_source_text`
+returns the AST `src` slice, so `func_source` for `mintToken` is that declaration and its body on a
+single physical line, and `_iter_code_lines` yields exactly one line. INT_011's first act is
+
+```python
+if re.match(r'(?:function|modifier|event|emit|pragma|import|using|require|assert|for)\b', text):
+    continue
+```
+
+The line starts with `function`, so **the entire body is skipped**. Every one of the seven callers of
+`_iter_code_lines` carries the same assumption, "one physical line is one statement", and minified
+Etherscan source breaks it.
+
+### How much source is like this
+
+```
+                      files  with_fn  minified_files  functions  body on the DECLARATION line
+cve_sources             820      820              83      19034                           324
+cve_neg_sources         774      774              20      22537                            71
+```
+
+103 files, 395 functions. Not a one-off: the widest lines are 3862 and 583 characters, and the
+ZodiacToken family (four contracts) and UselessEthereumToken2 are all in it.
+
+### The fix, and why it is not a blanket reformat
+
+`_split_statements` cuts a physical line at `;`, `{` and `}` that sit OUTSIDE parentheses, brackets
+and string literals, and `_iter_code_statements` yields `(physical line index, statement)`. Three
+properties made it safe to wire into a rule:
+
+  * A line holding a single statement comes back **byte-identical**, so no number on ordinary
+    formatted source can move. 13 identity cases in `split_statements_cases.py`, including `}`,
+    a declaration line, and `string public note = "a; b; c";`.
+  * `for (uint i = 0; i < owners.length; i++) {` is one piece, because those `;` are inside the
+    parentheses. Splitting it would have broken the DoSGas rules, which read the loop bound off the
+    `for` line - the reason a pretty-printer pass was rejected.
+  * The index yielded is the PHYSICAL line, so `_rel_line` and every span lookup downstream are
+    unchanged. On a minified file every anchor is still line 1, which is where it belongs.
+
+Only `_detect_unguarded_arithmetic` (INT_011) was wired to it, so the measurement isolates one rule.
+A pleasing check fell out: GMile's `transfer` and `transferFrom` correctly get NO anchor, because
+with statements `guards` now sees `if (balanceOf[_to] + _value < balanceOf[_to]) throw` and INT_011's
+existing solc-0.4 reverse-check logic recognises it.
+
+### Measured alone (g33a vs v12b, same labels, same flags)
+
+```
+                                    v12b       g33a    delta
+IntegerOU L1                     574/577    576/577       +2    0.995 -> 0.998
+ALL L1                           697/702    699/702       +2    0.993 -> 0.996
+attacked (IntegerOU)                 670        672       +2
+IntegerOU all_fns                   3059       3060       +1
+any anchor, positive corpus         5689       5689        0    / 20338
+any anchor, CLEAN corpus            4815       4815        0    / 24261
+contract-level shares, clean   identical  identical        0    all nine classes
+```
+
+Function-level attribution, which the measure's table cannot give, from a two-process A/B over all
+**402 files in both corpora that hold a multi-statement line** (`int_pass.py`, pristine module loaded
+from a shadow repo root of symlinks so the live file is never swapped under a running measurement):
+
+```
+functions that GAINED an INT_011 anchor: 3   GMile.mintToken, GMile.sell, GMile.buy
+functions that LOST   an INT_011 anchor: 0
+same function, different line:           0
+```
+
+So the change touches exactly one file in two corpora, two of its three new anchors are the gold
+pair, and nothing anywhere regressed. FP cost on the clean corpus: zero.
+
+### A measurement artefact this exposed, stated against my own credit
+
+`dfhl_measure` keys `hit_any` by the function SPAN `(path, lo, hi)`. On a minified file every
+function has span `(1,1)`, so all 18 GMile functions collapse to ONE key: that is why three new
+anchors moved `all_fns` by one and `functions_with_any_anchor` by zero. It also means L1 for such a
+contract is satisfied by an anchor anywhere in the file. **The +2 here is not that artefact** - the
+per-function diff above shows INT_011 firing on exactly `mintToken` and `sell`, the two gold names -
+but for the other 102 minified files the span collapse makes both credit and FP accounting coarser
+than the table suggests, and no number in this project separates them yet.
+
+---
+
+## G34 (2026-12-10) CTU_V13_SELF_AUTH_CALLABLE - the ATN attack, as two local facts
+
+The last rule-reachable miss was `0x461733c17b isAuthorized`, gold CallToUnknown. This is ATN
+(May 2018), and it is a real attack, not a lint finding.
+
+### The mechanism, read before writing anything
+
+`DSAuth.isAuthorized` grants on a self-call:
+
+```solidity
+function isAuthorized(address src, bytes4 sig) internal view returns (bool) {
+    if (src == address(this)) { return true; }                 // <- the anchor
+    else if (src == owner)    { return true; }
+    else if (authority == DSAuthority(0)) { return false; }
+    else { return authority.canCall(src, this, sig); }
+}
+modifier auth { require(isAuthorized(msg.sender, msg.sig)); _; }
+```
+
+and `ATN.transferFrom` hands a caller BOTH the target and the selector of a low-level call:
+
+```solidity
+receiver.call.value(0)(bytes4(keccak256(_custom_fallback)), _from, _amount, _data);
+```
+
+`transferFrom(victim, ATN_ITSELF, 0, "", "setOwner(address)")` makes the token call its own
+`setOwner`; inside that call `msg.sender` IS the token, so `auth` passes and the attacker owns the
+contract. This is "call to the unknown" in Atzei-Bartoletti-Cimoli (*A Survey of Attacks on Ethereum
+Smart Contracts*, FC 2017) at its sharpest: control re-enters the contract's own authority gate
+through a callee it does not know.
+
+**Neither half is a bug alone.** S on its own is dapphub's ds-auth, which MakerDAO and hundreds of
+sound contracts use; C on its own is ERC223's `custom_fallback`, which CTU_007/CTU_008 already
+anchor. So the predicate is the conjunction, over one source bundle - and that needed an interface
+change, because `anchors()` sees one function body and C lives in another function. A module may now
+declare `NEEDS_SOURCE = True` and is called as `anchors(body, src)`, with the cleaned source cached
+per file (cleaning a 20k-line bundle once per function is quadratic). This is the `_detect_v11`
+interface experiment G26 queued; G31 showed the constructor family did not need it, this does.
+
+### Specificity measured BEFORE the rule was written
+
+```
+corpus                contracts   S self-trust   C caller-selector   S and C
+cve_sources                 820              5                 147         4
+cve_neg_sources             774              1                   4         0
+```
+
+4 and 0. The four: ATN `0x461733c17b`, OMT `0x047187e5`, AGT `0xed1eba8b`, BetGame `0x32ceb540`.
+**All four are on sec-bit's `custom-call-abuse` (A16) list** - a contract-level label this predicate
+had no part in making, since A16 abstains at function level precisely because deriving its gold from
+the code would mean deriving it from the detector's own definition.
+
+### The clone warning, applied to my own result
+
+ATN, OMT and AGT are the same file:
+
+```
+diff <(sed s/ATN/XXX/g ATN.sol) <(sed s/OMT/XXX/g OMT.sol)
+  pragma solidity ^0.4.13  vs  ^0.4.17
+  setName("AT Network Token")  vs  setName("OTCMAKER Token")
+```
+
+Two lines. So the rule has **2 independent cases, not 4** - the ATN family and BetGame. The NO-GO
+list forbids counting clones of one family as independent, and that applies to my own numbers.
+
+BetGame is the independent one, and it is a true positive on reading:
+
+```solidity
+function tokenFallback(address _from, uint256 _value, bytes _data) public {
+    require(msg.sender == address(pls));
+    ...
+    if (! this.call(_data)) { revert(); }        // the contract calls ITSELF with caller data
+```
+
+`this.call(_data)` is the self-call written out explicitly, reachable by whoever initiates an ERC223
+transfer of the PLS token, and the same `isAuthorized` sits behind `auth`.
+
+### Measured (g33c vs g33b, same labels, same flags)
+
+```
+                                    g33b       g33c    delta
+CallToUnknown L1                     1/2        2/2       +1    0.500 -> 1.000
+ALL L1                           699/701    700/701       +1    0.997 -> 0.999
+CallToUnknown attacked                 1          2       +1
+CallToUnknown all_fns                349        353       +4
+any anchor, positive corpus         5689       5693       +4    / 20338
+any anchor, CLEAN corpus            4815       4815        0    / 24261
+CallToUnknown contracts, clean   15 (0.019)  15 (0.019)    0    / 774
+```
+
+4 fires, every one of them on a function that had NO anchor of any class before, 1 on gold and 3 on
+contracts sec-bit lists for the same bug type at contract level. **Zero fires on 774 examined-clean
+contracts and 24261 of their functions.**
+
+KEEP is provisional until the benchmarks answer: a rule validated on 2 independent cases of one
+corpus has not been shown to generalise, and I will not claim it has. The three benchmark runs are
+v18.
+
+### What is left: 1 of 701
+
+Soarcoin's `transferFrom`, the false A10 label of G30. `no_anchor` is 0 in every class.
+
+---
+
+## G35 (2026-12-10) "anchor on the ATTACKED function" printed 1.003, and I had quoted it as 1.000
+
+The g33c run printed
+
+```
+anchor on the ATTACKED function: 701 of 699 located entry points = 1.003
+```
+
+A ratio above 1 is the harness telling on itself. The numerator and the denominator had different
+units: `entry_points_located` counts `len(located)`, the DISTINCT NAMES of annotated functions found
+in the source, while in the `gold_pairs` branch `entry_points_with_anchor` was incremented once per
+gold PAIR. Two addresses in cve_v1 name one function under two classes -
+
+```
+0x01f2acf291 transferProxy  [AccessControl, transferProxy] [IntegerOU, transferProxy]
+0x55f9398543 transferProxy  [AccessControl, transferProxy] [IntegerOU, transferProxy]
+```
+
+- so the pair count runs 2 ahead of the name count, and with the G32 label repair (702 pairs -> 701,
+700 names -> 699) the excess became visible.
+
+**This defect was in the number I reported for G31.** v12b printed "700 of 700 = 1.000"; that was a
+pair-numerator over a name-denominator, with two pairs lacking an anchor cancelling the two
+duplicate names. The right figure is the same 1.000, but the earlier one was arithmetic luck and the
+claim rested on it.
+
+Fixed by keeping the per-name fact per name: a `(victim, function name)` set, with the per-pair fact
+left to the L1 table, which was always per pair and always correct. The line now reads "annotated
+functions". Re-run as g33d.

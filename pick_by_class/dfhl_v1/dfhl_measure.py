@@ -78,6 +78,9 @@ def main():
     st = collections.Counter()
     cls_on_entry = collections.Counter()
     cls_all = collections.Counter()
+    # G35: per-NAME anchor coverage of annotated entry points, so the ratio printed below has
+    # the same unit top and bottom. ep_bare is kept to show the two are disjoint.
+    ep_anchored, ep_bare, pairs_mode = set(), set(), None
     # Contract-level accounting. G20: cve_v1's function-level labels are scraped from
     # write-up prose and are unreliable; resolving them from the code would restate the
     # rule's own predicate and score 1.0 by construction. What these corpora DO label
@@ -147,6 +150,8 @@ def main():
 
         eps = r.get('entry_points') or []
         located = [e for e in eps if e in byname]
+        if pairs_mode is None:
+            pairs_mode = r.get('gold_pairs') is not None
         st['entry_points_listed'] += len(eps)
         st['entry_points_located'] += len(located)
         if i % _EVERY == 0:
@@ -181,7 +186,12 @@ def main():
                     cs |= hit_any.get((_p, _lo, _hi), set())
                 if cs and not hit_any.get(tuple(spans_e[0]), set()):
                     st['pair_rescued_by_later_span'] += 1
-                st['entry_points_with_anchor' if cs else 'entry_points_without_anchor'] += 1
+                # G35. This used to feed entry_points_with_anchor, whose denominator
+                # entry_points_located counts DISTINCT NAMES, while this branch runs once per
+                # gold PAIR - so an address naming one function under two classes made the
+                # numerator larger than the denominator and the ratio printed 1.003. The
+                # per-name fact is kept per name; the per-pair fact is the L1 table below.
+                (ep_anchored if cs else ep_bare).add((r['victim'], e))
                 l1[g]['pos'] += 1
                 st['pairs_scored'] += 1
                 if g in cs:
@@ -231,8 +241,11 @@ def main():
 
     print('\n' + json.dumps(dict(sorted(st.items())), indent=1))
     el, ea = st['entry_points_located'], st['entry_points_with_anchor']
+    if pairs_mode:
+        # per (victim, function name), which is what 'located' counts
+        el, ea = len(ep_anchored | ep_bare), len(ep_anchored)
     if el:
-        print('\nanchor on the ATTACKED function: %d of %d located entry points = %.3f'
+        print('\nanchor on the ATTACKED function: %d of %d annotated functions = %.3f'
               % (ea, el, ea / el))
     ft, fa = st['functions_total'], st['functions_with_any_anchor']
     if ft:
