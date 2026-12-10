@@ -125,3 +125,66 @@ table is the honest denominator from here on.
 
 Files: `tod_v15.py`, `tod_v15_cases.py` (23/23), `ds_place_cases.py` (29/29),
 `ext_measure.py` (G38, G39). Flag `RULES_TOD_V15=1`, default off.
+
+---
+
+# AccessControl, same day: ACC_V12_OPEN_INIT turned on (G45-G49)
+
+Target by G9: AccessControl is weakest on both benchmarks (0.567, 0.716) once Reentrancy's two
+widenings are rejected (G42). Within it, SWC-105 at 0.548 (G43).
+
+Reading its 20 non-SWC-124 DAppSCAN misses: 7 are the ordinary ERC-20 body that `ACC_V11_PRIV_FUNDS`
+deliberately excludes and DAppSCAN labels SWC-105 anyway, 3 are already guarded, 2 are inflows, 4 are
+not state-moving functions, 4 are genuine. Most of the gap is the project correctly refusing a label.
+
+`acc_v12.py` had already written and rejected the rule for the genuine ones, recording why: *"this
+project's two benchmarks cannot currently test it. It stays as code for the first benchmark that
+can."* DeFiHackLabs pre-2025 is that benchmark, and its fetcher was stopping at the proxy:
+
+```
+                                                   attacked entry points present as a function
+dfhl_sources     (victim address only)             103 of 144 = 0.715
+dfhl_sources_px  (--follow-proxy, G45)             115 of 144 = 0.799
+```
+
+Following one proxy reveals `LinearVesting.init` of the February 2024 victim - `public`, no
+`initializer` modifier, no guard, `owner = _msgSender()`. A theft, not an annotation.
+
+```
+                                      NEW   FP on unanchored   FP/NEW
+original predicate, old corpus          0                  3      inf
+original predicate, proxy corpus        1                 14     14.0
++ G48 run-once exclusion                1                  3      3.0
+(everything this project has shipped)                        48-115
+```
+
+The exclusion abstains when the body re-implements `initializer` by hand - `require(slot0
+.sqrtPriceX96 == 0)`, `require(!_initialized)`, `require(reserve.aTokenAddress == address(0))`, a
+`notInitialized` or bare `auth` modifier. It is fitted to this corpus's false positives, and out of
+sample it removes 145 of 326 fires on DAppSCAN and 4 of 6 on the examined-clean cve corpus.
+
+Benchmark A/B, same ground truth as v20:
+
+```
+                      v20      v21      ACC_V12_OPEN_INIT
+DAppSCAN AccCtrl L1  0.567    0.583     1 TP, 5 FP, fpr 0.0002, lift 75.7
+DAppSCAN AccCtrl L2  0.700    0.717
+DAppSCAN ALL L1      0.602    0.603
+salzano ALL          0.945    0.945  =  0 TP, 6 FP, fpr 0.0001; per-class table identical
+smartbugs ALL        0.958    0.958  =  no row at all; per-class table identical
+```
+
+**KEPT**, now under both clauses of `acc_v11.py:206`: a TP outside every dev split (a real theft) and
+lift 75.7 at fpr 0.0002. One TP per corpus, one family each - thin, and stated as thin.
+
+Two tooling defects the new corpus exposed, both fixed: `dfhl_measure` matched findings to spans with
+a double loop over the whole bundle (quadratic once implementation files are present; the fix
+reproduces the old corpus number for number), and it had no per-contract deadline, so one contract
+cost 28 minutes of CPU with no output - `--victim-timeout` now bounds it.
+
+Open, recorded, not done: `acc_v11.GUARD_MOD` spells ds-auth as `auth[A-Za-z]\w*`, so a **bare `auth`
+modifier reads as unguarded** in every rule that calls `is_guarded` (G49). Widening it touches six
+shipped rules and needs its own A/B.
+
+Files: `acc_v12.py` (G48), `acc_v12_openinit_cases.py` (23/23), `fetch_sources.py` (`--follow-proxy`),
+`dfhl_measure.py` (`--victim-timeout`, quadratic fix).

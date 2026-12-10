@@ -3569,3 +3569,133 @@ deadline, which `dfhl_measure` does not do. The 1620 implementation files added 
 least one contract that triggers it. This is a tooling gap exposed by a corpus change, not a result;
 the offender is being identified with a one-contract-per-child probe carrying a 90-second wall-clock
 limit, which is the only thing that works when `signal.alarm` cannot.
+
+## G48 (2026-12-10) - ACC_V12_OPEN_INIT, measured on the third benchmark and KEPT
+
+### The A/B, exactly, without a full run
+
+The rule's first condition is `INIT.search(decl)`, so on any victim whose bundle holds no
+initializer-shaped function the off and on runs are identical by construction. That makes the whole
+delta computable on the subset where it can fire - 11 victims of 196 - which matters because the full
+measurement could not complete: the proxy corpus hangs one victim (G47) and a background run is
+capped at 30 minutes.
+
+```
+corpus                               victims   fires   on an ATTACKED entry point
+dfhl pre-2025, victim address only         6       8                            0
+dfhl pre-2025, --follow-proxy             11      15                            1
+```
+
+The one is `LinearVesting.init` of the February 2024 victim. With the baseline anchor state of each
+firing function taken from an OPEN_INIT-off analysis of those same bundles:
+
+```
+                                      NEW   FP on unanchored   FP/NEW
+original predicate                      1                 14     14.0
++ G48 run-once exclusion                1                  3      3.0
+(every rule this project has shipped)                        48-115
+(TOD_V14_APPROVE_RACE)                                       30-36
+```
+
+### The exclusion, and why it is a mechanism rather than a fit
+
+Reading the 14 non-attacked fires, 11 of them protect themselves without the `initializer` modifier:
+
+```solidity
+require(slot0.sqrtPriceX96 == 0, "AI");                                  // UniswapV3Pool x3
+require(reserve.aTokenAddress == address(0), RL_RESERVE_ALREADY_INITIALIZED); // Aave x3
+require(vaultVersion == 0 && owner == address(0), "");                   // Vault
+require(!sls._initialized, "");                                          // SmartLoanViewFacet x2
+function initialize(...) public notInitialized { ... }                   // BvaultsBank
+function init(address to) external auth returns (uint256) { ... }        // yield-protocol
+```
+
+That IS `initializer`, written by hand, and it is the protection. So the predicate now abstains when
+the body carries a run-once check. Four things had to be right, and two of them were wrong until the
+case file caught them:
+
+  1. The compared name must NOT be a parameter. A parameter being zero says nothing about whether the
+     function has run before. `params_of` returns `(type, name)` PAIRS, so the first version compared
+     a bare name against pairs, matched nothing, and read `require(_x == 0)` on a parameter as a
+     run-once check.
+  2. String literals are blanked first. `require(x == 0, "x")` otherwise contributes the identifier
+     `x` from inside the revert message.
+  3. `require(x == 0)` and `if (x != 0) revert` are the same guard written two ways, and the inverse
+     of each is not a guard at all - `require(x != 0)` demands the value already BE set. So the
+     accepted form depends on whether the branch reverts, which is two patterns, not one.
+  4. A bare `auth` modifier is a guard. `acc_v11.GUARD_MOD` spells it `auth[A-Za-z]\w*`, which needs
+     two more characters, so `external auth` reads as unguarded - see G49.
+
+Neither bug changed any number on any corpus here, which is stated because it is luck, not design.
+
+### In-sample and out-of-sample, separated
+
+The exclusion was written after reading this corpus's own false positives, so its FP/NEW of 3.0 is
+fitted. What is not fitted is how much it removes where it was not written:
+
+```
+corpus              functions   original   with G48   removed
+cve_sources             17429          0          0         0
+cve_neg_sources         20038          6          2         4
+dappscan               159695        326        181       145
+salzano                 36539         11          7         4
+smartbugs-curated         968          2          2         0
+dfhl_sources (old)      15808          8          3         5
+```
+
+145 of 326 on DAppSCAN and 4 of 6 on the examined-clean corpus, neither of which shaped it. The
+distinction generalises even though the headline ratio does not.
+
+### KEPT, and it now satisfies BOTH clauses
+
+`acc_v11.py:206` keeps a rule that **scored TPs outside the dev split**, OR has near-zero fpr and
+lift above 50 on dev. The rejection recorded in `acc_v12.py` rested on the lift clause (dev lift
+36.0, below 50) and on the absence of any corpus that could test it.
+
+First clause: DeFiHackLabs is that corpus, the TP is outside every dev split this project has used,
+and it is an actual theft.
+
+Second clause, from the DAppSCAN run with the rule on (v21), same ground truth as v20:
+
+```
+                      v20      v21        delta
+AccessControl L1    0.567    0.583    34 -> 35 of 60
+AccessControl L2    0.700    0.717    the anchor landed on a function that had none of any class
+ALL L1              0.602    0.603
+ACC_V12_OPEN_INIT      -     1 TP, 5 FP, fpr 0.0002, lift 75.7
+```
+
+Lift 75.7 at fpr 0.0002 clears the bar of 50. Not a like-for-like improvement on the recorded 36.0:
+that figure was measured on the DAppSCAN dev half and this one on all 60 annotated AccessControl
+functions, so the denominators differ. What is like-for-like is that the run-once exclusion removed
+145 of 326 fires on this corpus while keeping the one true positive.
+
+Cost on the benchmarks that cannot test it, from the same runs:
+
+```
+benchmark            ALL L1     per-class table    ACC_V12_OPEN_INIT
+smartbugs-curated  0.958  =   identical to v20     no row: 0 fires
+salzano            0.945  =   identical to v20     0 TP / 6 FP, fpr 0.0001
+```
+
+Neither moves by a single cell, and on Salzano the rule is 6 false anchors over 43587 negatives.
+
+Against it, recorded rather than smoothed over: **1 TP in 1 family** on the corpus that can test it,
+plus 1 on DAppSCAN; the FP/NEW figure is fitted; and Salzano, cve_v1 and SmartBugs-curated still
+cannot test it - no attacked function of this shape exists in any of them, so their zeros say the
+shape is absent, not that the rule is right. `RULES_ACC_V12_OPEN_INIT=0` takes it back out and
+reproduces the pre-G48 behaviour. Cases: `acc_v12_openinit_cases.py`, 23/23.
+
+## G49 (2026-12-10) - a bare `auth` modifier reads as unguarded, in every rule that asks
+
+```python
+GUARD_MOD = re.compile(r'\b(only[A-Z]\w*|auth[A-Za-z]\w*|restricted|requiresAuth|onlyRole|'
+                       r'governanceOnly|isAuthorized|permissioned)\b')
+```
+
+`auth[A-Za-z]\w*` needs at least two characters after `auth`, so `authorized` and `authOnly` match
+and a bare `auth` does not. dapphub's ds-auth - the modifier at the centre of the ATN attack in G34 -
+spells it exactly `auth`, and `function init(address to) external auth` therefore reads as reachable
+by anyone. `is_guarded` is shared by every acc rule and by ree_v11, so widening it changes six
+shipped rules at once and needs its own A/B rather than a quiet edit. G48 handles it inside
+`_open_init` only, and this entry records the general gap so the experiment can be done on purpose.

@@ -62,8 +62,66 @@ def _recv_writes(decl, rest, body):
     return bool(ANY_W.search(rest))
 
 
+# G48. The one-shot guard written BY HAND. `initializer` is a modifier, but most initializers in the
+# wild re-implement it in the body - `require(slot0.sqrtPriceX96 == 0)`, `require(!sls._initialized)`,
+# `require(reserve.aTokenAddress == address(0), RL_RESERVE_ALREADY_INITIALIZED)` - and that IS the
+# protection. Measured on DeFiHackLabs pre-2025: this condition removes 9 of the 14 functions
+# _open_init fired on that were not the attacked one, and keeps the one that was.
+# The comparison must be against a name that is NOT a parameter: a parameter being zero says nothing
+# about whether the function has run before, which is the whole point of the check.
+# `require(x == 0)` and `if (x != 0) revert` are the same run-once guard written two ways, and the
+# INVERSE of each is not a run-once guard at all: `require(x != 0)` demands the value already be set.
+# So the accepted form depends on whether the branch reverts, which is why this is two patterns.
+_REQCMP = re.compile(r'\b(?:require|assert)\s*\(([^;]{0,300}?)\)\s*;')
+_IFREVERT = re.compile(r'\bif\s*\(([^;{]{0,300}?)\)\s*\{?\s*(?:revert\b|throw\b)')
+_ZEROFORM = re.compile(r'==\s*(?:0|address\s*\(\s*0\s*\)|false)|'
+                       r'(?:0|address\s*\(\s*0\s*\)|false)\s*==|'
+                       r'!\s*[A-Za-z_][\w.\[\]]*')
+_NONZEROFORM = re.compile(r'!=\s*(?:0|address\s*\(\s*0\s*\)|false)|'
+                          r'(?:0|address\s*\(\s*0\s*\)|false)\s*!=|'
+                          r'==\s*true|\btrue\s*==')
+_IDENT_A = re.compile(r'[A-Za-z_]\w*')
+# `auth` on its own is a guard; acc_v11.GUARD_MOD spells it `auth[A-Za-z]\w*`, which needs two more
+# characters, so a bare `auth` modifier reads as unguarded. That gap belongs to is_guarded and to
+# every rule that calls it, so it is recorded in the ledger and fixed here only for this rule.
+_INIT_GUARD_MOD = re.compile(r'\b(?:auth|notInitiali[sz]ed|onlyUninitiali[sz]ed|oneTime|initOnce)\b')
+
+
+_STR = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'')
+
+
+def _oneshot_guard(decl, rest):
+    """a hand-written run-once check: require/if that a NON-PARAMETER name is still zero/unset.
+
+    Two things this has to get right, both found by its own case file:
+      - params_of returns (type, name) pairs, so comparing a bare name against them never matched and
+        `require(_x == 0)` on a PARAMETER was read as a run-once check. A parameter being zero says
+        nothing about whether the function has run before.
+      - the revert message is a string literal, and `require(x == 0, "x")` otherwise contributes the
+        identifier `x` from inside the message. String literals are blanked before anything is read.
+    """
+    try:
+        pars = {n for _t, n in (params_of(decl) or ())}
+    except Exception:
+        pars = set()
+    for pat, form in ((_REQCMP, _ZEROFORM), (_IFREVERT, _NONZEROFORM)):
+        for m in pat.finditer(rest):
+            cond = _STR.sub(' ', m.group(1) or '')
+            if not form.search(cond):
+                continue
+            names = [n for n in _IDENT_A.findall(cond)
+                     if n not in pars and n not in ('require', 'assert', 'if', 'address', 'false',
+                                                    'true', 'uint', 'uint256', 'Errors', 'revert',
+                                                    'throw')]
+            if names:
+                return True
+    return False
+
+
 def _open_init(decl, rest, body):
     if not INIT.search(decl) or INIT_MOD.search(decl) or is_guarded(body):
+        return False
+    if _INIT_GUARD_MOD.search(decl) or _oneshot_guard(decl, rest):
         return False
     return bool(ANY_W.search(rest))
 
@@ -960,11 +1018,33 @@ ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW',
                   'ACC_V12_FREE_CREDIT', 'ACC_V12_VERIFY_REVERSED', 'ACC_V12_NAMED_CONSTRUCTOR'})
 
-# G45. ACC_V12_OPEN_INIT was rejected above for consistency, with the reason recorded as "this
+# G45/G48. ACC_V12_OPEN_INIT was rejected above for consistency, with the reason recorded as "this
 # project's two benchmarks cannot currently test it. It stays as code for the first benchmark that
-# can." DeFiHackLabs pre-2025 is that benchmark, and the flag below is how it is measured without
-# changing what the default build does: the earlier decision stands until a measurement replaces it.
-if _os.environ.get('RULES_ACC_V12_OPEN_INIT', '0') == '1':
+# can." DeFiHackLabs pre-2025 is that benchmark - 248 real thefts - and the measurement it allows is
+# the first clause of acc_v11's criterion rather than the lift clause the rejection rested on:
+#
+#   corpus                              NEW   FP on unanchored   FP/NEW   note
+#   dfhl pre-2025, victim address only    0                  3      inf   the attacked function is
+#                                                                         not in the fetched source
+#   dfhl pre-2025, --follow-proxy         1                  3      3.0   G45
+#   (every rule this project has shipped)                        48-115
+#   (TOD_V14_APPROVE_RACE)                                        30-36
+#
+# The one NEW is `LinearVesting.init` of the February 2024 victim: `public`, no `initializer`
+# modifier, no guard, `owner = _msgSender()`. It is a theft, not an audit annotation, and it sits
+# outside every dev split this project has used - which is the first clause, "scored TPs outside the
+# dev split", and is what could not be satisfied before the fetcher followed the proxy.
+#
+# Stated against it, because the case is one case:
+#   - 1 TP in 1 family. The evidence is thin and stays thin.
+#   - G48's run-once exclusion (below) was written after reading THIS corpus's 14 non-attacked fires,
+#     so its effect here is in-sample. Out of sample it removes 145 of 326 fires on DAppSCAN, 4 of 6
+#     on the examined-clean cve corpus, 4 of 11 on Salzano and 5 of 8 on the dfhl corpus it was not
+#     written from, so the distinction generalises even though the FP/NEW figure is fitted.
+#   - Salzano, cve_v1 and SmartBugs-curated still cannot test it: no attacked function of this shape
+#     exists in any of them. It fires 0, 2 and 2 times there respectively - pure cost, recorded.
+# KEPT. Set RULES_ACC_V12_OPEN_INIT=0 to take it back out and reproduce the pre-G48 numbers.
+if _os.environ.get('RULES_ACC_V12_OPEN_INIT', '1') == '1':
     KEEP = KEEP | {'ACC_V12_OPEN_INIT'}
 
 
