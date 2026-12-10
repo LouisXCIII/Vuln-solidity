@@ -3232,3 +3232,98 @@ project accepts, and that is now a measured statement rather than an impression.
 them is what Slither does: an interprocedural state-write analysis over the call graph, with the
 benign cases separated by severity rather than by syntax. That is a different instrument, not a
 tighter regex.
+
+## G43 (2026-12-10) - L1 per SWC id, not per class: two zeros hidden inside class averages
+
+Five CL10 classes merge several SWC ids. Measuring L1 per id instead of per class (v20, DAppSCAN):
+
+```
+class          SWC id      ann    L1   rate
+DoSGas         SWC-128     101    78  0.772
+DoSGas         SWC-126       7     2  0.286
+DoSGas         SWC-134      13     0  0.000   <-
+AccessControl  SWC-105      42    23  0.548
+AccessControl  SWC-115       7     6  0.857
+AccessControl  SWC-106       2     2  1.000
+AccessControl  SWC-124       6     0  0.000   <-
+Timestamp      SWC-116      68    56  0.824
+Timestamp      SWC-120      19    15  0.789
+```
+
+DoSGas reads 0.656 while one of its three ids has never been caught once. Both zeros were chased.
+
+### SWC-134, "Message call with hardcoded gas amount": a lint, priced and rejected
+
+DAppSCAN's own marker says what it means by it:
+
+```solidity
+IWETH(WETH).withdraw(returnAmount);
+// SWC-134-Message call with hardcoded gas amount: L281
+msg.sender.transfer(returnAmount);
+```
+
+The hardcoded amount is the 2300-gas stipend of `.transfer`. The predicate is therefore exact, and
+derived from the SWC text rather than from the misses: a **one-argument** `.transfer(` / `.send(` on
+an address - `addr.transfer(amt)` takes one argument where `token.transfer(to, amt)` takes two, which
+separates the two meanings of the name without any name list. Measured:
+
+```
+predicate                            TP        FP          lift   NEW   FP/NEW
+1-arg .transfer / .send         17 / 124   195 / 19120     13.4    16     11.8
+.call{gas: <literal>}            0 / 124     2 / 19120      0.0     0      inf
+```
+
+FP/NEW of 11.8 is better than every rule this project has shipped (48-115), and NEW 16 would move
+DoSGas L1 from 0.656 to 0.784 - the largest single gain available anywhere. It is still rejected,
+because of what it costs where DoSGas carries no annotation at all:
+
+```
+corpus              functions   fires   share
+cve_sources             17429     684   0.039
+cve_neg_sources         20038     684   0.034
+salzano                 36539    1529   0.042
+smartbugs-curated         968     104   0.107
+```
+
+The predicate fires on 3.4-10.7% of every Solidity corpus here, 684 of them on the 774-contract
+examined-clean set whose any-anchor rate is the project's cleanest negative evidence (4815 of
+24261). And those 684 are not demonstrably false: a `msg.sender.transfer(x)` in an examined-clean
+contract IS a 2300-stipend call, so SWC-134 would flag it too. That is the point. **SWC-134 as
+applied here is a lint, not a vulnerability class**: thousands of functions in DAppSCAN itself
+qualify and are unannotated, which is exactly why the same predicate scores 195 FP on DAppSCAN. Its
+13 annotations exist because seven audit teams chose to write them, not because those 13 functions
+differ from the rest. Optimising this number is the NO-GO item "99% macro-F1 on weak labels", so the
+zero stays and the price of removing it is recorded instead.
+
+`.call{gas: <literal>}` - the shape SWC-134 is actually about in modern code - fires twice in all of
+DAppSCAN and catches nothing. The shape is not there to be caught.
+
+### SWC-124, "Write to Arbitrary Storage Location": six annotations, none of them one
+
+The six SWC-124-only annotated functions, in three audit directories. The marked line in each:
+
+```solidity
+(address tokenIn, address tokenOut) = _extractTokens(params.path);   // UniswapV3.sol      memory
+(address tokenOut, address tokenIn) = _extractTokens(params.path);   // UniswapV3.sol      memory
+address[] memory currentPath = ...                                   // CreditManager.sol  memory
+uint length = observations[pair].length-1;                           // Keep3rV1Oracle     a READ
+_prices[index] = computeAmountOut(...)                               // Keep3rV1Oracle     memory
+_notifyFor(account, balanceOf(msg.sender));                          // GovernanceMothership  a call
+```
+
+Not one is a write to a storage location. Four write **memory**, one is a read of an array length,
+one is an internal call. And two of them - `Keep3rV1Oracle.quote` and `Keep3rV1Oracle.sample` - are
+declared `view`, so they cannot write storage at all; the compiler forbids it. That part is provable
+rather than judged.
+
+So SWC-124's 0.000 is not a rule failure: there is nothing of that class in the corpus to find.
+`HANDOFF.md` section 5 already says DAppSCAN's SWC-104/128/105 are badly mislabelled; **SWC-124 and
+SWC-134 belong on that list**, the first because none of its six instances is an instance, the second
+because its shape is universal.
+
+### What this changes about reading the class table
+
+DoSGas 0.656 should be read as SWC-128 0.772 with two small ids attached, one of which is a lint and
+one of which has no true instances. AccessControl 0.567 should be read as SWC-105 0.548 / SWC-115
+0.857 / SWC-106 1.000, with 6 annotations that cannot be met. Per-class L1 on DAppSCAN mixes
+detectors of very different kinds, and the per-id table is the honest denominator from here on.

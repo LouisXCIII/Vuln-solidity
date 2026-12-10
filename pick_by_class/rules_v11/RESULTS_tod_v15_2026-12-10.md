@@ -97,5 +97,30 @@ judged: 3 of 82 TOD annotations sit on a `view`/`pure` function or a body-less d
 the class cannot occur; measured for every class that is 2-8 annotations each, recorded and not used
 as an excuse.
 
+## 5. L1 per SWC id, not per class (G43)
+
+Five CL10 classes merge several SWC ids, and two ids have never been caught once:
+
+```
+DoSGas  SWC-128 101 ann 0.772   SWC-126 7 ann 0.286   SWC-134 13 ann 0.000
+AccCtrl SWC-105  42 ann 0.548   SWC-115 7 ann 0.857   SWC-106  2 ann 1.000   SWC-124 6 ann 0.000
+Timest  SWC-116  68 ann 0.824   SWC-120 19 ann 0.789
+```
+
+Both zeros were chased to the end and both are label facts:
+
+* **SWC-134** means `msg.sender.transfer(x)` here - the 2300-gas stipend. A one-argument
+  `.transfer`/`.send` predicate scores 17 TP / 195 FP, **NEW 16, FP/NEW 11.8** - better than every
+  shipped rule, and it would lift DoSGas 0.656 -> 0.784. Rejected anyway: it fires on **3.4-10.7% of
+  every corpus** (684 functions of the 774-contract examined-clean set), and those are not false -
+  SWC-134 would flag them too. It is a lint, not a class, and optimising it is the NO-GO item.
+* **SWC-124**: all six annotated functions were read. Four marked lines write **memory**, one reads
+  an array length, one is an internal call; two of the six are `view`, so they cannot write storage
+  at all. There is nothing of that class in the corpus.
+
+`HANDOFF.md` already lists DAppSCAN's SWC-104/128/105 as badly mislabelled; SWC-124 and SWC-134
+belong on that list. Per-class L1 on DAppSCAN mixes detectors of very different kinds, so the per-id
+table is the honest denominator from here on.
+
 Files: `tod_v15.py`, `tod_v15_cases.py` (23/23), `ds_place_cases.py` (29/29),
 `ext_measure.py` (G38, G39). Flag `RULES_TOD_V15=1`, default off.
