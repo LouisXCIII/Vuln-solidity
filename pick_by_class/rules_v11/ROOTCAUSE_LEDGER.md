@@ -3090,7 +3090,7 @@ router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
 A sandwicher moves the pool first; `getAmountsOut` returns the price the attacker chose; the bound is
 a percentage of that price. **It is the complement of TOD_DEFI_NOBOUND rather than a duplicate**:
 `_slippageFactor` IS a caller-supplied bound, so "no caller bound reaches the call" is false and
-NOBOUND correctly stays silent. A bound exists and is worthless.
+NOBOUND correctly stays silent. A bound exists, and it is pinned to nothing the caller knows.
 
 Grounding, stated with what is missing. SWC-114 supports the class - "A race condition vulnerability
 occurs when code depends on the order of the transactions submitted to it" - but its worked example
@@ -3327,3 +3327,108 @@ DoSGas 0.656 should be read as SWC-128 0.772 with two small ids attached, one of
 one of which has no true instances. AccessControl 0.567 should be read as SWC-105 0.548 / SWC-115
 0.857 / SWC-106 1.000, with 6 annotations that cannot be met. Per-class L1 on DAppSCAN mixes
 detectors of very different kinds, and the per-id table is the honest denominator from here on.
+
+## G44 (2026-12-10) - the deep literature pass on G40, and a claim of mine it withdrew
+
+G40 shipped with its grounding section headed "what grounds it, and what does NOT", because three
+sources could not be fetched. They were fetched on a second pass. Two things came back: the pattern
+has an industry name and a reporting history, and **one sentence I had written about it is not
+supported and is withdrawn.**
+
+### Route, because the first route failed and the second is the one to reuse
+
+`WebFetch` returned `getaddrinfo ENOTFOUND` for consensys.github.io, dacian.me and solodit.xyz even
+after those hosts were allowed, while `curl` from this container reached all three (404 / 200 / 429).
+So the failure is in that tool's resolver, not the network policy. The route that worked, and the one
+to use next time, is **`gh api -X GET search/issues`**: Code4rena publishes every contest's findings
+as GitHub issues, so the whole public audit-finding corpus is queryable from here without any host
+being allowed. arxiv.org worked directly.
+
+### The pattern's industry name: "on-chain slippage calculation"
+
+`gh api -X GET search/issues -f q='is:issue "on-chain slippage" org:code-423n4'` -> 35 hits;
+`"onchain slippage"` -> 8. Across independent contests, reported Medium and High:
+
+```
+goodentry 2023-08  #308  3 High  "On-Chain Slippage Calculation can be Manipulated and deadline is
+                                  hardcoded to block.timestamp"
+tapioca   2023-07  #163  2 Med   primary issue, SELECTED FOR REPORT as M-89
+tapioca   2023-07  #1219 2 Med   "Onchain slippage calculation is same as Zero slippage and doest
+                                  not protect against frontrunning"              (dup of 163)
+juicebox  2023-05  #7    3 High  primary issue, "...can be manipulated and lead to MEV / sandwich"
+noya      2024-04  #406  2 Med   "On-chain slippage calculation can be manipulated"
+noya      2024-04  #588  3 High  "Onchain calculation of `minAmountOut` ... slippage loss or DoS"
+noya      2024-04  #266  2 Med   SATISFACTORY, "forced on-chain calculated slippaged amount"
+dopex     2023-08  #2203 2 Med   "Calculating slippage from price oracle is not accurate"
+```
+
+goodentry #308 quotes code that is this rule's shape character for character:
+
+```solidity
+swapExactTokensForTokens(amount,
+    getTargetAmountFromOracle(oracle, path[0], amount, path[1]) * 99 / 100, // allow 1% slippage
+    path, address(this), block.timestamp);
+```
+
+Its recommendation - **"Pass the slippage and deadline as function params"** - is exactly the
+discriminator the rule already uses, so the fix the industry prescribes is the rule's own exclusion.
+tapioca M-89's walk-through is the mechanism: a searcher "bundle this transaction by first dumping
+some ETH into tricrypto", then "add_liquidity would call calcWETHToLP to fetch the latest conversion
+rate ... Since there is a frontrun swap" the rate is the one the attacker set.
+
+Against the rule: many of these carry `unsatisfactory` or `downgraded by judge`, which is C4's bar
+for the published report rather than a rejection of the bug; the one selected for a report is Medium.
+Only code-423n4 was searched.
+
+### A limitation, measured instead of guessed
+
+Three of those findings reach the quote by a route `QUOTE` does not list: Curve's `calc_token_amount`
+/ `calcWETHToLP` (tapioca M-89), an oracle wrapper `_priceOracle.getValue()` (noya #406), and an
+internal `getTargetAmountFromOracle(...)` (goodentry #308). Each was added and measured on DAppSCAN:
+
+```
+QUOTE variant                            fires   new functions reached
+as shipped                                   5                       -
++ calc_token_amount / calcWETHToLP           5                       0
++ .getValue / .getTargetAmount*              5                       0
++ internal get*FromOracle                    5                       0
+```
+
+All three change nothing here, so none is added. `getValue` especially is a generic name; it stays
+out until a corpus shows a case, rather than going in on the strength of a finding in another
+codebase. The oracle-wrapper and Curve-LP routes are a recorded blind spot of this rule.
+
+### THE CORRECTION: "the bound limits nothing" is withdrawn
+
+G40 and `tod_v15.py` said the slippage factor "is a percentage of a number the attacker picked, so it
+limits nothing" and "a bound exists, and it is worthless". **No paper read says that, and the one
+paper that studies the question says something weaker.** Zhou, Qin, Torres, Le, Gervais
+(arXiv:2009.14021) show that the bound DOES bind the adversary:
+
+```
+"the adversary can only withdraw a limited amount of liquidity without triggering the slippage
+ protection on victim's transaction"
+"because the adversary must satisfy the victim's slippage limit"
+"The optimal adversarial revenue, however, depends on the slippage protection setting."
+```
+
+and that sandwiches nevertheless succeed inside an ordinary bound: "VV purchases 100 ETH with
+15,223.02 SAI without triggering a 0.5% slippage protection as a result of AA's front-running
+transaction." Their zero-slippage proposal is a failure mode rather than a defence - the trade
+reverts if front-run: "If the DEX is used securely (i.e. under a low or zero price slippage), trades
+are likely to fail under high transaction volume".
+
+So a slippage bound caps what the attacker can take; it does not prevent the attack. The precise
+defect this rule finds is narrower than "the bound is worthless", and the paper states it in one
+line - Figure 3: **"Transaction T_V specifies its slippage protection based on the AMM state of block
+N."** The bound is a cap pinned to a state the victim can see. Deriving it from a quote read during
+execution removes the pin: the cap becomes a percentage of whatever price the attacker set. The bound
+still binds, to nothing the victim knows.
+
+The rule, its measurements and its KEEP decision are unaffected - the predicate never depended on the
+stronger claim. What changes is what the module says it is, and that mattered enough to correct in
+all three files. For the record of what the class is: the attack is an INSERTION attack in Eskandari,
+Moosavi, Clark (FC 2019, arXiv:1902.05164) - "the state of the contract is changed and she needs
+Alice's original function to run on this modified state" - which Torres, Camino, State
+(arXiv:2102.03347) note is "also sometimes called a sandwich attack", and which they measured at
+"199,725 attacks, 1,580 attacker accounts, 526 bots, and over 18.41M USD profit" over 11M blocks.

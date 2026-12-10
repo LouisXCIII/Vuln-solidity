@@ -11,25 +11,133 @@ shape this rule catches computes that bound inside the transaction instead, from
                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^ the "protection"
 
 A sandwicher moves the pool in the same block BEFORE this transaction. `getAmountsOut` then returns
-the price the attacker chose, the bound is computed from it, and the swap executes at the moved
-price inside a bound that moved with it. The slippage factor is a percentage of a number the
-attacker picked, so it limits nothing. The contract reads as if it were protected, which is why
-this survives review: the parameter named `_slippageFactor` IS caller-supplied, so the existing
-TOD_DEFI_NOBOUND - "no caller bound reaches the call" - deliberately treats the call as bounded.
-This rule is the complement of that one: a bound exists, and it is worthless.
+the price the attacker chose, the bound is computed from it, and the swap executes at the moved price
+inside a bound that moved with it.
 
-WHAT GROUNDS IT, AND WHAT DOES NOT
-----------------------------------
-SWC-114 (https://swcregistry.io/docs/SWC-114/, read 2026-12-10) is the right taxonomy entry -
-"A race condition vulnerability occurs when code depends on the order of the transactions submitted
-to it" - but its worked example and its remediation ("a commit reveal hash scheme") are about reward
-submission and the ERC-20 approve race. It says nothing about AMM quotes, so it supports the CLASS
-and not this pattern. Slither has no detector for front-running, transaction-order dependence or
-slippage at all: the whole detector list was read (crytic/slither wiki, Detector-Documentation,
-2026-12-10) and the nearest name, `out-of-order-retryable`, is about Arbitrum retryable tickets. The
-three sources that would state the pattern itself (the Consensys front-running page, dacian.me's
-slippage taxonomy, Solodit's finding index) could not be fetched in this session. So this rule is
-NOT grounded in a published rule; it is grounded in the four code families below, read one by one.
+State the claim exactly, because the literature does not support the stronger version (see below). A
+slippage bound does not prevent a sandwich; it caps how much the attacker can take, and that cap is
+what the victim fixes when it chooses the bound AGAINST A KNOWN STATE - the state at submission time.
+Computing the bound from a quote read during execution removes the thing the cap was pinned to: the
+percentage is now a percentage of whatever price the attacker set, so the cap stops being a quantity
+the victim chose and becomes one the attacker chooses. The bound still binds; it binds to nothing the
+victim knows.
+
+The contract reads as if it were protected, which is why this survives review: the parameter named
+`_slippageFactor` IS caller-supplied, so the existing TOD_DEFI_NOBOUND - "no caller bound reaches the
+call" - deliberately treats the call as bounded. This rule is the complement of that one.
+
+WHAT GROUNDS IT
+---------------
+The pattern has an industry name - **"on-chain slippage calculation"** - and is reported repeatedly
+as Medium or High severity across independent Code4rena contests. Verified against the GitHub API on
+2026-12-10 (`gh api -X GET search/issues -f q='is:issue "on-chain slippage" org:code-423n4'`, 35
+hits; `"onchain slippage"`, 8). The clearest is goodentry 2023-08 issue 308, whose quoted code is
+this rule's shape character for character:
+
+    swapExactTokensForTokens(
+        amount,
+        getTargetAmountFromOracle(oracle, path[0], amount, path[1]) * 99 / 100, // allow 1% slippage
+        path,
+        address(this),
+        block.timestamp
+      );
+
+  "On-Chain Slippage calculation is subjected to manipulation with sandwichAttacks" ... Assessed
+  type: MEV. Recommendation: "Pass the slippage and deadline as function params".
+  - https://github.com/code-423n4/2023-08-goodentry-findings/issues/308  (3 High Risk, dup of 120)
+
+That recommendation is exactly the discriminator this rule uses: a bound that arrives as a parameter
+and is compared is the fix, so it is also the exclusion.
+
+  - tapioca 2023-07 issue 163, **2 Med Risk, primary issue, SELECTED FOR REPORT as M-89**: "all
+    deposit and withdraw function in Convex and Curve native(WETH) LP Strategy, apply slippage on
+    internal pricing; which call real-time on chain price from Curve directly and subject to MEV".
+    Its walk-through is the mechanism: a searcher "bundle this transaction by first dumping some ETH
+    into tricrypto", then "add_liquidity would call calcWETHToLP to fetch the latest conversion
+    rate ... Since there is a frontrun swap" the rate is the one the attacker set.
+  - tapioca 2023-07 issue 1219, dup of 163: "Onchain slippage calculation is same as Zero slippage
+    and doest not protect against frontrunning" - the thesis of this rule, in a warden's own words.
+  - juicebox 2023-05 issue 7, **3 High Risk, primary issue**: "On-chain slippage calculation can be
+    manipulated and lead to MEV / sandwich attacks".
+  - noya 2024-04 issues 406 / 588 / 946 / 1276, one group: "On-chain slippage calculation can be
+    manipulated", "Onchain calculation of `minAmountOut` for swap can lead to slippage loss or
+    denial of service", "Generic swap handler depends on oracle for determining slippage parameter".
+  - noya 2024-04 issue 266, **satisfactory**: users "being forced on-chain calculated slippaged
+    amount".
+  - dopex 2023-08 issue 2203: "Calculating slippage from price oracle is not accurate".
+
+Stated against the rule: many of these carry C4's `unsatisfactory` or `downgraded by judge` label,
+which is its bar for the published report rather than a rejection of the bug; the one selected for a
+report is tapioca M-89 at Medium. Only code-423n4 was searched - Sherlock, Trail of Bits and
+OpenZeppelin were not.
+
+WHERE THIS SITS IN THE LITERATURE
+---------------------------------
+The attack is an INSERTION attack in the SoK taxonomy (Eskandari, Moosavi, Clark, FC 2019,
+arXiv:1902.05164): "we distinguish three cases: displacement, insertion, and suppression attacks",
+insertion being the one where "the state of the contract is changed and she needs Alice's original
+function to run on this modified state". Torres, Camino, State (arXiv:2102.03347) name it: insertion
+is "also sometimes called a sandwich attack", and "the transaction T_V must execute successfully as
+T_A2 depends on the execution of T_V". Eskandari et al. on DEXes: they "are generally vulnerable to
+front-running attacks following a displacement or insertion template".
+
+It is not a theoretical class. Torres et al. measured, over 11M blocks: "We identify a total of
+199,725 attacks, 1,580 attacker accounts, 526 bots, and over 18.41M USD profit."
+
+The mechanism is stated most precisely by Zhou, Qin, Torres, Le, Gervais (arXiv:2009.14021),
+"High-Frequency Trading on Decentralized On-Chain Exchanges". Its Figure 3 caption is this rule in
+one line: **"Transaction T_V specifies its slippage protection based on the AMM state of block N."**
+The bound is pinned to a state the victim can see. Their other relevant sentences:
+
+  "Price slippage is the change in the price of an asset during a trade."
+  "the adversary can only withdraw a limited amount of liquidity without triggering the slippage
+   protection on victim's transaction"
+  "because the adversary must satisfy the victim's slippage limit"
+  "The optimal adversarial revenue, however, depends on the slippage protection setting."
+  "VV purchases 100 ETH with 15,223.02 SAI without triggering a 0.5% slippage protection as a result
+   of AA's front-running transaction."
+  "If the DEX is used securely (i.e. under a low or zero price slippage), trades are likely to fail
+   under high transaction volume; and an adversarial trader may profit otherwise."
+
+AND WHAT THE LITERATURE DOES NOT SAY
+------------------------------------
+**No paper read says a slippage bound fails to protect against sandwiching, and this rule must not be
+cited as if one did.** Zhou et al. is the only one of the four that relates slippage to sandwiches at
+all, and what it shows is narrower: the bound caps the adversary's input and profit, the adversary
+"must satisfy" it, and sandwiches nevertheless succeeded under the 0.5% default in their experiments.
+Their zero-slippage proposal is a failure mode, not a defence - the victim's trade reverts if
+front-run. The earlier draft of this module claimed the bound "limits nothing" and "is worthless";
+that was my wording, not the literature's, and it is corrected above. Daian et al. (arXiv:1904.05234)
+contributes the vocabulary - priority gas auctions, "value that is extractable by miners directly
+from smart contracts" - but is about arbitrage, not sandwiching.
+
+WHAT DOES NOT GROUND IT
+-----------------------
+SWC-114 (https://swcregistry.io/docs/SWC-114/, read 2026-12-10) supports the CLASS - "A race
+condition vulnerability occurs when code depends on the order of the transactions submitted to it" -
+but its worked example and its remediation ("a commit reveal hash scheme") are about reward
+submission and the ERC-20 approve race, so it does not state this pattern. Slither has no detector
+for front-running, transaction order dependence or slippage: the whole detector list was read
+(crytic/slither wiki, Detector-Documentation, 2026-12-10) and the nearest name,
+`out-of-order-retryable`, is about Arbitrum retryable tickets.
+
+A LIMITATION, MEASURED RATHER THAN GUESSED
+------------------------------------------
+Three of the findings above reach the quote through a form QUOTE does not list: Curve's
+`calc_token_amount` / `calcWETHToLP` (tapioca M-89), an oracle wrapper `_priceOracle.getValue()`
+(noya 406), and an INTERNAL call `getTargetAmountFromOracle(...)` (goodentry 308). Each was added to
+QUOTE and measured on DAppSCAN, and all three changed **nothing** - 5 fires before and after, no new
+function reached:
+
+    QUOTE variant                              fires   new functions
+    as shipped                                     5               -
+    + calc_token_amount / calcWETHToLP             5               0
+    + .getValue / .getTargetAmount*                5               0
+    + internal get*FromOracle                      5               0
+
+So the oracle-wrapper and Curve-LP routes are a known blind spot of this rule, with no instance in
+any corpus here to justify widening for. `getValue` in particular is a generic name; it is left out
+until a corpus shows a case rather than added on the strength of a finding in another codebase.
 
 MEASURED BEFORE BEING WRITTEN (DAppSCAN, the only corpus where the shape exists at all)
 --------------------------------------------------------------------------------------

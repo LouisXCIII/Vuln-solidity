@@ -31,7 +31,8 @@ router.swapExactTokensForTokens(_amountIn, amountOut.mul(_slippageFactor).div(10
 ```
 
 The complement of `TOD_DEFI_NOBOUND`, not a duplicate: `_slippageFactor` IS caller-supplied, so
-NOBOUND correctly treats the call as bounded. A bound exists and limits nothing.
+NOBOUND correctly treats the call as bounded. A bound exists, and it is pinned to nothing the caller
+knows - see G44 for why the stronger wording this file first carried was withdrawn.
 
 ```
                     annotated     not annotated     lift       end to end on the pipeline
