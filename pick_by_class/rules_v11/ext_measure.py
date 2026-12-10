@@ -143,21 +143,30 @@ def load_gt(bench, kind):
 _DS_SEP = re.compile(r'[,;，、]')
 _DS_RANGE = re.compile(r'^L?\s*(\d+)\s*-\s*L?\s*(\d+)$')
 _DS_NUM = re.compile(r'L?\s*(\d+)')
+_DS_SWCTOK = re.compile(r'SWC[-\s]*\d+', re.I)
 
 
 def _dappscan_lines(raw, max_range):
-    """-> (sorted line numbers, n_file_level, n_range_too_wide)
+    """-> (sorted line numbers, n_file_level, n_range_too_wide, per-piece line groups)
 
     A range longer than max_range lines is dropped, not expanded: the paper says lineNumber 'may include multiple
     lines of codes or even the whole Solidity file', and expanding a whole-file range would mark every function in
     the file as annotated, which would silently inflate L1. Those are counted so the loss is visible.
     """
-    lines, filelvl, wide = set(), 0, 0
+    lines, filelvl, wide, groups = set(), 0, 0, []
     for piece in _DS_SEP.split(str(raw or '')):
         p = piece.strip()
         if not p:
             continue
         if 'contract' in p.lower() or 'file' in p.lower():
+            filelvl += 1
+            continue
+        # G39. Four entries give the marker comment itself as the location, e.g.
+        # '// SWC-114-Transaction Order Dependence'. The SWC number is not a line number, and reading
+        # it as one placed an annotation at line 104 of the file (inside `allowance`) instead of the
+        # `transfer` its own function field names. Drop the taxonomy token before looking for digits.
+        p = _DS_SWCTOK.sub(' ', p).strip(' \t:;.-/')
+        if not p:
             filelvl += 1
             continue
         m = _DS_RANGE.match(p)
@@ -173,13 +182,15 @@ def _dappscan_lines(raw, max_range):
                 wide += 1
                 continue
             lines.update(range(a, b + 1))
+            groups.append(sorted(set(range(a, b + 1))))
             continue
         got = _DS_NUM.findall(p)
         if got:
             lines.update(int(x) for x in got)
+            groups.append(sorted({int(x) for x in got}))
         else:
             filelvl += 1
-    return sorted(lines), filelvl, wide
+    return sorted(lines), filelvl, wide, groups
 
 
 def _load_gt_dappscan(bench, max_range=50):
@@ -198,28 +209,33 @@ def _load_gt_dappscan(bench, max_range=50):
         parts = fp.split('/')
         # DAppSCAN-source/contracts/<firm>-<project>/... -> partition is the audit directory
         audit = parts[2] if len(parts) > 2 else '?'
-        byc = collections.defaultdict(lambda: (set(), set()))
+        byc = collections.defaultdict(lambda: (set(), set(), []))
         for s in d.get('SWCs') or []:
             cat = str(s.get('category') or '')
             m = re.match(r'(SWC-\d+)', cat)
             if not m:
                 stats['category_unparsed'] += 1
                 continue
-            lines, filelvl, wide = _dappscan_lines(s.get('lineNumber'), max_range)
+            lines, filelvl, wide, groups = _dappscan_lines(s.get('lineNumber'), max_range)
             stats['ann_total'] += 1
             stats['ann_file_level'] += bool(filelvl)
             stats['ann_range_too_wide'] += bool(wide)
             fn = s.get('function')
             fn = None if fn in (None, '', 'N/A', 'n/a') else str(fn).strip()
-            ls, fns = byc[m.group(1)]
+            ls, fns, grp = byc[m.group(1)]
             ls.update(lines)
+            # One `lineNumber` piece = one place the auditor pointed at, kept with the name THAT entry
+            # gives, so the matcher can tell a region ('L39-L57', one finding) from a list of places
+            # ('L61, 68, 76', three findings). G38: merging them into one line set per class made a
+            # region that straddles several functions look like several annotations.
+            grp.extend(dict(lines=g, fn=fn) for g in groups)
             if fn:
                 fns.add(fn)
             if not lines and not fn:
                 stats['ann_no_location'] += 1
         out.append(dict(path=fp, partition=audit, swc_json=os.path.relpath(jp, bench),
-                        vulnerabilities=[dict(lines=sorted(ls), category=k, fns=sorted(fns))
-                                         for k, (ls, fns) in byc.items()]))
+                        vulnerabilities=[dict(lines=sorted(ls), category=k, fns=sorted(fns), groups=grp)
+                                         for k, (ls, fns, grp) in byc.items()]))
     print('  dappscan ground truth: ' + ', '.join('%s=%d' % kv for kv in sorted(stats.items())), flush=True)
     return out
 
@@ -615,18 +631,35 @@ def main():
             # it points at a state-variable declaration, a pragma, or a line the auditor gave approximately - the
             # name recovers the span that the finding is actually about. Benchmarks without the field are unaffected.
             byname = {}
+            bynames = collections.defaultdict(set)
             for _n, s, t in spans:
                 byname.setdefault(str(_n), (s, t))
+                bynames[str(_n)].add((s, t))
             placed = False
-            for ln in v['lines']:
-                hit = [(s, t) for _n, s, t in spans if s <= ln <= t]
-                if not hit:
-                    res[c]['ann_outside_function'] += 1
-                    continue
-                s, t = min(hit, key=lambda st: st[1] - st[0])   # tightest enclosing span
-                ann[(s, t)].add(c)
-                res[c]['_lines'] += 1
-                placed = True
+            # G38. One `lineNumber` piece is one place the auditor pointed at. A piece written as a
+            # contiguous range can straddle several functions ('L39-L57' over three short functions);
+            # counting it once per function turns ONE finding into several annotations, and every
+            # function in the region but the vulnerable one is then recorded as a miss no rule can fix.
+            # When such a piece also NAMES a function of the region, that name is the auditor's own
+            # placement, so the piece is attributed to it alone. A piece that covers one function, and a
+            # list of pieces, are untouched: 'L61, 68, 76' stays three findings in three functions.
+            for g in (v.get('groups') or [dict(lines=v['lines'], fn=None)]):
+                got = set()
+                for ln in g['lines']:
+                    hit = [(s, t) for _n, s, t in spans if s <= ln <= t]
+                    if not hit:
+                        res[c]['ann_outside_function'] += 1
+                        continue
+                    got.add(min(hit, key=lambda st: st[1] - st[0]))   # tightest enclosing span
+                if len(got) > 1 and g.get('fn'):
+                    inter = got & bynames.get(g['fn'], set())
+                    if len(inter) == 1:
+                        res[c]['ann_narrowed_by_name'] += len(got) - 1
+                        got = inter
+                for st in got:
+                    ann[st].add(c)
+                    res[c]['_lines'] += 1
+                    placed = True
             if not placed:
                 for fn in v.get('fns') or []:
                     st = byname.get(fn)

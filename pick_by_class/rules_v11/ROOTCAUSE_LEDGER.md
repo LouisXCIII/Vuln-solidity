@@ -2933,3 +2933,302 @@ This one has fpr **exactly 0**: 0 fires on 24261 clean cve functions, 22759 DApp
 addresses sec-bit lists for A16 independently of this predicate. **It has not been shown to
 generalise, and nothing here could have shown it.** That is the honest state of this rule, recorded
 rather than dressed up.
+
+---
+
+## G38 (2026-12-10) - one audit finding counted once per function it touched
+
+TOD was the weakest class on both external benchmarks (DAppSCAN L1 0.363, Salzano 0.357), so it was
+the next target by G9's standard. Reading the misses first, before writing anything, found eight of
+the 58 DAppSCAN TOD misses in ONE file:
+
+```
+recoverable-wallet.sol  [39,43] [45,49] [51,56] [90,94] [96,99] [101,115] [117,120] [122,130]
+```
+
+Eight annotated TOD functions. The file's SWC json holds **two** SWC-114 entries:
+
+```json
+{"category": "SWC-114-Transaction Order Dependence", "function": "start_ownership_transfer", "lineNumber": "L39-L57"}
+{"category": "SWC-114-Transaction Order Dependence", "function": "add_recovery_address",      "lineNumber": "L88-L128"}
+```
+
+`L39-L57` spans three short functions and `L88-L128` spans five. `_load_gt_dappscan` merged every
+line of one category into one set per file and the matcher then placed the annotation on EVERY
+function span containing any of those lines - so one finding became three, and another became five.
+Seven of the eight were recorded as misses that no rule could ever fix: the auditor pointed at one
+function and six of its neighbours were counted against the rules.
+
+The source settles which function was meant, because DAppSCAN writes the marker into the .sol:
+
+```solidity
+	//SWC-114-Transaction Order Dependence: L39-L57
+	function start_ownership_transfer(address _pending_owner) external only_owner {
+```
+
+The comment sits immediately above the function, and the entry's own `function` field names it. So
+the fix is not a heuristic: **one `lineNumber` piece is one place the auditor pointed at, and when
+that piece straddles several functions while naming one of them, the name is the auditor's own
+placement.** `_dappscan_lines` now returns per-piece line groups, each tagged with the name from the
+entry it came from, and the matcher narrows a multi-function piece to the named span.
+
+The distinction that makes this safe is between a REGION and a LIST:
+
+```
+'L39-L57'                 one region          -> ONE finding, even over three functions
+'L61、68、76、162、173、180'  six places listed  -> SIX findings, in five functions
+```
+
+Both shapes occur. Narrowing per piece keeps the second intact: each of its pieces covers one
+function, so nothing collapses. `pick_by_class/rules_v11/ds_place_cases.py` holds 29 cases over both
+shapes, including an ambiguous name (two functions called `deposit` in one file - then the name
+cannot decide and both spans are kept) and a name that resolves outside the region (then the lines
+win, which is the behaviour before this change).
+
+Scope, measured over all 948 annotated contracts: 5 contiguous ranges straddled several functions
+and produced 14 annotated functions where 5 were meant.
+
+```
+class        annotated functions dropped   of which were counted as MISSES
+TOD                             9                               8
+DoSGas                          1                               1
+Reentrancy                      1                               1
+Timestamp                       1                               1
+IntegerOU                       1                               0
+```
+
+Effect on the numbers, rules untouched (v18 -> v19gt):
+
+```
+             npos          L1               L2
+TOD        91 -> 82   0.363 -> 0.390   0.692 -> 0.720
+ALL       825 -> 812  0.593 -> 0.600   0.804 -> 0.808
+```
+
+**This is a measurement correction, not a rule gain.** The numerator moved too: TOD_T5's TP count
+went 10 -> 9, because one of the dropped functions was a hit, not a miss. 32 of 82 rather than 33 of
+91. Any comparison across this change is not a rule A/B and is not presented as one.
+
+## G39 (2026-12-10) - the taxonomy number read as a line number
+
+The case file written for G38 failed on a case that had nothing to do with G38:
+
+```
+FAIL  '// SWC-114-Transaction Order Dependence'  -> 1 lines, 1 group(s)  want 0 lines 0 groups
+```
+
+Four entries give the marker comment itself as the location. `_DS_NUM = r'L?\s*(\d+)'` then matched
+the `114` of `SWC-114` and placed the annotation at **line 114 of the file**. In three of the four
+that line fell outside every function and the `function`-name fallback recovered the right span. In
+the fourth it did not:
+
+```
+UnusedReturn  Etherscan-0x98a5...sol  '// SWC-104-Unchecked Call Return Value'
+              -> line 104, inside `allowance`, while its own function field says `transfer`
+```
+
+One annotation on the wrong function, silently, since the loader was written. Fixed by removing
+`SWC-\d+` tokens from a piece before looking for digits; a piece left with nothing is file-level.
+Small, and it is the kind of defect that only a case file finds, because the number it invents is a
+plausible line number.
+
+## G40 (2026-12-10) - TOD_V15_SPOT_BOUND: the bound computed from the price it is meant to bound
+
+With G38's phantoms gone, 50 TOD misses remained. A structural triage of all 82 annotations, so that
+reading went where the mass is:
+
+```
+shape                     L1 hits / annotations
+defi sink (swap, liq)            15 / 18     the existing TOD_DEFI_* family works on its shape
+approve race                      8 / 11
+quote or oracle read              5 / 8
+token or eth send                13 / 22
+block value                       7 / 14
+plain setter                      2 / 23     <- the collapse
+other                             1 / 14     <- and here
+no body                           0 / 1
+```
+
+Reading the `plain setter` and `other` groups found what DAppSCAN calls SWC-114 there:
+
+```solidity
+function approve(address spender, uint256 value) public returns (bool);   // ERC20.sol, a DECLARATION
+function SetZauction(address zauctionaddress) external onlyAdmin { zauction = zauctionaddress; }
+function transferOwnership(address newOwner) external onlyOwner { pendingOwner = newOwner; }
+function burn(uint256 _value) { balances[msg.sender] = balances[msg.sender].sub(_value); }
+function finalizePresale() external onlyOwner returns (bool) { presaleFinalized = true; }
+```
+
+An interface declaration with no code, and four ordinary setters. A rule reaching these would have
+to fire on every `onlyOwner` setter in existence, which is the NO-GO item "99% macro-F1 on weak
+labels the rules generated" with the labels supplied by someone else. The part that is provable
+rather than judged: 3 of the 82 TOD annotations sit on a `view`/`pure` function or on a body-less
+declaration, where the class cannot occur at all. Measured for every class, that is 2-8 annotations
+each - real, but a small part of each gap, so it is recorded and not used as an excuse.
+
+Two shapes in those groups ARE mechanisms, not generic setters, and both were read before anything
+was written:
+
+```solidity
+// MixinSignatureValidator (0x Exchange): an approval mapping overwritten with an absolute value
+allowedValidators[signerAddress][validatorAddress] = approval;
+// DYTokenERC20.depositTo: the share price read in the same transaction
+uint total = underlyingTotal();  ...  shares = _amount * totalSupply() / total;
+```
+
+### The rule that was written
+
+The one that measured well is the slippage bound computed from a same-transaction spot quote:
+
+```solidity
+uint[] memory amounts = router.getAmountsOut(amountIn, path);
+uint amountOut = amounts[amounts.length.sub(1)];
+router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+    _amountIn, amountOut.mul(_slippageFactor).div(1000), _path, _to, _deadline);
+```
+
+A sandwicher moves the pool first; `getAmountsOut` returns the price the attacker chose; the bound is
+a percentage of that price. **It is the complement of TOD_DEFI_NOBOUND rather than a duplicate**:
+`_slippageFactor` IS a caller-supplied bound, so "no caller bound reaches the call" is false and
+NOBOUND correctly stays silent. A bound exists and is worthless.
+
+Grounding, stated with what is missing. SWC-114 supports the class - "A race condition vulnerability
+occurs when code depends on the order of the transactions submitted to it" - but its worked example
+and its remediation (a commit-reveal scheme) are about reward submission and the ERC-20 approve
+race, so it does not state this pattern. Slither has **no** detector for front-running, transaction
+order dependence or slippage: the whole detector list was read and the nearest name,
+`out-of-order-retryable`, is about Arbitrum retryable tickets. The three sources that would state the
+pattern itself - the Consensys front-running page, dacian.me's slippage taxonomy, Solodit's finding
+index - could not be fetched in this session. **So this rule is not grounded in a published rule. It
+rests on four code families, read one at a time.**
+
+Opportunity first, because a number from a corpus without the shape means nothing:
+
+```
+corpus              files   functions in quote-bearing files   a spot quote reaching a local
+cve_sources           820                                468                               0
+cve_neg_sources       774                                435                               0
+smartbugs-curated     143                                  0                               0
+salzano              2181                                526                               0
+dappscan            21452                              22078                             838
+```
+
+cve_v1, Salzano and SmartBugs-curated hold no instance of the shape, so they can neither confirm nor
+refute the rule - and it costs them nothing. Everything below is DAppSCAN.
+
+```
+predicate                                   annotated     not annotated     lift
+a spot quote reaches a local                 6 / 82         100 / 19155     12.9
++ used as the bound of a swap call           3 / 82           2 / 19155    322.8
+```
+
+End to end on the real pipeline, same ground truth as v19gt (same 812 rows, keys identical):
+
+```
+TOD      L1  0.390 -> 0.415   (32 -> 34 of 82)        L2 unchanged 0.720
+ALL      L1  0.600 -> 0.602                            0 annotations lost
+TOD_V15_SPOT_BOUND   3 TP   0 FP   fpr 0.0000   precision 1.000 (lcb95 0.368)
+```
+
+Gained: `StratX2_PCS._safeSwap` and `StratX2_HERO_QuickV2._safeSwap` - **the same family, so one
+independent case**, two annotated functions. The third TP, `MarketImpl.merketSell`, was already
+anchored by TOD_DEFI_SPOT.
+
+On the metric G11 says decides, FP-per-NEW over functions carrying no TOD anchor yet:
+
+```
+rule                          fires   NEW   TP on anchored   FP on unanchored   FP/NEW
+TOD_V15_SPOT_BOUND                5     1                2                  0      0.0
+(shipped rules, for scale)                                                       48-115
+(TOD_V14_APPROVE_RACE)                                                            30-36
+```
+
+Over the WHOLE of DAppSCAN the rule fires 9 times in 4 families, every one read by hand: yearn
+`Controller.yearn` (3 files, `getExpectedReturn` -> `OneSplitAudit.swap` minReturn), the StratX2
+`_safeSwap` family (2 files), `MarketImpl` (2 functions), LuckyChip `Dice._calculateRewards` (2
+files, minOut = quote * 5 / 10). The 6 unannotated ones read as the same pattern - which is a
+judgement of mine about my own rule's output, not an independent label, and is recorded as such.
+
+### Two exclusions, each removing a shape where the quote provably is not the bound
+
+1. A caller parameter is COMPARED against the quote: `require(amountOut >= amountOutMin)`. Then the
+   quote is the real output and the caller's number decides. Removed both `UniswapSingleEthRouter`
+   swap entries.
+2. The quote-derived value must be SCALED or NAMED as a bound. Passed unscaled and unnamed it is an
+   amount: `pair.swap(amount0Out, amount1Out, to, data)` has no bound parameter at all. Removed
+   `UniswapV2Router02._swapSupportingFeeOnTransferTokens`, verbatim in MdexRouter, PancakeRouter,
+   PancakeRouterV2, WaultSwapRouter and SpiritRouter - one canonical router internal, five times.
+
+### A guard that was wrong, recorded because it cost a true positive
+
+The first version refused any right-hand side containing a subtraction, on the reasoning that a
+difference of two reads is a balance delta rather than a price. It is - but `amounts[amounts.length
+.sub(1)]` is an INDEX, and that is how every caller reads a Uniswap `getAmountsOut` result. The
+guard took the one gold case the rule exists for and the predicate measured **0 of 82**. The delta
+family is excluded by a different and correct condition: the propagation step accepts EXACTLY ONE
+tainted source, so `_amount = _after.sub(_before)` (two) is refused and the index (one) is not. That
+single condition removed all 11 balance-delta firings on DAppSCAN. The lesson is the ordinary one -
+a guard aimed at a false-positive family has to be stated over the thing that distinguishes it, not
+over a token that both families happen to contain.
+
+## G41 (2026-12-10) - the vault share-price race, measured and REJECTED
+
+The second mechanism found by reading, `shares = _amount * totalSupply() / total` with the total read
+in the same transaction, was built as a predicate and measured on the same yardstick:
+
+```
+TOD_V15_SHARE_PRICE   gold 1 / 89   other 11 / 19155   lift 19.6   NEW 1   FP/NEW 11.0
+```
+
+FP/NEW of 11 is better than every rule this project has shipped (48-115). The lift is 19.6, below
+`acc_v11.py:206`'s bar of 50, and the whole positive case is ONE function in ONE family
+(`DYTokenERC20.depositTo`). **Rejected on the lift criterion, with the number recorded, rather than
+tuned until it passed.** The shape is real - it is the ERC4626 inflation / first-depositor attack -
+and if a corpus with more than one instance appears, this is the predicate to re-measure, not
+re-invent.
+
+## G42 (2026-12-10) - Reentrancy: two widenings measured, both REJECTED
+
+Reentrancy carries the most DAppSCAN misses of any class (68 of 136). The triage says where:
+
+```
+shape                      L1 hits / annotations
+low level call                      9 / 9      perfect
+token or eth send                  44 / 73
+external interface call             8 / 32     <- 24 misses in one shape
+plain                               1 / 10
+```
+
+Reading them, the shape is an external call on a TYPED interface followed by a state write -
+`require(newComptroller.isComptroller()); comptroller = newComptroller;` in `CToken._setComptroller`,
+`CToken(cTokenBorrowed).borrowBalanceStored(borrower)` in `Comptroller.liquidateBorrowAllowed`. Two
+things in `ree_v11` stop it: a fixed mutating-verb list, and `STATE_WRITE` which only recognises
+member and index assignments because, as its own comment says, from one function body "a bare `x = `
+is usually a local".
+
+Both were widened and measured. Neither is kept.
+
+**(a) Replace the guess about `x = ` with a fact.** The G34 interface hands a module the whole
+cleaned source, so contract-level declarations can be collected and a bare assignment to a declared
+state variable recognised as a storage write:
+
+```
+fires 56   NEW 0   TP on anchored 1   FP on unanchored 21   FP/NEW inf
+```
+
+**Zero** new functions. The misses are not missed for want of write detection.
+
+**(b) Widen the verb list to any method on a typed receiver** - Slither's own definition of an
+external call:
+
+```
+fires 746   NEW 2   TP on anchored 26   FP on unanchored 424   FP/NEW 212.0
+```
+
+212 false anchors per function gained, against 48-115 for everything shipped. Rejected.
+
+So the 68 remaining DAppSCAN Reentrancy misses are not reachable by a text rule at a cost this
+project accepts, and that is now a measured statement rather than an impression. What would reach
+them is what Slither does: an interprocedural state-write analysis over the call graph, with the
+benign cases separated by severity rather than by syntax. That is a different instrument, not a
+tighter regex.
