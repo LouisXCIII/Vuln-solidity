@@ -2071,3 +2071,130 @@ getToken      3   balances[msg.sender] += _value from an unguarded public functi
 transferFrom  4   CVE-2018-10468, reversed comparison - deliberately not folded into this rule
 constructor   2   needs the enclosing contract name (G26)
 ```
+
+## G29. AccessControl 0.927 -> 0.951: tokens out of nothing for whoever calls, and a defect in shared parameter parsing that had been latent
+
+The `getToken` group, 3 of the 6 misses left after G28. Three byte-identical bodies:
+
+```solidity
+function getToken(uint256 _value) returns (bool success){
+    uint newTokens = _value;
+    balances[msg.sender] = balances[msg.sender] + newTokens;
+}
+```
+
+sec-bit's slug is `getToken-anyone`. No guard, no payment, no supply update: the caller names an
+amount and receives it. `INT_011` already fired on the addition - correctly, it is an unguarded
+addition - so the class being surfaced was IntegerOU while the defect is that nothing authorises the
+credit at all. The same shape as the `transferFrom` group in G28: one line, two mechanisms.
+
+### `params_of` closed the parameter list at the WRONG paren, and had done so all along
+
+`acc_v11.params_of` took `decl.rfind(')')` as the end of the parameter list, so on any declaration
+with a `returns (...)` clause it ran past the list:
+
+```
+function getToken(uint256 _value) returns (bool success)   ->  [('uint256', 'success')]
+function f(uint v, address to) returns (bool)              ->  [('uint', 'v')]      # `to` LOST
+```
+
+The last real parameter was swallowed into a group that parsed as (its type, a return value's name),
+and every such declaration produced one pair that does not exist. The new rule could not see
+`_value`, its only parameter, which is how this surfaced.
+
+Direction of the defect: recall, not precision - a parameter name that does not exist matches
+nothing downstream. Measured rather than asserted: the fix was run on its own, with no new rule,
+over both cve_v1 corpora, and **changed nothing** - AccessControl 114/123, ALL 689/702,
+5688/20338 on the positive corpus and 4815/24261 on the examined-clean one, identical to v8 in every
+field. A real defect in shared code with no measured effect yet, fixed because it blocked the rule
+and because ACC_V12_ECRECOVER_ZERO and ACC_V12_SPEND_NO_ALLOW both read parameters through it.
+
+### ACC_V12_FREE_CREDIT
+
+> an externally reachable, unguarded function credits a balance-like mapping by an amount taken from
+> a PARAMETER, and the body pays nothing for it.
+
+`is_guarded` IS consulted here, the opposite of ACC_V12_SPEND_NO_ALLOW one entry above, and the two
+are not inconsistent. There the defect is exercising authority over someone else's property, which a
+modifier makes worse. Here the slug says "-anyone": the defect is that no authority is required.
+Owner-only minting is `ACC_MINT`'s business (acc_v2.py:560) and the centralization reading of
+AccessControl. A body carrying `_mint(` or a totalSupply write abstains for the same reason -
+that is literally ACC_MINT's shape, and staying off it keeps this rule's contribution marginal.
+
+There is no Slither detector for this. The practical check in the audit literature is "a public or
+external function that calls `_mint` or writes balances with no modifier or role check", and the one
+such finding judged INVALID in those reports was an exposed internal `_mint` - one whose caller
+could have checked. Hence the visibility condition.
+
+### The cost conditions, which is where the predicate was wrong three times
+
+Each was found by reading its fires on DAppSCAN, not by guessing:
+
+```
+TDTT.transfer                   debits through a HELPER CALL: subFromBalance(msg.sender, _value)
+DODOMigrationBSC.lock           pays by claimTokens(token, msg.sender, address(this), amount)
+AnyswapV4ERC20.transferAndCall  debits as balanceOf[msg.sender] = balance - value
+                                -> neither `-=` nor `sub(` matches it
+```
+
+The answer to all three is to state the mechanism at full strength: **the body must do nothing but
+credit**. Any call that is not a check, an event, a cast or SafeMath add/mul/div is work, and work
+can be the payment. 53 fires -> 29 on DAppSCAN, and 1 -> 0 on the examined-clean corpus.
+
+Known cost of that, recorded rather than hidden: an event call in pre-0.4.21 code is
+indistinguishable from a function call without an AST, so the uppercase-initial convention stands in
+for `emit`, and a capitalised helper would be let through.
+
+### Measured before the keep decision
+
+```
+corpus                     functions   fires   TP   rate      lift    new false anchors
+cve_v1 CVE-listed  (dev)      16453       5     3   0.00030   77.1     -
+cve_v1 examined-clean         18560       0     -   0.00000     -      -
+Salzano            (test)     33152       3     0   0.00009     -      3
+DAppSCAN           (test)    155896      29     0   0.00019     -      0 dev / 0 hold
+SmartBugs-curated               854       0     0   0.00000     -      0
+```
+
+Kept under the second clause of acc_v11.py's criterion - near-zero fpr and a lift above 50 on dev -
+at fpr 0.0003 and lift 77.1, with more margin than ACC_V12_SPEND_NO_ALLOW's 50.2.
+
+The 2 non-gold dev fires were read: both are `mintTo(address _to, uint256 _value) public` with
+`balances[_to] += _value` and no guard, in MiCarsToken and SetherToken, where the gold names a
+different function. MiCarsToken carries the comment `// Abort if not in Operational state.` above
+the credit and no code that does it.
+
+The 29 DAppSCAN fires were read too: 23 are in files named `Mock*`, `Test*`, `*Mockup`,
+`WETH9Mocked`; the other 6 are `MintableERC20.mint` and `DSToken.allocateTo`, the second of which
+carries the comment "Arbitrarily adds tokens to any account". All 29 are true instances of the
+mechanism, in test faucets rather than production paths, and in the measured span set they add 0 new
+false anchors. The honest statement: on modern audited code this shape survives only where it is
+deliberate, which is why the rule is nearly free there and why its recall value is confined to
+2017-18 token contracts.
+
+### Full A/B, v9 (params_of fix, no new rule) vs v10 (+ the rule)
+
+```
+                                        v9            v10        delta
+AccessControl L1                     114/123  ->   117/123       +3     0.927 -> 0.951
+  ... wrong_class                           8  ->        5
+  ... no_anchor                              1 ->        1
+ALL L1                               689/702  ->   692/702       +3     0.981 -> 0.986
+anchor on the attacked function      699/700  ->   699/700
+AccessControl all_fns                   1129  ->      1134       +5
+functions_with_any_anchor (positive)    5688  ->      5688        0     of 20338
+functions_with_any_anchor (clean)       4815  ->      4815        0     of 24261
+AccessControl contracts (clean)      337/774  ->   337/774        0
+```
+
+Exactly the 3 `getToken` pairs flipped, 0 lost. All 5 new fires landed on functions that already
+carried an anchor of some class, so the count of functions carrying any anchor did not move at all,
+on either corpus. 2 new non-attacked AccessControl anchors for 3 functions gained = **0.67 false
+anchors per function**; shipped rules in this project sit at 48-115.
+
+### Remaining AccessControl misses: 6
+
+```
+transferFrom  4   CVE-2018-10468, the allowance compared the wrong way round
+constructor   2   needs the enclosing contract name (G26)
+```

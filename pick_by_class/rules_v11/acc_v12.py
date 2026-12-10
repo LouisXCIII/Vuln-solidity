@@ -326,11 +326,143 @@ def _allow_unchecked_sub(decl, rest, body):
     return _spend_victim(decl, rest, 'S2') is not None
 
 
+# --- ACC_V12_FREE_CREDIT -------------------------------------------------------------------------
+# sec-bit `getToken-anyone`. Three addresses in cve_v1, three byte-identical bodies:
+#
+#     function getToken(uint256 _value) returns (bool success){
+#         uint newTokens = _value;
+#         balances[msg.sender] = balances[msg.sender] + newTokens;
+#     }
+#
+# MECHANISM: an externally reachable, unguarded function CREDITS a balance-like mapping by an amount
+# taken from a PARAMETER, and the body pays nothing for it. Tokens out of nothing, for whoever calls.
+#
+# `is_guarded` IS consulted here, the opposite of ACC_V12_SPEND_NO_ALLOW, and the two are not
+# inconsistent. There the defect is exercising authority over someone else's property, which a
+# modifier makes worse; here sec-bit's slug says "-anyone" and the defect is that no authority is
+# required at all. An owner-only mint is ACC_MINT's business (acc_v2.py:560) and the centralization
+# reading of AccessControl, which acc_v11.py settled a rule must not fire on.
+#
+# A body carrying `_mint(` or a totalSupply write abstains: that is literally ACC_MINT's shape, and
+# staying off it keeps this rule's contribution marginal rather than a second anchor on the same line.
+#
+# There is no Slither detector for this; the practical check in the audit literature is "a public or
+# external function that calls _mint or writes balances with no modifier or role check", and the one
+# finding that was judged INVALID there was an exposed internal _mint, i.e. one with a caller that
+# could have checked. Hence the visibility condition, and hence the cost conditions below - an
+# auditor's test faucet is not a finding either, and 23 of the 29 fires on DAppSCAN are exactly that.
+#
+# THE COST CONDITIONS are where the first version of this predicate was wrong, three times over, each
+# found by reading its fires on DAppSCAN:
+#   TDTT.transfer                debits through a HELPER CALL, `subFromBalance(msg.sender, _value)`
+#   DODOMigrationBSC.lock        pays by `claimTokens(token, msg.sender, address(this), amount)`
+#   AnyswapV4ERC20.transferAndCall  debits as `balanceOf[msg.sender] = balance - value`, which
+#                                neither `-=` nor `sub(` matches
+# The answer to all three is to state the mechanism at full strength: the body must do NOTHING BUT
+# credit. Any call that is not a check, an event, a cast or SafeMath add/mul/div is work, and work
+# can be the payment. That took DAppSCAN from 53 fires to 29 and the examined-clean corpus to 0.
+FREE_BAL = re.compile(r'^_?(?:balances?|balanceOf|tokenBalance\w*|_balances?|credits?|deposits?)$', re.I)
+_FREE_COST = re.compile(r'\bmsg\s*\.\s*value\b'                                  # paid in ether
+                        r'|\becrecover\s*\(|\bkeccak256\s*\(|\bsha3\s*\(|\bsha256\s*\('
+                        r'|(?i:merkle|signature)'                                # proof of entitlement
+                        r'|\b_?mint\w*\s*\('                                     # ACC_MINT's shape
+                        r'|\b(?:_?totalSupply|_?supply)\w*\s*(?:\+=|=)')         # ACC_MINT's shape
+_FREE_DEBIT = re.compile(r'-=|\w*[Ss]ub\s*\(|\.\s*sub\s*\(')
+_FREE_ONCE = re.compile(r'(?:require|assert|if)\s*\([^;{]{0,160}?'
+                        r'(?i:claimed|redeemed|minted|used|paid|whitelist|allowed|eligible|nonce|once|init)')
+# An event call in pre-0.4.21 code is indistinguishable from a function call, so the uppercase-initial
+# convention stands in for `emit`. A capitalised helper would be let through; that is the known cost
+# of reading events without an AST, and it is recorded rather than hidden.
+_FREE_CALL = re.compile(r'(?<![\w.])([A-Za-z_]\w*)\s*\(|\.\s*([A-Za-z_]\w*)\s*\(')
+_FREE_OK_BARE = re.compile(r'^(?:require|assert|revert|emit|if|for|while|return'
+                           r'|u?int\d*|address|bool|bytes\d*|string|payable|[A-Z]\w*)$')
+_FREE_OK_MEMBER = re.compile(r'^(?:add|mul|div)$')
+
+
+def _free_bal_maps(text):
+    return {m.group(1) for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\[', text) if FREE_BAL.match(m.group(1))}
+
+
+def _param_derived(text, pnames):
+    """locals whose value comes from a parameter: `uint newTokens = _value;` -> {newTokens}"""
+    out = set(pnames)
+    for _ in range(3):                                    # transitive, bounded
+        grew = False
+        for m in re.finditer(r'\b(?:u?int\w*|var)\s+([A-Za-z_]\w*)\s*=\s*([^;]+);', text):
+            if m.group(1) in out:
+                continue
+            if any(re.search(r'\b' + re.escape(p) + r'\b', m.group(2)) for p in out):
+                out.add(m.group(1))
+                grew = True
+        if not grew:
+            break
+    return out
+
+
+def _free_credit_pos(text, name, bals, srcs):
+    """-> offset of a credit to <bal>[name] whose delta comes from a parameter. -1 if none."""
+    n = re.escape(name)
+    for b in bals:
+        idx = re.escape(b) + r'\s*\[\s*' + n + r'\s*\]'
+        for m in re.finditer(idx + r'\s*(?:\+=\s*([^;]+)|=\s*(?:' + idx + r'\s*\+\s*([^;]+)'
+                             r'|\w*[Aa]dd\s*\(\s*' + idx + r'\s*,\s*([^)]+)'
+                             r'|' + idx + r'\s*\.\s*add\s*\(\s*([^)]+)))', text):
+            delta = next((g for g in m.groups() if g), '')
+            if any(re.search(r'\b' + re.escape(s) + r'\b', delta) for s in srcs):
+                return m.start()
+    return -1
+
+
+def _rhs_debit(text, bals):
+    """`bal[x] = <something minus something>` - a debit that -= and sub( both miss."""
+    for b in bals:
+        for m in re.finditer(re.escape(b) + r'\s*\[[^\]\n]*\]\s*=\s*([^;]+)', text):
+            if '-' in m.group(1):
+                return True
+    return False
+
+
+def _free_credit(decl, rest, body):
+    if is_guarded(body, default_public=True):
+        return False
+    if _FREE_COST.search(rest) or _FREE_DEBIT.search(rest) or _FREE_ONCE.search(rest):
+        return False
+    for m in _FREE_CALL.finditer(rest):
+        if m.group(1) and not _FREE_OK_BARE.match(m.group(1)):
+            return False
+        if m.group(2) and not _FREE_OK_MEMBER.match(m.group(2)):
+            return False
+    bals = _free_bal_maps(rest)
+    if not bals or _rhs_debit(rest, bals):
+        return False
+    pars = params_of(decl)
+    pnames = {n for _t, n in pars}
+    if not pnames:
+        return False
+    srcs = _param_derived(rest, pnames)
+    for t in ['msg.sender'] + [n for ty, n in pars if ty.startswith('address')]:
+        if _free_credit_pos(rest, t, bals, srcs) >= 0:
+            return True
+    return False
+
+
+def _free_credit_anchor(decl, rest):
+    bals = _free_bal_maps(rest)
+    pars = params_of(decl)
+    srcs = _param_derived(rest, {n for _t, n in pars})
+    for t in ['msg.sender'] + [n for ty, n in pars if ty.startswith('address')]:
+        off = _free_credit_pos(rest, t, bals, srcs)
+        if off >= 0:
+            return off
+    return -1
+
+
 RULES = (('ACC_V12_RECV_WRITES', _recv_writes),
          ('ACC_V12_OPEN_INIT', _open_init),
          ('ACC_V12_ECRECOVER_ZERO', _ecrecover_zero),
          ('ACC_V12_SPEND_NO_ALLOW', _spend_no_allow),
-         ('ACC_V12_ALLOW_UNCHECKED_SUB', _allow_unchecked_sub))
+         ('ACC_V12_ALLOW_UNCHECKED_SUB', _allow_unchecked_sub),
+         ('ACC_V12_FREE_CREDIT', _free_credit))
 
 # ACC_V12_ALLOW_UNCHECKED_SUB is unexploitable from solc 0.8, where the unchecked decrement it looks
 # for reverts instead of wrapping. The body alone cannot see the pragma, so the gate lives in
@@ -400,7 +532,35 @@ ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 # at lift 5.1 and shipped at 0.1, and it applies here even though the lift is 128.5. The code and the
 # era gate stay, measured and documented, for the first corpus where the A18 shape is NOT already
 # covered by ACC_V10_FROM.
-KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW'})
+# ACC_V12_FREE_CREDIT, measured before the keep decision:
+#
+#   corpus                       functions   fires   TP(AccessControl)   rate      lift   new false anchors
+#   cve_v1 CVE-listed  (dev)        16453       5       3 of 128        0.00030    77.1    -
+#   cve_v1 examined-clean           18560       0       -               0.00000      -     -
+#   Salzano            (test)       33152       3       0               0.00009      -     3
+#   DAppSCAN           (test)      155896      29       0               0.00019      -     0 dev / 0 hold
+#   SmartBugs-curated                 854       0       0               0.00000      -     0
+#
+# Kept under the second clause of acc_v11.py's criterion - near-zero fpr and a lift above 50 on dev -
+# at fpr 0.0003 and lift 77.1, with more margin than ACC_V12_SPEND_NO_ALLOW had. All 3 of its dev
+# true positives carry NO AccessControl anchor today, so all 3 are marginal; `INT_011` fires on their
+# `balances[msg.sender] + newTokens` because the addition is unguarded, which is a correct IntegerOU
+# anchor for the wrong defect.
+#
+# Its 2 non-gold dev fires were read: both are `mintTo(address _to, uint256 _value) public` with
+# `balances[_to] += _value` and no guard, in MiCarsToken and SetherToken - the same defect as
+# getToken under another name, where the gold names a different function. MiCarsToken's body carries
+# the comment "// Abort if not in Operational state." above the credit and no code to do it.
+#
+# The 29 DAppSCAN fires were read too: 23 are in files named Mock*/Test*/*Mockup/WETH9Mocked, and the
+# other 6 are `MintableERC20.mint` and `DSToken.allocateTo`, the second of which carries the comment
+# "Arbitrarily adds tokens to any account". They are all true instances of the mechanism, in test
+# faucets rather than production paths, and in the measured span set they add 0 new false anchors.
+# The honest statement is that on modern audited code this shape survives only where it is
+# deliberate, which is why the rule is cheap there and why its recall value is confined to 2017-18
+# token contracts.
+KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW',
+                  'ACC_V12_FREE_CREDIT'})
 
 
 def fires(body):
@@ -429,6 +589,10 @@ def anchors(body):
         m = re.search(r'\becrecover\s*\(', rest)      # the recovery call itself is the anchor line
         out.append(('ACC_V12_ECRECOVER_ZERO',
                     body.count('\n', 0, len(decl) + (m.start() if m else 0))))
+    if 'ACC_V12_FREE_CREDIT' in kept:
+        off = _free_credit_anchor(decl, rest)
+        # the credit itself is the anchor: the statement that creates value out of nothing
+        out.append(('ACC_V12_FREE_CREDIT', body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
     for pid in ('ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB'):
         if pid not in kept:
             continue
@@ -437,7 +601,7 @@ def anchors(body):
         # the debit of the third party's balance is the anchor: it is the statement that spends
         # money the caller was never authorised to spend.
         out.append((pid, body.count('\n', 0, len(decl) + (off if off >= 0 else 0))))
-    rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO',
+    rest_pids = sorted(kept - {'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_FREE_CREDIT',
                                'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_ALLOW_UNCHECKED_SUB'})
     if rest_pids:
         m = ANY_W.search(rest)

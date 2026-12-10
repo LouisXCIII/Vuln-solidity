@@ -606,8 +606,14 @@ def _acc_allow_unchecked_sub(fsrc, **kw):
     return _A12._allow_unchecked_sub(d, rest, fsrc)
 
 
+def _acc_free_credit(fsrc, **kw):
+    d, rest = _A12.split_decl(fsrc)
+    return _A12._free_credit(d, rest, fsrc)
+
+
 CANDIDATES['AccessControl'] = [('ACC_V12_OPEN_INIT', _acc_open_init),
                                ('SLI_V15_ARB_FROM', _sli_arb_from),
+                               ('ACC_V12_FREE_CREDIT', _acc_free_credit),
                                ('ACC_V12_SPEND_NO_ALLOW', _acc_spend_no_allow),
                                ('ACC_V12_ALLOW_UNCHECKED_SUB', _acc_allow_unchecked_sub)]
 CANDIDATES['IntegerOU'] = [('SLI_V15_SHIFT_MIXUP', _sli_shift),

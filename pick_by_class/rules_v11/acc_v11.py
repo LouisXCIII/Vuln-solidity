@@ -38,9 +38,30 @@ def split_decl(body):
 
 
 def params_of(decl):
-    """-> [(type, name)] of the declared parameters, best effort on text."""
-    i, j = decl.find('('), decl.rfind(')')
-    if i < 0 or j <= i:
+    """-> [(type, name)] of the declared parameters, best effort on text.
+
+    The close paren is the one that MATCHES the opening one, not the last in the declaration.
+    rfind(')') used to run past the parameter list into `returns (...)`, with two consequences:
+    the last real parameter was swallowed into a group that parsed as (its type, a return name),
+    so `function f(uint v, address to) returns (bool)` lost `to` entirely, and every declaration
+    with a returns clause produced one junk pair. Found while writing the getToken rule, where
+    `function getToken(uint256 _value) returns (bool success)` parsed as [('uint256','success')]
+    and the rule could not see its only parameter. The direction of the defect is recall, not
+    precision - a name that does not exist matches nothing - but it is a defect in shared code.
+    """
+    i = decl.find('(')
+    if i < 0:
+        return []
+    d, j = 0, i
+    while j < len(decl):
+        if decl[j] == '(':
+            d += 1
+        elif decl[j] == ')':
+            d -= 1
+            if d == 0:
+                break
+        j += 1
+    if j >= len(decl) or j <= i:
         return []
     out = []
     depth = 0
