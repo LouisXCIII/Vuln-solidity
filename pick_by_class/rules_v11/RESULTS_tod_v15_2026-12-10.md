@@ -212,3 +212,37 @@ because their mechanisms are specific to the 0.4 era, which is what the argument
 
 Files: `acc_v12.py` (G48), `acc_v12_openinit_cases.py` (23/23), `fetch_sources.py` (`--follow-proxy`),
 `dfhl_measure.py` (`--victim-timeout`, quadratic fix).
+
+## 7. The third recorded candidate: `hasRole(role, someParameter)` (G51)
+
+G30 left it recorded as "a candidate for the same treatment with evidence". The evidence exists now -
+4 distinct DAppSCAN functions where `hasRole` is asked about something other than the caller - and it
+says **don't**: tightening converts into `ACC_V12_ECRECOVER_ZERO` 0/23 -> 0/24 on DAppSCAN and
+nothing else anywhere. +1 false anchor, 0 true ones, because none of the four is annotated.
+
+Worth more than the verdict: the first count was 25 and the real one is 5. The 20 that vanished were
+my replacement pattern failing on `hasRole(getRoleAdmin(role), _msgSender())` (OpenZeppelin's own
+grantRole), on `hasRole(ADMIN, address(msg.sender))` (a caller check with a cast), and on a revert
+message that mentions msg.sender. Before believing a count of cases the current rule gets wrong,
+check the replacement on the easy cases.
+
+## 8. Status of every recorded-but-undone item
+
+```
+item                                                     outcome
+G49  bare `auth` in GUARD_MOD                            APPLIED, zero effect over 218k functions,
+                                                         confirmed end to end (v22 == v21, both tables)
+acc_v11:103  default_public=True, rule by rule           REJECTED for both rules that pass False
+G51  hasRole(role, non-caller)                           REJECTED, +1 FP / 0 TP
+G47  "a contract hung dfhl_measure"                      WITHDRAWN, it was a 50-stride progress print
+                                                         and the 30-minute background cap
+G45  dfhl proxy corpus                                   built; full baseline run in progress
+G46  minified blind spot in acc_v12/ree_v12              measured at 0 gained / 0 lost, left alone
+TOD_V15 oracle-wrapper quote routes                      measured at 0 change, left out
+dacian.me and solodit.xyz literature                     STILL BLOCKED (see below)
+```
+
+`consensys.github.io`, `dacian.me` and `solodit.xyz` are reachable by `curl` from this container but
+`WebFetch` returns `getaddrinfo ENOTFOUND` for all three, and a direct `curl` was refused by the
+session's own automated check. The Code4rena finding corpus was reached another way - `gh api -X GET
+search/issues` - and that is the route to reuse (G44).

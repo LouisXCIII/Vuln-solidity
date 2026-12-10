@@ -3776,3 +3776,62 @@ pre-0.5 - but it is an argument about which functions are REACHABLE, and reachin
 functions is worth it only for a rule whose mechanism is specific to that era. `ECRECOVER_ZERO` and
 `NAMED_CONSTRUCTOR` are such rules, which is why they pass True and keep it. `RECV_WRITES` and
 `OPEN_INIT` are not.
+## G51 (2026-12-10) - `hasRole(role, someParameter)`: the evidence arrived and says don't
+
+G30's `isOwner` fix left this recorded: *"`hasRole(` has the same shape (`hasRole(role,
+someParameter)` guards nothing either) and is left alone for now, because no case in any corpus here
+shows it; it is a candidate for the same treatment with evidence."* `GUARD_INLINE` still accepts a
+bare `hasRole(`, so `require(hasRole(ADMIN_ROLE, account))` counts as a caller check even when
+`account` is a parameter.
+
+### The count fell 25 -> 15 -> 5 as my own pattern's defects came out
+
+```
+tightening                                               verdict changes, six corpora
+hasRole(...) must reach msg.sender, no nesting allowed                             25
+   + allow one level: hasRole(getRoleAdmin(role), _msgSender())                    15
+   + allow a cast:    hasRole(ADMIN, address(msg.sender))                           5
+   + blank string literals so a revert message cannot be a guard                    5
+```
+
+Each step removed cases that were my regex failing, not the corpus:
+
+  * `hasRole(getRoleAdmin(role), _msgSender())` is OpenZeppelin's own `grantRole`/`revokeRole`. A
+    pattern that cannot cross the inner parenthesis reads it as unguarded. 10 cases.
+  * `require(hasRole(DEFAULT_ADMIN_ROLE, address(msg.sender)), "Caller is not a owner")` is a caller
+    check with a redundant cast. A pattern that consumes `(msg.sender)` as a parenthesised group and
+    then looks for `msg.sender` after it reads that as unguarded too. 10 more.
+  * `require(hasRole(R, factory), "only msg.sender may call")` - the revert MESSAGE mentions the
+    caller. The same string-literal trap as G48; blanked here.
+
+That is the lesson worth keeping: **before believing a count of "cases the current rule gets wrong",
+check that the replacement gets the easy cases right.** The first number was 5x the real one.
+
+### The 5 that remain, all in DAppSCAN, all read
+
+```
+Meter.mintFromVault              require(hasRole(FACTORY_ROLE, factory), "IA")   factory is state
+BasicKYC.setMyAttributes         hasRole(signer, ROLE_SIGNER)                    arguments swapped
+Staking.addPresale               hasRole(FABRIC, sender)
+AccessControlRegistry.initializeManager  hasRole(rootRole, manager)              manager is a param
+```
+
+Four distinct functions (the last appears in two files). The defect is real: none of these checks who
+is calling.
+
+### REJECTED, on what the change converts into
+
+```
+rule                      dappscan shipped   + hasRole tightened
+ACC_V12_ECRECOVER_ZERO             0 / 23            0 / 24
+every other ACC rule, all three benchmarks     IDENTICAL
+```
+
+**+1 false anchor, 0 true ones.** None of the four functions carries an AccessControl annotation, so
+un-guarding them buys nothing and costs one FP. Salzano and SmartBugs-curated do not move at all.
+
+This is the opposite outcome to the `isOwner` fix it was modelled on, and the difference is not the
+mechanism - both are the same defect - but where the shape lands: `isOwner[param]` occurred on
+annotated functions and `hasRole(role, param)` does not. The candidate is now closed with evidence
+rather than left open for want of it. If a corpus appears where one of these four shapes is
+annotated, the tightening to use is the cast-tolerant, string-blanked one above, not the first one.
