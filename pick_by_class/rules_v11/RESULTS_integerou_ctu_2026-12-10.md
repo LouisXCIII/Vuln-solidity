@@ -101,3 +101,42 @@ earlier one was two offsetting errors rather than a measurement.
 Soarcoin's `transferFrom` - the false sec-bit A10 label recorded in G30 and
 `pick_by_class/cve_v1/SECBIT_LABEL_DEFECTS.md`. `no_anchor` is 0 in every class, so nothing is left
 that a rule could take.
+
+## Benchmarks (v18base vs v18, the clean A/B)
+
+v17 turned out not to be a usable baseline: three Salzano contracts timed out in it and were
+analysed in v18, which moved the denominators (IntegerOU pos 1115 -> 1123) and would have credited
+G33 with +8 L1 it did not earn; and v17 ran with GAS_GFB ON, because the scratchpad `env_prod.sh` it
+sourced was missing `RULES_PRUNE_V1=1` while its own header claimed the prune. Ledger G36.
+
+v18base is the same session, env and worker count with a pristine `vulnerability_analyzer.py` loaded
+from a shadow directory of symlinks - no statement iterator, no NEEDS_SOURCE, so CTU_V13 cannot
+load.
+
+```
+benchmark          comparable   ann     L1 base -> v18   L2 delta       total FP
+DAppSCAN (clean)        yes     825       489 ->  489 (0)      0   11189 -> 11189
+SmartBugs-curated       yes     168       161 ->  161 (0)      0     593 ->   593
+Salzano                 yes    2664      2518 -> 2518 (0)      0   14210 -> 14210
+```
+
+Not one per-rule row differs on any of the three. Zero false positives added.
+
+Whether these corpora could have shown a gain was measured rather than assumed:
+
+```
+corpus              fns on decl line   no arithmetic   from 0.8   SafeMath   CANDIDATES
+cve_sources                      324             301          0          0           23
+DAppSCAN                         733             630         59          5           39
+Salzano                          286             235         51          0            0
+SmartBugs-curated                 10              10          0          0            0
+```
+
+Salzano and SmartBugs offer no opportunity at all. DAppSCAN's 39 are `BoringMath`-style one-liners
+whose arithmetic is checked by a `require` on the same line, which INT_011 is right to leave alone.
+CallToUnknown has `pos = 0` on Salzano and SmartBugs, so CTU_V13's recall is untested outside cve_v1.
+
+**KEEP.** G33 is a correctness fix to how an existing rule reads its input, measured at zero cost on
+three benchmarks and the clean corpus. CTU_V13 is kept on the fpr side of the criterion only - fpr
+exactly 0 across every corpus here - with 2 independent true cases and no demonstration that it
+generalises.

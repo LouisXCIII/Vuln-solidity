@@ -2809,3 +2809,127 @@ claim rested on it.
 Fixed by keeping the per-name fact per name: a `(victim, function name)` set, with the per-pair fact
 left to the L1 table, which was always per pair and always correct. The line now reads "annotated
 functions". Re-run as g33d.
+
+---
+
+## G36 (2026-12-10) v17 is not a valid baseline, and reading it as one credited G33 with +8 it did not earn
+
+The three benchmarks were re-measured as v18, the first run to carry G27, the five acc_v12 rules of
+G28-G31, G33 and G34. Read against v17, Salzano looked like this:
+
+```
+IntegerOU  L1 1078 -> 1086  (+8)      INT_011  TP 578 -> 586  FP 1744 -> 1754
+ALL        L1 2508 -> 2518 (+10)      L1 rate 0.941 -> 0.945
+```
+
++8 true positives for +10 false ones would be the best trade in this project. It is not what
+happened. The two runs do not share a file set:
+
+```
+                    v17                              v18
+fails        {'hard_timeout': 3, 'no_ast': 6}   {'no_ast': 6}
+IntegerOU pos             1115                             1123     (+8)
+UnusedReturn pos           378                              379
+Reentrancy pos              87                               88
+AccessControl pos           87                               88
+negative pool      42464..43579                     42552..43675     (+88..+96 functions)
+```
+
+**Three Salzano contracts timed out in v17 and were analysed in v18.** They carry exactly 8
+IntegerOU annotations, and IntegerOU's L1 rose by exactly 8: the denominator moved, not the rule.
+The same cause explains why a dozen unrelated rules each gained one to five false positives
+(TIME_003 +5, GAS_005 +3, TOD_T1 +1, CTU_006 +1) - more source was read, so every line rule saw
+more lines. v17 ran `--workers 4 --resume`; v18 ran `--workers 3` with no resume, on a machine
+running other work.
+
+A second, separate defect in v17: its own header says "+ RULES_PRUNE_V1=1 (GAS_GFB off)" and the
+`env_prod.sh` it sourced - the scratchpad copy, not the repository one - has no such line. GAS_GFB
+was ON in v17 and fired 60 times on DAppSCAN for 0 TP. That accounts for the single DAppSCAN L2 that
+"regressed" in v18 (AccessControl 43 -> 42, a payable fallback whose only anchor was a GAS_GFB
+false positive).
+
+**Standing rule from this.** A benchmark comparison is only a comparison when `fails` and the
+per-class `pos` match on both sides. Check those two fields before reading any delta, and never
+compare across runs with different `--workers` or a `--resume` cache.
+
+The honest A/B is v18base vs v18: the same session, the same env, the same worker count, no resume,
+and the only difference a pristine `vulnerability_analyzer.py` loaded from a directory of symlinks
+to the repository (`io/shadow_root`), which has neither the G33 statement iterator nor the
+NEEDS_SOURCE plumbing CTU_V13 needs to load.
+
+What v17-vs-v18 does say, because a rule that never fires cannot move a number: on DAppSCAN and
+SmartBugs-curated, `ACC_V12_SPEND_NO_ALLOW`, `ACC_V12_FREE_CREDIT`, `ACC_V12_NAMED_CONSTRUCTOR` and
+`CTU_V13_SELF_AUTH_CALLABLE` produce **no per-rule row at all** - zero fires, so zero cost. On
+DAppSCAN `ACC_V12_ECRECOVER_ZERO` is 0 TP / 6 FP (fpr 0.00026) and `INT_011` is unchanged at
+69 TP / 404 FP. On Salzano the three acc_v12 rules that fire are 0 TP for 8, 9 and 5 FP against a
+negative pool of 43587.
+
+---
+
+## G37 (2026-12-10) The clean A/B: G33 and G34 cost nothing on three benchmarks, and could not have gained anything either
+
+v18base is the repository's own `pick_by_class` modules with a PRISTINE `vulnerability_analyzer.py`
+loaded from `io/shadow_root`, a directory of symlinks to the repository with that one file replaced.
+It therefore has neither the G33 statement iterator nor the NEEDS_SOURCE plumbing CTU_V13 needs to
+load. Same session, same env, same `--workers 3`, no `--resume`.
+
+```
+benchmark          comparable   ann     L1 base -> v18     L2 delta   total TP        total FP
+DAppSCAN (clean)        yes     825     489 ->   489  (0)        0     617 -> 617   11189 -> 11189
+SmartBugs-curated       yes     168     161 ->   161  (0)        0     175 -> 175     593 ->   593
+Salzano                 yes    2664    2518 ->  2518  (0)        0    2870 -> 2870  14210 -> 14210
+```
+
+`comparable=yes` means `fails` and every per-class `pos` match on both sides, the check G36 added.
+Not one row of either per-rule table differs, on any of the three. **Zero false positives added by
+either change, on 3657 annotations and ~43000 negative functions per class.**
+
+### Zero effect is no evidence of transfer, so the opportunity was measured too
+
+The important question is whether these corpora could have shown anything. For G33 that is
+answerable: count the functions whose body sits on the declaration line, then subtract the ones
+where INT_011 would be right to stay silent.
+
+```
+corpus              fns on decl line   no arithmetic   from 0.8   SafeMath   CANDIDATES
+cve_sources                      324             301          0          0           23
+DAppSCAN                         733             630         59          5           39
+Salzano                          286             235         51          0            0
+SmartBugs-curated                 10              10          0          0            0
+```
+
+**Salzano and SmartBugs-curated offer no opportunity at all** - every minified function there is
+either compiled from 0.8, where the compiler reverts, or holds no arithmetic. Their zeros are the
+absence of the shape, not a failure to transfer.
+
+DAppSCAN's 39 are one shape, and reading them settles it: they are `BoringMath`-style library
+one-liners,
+
+```solidity
+function add(uint256 a, uint256 b) internal pure returns (uint256 c) { require((c = a + b) >= b, "BoringMath: Add Overflow"); }
+```
+
+where the arithmetic is checked by the `require` on the same line. INT_011's `guards` sees that
+check and is right not to anchor - which is why 39 opportunities produced 0 fires and 0 false
+positives. The 23 in cve_sources beyond GMile are literal arithmetic (`(2 * 32) + 4` in ZEROtoken)
+that `is_num` correctly calls benign.
+
+For CTU_V13 the same question has the same answer: `CallToUnknown` has `pos = 0` on Salzano and on
+SmartBugs-curated, and the rule produced no per-rule row on any of the three, so its recall has NOT
+been tested outside cve_v1.
+
+### KEEP decisions, stated with what they rest on
+
+**G33 (`_iter_code_statements` in INT_011) - KEEP.** It is not a new rule; it is a correctness fix to
+how an existing rule reads its input, and the claim "a line is a statement" is false of 103 files in
+these two corpora. Cost measured at zero on three benchmarks and on the 774-contract examined-clean
+corpus; gain +2 L1 on cve_v1 with 0 anchors lost anywhere, attributed per function.
+
+**G34 (`CTU_V13_SELF_AUTH_CALLABLE`) - KEEP, on the fpr side of the criterion only.** `acc_v11.py:206`
+keeps a rule that scored TPs outside the dev split, OR has near-zero fpr and lift above 50 on dev.
+This one has fpr **exactly 0**: 0 fires on 24261 clean cve functions, 22759 DAppSCAN negatives,
+43675 Salzano negatives and all of SmartBugs-curated. Its positive evidence is 2 independent cases
+(the ATN/OMT/AGT family counted once, plus BetGame), both read and both true, and 4 of 4 fires on
+addresses sec-bit lists for A16 independently of this predicate. **It has not been shown to
+generalise, and nothing here could have shown it.** That is the honest state of this rule, recorded
+rather than dressed up.
