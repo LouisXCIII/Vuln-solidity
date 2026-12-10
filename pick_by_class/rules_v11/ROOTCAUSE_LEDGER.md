@@ -3432,3 +3432,140 @@ Moosavi, Clark (FC 2019, arXiv:1902.05164) - "the state of the contract is chang
 Alice's original function to run on this modified state" - which Torres, Camino, State
 (arXiv:2102.03347) note is "also sometimes called a sandwich attack", and which they measured at
 "199,725 attacks, 1,580 attacker accounts, 526 bots, and over 18.41M USD profit" over 11M blocks.
+
+---
+
+## G45 (2026-12-10) - the benchmark acc_v12 asked for existed; its fetcher stopped at the proxy
+
+AccessControl is the next target by G9's rule: weakest on BOTH external benchmarks (DAppSCAN 0.567,
+Salzano 0.716) now that Reentrancy's two widenings are measured and rejected (G42). Per SWC id (G43)
+the weak one is SWC-105, 42 annotations at 0.548.
+
+### What the 20 non-SWC-124 AccessControl misses on DAppSCAN actually are
+
+Read one at a time:
+
+```
+7   the ordinary ERC-20 body       transfer x4, burn, OUSD._executeTransfer, Pool.burnFrom
+3   already guarded by a modifier  claimToken.mint onlyAdmin, Controller.withdraw (three
+                                   modifiers), StakingController.approveDomainBid authorizedOwner
+2   an inflow, not a withdrawal    a payable fallback buying tokens, receive() accumulating
+4   not a state-moving function    a condition predicate, emitVotingBalances, an internal array
+                                   cleanup, a liquidation gated on !isSafe(guy)
+4   genuinely unprotected          LighthouseLib.to(_to, _data) {require(_to.call(_data));},
+                                   ReferralFeeReceiver.updateReward, TokenDrop.initialize,
+                                   BorrowerOperations.closeTrove
+```
+
+The seven ERC-20 bodies are missed because `ACC_V11_PRIV_FUNDS` deliberately excludes them:
+
+```python
+# exclude the ordinary ERC-20 body, where the mover is the caller's own balance, not the contract's
+own_accounting = re.search(r'\b(?:_?balances|_balanceOf)\s*\[\s*(?:msg\.sender|_msgSender\(\))\s*\]\s*(?:=(?!=)|-=)', ...)
+```
+
+That exclusion is right, and DAppSCAN labels exactly those bodies SWC-105 "Unprotected Ether
+Withdrawal". Removing it would fire on every ERC-20 token ever written. So most of this gap is the
+project correctly refusing a label, which is the same conclusion G43 reached for SWC-134 - and it is
+why the remaining work is on the four genuine cases, not on the number.
+
+### The open question a previous session left, and the answer
+
+`acc_v12.py`'s header rejects `ACC_V12_OPEN_INIT` - an initializer with no guard and no `initializer`
+modifier, the proxy-takeover class - and says why:
+
+> "An unprotected initializer is one of the best-attested bug classes there is ... its evidence is one
+> dev case from one audit directory, 0 on DAppSCAN hold and 0 on Salzano ... Salzano is 0.4-era code
+> with no proxies and no initializers at all, so its 0 there is expected rather than informative; the
+> honest statement is that **this project's two benchmarks cannot currently test it. It stays as code
+> for the first benchmark that can.**"
+
+DeFiHackLabs pre-2025 is that benchmark - T1-EXPLOIT by `HANDOFF.md` section 6.7, 248 victims of real
+thefts - and it is on disk. Its very first row is the Parity first hack, with `initWallet` among the
+attacked entry points. Six victims have an initializer-named attacked entry point:
+
+```
+0xbec591de 2017-07 initWallet                  no source (Sourcify 404)
+0xb8a5890d 2023-09 initialize, upgradeToAndCall no source
+0x40c31236 2023-12 initialize                   source ok
+0x56bcadff 2023-12 initialize                   no source
+0x2c711224 2024-02 init                         source ok
+0xfc7599cf 2024-04 initialize, upgradeToAndCall source ok
+```
+
+And the shipped predicate fired on **none** of them. Not because it is wrong: because for a
+proxy-takeover exploit the victim address IS the proxy, so the fetched source is
+`ERC1967Proxy.sol` / `BeaconProxy.sol` / `L1ChugSplashProxy.sol` and the `initialize` the attacker
+called lives in the implementation at another address, which was never fetched.
+
+### The corpus defect, measured
+
+```
+                                                            attacked entry points found as a function
+dfhl_sources     (victim address only)                      103 of 144 = 0.715
+dfhl_sources_px  (--follow-proxy)                            115 of 144 = 0.799
+```
+
+16 victims with source held NOT ONE attacked function; 8 of those only proxy and library code. **Any
+recall measured on that corpus carried a ceiling of 0.715 for reasons that have nothing to do with
+any rule**, and the ceiling was invisible because nothing checked it. `fetch_sources.py` now takes
+`--follow-proxy`: the Sourcify V2 request also asks for `proxyResolution`, and each implementation it
+names is fetched into `<victim dir>/impl_<address>/`. Over the 248 victims: 13 proxies followed, 31
+implementations fetched, 1620 files added, 12 implementations not verified on Sourcify. The flag
+writes a NEW directory and leaves the old corpus untouched, so earlier numbers still reproduce.
+
+### What following one proxy revealed
+
+`0x2c7112245f`, February 2024, is an ERC-1967 proxy. Its implementation `0xe58acb56...` contains the
+function the attacker called:
+
+```solidity
+function init(IERC20 initToken, uint256 initPeriods, uint256 initInterval) public {
+    token = initToken; periods = initPeriods; interval = initInterval; owner = _msgSender();
+}
+```
+
+`public`, no `initializer` modifier, no guard, and it assigns `owner = _msgSender()`. Whoever calls
+it first owns the contract, and someone did - this is a DeFiHackLabs entry, an actual theft, not an
+audit annotation. `acc_v12._open_init` returns True on it and anchors it.
+
+So the rule rejected for want of a benchmark now has a true positive on a real exploit, and the only
+reason the project could not see it was its own fetcher. The rule stays OFF by default - the earlier
+decision stands until a measurement replaces it - and is enabled for measurement by
+`RULES_ACC_V12_OPEN_INIT=1`, added next to `KEEP` in `acc_v12.py`.
+
+## G46 (2026-12-10) - the G33 blind spot in acc_v12 and ree_v12: real, and empty here
+
+`acc_v12.ANY_W` and `ree_v12`'s state-write pattern are anchored with `^` under `re.M`, so a function
+whose whole body is one physical line matches nothing - exactly the defect G33 fixed in INT_011. It
+is demonstrable in one line: the LinearVesting initializer above fires as written and fires NOTHING
+when the same body is put on one line.
+
+Measured, over the four corpora, with G33's own `_split_statements` applied to the rule's input:
+
+```
+corpus              functions   one-line bodies   rules GAINED   rules LOST
+cve_sources             17429               468              0            0
+cve_neg_sources         20038               269              0            0
+dappscan               159695              3650              0            0
+salzano                  36539              1275              0            0
+```
+
+5662 one-line bodies and **not one fire changes**. The blind spot is real in principle and empty in
+practice on these corpora, because a one-line body in minified token code is a getter or a one-line
+setter, not an initializer or a `receive()` with several writes. Recorded, no change made: fixing a
+defect that moves no number would only widen the surface of six shipped rules.
+
+## G47 (2026-12-10) - dfhl_measure has no per-contract timeout, and the new corpus found that out
+
+The proxy-following corpus hung `dfhl_measure` at victim 150 of 196: 28 minutes of CPU on one
+contract, no output, no timeout. The module's own comment says why this can happen -
+
+> "A stuck contract is invisible at a stride of 25, and ext_measure's signal.alarm cannot interrupt a
+> regex running inside the C engine, so a pathological pattern hangs with no output and no timeout."
+
+- and `ext_measure` solves it by running each contract in a pool child with a hard per-batch
+deadline, which `dfhl_measure` does not do. The 1620 implementation files added in G45 include at
+least one contract that triggers it. This is a tooling gap exposed by a corpus change, not a result;
+the offender is being identified with a one-contract-per-child probe carrying a 90-second wall-clock
+limit, which is the only thing that works when `signal.alarm` cannot.

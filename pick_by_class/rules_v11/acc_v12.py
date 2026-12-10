@@ -41,6 +41,7 @@ ACC_V12_RECV_WRITES earns its place on the benchmark it was NOT fitted to: +1 on
 fpr 0.0017, with a mechanism that needs no interpretation - receive()/fallback() has no caller to
 authenticate, so state it writes is written by whoever sends value.
 """
+import os as _os
 import re
 
 from acc_v11 import split_decl, is_guarded, params_of, VIS_CLOSED
@@ -958,6 +959,13 @@ ERA_PRE08_PIDS = frozenset({'ACC_V12_ALLOW_UNCHECKED_SUB'})
 # them carry no AccessControl anchor today, so the marginal gain is 2.
 KEEP = frozenset({'ACC_V12_RECV_WRITES', 'ACC_V12_ECRECOVER_ZERO', 'ACC_V12_SPEND_NO_ALLOW',
                   'ACC_V12_FREE_CREDIT', 'ACC_V12_VERIFY_REVERSED', 'ACC_V12_NAMED_CONSTRUCTOR'})
+
+# G45. ACC_V12_OPEN_INIT was rejected above for consistency, with the reason recorded as "this
+# project's two benchmarks cannot currently test it. It stays as code for the first benchmark that
+# can." DeFiHackLabs pre-2025 is that benchmark, and the flag below is how it is measured without
+# changing what the default build does: the earlier decision stands until a measurement replaces it.
+if _os.environ.get('RULES_ACC_V12_OPEN_INIT', '0') == '1':
+    KEEP = KEEP | {'ACC_V12_OPEN_INIT'}
 
 
 def fires(body):

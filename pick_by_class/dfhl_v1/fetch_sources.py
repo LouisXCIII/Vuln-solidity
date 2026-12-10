@@ -15,6 +15,19 @@ Nothing is written into the benchmark trees.
 The fetched .sol files are UNTRUSTED downloaded data: they are deployed bytecode's source, published
 by whoever verified it. They are only ever read as text by the analyser. Keep them out of any
 directory an interpreter or build tool runs from.
+
+G45 (2026-12-10), --follow-proxy. For a proxy the victim address's own source IS the proxy, and the
+function the attacker called lives in the implementation at a different address. Measured on the
+corpus fetched without this flag: only 103 of 144 attacked entry points exist as a function in the
+source fetched for the victim (0.715), and 16 victims with source hold not one attacked function -
+8 of those only proxy and library code. Any recall measured there carries a ceiling of 0.715 that
+has nothing to do with any rule, and the ceiling is invisible unless it is checked.
+
+With --follow-proxy the V2 request asks for `proxyResolution` as well, and each implementation it
+names is fetched into <victim dir>/impl_<address>/. Over the 248 dfhl_v1 victims: 13 proxies
+followed, 31 implementations fetched, 1620 files added, 12 implementations not verified on Sourcify.
+Reachability 103/144 -> 115/144 = 0.799. The flag writes a NEW output directory and the corpus
+fetched without it is left untouched, so every earlier measurement still reproduces.
 """
 import os
 import re
@@ -27,6 +40,14 @@ import urllib.error
 import collections
 
 API = 'https://sourcify.dev/server/v2/contract/%d/%s?fields=sources,compilation'
+# G45. For a PROXY the victim address's own source is the proxy, and the function the attacker
+# called lives in the implementation at another address. Measured on dfhl_sources as fetched:
+# only 103 of 144 attacked entry points exist as a function in the source fetched for the victim,
+# and 16 victims have source in which NOT ONE attacked function is present (8 of them hold only
+# proxy and library code). So a recall measured on that corpus has a ceiling of 0.715 that has
+# nothing to do with any rule. Sourcify V2 can say what a proxy points at; --follow-proxy asks it.
+APIX = ('https://sourcify.dev/server/v2/contract/%d/%s'
+        '?fields=sources,compilation,proxyResolution')
 UA = 'solidity-anchor-research/1.0'          # generic: carries no user or project identity
 SAFE = re.compile(r'^[A-Za-z0-9._/-]+$')
 
@@ -51,6 +72,61 @@ def safe_rel(name):
     return name
 
 
+def fetch_impls(d, cid, dd, sleep):
+    """Sourcify's proxyResolution -> fetch each implementation into <dd>/impl_<address>/.
+
+    Returns (list of implementation addresses written, counters). Anything unexpected is counted and
+    skipped rather than guessed at: the point of this function is to add source that is really there,
+    not to invent a mapping between a proxy and an implementation.
+    """
+    pr = d.get('proxyResolution') or {}
+    if not pr.get('isProxy'):
+        return [], collections.Counter()
+    out, st = [], collections.Counter()
+    seen = set()
+    for item in (pr.get('implementations') or []):
+        ia = (item.get('address') if isinstance(item, dict) else item) or ''
+        ia = str(ia).strip()
+        if not re.fullmatch(r'0x[0-9a-fA-F]{40}', ia) or ia.lower() in seen:
+            st['bad_or_duplicate_address'] += 1
+            continue
+        seen.add(ia.lower())
+        time.sleep(sleep)
+        code, body = get(API % (cid, ia))
+        if code != 200:
+            st['http_%s' % code] += 1
+            continue
+        try:
+            dj = json.loads(body)
+        except Exception:
+            st['unparseable'] += 1
+            continue
+        srcs = dj.get('sources') or {}
+        if not srcs:
+            st['no_sources_field'] += 1
+            continue
+        idir = os.path.join(dd, 'impl_%s' % ia.lower())
+        os.makedirs(idir, exist_ok=True)
+        n = 0
+        for k, v in srcs.items():
+            content = v.get('content') if isinstance(v, dict) else v
+            if not content:
+                continue
+            fp = os.path.join(idir, safe_rel(k))
+            d2 = os.path.dirname(fp)
+            if d2:
+                os.makedirs(d2, exist_ok=True)
+            io.open(fp, 'w', encoding='utf-8').write(content)
+            n += 1
+        if n:
+            out.append(ia.lower())
+            st['files'] += n
+            st['ok'] += 1
+        else:
+            st['no_content'] += 1
+    return out, st
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--labels', required=True)
@@ -58,6 +134,11 @@ def main():
     ap.add_argument('--limit', type=int, default=0,
                     help='0 = all; use a few first to measure coverage before fetching 248')
     ap.add_argument('--sleep', type=float, default=0.3)
+    ap.add_argument('--follow-proxy', action='store_true',
+                    help='G45: ask Sourcify whether the address is a proxy and, if it is, also fetch '
+                         'the implementation it points at, into <dir>/impl_<address>/. Writes a NEW '
+                         'output directory; the corpus fetched without this flag is left untouched so '
+                         'every earlier measurement still reproduces.')
     a = ap.parse_args()
 
     rows = json.load(open(a.labels))
@@ -71,7 +152,7 @@ def main():
             stat['no_chainid'] += 1
             idx.append(dict(victim=addr, status='no_chainid'))
             continue
-        code, body = get(API % (cid, addr))
+        code, body = get((APIX if a.follow_proxy else API) % (cid, addr))
         rec = dict(victim=addr, chain=r['chain'], chainid=cid, date=r['date'],
                    entry_points=r.get('entry_points') or [], http=code)
         if code == 200:
@@ -98,6 +179,16 @@ def main():
                 rec.update(status='ok', files=n, dir=os.path.basename(dd),
                            compiler=comp.get('compilerVersion'), name=comp.get('name'))
                 stat['ok'] += 1
+                if a.follow_proxy:
+                    impls, pstat = fetch_impls(d, cid, dd, a.sleep)
+                    if impls:
+                        rec['implementations'] = impls
+                        rec['impl_files'] = pstat['files']
+                        stat['proxy_followed'] += 1
+                        stat['impl_files'] += pstat['files']
+                    for k, v in pstat.items():
+                        if k != 'files':
+                            stat['impl_' + k] += v
             else:
                 rec['status'] = 'no_sources_field'
                 stat['no_sources_field'] += 1
