@@ -93,6 +93,8 @@ cf2dcd942055711a  ./pick_by_class/demo/DemoBank.sol
 588e030e67a05e1c  ./pick_by_class/demo/run_one_contract.py
 7321e56a9db63207  ./pick_by_class/expand_v1/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/expand_v1/compile_fix_v2.py
+fad001ddc7953602  ./pick_by_class/fix_differential_v1/fix_differential.py
+b7a12ee0aa9c177c  ./pick_by_class/fix_differential_v1/fix_differential_matched.py
 3f0106669b1a9d0a  ./pick_by_class/formal_check_bccc_v2/formal_check_bccc.py
 4254f5059613f9af  ./pick_by_class/formal_check_bccc_v2/formal_check_bccc_fn.py
 fdd3046bcd9fe15d  ./pick_by_class/formal_check_messiq_v1/formal_check_messiq_fn.py
