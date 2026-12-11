@@ -4488,3 +4488,27 @@ amount) and TimeDependence, and label each against its own definition.
    LinkToken.mint (onlyOwner) in cve's NEGATIVE files - while cve's positive files count onlyOwner mintToken
    overflows as vulnerable. Within cve, an admin-only overflow is positive exactly where someone filed a CVE;
    that is not a property of the code, and no rule can learn it.
+
+## G75 (2026-12-11) - the shipped context gates fail the real-exploit check; they now GRADE labels (tier A/B)
+
+The yardstick decision (YARDSTICK_2026-12-11.md) adds DeFiHackLabs < 2025 as a veto for any gate that removes
+labels. `ext_tools/dfhl_context_recall.py`. Caution found first: the `classes` of dfhl_px_full.json are the
+classes the RULES fired on the exploited entry function, not gold (DeFiHackLabs has no classes).
+- Rule-fired classes on exploited functions: Reentrancy gate keeps 0 of 43, IntegerOU gate 13 of 28.
+- Real reentrancy exploits, picked where the PoC itself names reentrancy (7 incidents 2022-12..2023-12, 15
+  entry functions): the Reentrancy gate keeps 0. One has a value-carrying .call; the rest are modern DeFi
+  reentrancy - read-only (the exploited entry is a view: getUserAccountData, balanceOf), cross-function
+  (deposit/withdraw), token hooks. G67's gate describes 2016-style `.call.value` then a write, which is most
+  of SmartBugs/Salzano and not what gets exploited in DeFi.
+Decision: a gate that drops real exploits cannot decide whether a label exists. label_emit now emits the label
+whenever the policy is met and grades it - tier 'A' when the context holds, 'B' otherwise - and scores the
+A subset separately. Full labels return to the legacy recall (Reentrancy SmartBugs R .968, Salzano .818;
+IntegerOU cve R .998); tier A keeps the precise subset (Reentrancy[A] SmartBugs P .800 R .903, Salzano P .635;
+IntegerOU[A] cve P .570 R .965, SmartBugs P .465 R .952). Training can weight by tier.
+
+Timestamp split (G73's recommendation), in label_emit as `mechanism` on every Timestamp label, without changing
+the CL10 head: BadRandomness (block value into hash / % / blockhash) vs TimeDependence. Scored against
+SmartBugs' own category directories (bad_randomness / time_manipulation), the only mechanism gold available:
+  Timestamp as one class    P .200 R .882 F1 .326
+  BadRandomness             P .370 R .909 F1 .526
+  TimeDependence            P .062 R .500 F1 .111   (SmartBugs labels a contract with one category only)

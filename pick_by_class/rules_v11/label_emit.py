@@ -94,6 +94,13 @@ NO_VOTE = {}
 # firings: Salzano P .038 -> .649 (R .82 -> .42), SmartBugs .207 -> .800 (R .97 -> .90). Without the source the
 # context cannot be checked and no Reentrancy label is emitted.
 NEEDS_CONTEXT = {'Reentrancy', 'IntegerOU'}
+# G75. The context gates GRADE a label, they no longer remove it. Measured on the T1-EXPLOIT tier (DeFiHackLabs
+# < 2025): on the 15 entry functions of the 7 real reentrancy exploits the Reentrancy gate kept 0 (modern DeFi
+# reentrancy is read-only, cross-function or token-hook, not `.call.value` then a write), and the IntegerOU gate
+# kept 13 of 28 exploited functions where an IntegerOU rule fired. A filter that drops real exploits cannot decide
+# whether a label exists. So: tier 'A' = the context holds (the precise subset, SmartBugs Reentrancy .80, cve
+# IntegerOU .57), tier 'B' = the policy is met but the context does not hold or cannot be checked.
+TIERED = True
 # G71. IntegerOU: the raw operation must have a caller-controlled, unbounded, unprotected operand in a reachable
 # non-constructor function (ctx_integer.py). label_emit legacy -> new in ROOTCAUSE_LEDGER G71.
 
@@ -121,6 +128,18 @@ def unguarded(func_text, file_ctx):
     return not access_checked(func_text, file_ctx)
 
 
+_BV = r'(?:\bnow\b|block\s*\.\s*(?:timestamp|number|difficulty|coinbase|gaslimit|prevrandao)|\bblockhash\s*\()'
+_RANDOM = re.compile(r'(?:keccak256|sha3|sha256|ripemd160)\s*\([^;]*' + _BV + r'|' + _BV + r'[^;]*%|%[^;]*' + _BV +
+                     r'|\bblockhash\s*\(|block\s*\.\s*(?:difficulty|coinbase|prevrandao)')
+
+
+def timestamp_mechanism(func_text):
+    """G73/G75: the Timestamp class merges two mechanisms (CL10 maps SWC-116 and SWC-120 to one head).
+    'BadRandomness' - a block value feeds a hash, a modulo or blockhash (SWC-120, attacker-steerable);
+    'TimeDependence' - any other use (comparisons, deadlines, arithmetic; SWC-116)."""
+    return 'BadRandomness' if _RANDOM.search(func_text) else 'TimeDependence'
+
+
 def label_one(fired, func_text=None, file_ctx=None):
     """fired: iterable of 'Class/PATTERN_ID' strings for one function. func_text / file_ctx (a
     ctx_provenance.FileCtx of the comment-blanked file) are needed for the classes in NEEDS_CONTEXT.
@@ -142,10 +161,22 @@ def label_one(fired, func_text=None, file_ctx=None):
     for cls, (fams, pids) in byc.items():
         need = POLICY.get(cls, DEFAULT_MIN_FAMILIES)
         if len(fams) >= need:
+            tier = 'A'
             if cls in NEEDS_CONTEXT and not context_ok(cls, func_text, file_ctx):
-                continue
-            out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams))
+                if not TIERED:
+                    continue
+                tier = 'B'
+            out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams), tier=tier)
+            if cls == 'Timestamp' and func_text is not None:
+                out[cls]['mechanism'] = timestamp_mechanism(func_text)
     return out
+
+
+def mech_gold(path):
+    """SmartBugs-curated keeps the two mechanisms in separate category directories; elsewhere unknown (None)."""
+    if '/bad_randomness/' in '/' + path: return 'BadRandomness'
+    if '/time_manipulation/' in '/' + path: return 'TimeDependence'
+    return None
 
 
 def main():
@@ -173,7 +204,7 @@ def main():
         if o.get('excluded'):
             continue
         ft = fc = None
-        if a.src_root and any(f.partition('/')[0] in NEEDS_CONTEXT or f.partition('/')[2].split('@')[0] in CONTEXT_VOTE.get(f.partition('/')[0], ()) for f in o['fired']):
+        if a.src_root and any(f.partition('/')[0] in NEEDS_CONTEXT | {'Timestamp'} or f.partition('/')[2].split('@')[0] in CONTEXT_VOTE.get(f.partition('/')[0], ()) for f in o['fired']):
             p = o['path']
             if p not in files:
                 try:
@@ -194,6 +225,16 @@ def main():
             k = ('tp' if cls in lab and cls in gold else
                  'fp' if cls in lab else 'fn')
             st[cls][k] += 1
+            if cls in NEEDS_CONTEXT:                       # the tier-A subset, scored on its own
+                inA = cls in lab and lab[cls].get('tier') == 'A'
+                st[cls + '[A]']['tp' if inA and cls in gold else 'fp' if inA else 'fn' if cls in gold else 'tn'] += 1
+        mg = mech_gold(o['path']) if 'Timestamp' in gold else None
+        if o['path'].startswith('dataset/') and ('Timestamp' in lab or mg):    # mechanism gold exists (SmartBugs layout)
+            m = lab.get('Timestamp', {}).get('mechanism')
+            for mech in ('BadRandomness', 'TimeDependence'):
+                k = ('tp' if m == mech and mg == mech else 'fp' if m == mech else 'fn' if mg == mech else None)
+                if k and (mg is not None or m == mech):
+                    st['Timestamp:' + mech][k] += 1
     if fo:
         fo.close()
         print('wrote %s (%d functions)' % (a.out, len(rows)))
