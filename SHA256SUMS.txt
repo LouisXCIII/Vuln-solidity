@@ -147,6 +147,7 @@ c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 37977a7cf03ebc49  ./pick_by_class/unified_v1/build_ruleset.py
 eb507a4b979813d1  ./pick_by_class/unified_v1/features.py
 4e6045a877b12c72  ./pick_by_class/unified_v1/train_label_model.py
+502f934b11d54687  ./pick_by_class/verismart_gold_v1/build_verismart_gold.py
 721df3ec3d70d20e  ./project_context_v10.py
 8773aeacd5704d01  ./reentrancy_definition.py
 9049290c700c1bfe  ./reentrancy_v2.py
