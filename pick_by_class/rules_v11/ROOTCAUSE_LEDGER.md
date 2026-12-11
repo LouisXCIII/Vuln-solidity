@@ -4351,3 +4351,35 @@ LABEL (anchors unchanged):
   DAppSCAN       .031 -> .045     .58 -> .17
 Proposed (not wired - a product decision, like G67): AccessControl labels without PRIV_FUNDS; guarded
 fund movement emitted, if wanted, as its own "centralization" notion rather than AccessControl.
+
+## G70 (2026-12-11) - wired into label emission: Reentrancy context gate SHIPPED, AccessControl vote change REVERTED
+
+label_emit.py (the user approved wiring G67/G69). `ctx_provenance.py` now lives in rules_v11 (moved from
+ext_tools, which keeps a re-export) so the measurements and the emitter share one definition. New:
+`label_one(fired, func_text, file_ctx)`, `--src-root` (the classes that need context emit nothing without
+the source), `--legacy` (old behaviour for A/B).
+
+Reentrancy - SHIPPED (NEEDS_CONTEXT): a label needs a Reentrancy rule firing AND a value-carrying low-level
+call to a USER-chosen callee AND a state write after it. `label_emit --report`, legacy -> new:
+               TP/FP        prec           rec            F1
+  Salzano      72/1847->37/20  .038 -> .649  .818 -> .420   .072 -> .510
+  SmartBugs    30/115 -> 28/7  .207 -> .800  .968 -> .903   .341 -> .848
+  DAppSCAN     68/995 -> 1/2   .064 -> .333  .500 -> .007   .113 -> .014
+  cve          0/781  -> 0/9   (no Reentrancy gold; 772 fewer wrong labels)
+DAppSCAN falls because its Reentrancy is token-callback reentrancy (G65/G67), which the project's own
+definition ("a .call carrying value, then a state write") does not describe; the drop is the definition
+being applied, not lost signal. Every other class is byte-identical between --legacy and new on all four.
+
+AccessControl - REVERTED (CONTEXT_VOTE / NO_VOTE left empty, mechanism kept):
+  PRIV_FUNDS no vote          cve P .752 -> .989 (R .647 kept); Salzano R .250 -> .045, SmartBugs .286 -> .190
+  PRIV_FUNDS votes only if    cve unchanged; Salzano R .250 -> .091
+  the function is unguarded
+Read on cve: the FAMILY-2 FPs that PRIV_FUNDS creates are unguarded PUBLIC PAYOUT flows by design -
+Marketplace/TulipsSaleAuction buy(), KittyCore/PuppiesCore giveBirth() paying the birth fee, token-sale
+fallbacks, ShortOrder's ecrecover-signed order fills - plus one that looks like a real SWC-106 the cve gold
+lacks (ZTRTokenSale `function suicide() public afterUnlock { selfdestruct(owner); }`). "Pays out without an
+access check" is normal when the recipient paid for it; the class needs "an outsider takes what they are not
+owed", which is not in the text. Salzano (counts only): 14 of the 16 golds the guard check removed carry a
+`require(msg.sender == X)`-style check in the body. Open hypothesis, not tested: Rubixi-type ineffective
+guards, where X is a state variable any caller can write (the G67 provenance test applied to the guard
+variable instead of the callee).

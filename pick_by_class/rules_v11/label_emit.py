@@ -51,6 +51,7 @@ import sys
 
 # python3 -I drops the script's own directory from sys.path, as every other module here works around
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # repo root: label_unified_v9
 from label_policy import family, WITHDRAWN            # one definition of a mechanism family
 
 # Per class: how many distinct mechanism families must fire for a label to be emitted.
@@ -77,16 +78,57 @@ POLICY = {
 }
 DEFAULT_MIN_FAMILIES = 1
 
+# G69/G70. Mechanism for rules whose VOTE depends on context from the source (anchors are never affected).
+# Tried for ACC_V11_PRIV_FUNDS and REVERTED - both variants failed to replicate (G70):
+#   no vote at all           cve P .752 -> .989 (R .647 kept) but Salzano R .250 -> .045, SmartBugs R .286 -> .190
+#   vote only if unguarded   cve unchanged (its 28 FPs are unguarded public payout flows: buy(), giveBirth(),
+#                            token-sale fallbacks), Salzano R .250 -> .091 (14 of its lost golds carry a
+#                            require(msg.sender == ...) check)
+# AccessControl therefore stays on FAMILY-2 with every rule voting, as before.
+CONTEXT_VOTE = {}
+NO_VOTE = {}
 
-def label_one(fired):
-    """fired: iterable of 'Class/PATTERN_ID' strings for one function.
+# G67. Classes whose label also needs CONTEXT from the source, beyond which rules fired. Reentrancy, by the
+# project's definition ("a .call carrying value, followed by a state write"), is labelled only when a
+# value-carrying low-level call goes to a USER-chosen callee and state is written after it. Measured on the
+# firings: Salzano P .038 -> .649 (R .82 -> .42), SmartBugs .207 -> .800 (R .97 -> .90). Without the source the
+# context cannot be checked and no Reentrancy label is emitted.
+NEEDS_CONTEXT = {'Reentrancy'}
+
+
+def context_ok(cls, func_text, file_ctx):
+    """G67 context gate for a class in NEEDS_CONTEXT. False when the source is not available."""
+    if func_text is None or file_ctx is None:
+        return False
+    if cls == 'Reentrancy':
+        from ctx_provenance import lowval_user, _CTX
+        _CTX[0] = file_ctx
+        return lowval_user(func_text, file_ctx, need_write=True)
+    return True
+
+
+def unguarded(func_text, file_ctx):
+    """G69: the function has no access check (modifier, require(msg.sender == ...), hasRole, named 0.4
+    constructor). False when the source is not available."""
+    if func_text is None or file_ctx is None:
+        return False
+    from ctx_provenance import access_checked
+    return not access_checked(func_text, file_ctx)
+
+
+def label_one(fired, func_text=None, file_ctx=None):
+    """fired: iterable of 'Class/PATTERN_ID' strings for one function. func_text / file_ctx (a
+    ctx_provenance.FileCtx of the comment-blanked file) are needed for the classes in NEEDS_CONTEXT.
 
     Returns {class: {'families': [...], 'pids': [...], 'n_families': k}} for the classes whose
-    policy is satisfied. Withdrawn rules never count as a vote."""
+    policy is satisfied. Withdrawn rules and NO_VOTE rules never count as a vote."""
     byc = collections.defaultdict(lambda: (set(), set()))
     for s in fired:
         cls, _, pid = s.partition('/')
-        if not cls or pid in WITHDRAWN:
+        base = pid.split('@')[0]
+        if not cls or pid in WITHDRAWN or base in NO_VOTE.get(cls, ()):
+            continue
+        if base in CONTEXT_VOTE.get(cls, ()) and not unguarded(func_text, file_ctx):
             continue
         fams, pids = byc[cls]
         fams.add(family(pid))
@@ -95,6 +137,8 @@ def label_one(fired):
     for cls, (fams, pids) in byc.items():
         need = POLICY.get(cls, DEFAULT_MIN_FAMILIES)
         if len(fams) >= need:
+            if cls in NEEDS_CONTEXT and not context_ok(cls, func_text, file_ctx):
+                continue
             out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams))
     return out
 
@@ -104,18 +148,43 @@ def main():
     ap.add_argument('--lf', required=True, help='ext_lf_spec.jsonl.gz from ext_measure')
     ap.add_argument('--out', default=None, help='write labelled rows as JSONL here')
     ap.add_argument('--report', action='store_true', help='score against the gold column')
+    ap.add_argument('--src-root', default=None,
+                    help='directory the rows\' paths are relative to; needed for the context classes '
+                         '(NEEDS_CONTEXT) - without it they emit no label')
+    ap.add_argument('--legacy', action='store_true', help='G67/G69 off: old behaviour, for A/B')
     a = ap.parse_args()
 
     import gzip
+    if a.legacy:
+        NO_VOTE.clear(); NEEDS_CONTEXT.clear(); CONTEXT_VOTE.clear()
     rows = [json.loads(l) for l in gzip.open(a.lf, 'rt')]
     st = collections.defaultdict(collections.Counter)
     fo = open(a.out, 'w') if a.out else None
+    files = {}
+    if a.src_root:
+        from label_unified_v9 import blank_comments_keep_bytes as _blank
+        from ctx_provenance import FileCtx
     for o in rows:
-        lab = label_one(o['fired'])
+        if o.get('excluded'):
+            continue
+        ft = fc = None
+        if a.src_root and any(f.partition('/')[0] in NEEDS_CONTEXT or f.partition('/')[2].split('@')[0] in CONTEXT_VOTE.get(f.partition('/')[0], ()) for f in o['fired']):
+            p = o['path']
+            if p not in files:
+                try:
+                    txt = _blank(open(os.path.join(a.src_root, p), encoding='utf-8', errors='replace').read())
+                    files[p] = (txt.split('\n'), FileCtx(txt))
+                except OSError:
+                    files[p] = None
+            if files[p]:
+                L, fc = files[p]
+                s0, t0 = o['span']
+                ft = '\n'.join(L[s0 - 1:t0])
+        lab = label_one(o['fired'], ft, fc)
         if fo:
             fo.write(json.dumps(dict(path=o['path'], span=o['span'], fn=o.get('fn'),
                                      labels=sorted(lab), detail=lab)) + '\n')
-        gold = set(o['gold'])
+        gold = set(o.get('gold') or [])
         for cls in set(lab) | gold:
             k = ('tp' if cls in lab and cls in gold else
                  'fp' if cls in lab else 'fn')
