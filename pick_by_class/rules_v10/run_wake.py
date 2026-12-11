@@ -46,7 +46,7 @@ for bi in range(0, len(keep), 150):                      # batches: one Wake pro
     for f, t, off in keep[bi:bi + 150]:
         open('%s/contracts/%s.sol' % (P, f), 'w', encoding='utf-8', errors='surrogateescape').write(t)
     try:
-        r = subprocess.run(['/home/deployer/.venvs/wake/bin/wake', 'detect', '--export', 'json', '--ignore-errors', '--no-artifacts', 'all', 'contracts'],
+        r = subprocess.run(['prlimit', '--as=8000000000', '--', '/home/deployer/.venvs/wake/bin/wake', 'detect', '--export', 'json', '--ignore-errors', '--no-artifacts', 'all', 'contracts'],
                            capture_output=True, text=True, cwd=P, timeout=3600)
         err += len(re.findall(r'Error:', r.stdout + r.stderr))
     except subprocess.TimeoutExpired:

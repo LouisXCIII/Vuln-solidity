@@ -44,7 +44,7 @@ def run_slither(item):
         p = os.path.join(td, sha[:16] + '.sol'); open(p, 'w', encoding='utf-8', errors='surrogateescape').write(text)
         v = pick_solc(text)
         try:
-            r = subprocess.run([SLITHER, p, '--solc', os.path.join(SOLC, 'solc-v' + v), '--json', '-', '--disable-color'],
+            r = subprocess.run(['prlimit', '--as=8000000000', '--', SLITHER, p, '--solc', os.path.join(SOLC, 'solc-v' + v), '--json', '-', '--disable-color'],
                                capture_output=True, text=True, timeout=180, cwd=td)
         except subprocess.TimeoutExpired:
             out['fail'] = 'timeout'; return out

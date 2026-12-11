@@ -14,7 +14,7 @@ from class_map_v9_proposal import ANCHOR
 FLAGS_V9 = dict(ANALYZER_RULES_V4='1', RULES_REEN_V2='1', RULES_REEN_V2_BTIER='none', RULES_TOD_V2='1', RULES_ACC_V2='1', EMIT_SAFE_ANCHORS='0',
                 REEN_P4_FIX='1', TOD_T401='1', TOD_G4_COLS='1', AST_OK_COL='1', RULES_DOS_V2='1',
                 SOLC_BIN_DIR='/home/deployer/Desktop/projectAI/tools/solc_env/solc_bin', CUDA_VISIBLE_DEVICES='')
-CLS = ['IntegerOU', 'Timestamp', 'TOD', 'UnusedReturn', 'DoS', 'AccessControl', 'Reentrancy', 'DoSGas', 'CallToUnknown']
+CLS = ['IntegerOU', 'Timestamp', 'TOD', 'UnusedReturn', 'DoS', 'AccessControl', 'Reentrancy', 'DoSGas', 'CallToUnknown', 'BadRandomness']
 WORK = None
 class TO(Exception): pass
 def _alarm(*a): raise TO()
@@ -30,7 +30,8 @@ def _init(extra, work):
     os.makedirs(WORK, exist_ok=True); signal.signal(signal.SIGALRM, _alarm)
 def cls_of(t, line_text):
     c = ANCHOR.get(t)
-    if c == 'Timestamp_if_time_source_else_None': c = 'Timestamp' if re.search(r'\bnow\b|block\.timestamp', line_text) else None
+    if c == 'Timestamp_if_time_source_else_None':   # D24 decided 2026-12-10 (user): block-value randomness without the timestamp is its own class (SWC-120)
+        c = 'Timestamp' if re.search(r'\bnow\b|block\.timestamp', line_text) else 'BadRandomness'
     return 'UnusedReturn' if c == 'UncheckedCall' else c
 def job(item):
     sha, text = item[0], item[1]; off = item[2] if len(item) > 2 else 0
