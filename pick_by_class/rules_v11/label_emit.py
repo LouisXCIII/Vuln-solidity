@@ -93,7 +93,9 @@ NO_VOTE = {}
 # value-carrying low-level call goes to a USER-chosen callee and state is written after it. Measured on the
 # firings: Salzano P .038 -> .649 (R .82 -> .42), SmartBugs .207 -> .800 (R .97 -> .90). Without the source the
 # context cannot be checked and no Reentrancy label is emitted.
-NEEDS_CONTEXT = {'Reentrancy'}
+NEEDS_CONTEXT = {'Reentrancy', 'IntegerOU'}
+# G71. IntegerOU: the raw operation must have a caller-controlled, unbounded, unprotected operand in a reachable
+# non-constructor function (ctx_integer.py). label_emit legacy -> new in ROOTCAUSE_LEDGER G71.
 
 
 def context_ok(cls, func_text, file_ctx):
@@ -104,6 +106,9 @@ def context_ok(cls, func_text, file_ctx):
         from ctx_provenance import lowval_user, _CTX
         _CTX[0] = file_ctx
         return lowval_user(func_text, file_ctx, need_write=True)
+    if cls == 'IntegerOU':
+        from ctx_integer import exploitable_ops_v3
+        return exploitable_ops_v3(func_text, file_ctx) > 0
     return True
 
 

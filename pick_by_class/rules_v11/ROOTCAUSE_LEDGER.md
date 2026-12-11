@@ -4383,3 +4383,36 @@ owed", which is not in the text. Salzano (counts only): 14 of the 16 golds the g
 `require(msg.sender == X)`-style check in the body. Open hypothesis, not tested: Rubixi-type ineffective
 guards, where X is a state variable any caller can write (the G67 provenance test applied to the guard
 variable instead of the callee).
+
+## G71 (2026-12-11) - IntegerOU context: can the caller drive the raw operation past its bound? SHIPPED
+
+The G67 question applied to arithmetic. `ctx_integer.py` (production; `ext_tools/int_context.py` measures with
+it). An IntegerOU firing becomes a label only if a public/external, non-constructor function has a raw + - *
+whose operand the CALLER controls (a parameter or a local derived from one) and that the code does not bound
+or protect. Built in four measured steps, each read on cve before the next:
+  v1 caller operand                      cve P .228 -> .269   rejected set P .017 (411 fns, 7 TP)
+  v2 per-op protection (a>=b before a-b, a+b<a check, c/a==b)      .277  - ERC20 templates protect per op
+  v3 reachability + boundedness          read 15 cve FPs: internal/pure helpers (params from own code);
+     msg.value (< 2^87 wei exists); a param compared to a balance (bounded by supply); totalSupply -= v after
+     balance >= v (supply invariant). Then fixed two errors of mine found by reading lost TPs: an operand that
+     appears INSIDE a condition is not bounded by it (`require(this.balance >= amount * sellPrice)` is the
+     overflowing product itself; `if (b[t] + m < b[t]) throw` protects that sum, not `totalSupply += m`) -
+     bounded now means standing alone on one side of a comparison; and `bool ok = a >= b;` locals with aliases
+     (`uint fromBalance = balances[_from]`) are conditions.
+label_emit --report, legacy -> new (other classes byte-identical on all four):
+               prec            rec             F1
+  cve          .228 -> .570    .998 -> .965    .371 -> .716
+  SmartBugs    .135 -> .465    1.00 -> .952    .237 -> .625
+  Salzano      .326 -> .474    .967 -> .431    .487 -> .451
+  DAppSCAN     .066 -> .090    .613 -> .110    .120 -> .099
+Why the remaining cve "FPs" are not all false: 90 of the 421 are functions whose gold is AccessControl - the
+inverted-check transferFrom template (`bool sufficientFunds = fromBalance <= _value; bool overflowed =
+balances[_to] + _value > balances[_to]; if (sufficientFunds && !overflowed) { ... balances[_from] -= _value`,
+in 75 cve files) really underflows; the gold files it under the other class. Precision on "the function is
+vulnerable": (557 + 90) / 978 = .66.
+Where Salzano's recall goes (counts only): of 639 lost golds, 117 compute with msg.value, 161 with state only,
+72 are internal/private - the lint notion (any raw arithmetic) its labels follow; 247 have parameters that the
+check judged bounded/protected, which cannot be read here and may include errors of the check.
+Measured, NOT applied: the access check splits the benchmarks the other way - cve's IntegerOU gold sits on
+GUARDED functions (v3 guarded-only P .767 R .873: the 2018 CVE wave counted onlyOwner mintToken overflows),
+SmartBugs guarded 0/6, Salzano guarded .338 vs unguarded .509.
