@@ -5,13 +5,16 @@ Kept positives: status 'safe' (pairs_v3 TRAIN family or non-contest source) that
 Excluded as positives: DAppSCAN (pilot: Reentrancy 0/8 plausible, DoSGas ~2-4/8, AccessControl many already guarded),
   every 'check' row (awaiting the formal session's val/test/sealed overlap check), every 'gate_fail' row.
 Negatives: the after-fix side of each fix pair and CGT contracts verified NOT to have the property (weight 1.0), and OtherLogic positives (weight 0.5, negative for
-  every CL10 head). Weights: T1 1.0, T2 0.8, T3/aux 0.4.  Classes with < MIN_POS positives are reported, not trained.
+  every CL10 head). Weights: T0-FORGE 1.0 (P5 dynamically-confirmed, above T1), T1 1.0, T2 0.8, T3/aux 0.4.  Classes with < MIN_POS positives are reported, not trained.
 Usage: python3 -I pick_by_class/make_trainset_v1.py [pick_by_class/out/picks_v1_gated3.jsonl.gz]
 Output: out/trainset_v1.jsonl.gz, out/trainset_v1_stats.json"""
 import os, sys, json, gzip, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 CL10 = ['Reentrancy', 'UncheckedCall', 'UnusedReturn', 'IntegerOU', 'Timestamp', 'TOD', 'AccessControl', 'CallToUnknown', 'DoS', 'DoSGas']
-W = {'T1-FIX': 1.0, 'T1-EXPLOIT': 1.0, 'T2-CVE': 0.8, 'T2-AUDIT': 0.8, 'T2-CGT': 0.8, 'T3-FORGE': 0.4, 'T3-TAG': 0.4, 'T1-EXPLOIT-aux': 0.4}
+# T0-FORGE: P5 dynamically-confirmed (a demonstrated exploit in a local EVM sandbox, PoC-grade) -> top tier, weight 1.0, above T1.
+# Distinct from the weak static Foundry tier T3-FORGE (0.4). Produced by sigmine/p5_foundry (solidity-vuln-pipeline); see ERR-018 and
+# sigmine/p5_foundry/overlay_t0.py, which can also overlay these onto trainset_v1 directly without re-running this script.
+W = {'T0-FORGE': 1.0, 'T1-FIX': 1.0, 'T1-EXPLOIT': 1.0, 'T2-CVE': 0.8, 'T2-AUDIT': 0.8, 'T2-CGT': 0.8, 'T3-FORGE': 0.4, 'T3-TAG': 0.4, 'T1-EXPLOIT-aux': 0.4}
 MIN_POS = 40
 MERGE = {'UncheckedCall': 'UnusedReturn'}          # one 'unchecked return' head: SWC-104 + ignored ERC20 return
 
@@ -35,7 +38,8 @@ def main():
     per = {}
     for c in [x for x in CL10 if x not in MERGE]:
         P = [r for r in keep if r['cls'] == c and r['role'] == 'pos']
-        per[c] = dict(pos=len(P), pos_T1=sum(r['tier'].startswith('T1-') and r['tier'] != 'T1-EXPLOIT-aux' for r in P),
+        per[c] = dict(pos=len(P), pos_T0=sum(r['tier'] == 'T0-FORGE' for r in P),
+                      pos_T1=sum(r['tier'].startswith('T1-') and r['tier'] != 'T1-EXPLOIT-aux' for r in P),
                       pos_T2=sum(r['tier'].startswith('T2') for r in P), pos_T3_or_aux=sum(r['tier'].startswith('T3') or r['tier'] == 'T1-EXPLOIT-aux' for r in P),
                       neg_after_fix=sum(1 for r in keep if r['cls'] == c and r['role'] == 'neg_after_fix'),
                       neg_verified=sum(1 for r in keep if r['cls'] == c and r['role'] == 'neg_verified'),
