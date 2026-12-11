@@ -50,6 +50,15 @@ STRONG = {   # tool -> class -> detector ids (the part after '<Class>/' in a fir
         'Timestamp': {'MYTH_SWC116', 'MYTH_SWC120'}, 'CallToUnknown': {'MYTH_SWC112'},
         'DoS': {'MYTH_SWC113'}, 'TOD': {'MYTH_SWC114'},
     },
+    # P5 = Foundry dynamic PoC (sigmine/p5_foundry, repo solidity-vuln-pipeline). A `confirmed` verdict DEMONSTRATES the
+    # class in an EVM sandbox (differential/profit witness) and is false-positive-free by construction, so a single P5 vote is
+    # the strongest independent evidence here - esp. for the economic/stateful classes static tools stay weak on. The LF file is
+    # produced by sigmine/p5_foundry/p5_lf.py from verify.py's results; pass it as `--tool p5=<p5_lf.jsonl.gz>`.
+    'p5': {
+        'Reentrancy': {'P5_Reentrancy'}, 'AccessControl': {'P5_AccessControl'}, 'CallToUnknown': {'P5_CallToUnknown'},
+        'UnusedReturn': {'P5_UnusedReturn'}, 'TOD': {'P5_TOD'}, 'IntegerOU': {'P5_IntegerOU'},
+        'DoS': {'P5_DoS'}, 'DoSGas': {'P5_DoSGas'}, 'Timestamp': {'P5_Timestamp'},
+    },
 }
 POOL = {'DoS': {'DoS', 'DoSGas'}}
 CL = ['IntegerOU', 'AccessControl', 'Reentrancy', 'UnusedReturn', 'Timestamp', 'DoSGas', 'TOD', 'DoS', 'CallToUnknown']
