@@ -4055,3 +4055,27 @@ discarded `transfer` bool as positive, including a project's own token that alwa
 opposite standard. So 0.99 is the tier's MECHANISM precision; its precision as a "vulnerable" label
 is not established by G57. The context that decides it is the same as G55's: can the caller choose
 the token (then it may return false without reverting), or is it fixed? Measured next (G58).
+
+## G58 (2026-12-11) - DAppSCAN gold for a class exists only in audits that report the class
+
+Two tests on the UnusedReturn status tier (`ext_tools/token_trust.py`, `ext_tools/scoped_dappscan.py`):
+
+1. Token trust (the G55 context test applied to unchecked returns) does NOT separate gold:
+   DAppSCAN arbitrary-token 3/29 (0.10) vs configured-token 21/150 (0.14). On Salzano and SmartBugs
+   the UnusedReturn gold is low-level `.call`/`.send` ONLY: ERC20 transfers score 0/379 and 0/3 whoever
+   chooses the token; the low-level group scores 173/215 (0.805) and 40/49 (0.816). Three benchmarks,
+   three definitions of the class.
+2. The audit decides DAppSCAN gold: tier rows in audits that annotated SWC-104 anywhere: 28/47 (0.596);
+   in the 73 audits that never annotated it: 0/167. 90% of the DAppSCAN "FPs" sit where the gold has
+   no information about the class.
+
+Rule fixed before looking at other classes: on DAppSCAN, a function counts for class C only if its
+audit has a gold C on ANOTHER function (leave-one-out). Result, rules OR (all -> scoped):
+IntegerOU .062->.135, AccessControl .034->.135, Reentrancy .075->.096, UnusedReturn .072->.248,
+Timestamp .039->.320, DoSGas .069->.175, TOD .034->.071, DoS .011->.125. Rules AND Slither, scoped:
+UnusedReturn .548 (lift 25), Reentrancy .155, DoSGas .207, Timestamp .323.
+
+What this changes: every DAppSCAN precision reported before G58 understates the detectors by 1.3-8x,
+because the denominator included audits that never looked for the class. What it does not change:
+inside scope, no class is near 0.98 against gold; remaining in-scope non-gold rows include instances
+an auditor reported once as representative (partial annotation), which needs reading per class.
