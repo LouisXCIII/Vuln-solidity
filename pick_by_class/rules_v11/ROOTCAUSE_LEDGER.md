@@ -4115,3 +4115,15 @@ All four tools (614 fns every tool analysed), rules AND >=2 tools: Reentrancy P0
 (n20), UnusedReturn 0.931 lcb0.84 R0.93 (n58), AccessControl 0.600 (n5); IntegerOU >=1 tool 0.750
 lcb0.53 R0.75 (n20; Mythril is its only tool). Replication of the IntegerOU tier awaits the Salzano
 and cve_v1 Mythril samples.
+
+## G61 (2026-12-11) - the IntegerOU Mythril tier does NOT replicate on Salzano
+
+Seeded Salzano sample (150 files; Mythril ok 111, solc failure 20, timeout 19). Rules AND Mythril
+SWC-101: IntegerOU P0.364 lcb0.15 R0.05 (n11), against SmartBugs 0.652 R0.75. Not a run failure:
+62 of the 81 gold IntegerOU functions sit in files Mythril analysed successfully and reported no
+SWC-101 anywhere; 13 in files with a 101 elsewhere; 6 in failed files. Under the budget used
+(--execution-timeout 90, --max-depth 22) bounded symbolic execution does not reach most of these
+overflows, so Mythril cannot serve as the independent confirmer for IntegerOU labels. SmartBugs'
+0.65 came from small single-purpose contracts it can explore.
+Same sample, all four tools: Timestamp rules AND >=1 tool P0.594 R0.93 (replicates the full-Salzano
+0.561); UnusedReturn and Reentrancy tiers have 4-6 positives in the sample - not informative.
