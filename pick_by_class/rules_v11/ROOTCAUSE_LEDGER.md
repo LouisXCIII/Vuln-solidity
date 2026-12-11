@@ -4079,3 +4079,15 @@ What this changes: every DAppSCAN precision reported before G58 understates the 
 because the denominator included audits that never looked for the class. What it does not change:
 inside scope, no class is near 0.98 against gold; remaining in-scope non-gold rows include instances
 an auditor reported once as representative (partial annotation), which needs reading per class.
+
+### G58 addendum - closing the G57 question
+
+Within the audits that report SWC-104 (leave-one-out scope), the status tier's gold rate by token
+trust: configured token 18/27 (0.67), arbitrary token 2/4, unresolved 3/10. Auditors who look for the
+class annotate unchecked transfers on FIXED tokens at least as often as on caller-chosen ones; trust
+is not what they decide on. So for UnusedReturn as this project defines it (ERC20 status + low-level,
+PLAN_DATASET 119/125), the mechanism IS the label in auditor practice, and the in-scope non-gold rows
+are the same pattern in other functions of the same audit (an instance reported as representative).
+G57's ~0.99 (read) therefore stands as this class's label precision under the project's definition -
+with two qualifiers kept: the read was the assistant's, and Salzano/SmartBugs define the class as
+low-level only, so on them the tier is measured against a narrower class (0.805 / 0.816 low-level).
