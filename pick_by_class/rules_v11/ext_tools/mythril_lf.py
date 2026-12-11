@@ -65,13 +65,22 @@ def main():
     ap.add_argument('--workers', type=int, default=3)
     ap.add_argument('--timeout', type=int, default=240)
     ap.add_argument('--exec-timeout', type=int, default=60)
+    ap.add_argument('--resume', action='store_true')
     a = ap.parse_args()
     files = [(a.bench, json.loads(l)['path'], json.loads(l).get('solc'), a.timeout, a.exec_timeout)
              for l in gzip.open(os.path.join(a.tag, 'ext_findings.jsonl.gz'), 'rt')]
     os.makedirs(a.out, exist_ok=True)
     raw = os.path.join(a.out, 'mythril_raw.jsonl')
     st = collections.Counter()
-    with open(raw, 'w') as fo, mp.Pool(a.workers) as pool:
+    # --resume: a run of hours does not survive a container restart; the raw file is written one line
+    # per finished file, so a restart re-runs only what is missing, with the same parameters.
+    mode = 'w'
+    if a.resume and os.path.exists(raw):
+        done = {json.loads(l)['path'] for l in open(raw) if l.strip()}
+        files = [f for f in files if f[1] not in done]
+        mode = 'a'
+        print('resume: %d already done, %d to go' % (len(done), len(files)), flush=True)
+    with open(raw, mode) as fo, mp.Pool(a.workers) as pool:
         for i, o in enumerate(pool.imap_unordered(run_one, files, chunksize=1), 1):
             fo.write(json.dumps(o) + '\n'); fo.flush()
             st['ok' if o['ok'] else (o['err'] or 'err').split(':')[0]] += 1
