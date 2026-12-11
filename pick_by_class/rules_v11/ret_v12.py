@@ -52,7 +52,12 @@ def statements(body):
             out.append((start, ''.join(buf)))
             buf, start = [], line
             continue
-        if not buf:
+        if not buf or not ''.join(buf).strip():
+            # G63: the statement's line is that of its FIRST NON-BLANK character. Setting it on the first
+            # character after the delimiter put it on the newline/indent - so a statement preceded by a blank
+            # or comment line (blanked by the cleaner) was reported on that blank line, and the pipeline's
+            # FIX_V3 then dropped the anchor as 'on a comment'. Measured: 32% / 31% / 94% of RET_V12_NAMED
+            # findings lost on DAppSCAN / Salzano / SmartBugs (SmartBugs puts `// <yes> <report>` above the bug).
             start = line
         buf.append(ch)
     if buf:

@@ -39,6 +39,17 @@ MUT_CALL = re.compile(r'(?<![\w.])([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*\.\s
 # An internal helper that performs the transfer (doTransferOut, _safeTransferOut, ...).
 MUT_HELPER = re.compile(r'(?<![\w.])(?:_?do(?:Transfer|Send)[A-Za-z]*|_?safeTransfer[A-Za-z]*'
                         r'|_?transferOut[A-Za-z]*|_?sendValue)\s*\(')
+# G63: the same mutating call on a CAST receiver, `IERC20(token).safeTransferFrom(` / `IPool(p).deposit(`. MUT_CALL
+# requires an identifier right before the dot, so a cast - the commonest call form in DeFi code - never matched
+# (found reading the DAppSCAN Reentrancy golds only Slither caught: LiquidityStaking.deposit, LPGauge.deposit).
+# Slither's vocabulary: a high-level call is any contract-typed expression followed by .method(, cast or not.
+# Type names start upper-case, so address(x).transfer / payable(x).send (2300-gas ETH sends) are not matched.
+CAST_CALL = re.compile(r'(?<![\w.])([A-Z]\w*)\s*\(\s*[^()\n]{1,120}?\s*\)\s*\.\s*'
+                       r'(safeTransferFrom|safeTransfer|transferFrom|transfer|send|sendValue'
+                       r'|deposit|withdraw|redeem|mint|burn|claim|harvest|stake|unstake'
+                       r'|borrow|repay|liquidate|swap[A-Za-z]*|execute[A-Za-z]*|notify[A-Za-z]*)\s*\(')
+import os as _os
+_CAST_ON = lambda: _os.environ.get('RULES_REE_CAST', '0') == '1'
 TOKEN_FAM = {'safeTransferFrom', 'safeTransfer', 'transferFrom', 'transfer', 'send', 'sendValue'}
 # A write to storage: a member or index assignment. `=` only (not `==`), and `+=` / `-=` too.
 STATE_WRITE = re.compile(r'(?<![\w.])[A-Za-z_]\w*\s*(?:\.\s*[A-Za-z_]\w*|\[[^\]\n]{0,120}\])'
@@ -49,6 +60,12 @@ RO_READ = re.compile(r'\.\s*(balanceOf|totalSupply|getReserves|totalAssets|conve
                      r'getPricePerFullShare|exchangeRate[A-Za-z]*|get_virtual_price|getVirtualPrice|'
                      r'latestAnswer|latestRoundData|price|getPrice[A-Za-z]*)\s*\(')
 LOCK_DECL = re.compile(r'\b(nonReentrant|noReentran\w*|reentran\w*|mutex|lock(?:ed|TheSwap)?)\b', re.I)
+
+
+# G63 (rejected, code removed): a text version of Slither's read-before/write-after condition (the
+# base identifier of the post-call write occurs before the call) left rule precision unchanged
+# (DAppSCAN .093 -> .101, Salzano .007 -> .008) and lost 7 TP whose read sits in an internal callee.
+# Slither's check works because it is interprocedural over SlithIR; the text layer cannot see that read.
 
 
 def fires(body):
@@ -65,6 +82,8 @@ def fires(body):
     # last position of a mutating external call, and whether any of them was a token transfer
     calls = [(m.end(), m.group(2)) for m in MUT_CALL.finditer(rest)]
     calls += [(m.end(), 'helper') for m in MUT_HELPER.finditer(rest)]
+    if _CAST_ON():
+        calls += [(m.end(), m.group(2)) for m in CAST_CALL.finditer(rest)]
     if not calls:
         return out
     first_end, kinds = min(c[0] for c in calls), {c[1] for c in calls}
@@ -124,6 +143,8 @@ def anchors(body):
     off = len(decl)
     calls = [(m.end(), m.start(), m.group(2)) for m in MUT_CALL.finditer(rest)]
     calls += [(m.end(), m.start(), 'helper') for m in MUT_HELPER.finditer(rest)]
+    if _CAST_ON():
+        calls += [(m.end(), m.start(), m.group(2)) for m in CAST_CALL.finditer(rest)]
     if not calls:
         return []
     out = []

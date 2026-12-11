@@ -4142,3 +4142,47 @@ Across three benchmarks the IntegerOU Mythril tier: P 0.652 / 0.364 / 0.704, R 0
 Not a 98 tier and not a reliable confirmer. IntegerOU (most of cve_v1 and Salzano) remains the class
 with no independent static confirmation; the candidates left are a dynamic PoC (the p5 entry another
 session added to consensus_tier.py - unmeasured here) or human reading.
+
+## G63 (2026-12-11) - learning from the tools: two rule bugs and one pipeline bug, found by reading what only they caught
+
+Method (charter rule 8: take the tools' vocabulary, not their thresholds). `ext_tools/recall_gap.py`
+lists gold functions where an external tool's declared detector fires and the project's rules do not.
+The gap is small (DAppSCAN: Reentrancy 8, UnusedReturn 4, DoSGas 2, Timestamp 2, DoS 1, CallToUnknown 1;
+Salzano / SmartBugs 0-2 per class) - the rules already cover almost everything the tools see. Every
+DAppSCAN case was read.
+
+1. Reentrancy, cast receivers (ree_v11, flag RULES_REE_CAST, default OFF). MUT_CALL needs an identifier
+   right before `.method(`, so `IERC20(token).safeTransferFrom(` - the commonest call form in DeFi - never
+   matched (LiquidityStaking.deposit, LPGauge.deposit). Slither treats any contract-typed expression as a
+   call receiver. A/B at OR level (`ext_tools/ab_rule.py`): DAppSCAN +2 TP / +15 FP, Salzano 0/0,
+   SmartBugs 0/0, cve 0/+2; new-hit lift ~20 = CEI_TOKEN's own. Both TPs are in the dev split and were
+   read, so no out-of-sample TP: by the KEEP criterion it stays off until one appears.
+2. Reentrancy, stale-read gate - REJECTED, code removed. Slither reports only a state variable read
+   before the call and written after it. The text version left precision unchanged (DAppSCAN .093->.101,
+   Salzano .007->.008) and lost 7 TP whose read is in an internal callee. 6 of the 8 Reentrancy golds only
+   Slither caught are interprocedural as well (write via _burn / handlePayment / syncReserveBalance, call
+   via _claimSTACK). The text layer cannot reach these; the pipeline's own CFG/DFG would have to.
+3. UnusedReturn - the cause was BELOW the rule. ret_v12 fired on CurveAMO.giveCollatBack,
+   InvestorAMO_V2.giveCollatBack and OVM_L1ERC20Gateway._handleInitiateDeposit when run on the body,
+   yet the measured rows had no UnusedReturn. The analyzer emitted the finding with line 0:
+   `statements()` set a statement's line on the first character after the delimiter (the newline), so a
+   statement preceded by a blank or blanked-comment line was reported on that blank line, and FIX_V3 in
+   anchor_slicing_integration drops an anchor on a blank line as "on a comment". acc_v12's ANY_W
+   (`^\s*` under MULTILINE swallows blank lines) has the same defect. Findings lost to line 0 in v22:
+   RET_V12_NAMED 345/1075 (32%) DAppSCAN, 267/863 (31%) Salzano, 79/84 (94%) SmartBugs (its
+   `// <yes> <report>` line sits above every bug); ACC_V12_OPEN_INIT 4/10, ACC_V12_RECV_WRITES 13/76.
+   Fixed at the source (ret_v12.statements: line of the first non-blank character) and once for every
+   module in the `_detect_v11` hook (advance a reported blank line to the next non-blank line of the same
+   body). Verified on CurveAMO: 13 RET_V12_NAMED findings, 0 on a blank line. Function-level effect,
+   simulated exactly from the v22 caches (`ext_tools/sim_line0.py`): UnusedReturn recall DAppSCAN
+   0.679 -> 0.780 (+11 TP, +86 FP, P .071 -> .075); Salzano 0.947 unchanged (+71 FP, P .348 -> .325 -
+   Salzano's UnusedReturn is low-level only, G58); SmartBugs 1.000 unchanged (+1 FP). AccessControl +0 TP,
+   +4/+1/+1 FP. Kept: RET_V12_NAMED's KEEP decision was measured on function bodies, i.e. assuming these
+   anchors exist; the pipeline was silently discarding a third of them.
+   Not fixed, recorded: TOD_DEFI_* (tod_t6) line-0 findings (23/226 DAppSCAN) come from mapping file-level
+   hits to functions BY NAME - a same-named function in another contract of a flattened file receives a
+   copy whose line falls outside it. Dropping those is correct.
+4. Read, not yet acted on: RocketMinipool fallback(bytes calldata _input) delegatecall(_input) (caller-
+   supplied data - CallToUnknown by the project's definition) is missed; AvalaunchSale
+   `require(token.balanceOf(address(this)) == 0)` is Slither's incorrect-equality (strict balance
+   equality = griefable DoS), a shape no project rule has.
