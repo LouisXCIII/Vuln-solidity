@@ -50,3 +50,16 @@ prereg's decisions are written, with the frozen rules and model, and the result 
 The §3 power note was written on v10_pc11 counts. At the freeze (v10_pc12) the rule-sample pools are: INT_011 310 dev / 221 hold,
 RET_V10_ERC20 128 / 108, TOD_DEFI_NODEADLINE 62 / 21, TIME_V10_ENTROPY 20 / 4 (all taken; still below the gate's minimum → undecided).
 Kit: 714 items. No rule, threshold or gate changed.
+
+## Addendum A2 (2026-12-11, written after the first 480 agent answers were seen by the formal session; no rule or gate changed)
+1. Rater substitution (user decision, relayed by the formal session): the two raters are LLM agents (Opus 5.5, Fable 5.1), each isolated
+   with DEFINITIONS + its items + an empty sheet. Every result of this prereg is therefore labelled **AGENT-RATED GOLD**; a rule that
+   passes §3 on it is "passes the gate on agent gold", not "label-grade by human audit". The human-gold requirement of §2 is unmet
+   until two human raters score the same kit.
+2. Incident: the agents first rated the earlier 480-item kit (f0fddf5); answers were scored against the wrong key once, caught, and
+   moved out of human_gold_v1/ (now trainning/agent_gold_v1_480/). The 714-item answer sheets were restored to empty templates and
+   checked: 714 ids, each rater's item order, ids == KEY, 0 filled.
+3. Definition sensitivity found on the 480 (stratified, not the §3 sample): IntegerOU DEFINITIONS exclude trusted-only operands
+   (owner-only mint, owner-set price), which CVE / VeriSmart count as vulnerable. INT_011 scored 4/50 there. Whether IntegerOU means
+   "can wrap" (SWC-101 lint) or "exploitable by an untrusted actor" is a definition decision for the user; if it is changed after this
+   point, IntegerOU must be re-rated and the change reported as post hoc.
