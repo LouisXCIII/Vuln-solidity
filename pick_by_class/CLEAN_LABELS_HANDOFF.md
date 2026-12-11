@@ -4,6 +4,10 @@ From the dataset machine, for the `rules_v11` / `label-fusion` session (Vuln-sol
 (solidity-vuln-pipeline). Purpose: one shared yardstick. These files cover the trainset rows of
 `pick_by_class/expand_v1/trainset_v1.jsonl.gz` (minus MUST_EXCLUDE / exclusions_v1_1 / evalfamily / tokid).
 
+> **Status (2026-12-11): these relabels are LLM-agent verdicts.** Use them to score rules and as a declared ablation arm only.
+> They are NOT training labels for the main arm: the project rule "no LLM labels" holds until the user decides (adopt / ablation
+> only / human-check a sample first). The .tsv files and the KEY_do_not_show_auditor files stay on the dataset machine.
+
 ## 1. Relabel files (an independent agent audited every positive blind: code + SWC/OWASP definition only)
 
 | file | sha256[:8] | rows | keep rule |

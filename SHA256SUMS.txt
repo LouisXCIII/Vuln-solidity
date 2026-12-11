@@ -81,7 +81,7 @@ caabd7e385afd50c  ./model_fixes_v9.py
 e612c626bfc4b59d  ./model_rope_commuting.py
 8daecbe3eacabcb6  ./near_duplicate_grouping.py
 d409c40d3a3699b6  ./optimal_slicing_integration.py
-da91ec1eba569641  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
+ea449d1f3776fc64  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
@@ -106,6 +106,7 @@ fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
+1afe3db443c3d5f0  ./pick_by_class/research_label_program_2026-12-11/PLAN_rules_and_label_program.md
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
@@ -139,6 +140,11 @@ f152690e742352ba  ./pick_by_class/slices_v2/verify_v2.py
 c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
+af20b5a87330633b  ./pick_by_class/unified_v1/DESIGN.md
+d8171a5cffae8c28  ./pick_by_class/unified_v1/RULESET_v1.md
+cbbc5e2e1e4649f6  ./pick_by_class/unified_v1/build_ruleset.py
+eb507a4b979813d1  ./pick_by_class/unified_v1/features.py
+01484908ad7cd313  ./pick_by_class/unified_v1/train_label_model.py
 721df3ec3d70d20e  ./project_context_v10.py
 8773aeacd5704d01  ./reentrancy_definition.py
 9049290c700c1bfe  ./reentrancy_v2.py
