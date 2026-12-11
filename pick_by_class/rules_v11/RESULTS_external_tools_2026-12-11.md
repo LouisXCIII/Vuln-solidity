@@ -10,8 +10,9 @@ hay chạy** để đo như một hàm gán nhãn. Đây là lần đầu.
 tool          vendor / paper            licence    status        corpora it can analyse
 Slither 0.11.6  Trail of Bits            AGPL-3.0   RUN           SmartBugs 139/143, Salzano 2178/2182, DAppSCAN 587/948
 Aderyn 0.6.8    Cyfrin                   GPL-3.0    RUN           SmartBugs 125/143, Salzano 1420/2182
-Mythril 0.24.8  ConsenSys                MIT        RUNNING       SmartBugs (symbolic, ~1.5 min per file)
-Securify2       ETH Zurich (CCS 2018)    Apache-2.0 BUILDING       solc >= 0.5.8 only
+Mythril 0.24.8  ConsenSys                MIT        RUNNING       SmartBugs, and a seeded uniform sample of 150 Salzano files
+                                                                   (symbolic: ~1.5 min per file per worker)
+Securify2       ETH Zurich (CCS 2018)    Apache-2.0 RUN           DAppSCAN files admitting solc 0.5.12: 19 of 85 compile
 Wake 4.22.1     Ackee                    ISC        INSTALLED     solc >= 0.6.2 only - none of SmartBugs / Salzano
 4naly3er        Code4rena bot            GPL-3.0    FAILS         bundled solc 0.8.23 only; crashes on 0.4 in its NC detectors
 semgrep-rules   Trail of Bits            AGPL-3.0   N/A           the repo has no Solidity rules
@@ -91,3 +92,26 @@ I wrote that the next step needed a person to label a mechanism-faithful set. Th
 charter's own route: rule 8 says take the vocabulary of the reputable tools, and their AGREEMENT is
 independent evidence that needs no person. A labelled set is still the only way to put a precision
 number on DAppSCAN that means "mechanism" - but it is not the next step, and the tools were.
+
+## 5. Mythril - interim, and the one result that needs a second benchmark
+
+On the first 60 SmartBugs files Mythril finished (352 functions where it, Slither and the rules all
+ran), the class Slither cannot touch moved most:
+
+```
+IntegerOU   rules P 0.339 R 1.00   Mythril P 0.484 R 0.75   >= 2 agree P 0.833 R 0.75   (18 labels)
+Reentrancy  rules P 0.364 R 1.00   Mythril P 0.500 R 0.50   >= 2 agree P 0.800 R 1.00   (10 labels)
+```
+
+Symbolic SWC-101 agreeing with the project's IntegerOU rules took precision 0.339 -> 0.833. That is one
+benchmark and 18 labels, which METHOD_CHARTER rule 1 does not accept as a conclusion, so Mythril is
+running on a seeded uniform sample of 150 Salzano files (3611 functions, 81 IntegerOU positives) - not
+a sample of positive files, which would bias precision. Its verdict is the open item.
+
+## 6. Securify2 - coverage only
+
+19 DAppSCAN files, 607 functions, one or two positives per class: no number here can support a
+conclusion, and none is drawn. On reading, its first violation was "Unused Return" on
+`token.allowance(address(this), spender).add(value)`, whose return value is used - the 92%-false
+reading of the tool literature again. Built from a copy whose Dockerfile only adds this session's
+egress CAs and pins graphviz for Python 3.7.
