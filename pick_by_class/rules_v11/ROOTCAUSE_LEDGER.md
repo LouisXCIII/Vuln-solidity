@@ -4127,3 +4127,18 @@ overflows, so Mythril cannot serve as the independent confirmer for IntegerOU la
 0.65 came from small single-purpose contracts it can explore.
 Same sample, all four tools: Timestamp rules AND >=1 tool P0.594 R0.93 (replicates the full-Salzano
 0.561); UnusedReturn and Reentrancy tiers have 4-6 positives in the sample - not informative.
+
+## G62 (2026-12-11) - Mythril IntegerOU tier on cve_v1: precision partly replicates, recall does not
+
+Seeded cve_v1 sample (75 vulnerable + 75 negative files; Mythril ok 123, no solc 15, timeout 12).
+Rules AND Mythril SWC-101, IntegerOU: P0.704 lcb0.52 R0.31 (n27). Of 66 gold IntegerOU functions,
+39 sit in files Mythril analysed and found no SWC-101; 7 of 53 analysed negative files get a 101.
+Read all 8 non-gold tier rows: ~2 look like real overflows the negative set missed (POWHClone.sell
+`payouts[msg.sender] -= payoutDiff` on int256 - the PoWH-clone underflow; TokenCoinExchanger.getToken
+raw add on a balance), ~5 benign (constructor parameters, the ERC20-template previousBalances sum
+with its assert, `now + 30 days`, owner/crowdfund-only mint and addTokens). Read precision ~0.8.
+
+Across three benchmarks the IntegerOU Mythril tier: P 0.652 / 0.364 / 0.704, R 0.75 / 0.05 / 0.31.
+Not a 98 tier and not a reliable confirmer. IntegerOU (most of cve_v1 and Salzano) remains the class
+with no independent static confirmation; the candidates left are a dynamic PoC (the p5 entry another
+session added to consensus_tier.py - unmeasured here) or human reading.
