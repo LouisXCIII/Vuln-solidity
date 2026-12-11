@@ -48,6 +48,8 @@ class FileCtx:
         self.text = text
         self.const = set(re.findall(r'\b(?:constant|immutable)\s+([A-Za-z_]\w*)\s*(?:=|;)', text))
         self.funcs = []                                  # (decl, body, guarded)
+        # G68: before 0.4.22 the constructor is the function NAMED LIKE ITS CONTRACT (function Ownable()).
+        self.contracts = set(re.findall(r'\b(?:contract|library)\s+([A-Za-z_]\w*)', text))
         for m in re.finditer(r'\b(function\s*\w*|constructor|modifier\s+\w+)\s*\(', text):
             b = text.find('{', m.end()); s = text.find(';', m.end())
             if b == -1 or (s != -1 and s < b): continue
@@ -59,7 +61,9 @@ class FileCtx:
                     if d == 0: e = i; break
             if e is None: continue
             decl, body = text[m.start():b], text[b:e + 1]
-            ctor = m.group(1).startswith('constructor') or re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl)
+            fname = m.group(1).split()[-1] if m.group(1).startswith('function') else ''
+            ctor = (m.group(1).startswith('constructor') or fname in self.contracts or
+                    re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl))
             guarded = bool(ctor or GUARD_MOD.search(decl) or m.group(1).startswith('modifier') or
                            re.search(r'\b(?:internal|private)\b', decl) or
                            re.search(r'require\s*\(\s*(?:msg\s*\.\s*sender|_msgSender\(\))\s*==|'

@@ -4312,3 +4312,42 @@ only in constructor/initializer/guarded/internal code, a getter/registry result)
 
 Use: a LABEL tier (which firings become training positives), not an anchor filter - anchors stay OR so
 the model still sees every candidate. Not yet wired into label emission (product decision).
+
+## G68 (2026-12-11) - AccessControl context 1, "inconsistent guarding": REJECTED, and why
+
+`ext_tools/acc_context.py`: an unguarded public function that is the ONLY unguarded writer of a state
+variable whose every other writer is guarded or the constructor (the developers' own policy marks it
+privileged). Two definition bugs found and fixed by reading before the final number: v1 counted a
+variable as privileged if ANY writer was guarded - transfer() flagged because mint() is onlyOwner, but
+that guard protects the ACTION, not the variable; and 0.4 constructors (function named like the
+contract, `function Ownable()`) were treated as unguarded public writers - they became FPs AND broke the
+"every other writer guarded" test, so IDXM.setOwner was missed. Final: alone P .020 / .006 / .182 / .045
+(DAppSCAN / Salzano / SmartBugs / cve), recall .02-.10. Reading cve's AccessControl gold says why: it is
+mostly transferFrom without an allowance check and transferProxy signature bugs - spending someone
+else's funds, not a privileged setter. The context is real but it is not this class's mechanism here.
+The 0.4-constructor fix is kept in provenance.FileCtx (it also feeds G67).
+
+## G69 (2026-12-11) - AccessControl context 2: ACC_V11_PRIV_FUNDS measures the annotators' notion, not the class
+
+Per-rule precision showed ACC_V11_PRIV_FUNDS is most of the class's FPs: cve 0/574 (533 as the only
+AccessControl firing), DAppSCAN 25/917, Salzano 31/1514. It fires on any reachable function that moves the
+contract's holdings out - guarded or not, to anyone. The class definition is "pay an outsider from a
+function WITHOUT an access check". Gates measured on its firings (`ext_tools/acc_funds_context.py`):
+unguarded, recipient USER-chosen, no debit of the caller's own ledger slot. Precision did not rise
+(DAppSCAN .027 -> .019 -> .017 -> .018; Salzano .020 -> .025 -> .025 -> .023) - unguarded made DAppSCAN
+WORSE. Reading the 25 DAppSCAN TPs says why: 15 are guarded - `reclaimBNB() external onlyOwner`,
+`AniaLottery.withdraw() public payable onlyOwner`, LeadStake.adminWithdraw, CoinMama.withdraw onlyOwner,
+Mooniswap.rescueFunds - all annotated "SWC-105 Unprotected Ether Withdrawal". By SWC-105 these are
+protected; what the auditors record is centralization risk ("the owner can drain the contract"), close
+to the opposite of a missing check.
+
+So PRIV_FUNDS raises DAppSCAN/Salzano recall for reason (b) of G66 - it matches the annotators' broader
+notion - and on the mechanism-faithful benchmark it contributes 0/574. Removing it from the AccessControl
+LABEL (anchors unchanged):
+                 precision        recall
+  cve            .140 -> .409     .90 -> .90   (no TP lost)
+  SmartBugs      .149 -> .341     .86 -> .67
+  Salzano        .031 -> .063     .72 -> .36
+  DAppSCAN       .031 -> .045     .58 -> .17
+Proposed (not wired - a product decision, like G67): AccessControl labels without PRIV_FUNDS; guarded
+fund movement emitted, if wanted, as its own "centralization" notion rather than AccessControl.
