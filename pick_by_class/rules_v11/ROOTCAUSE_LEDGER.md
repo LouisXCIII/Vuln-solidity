@@ -4439,3 +4439,21 @@ and sender-comparing modifiers of any name (`guard_mods`, also used by access_ch
 G67 Reentrancy label: Salzano P .649 -> .635, R .420 -> .375 (37 -> 33 TP; callees set only behind an
 `if (msg.sender != owner) throw` are now ADMIN, as the definition says), SmartBugs unchanged (.800 / .903),
 DAppSCAN 1 -> 0 TP of 136. IntegerOU (G71) unchanged on all four.
+
+## G73 (2026-12-11) - Timestamp: one class, two mechanisms, and the benchmarks disagree on which. Not shipped
+
+SWC-116's own criterion ("if the scale of the time-dependent event can vary by 15 seconds and maintain
+integrity, it is safe") as context. `ext_tools/time_context.py` classifies how the block value is USED in the
+fired function (strongest wins, fixed before measuring): RANDOM (hash / % / blockhash / difficulty, coinbase),
+EQUALITY (== / != against it), DEADLINE (< <= > >=), OTHER (assignment / arithmetic). Gold rate:
+               RANDOM          DEADLINE        OTHER           OR
+  SmartBugs    .444 (R .706)   .037            .095            .200
+  Salzano      .198            .428            .395            .397
+  DAppSCAN     .250 (R .069)   .070            .039            .059
+SmartBugs' Timestamp gold is bad randomness (SWC-120); Salzano's follows any use of a block value, deadlines
+included (the lint reading of SWC-116); DAppSCAN mixes both. A RANDOM-only label would double SmartBugs'
+precision and halve Salzano's: it does not replicate, so nothing is shipped. The project's definition
+(PLAN_DATASET: "block value in a condition, or in a hash, % or blockhash") is itself the union - CL10 merges
+SWC-116 and SWC-120, which are different mechanisms with different exploitability. Recommendation (a taxonomy
+decision, not taken here): split Timestamp into BadRandomness (block value -> hash/%/blockhash -> winner or
+amount) and TimeDependence, and label each against its own definition.
