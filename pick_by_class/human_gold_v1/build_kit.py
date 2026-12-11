@@ -6,6 +6,9 @@ Per class, a DEV set and a HOLD set, each stratified (default 60 = 25 positives 
   rule_hit_otherlogic  "hard negatives" on which a rule of the class fires  → measures negative contamination
   rule_silent_other    hard negatives on which no rule of the class fires   → measures what the rules miss
   neg_fix              neg_after_fix / neg_verified rows of the class        → measures the fixed-side negatives
+RULE SAMPLES (--rule-samples R1,R2,..): for each candidate rule, a UNIFORM random sample of the functions it fires on (any dataset label),
+  50 dev + 20 hold by default, stratum 'rule_sample:<R>' (its class = the rule's class). This is the unbiased estimate of the rule's precision
+  that PREREG_label_grade_v1 gates on; the label-stratified sets above over-represent positives and are secondary.
 HOLD = family folds 3-4 AND family never dumped by any rule ledger or blind audit (ledgers and blind audits dumped dev rows only).
 Caveat recorded in MANIFEST: the agent relabels (relabel_*_v1) read every positive of TOD / AC / IntegerOU / Timestamp in all folds;
 the raters never see those verdicts.
@@ -47,13 +50,15 @@ def inspected_families(rows_by_id):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--per', type=int, default=60); ap.add_argument('--classes', default=','.join(CLS_DEFAULT))
-    ap.add_argument('--seed', type=int, default=20261211); a = ap.parse_args()
+    ap.add_argument('--seed', type=int, default=20261211)
+    ap.add_argument('--rule-samples', default='INT_011,RET_V10_ERC20,TIME_V10_ENTROPY,TOD_DEFI_NODEADLINE')
+    ap.add_argument('--rule-dev', type=int, default=50); ap.add_argument('--rule-hold', type=int, default=20); a = ap.parse_args()
     os.chdir(D)
     X = set()
     for p in FE.EXCL: X |= {l.split('\t')[0] for l in open(p) if l.strip()}
     raw = {r['id']: r for r in map(json.loads, gzip.open('pick_by_class/expand_v1/trainset_v1.jsonl.gz', 'rt')) if r['id'] not in X}
-    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_v10_pc11.pkl', 'rb'))}
-    cmap = TL.rule_class_map('v10_pc11')
+    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_v10_pc12.pkl', 'rb'))}
+    cmap = TL.rule_class_map('v10_pc12')
     rand = {l.split('\t')[0] for l in open('pick_by_class/relabel_rand_v1/relabel_rand_v1.tsv').read().split('\n')[1:] if l}
     insp = inspected_families(raw)
     U2R = collections.defaultdict(set)
@@ -96,6 +101,18 @@ def main():
             manifest['classes'][c][split] = {s: dict(selected=len(got[s]), pool=len(pools[split][s])) for s, _ in quota}
             for s, L in got.items():
                 for rid in L: items.append(dict(rid=rid, cls=c, stratum=s, split=split))
+    taken = {(it['rid'], it['cls']) for it in items}
+    for rule in [x for x in a.rule_samples.split(',') if x]:
+        c = cmap.get('R:' + rule)
+        if c is None or c not in DEF: continue
+        manifest.setdefault('rule_samples', {})[rule] = {}
+        for split, q in (('dev', a.rule_dev), ('hold', a.rule_hold)):
+            pool = sorted(rid for rid, r in raw.items() if feats.get(rid) and feats[rid]['ok'] and feats[rid]['split'] == split and r.get('code')
+                          and 'R:' + rule in feats[rid]['feats'] and (rid, c) not in taken
+                          and not (split == 'hold' and r.get('family') in insp))
+            rng.shuffle(pool); pick = pool[:q]
+            manifest['rule_samples'][rule][split] = dict(selected=len(pick), pool=len(pool))
+            for rid in pick: items.append(dict(rid=rid, cls=c, stratum='rule_sample:' + rule, split=split)); taken.add((rid, c))
     rng.shuffle(items)
     for i, it in enumerate(items, 1): it['item'] = 'G%04d' % i
     def block(it):

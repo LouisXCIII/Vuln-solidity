@@ -186,8 +186,10 @@ def detect_file(src):
             _hit(out, ctx, f, b0 + m.start(), 'TIME_V10_ENTROPY', 'Timestamp')
         # exact equality: skip the "already updated in this block" guard (`last.. == block.timestamp` → early return / skip)
         m = None
-        for mm in re.finditer(r'([\w.$\[\]]+)\s*[!=]=\s*' + TS + r'|' + TS + r'\s*[!=]=(?!=)\s*([\w.$\[\]]+)', body):
-            other = mm.group(1) or mm.group(2) or ''
+        # left side may be any expression, e.g. `startTime + (5 * 1 days) == block.timestamp` (2026-12-11: the old `[\w.$\[\]]+` left side
+        # missed it; found on SolidiFI, so SolidiFI numbers after this change are development numbers)
+        for mm in re.finditer(r'(?<![=!<>])[!=]=(?!=)\s*' + TS + r'|' + TS + r'\s*[!=]=(?!=)\s*([\w.$\[\]()]+)', body):
+            other = mm.group(1) if mm.group(1) else re.split(r'\(|&&|\|\||,|;|\{', body[max(0, mm.start() - 120):mm.start()])[-1]
             if not re.search(r'last|updat|accru|harvest|sync|checkpoint|stamp|prev', other, re.I):
                 m = mm; break
         if m:

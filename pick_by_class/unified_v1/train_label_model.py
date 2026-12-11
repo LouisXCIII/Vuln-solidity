@@ -295,7 +295,7 @@ def rule_class_map(tag):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--arm', default='both'); ap.add_argument('--target', type=float, default=0.9)
-    ap.add_argument('--neg-mode', default='all'); ap.add_argument('--dev-look-hold', action='store_true'); ap.add_argument('--tag', default='v10_pc11')
+    ap.add_argument('--neg-mode', default='all'); ap.add_argument('--dev-look-hold', action='store_true'); ap.add_argument('--tag', default='v10_pc12')
     ap.add_argument('--no-prov', action='store_true')
     a = ap.parse_args(); NO_PROV[0] = a.no_prov
     cache = os.path.join(HERE, 'out', 'features_%s.pkl' % a.tag); os.makedirs(os.path.dirname(cache), exist_ok=True)

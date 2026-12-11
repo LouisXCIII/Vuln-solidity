@@ -224,3 +224,18 @@ Expert line labels (VeriSmart, S&P 2020), the 39 vulnerable functions NOT in the
 - Missed by the model: 2018-11239 transfer and 2018-13327 transferFrom (no rule fires; score 0.70), 2018-13144 transferFrom (INT_008 only; 0.976).
 - Proxy only (not precision): on the 603 unlabelled functions of the same files INT_011 fires on 11.9%, the model labels 11.1%;
   those functions are not verified safe.
+
+## 2026-12-11 · SmartBugs-curated / SolidiFI recall of the frozen rules (unified_v1/bench_recall.py; dedup vs trainset)
+Caveat: both were used for anchor development in 2026-11 → development numbers, not independent evidence (VeriSmart-clean is).
+Label-tier recall, SmartBugs (n): IntegerOU 1.00 (21), BadRandomness 0.91 (11), Reentrancy 0.97 (30), UnusedReturn 0.76 / any rule 1.00 (67),
+Timestamp 0.17 (6), TOD 0.20 / any 0.80 (5); AccessControl no label tier, any 0.75 (20); DoS any 0.67 (6).
+SolidiFI (instances / distinct snippets): IntegerOU 0.41/0.22, Reentrancy 0.19/0.14, UnusedReturn 0.26/0.20, Timestamp 0.15→0.27 after the
+fix below, TOD tier 0 / any 0.40, AccessControl any 0.67.
+Why SolidiFI is low — its injected snippets follow a different definition than SWC (read, counted, not tuned on):
+- Timestamp-Dependency: `return block.timestamp >= N` (deadline) and `v = block.timestamp` (assignment) — not SWC-116.
+- Overflow-Underflow: `uint8 v = 0; v = v - 10;` local, constant operands, result unused — not SWC-101 (also sigmine ERR-012).
+- Unchecked-Send: `msg.sender.transfer(1 ether)` — transfer reverts; the snippet is an unprotected withdrawal (SWC-105), not SWC-104.
+- Unhandled-Exceptions: bare `callee.send(1 ether);` — SWC-104 by the lint reading; RET_V10_ERC20 requires an accounting effect (the
+  blind-audit definition), a deliberate choice.
+Rule bug found there and fixed: TIME_V10_EQ missed `startTime + (5 * 1 days) == block.timestamp` (left side was limited to a bare
+name). 586 SolidiFI snippets have that SWC-116 shape. Unit test: new shape caught, `last == block.timestamp` guards still skipped.

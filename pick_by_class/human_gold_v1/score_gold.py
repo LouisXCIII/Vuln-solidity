@@ -44,8 +44,8 @@ def main():
     done = [i for i in K if A1.get(i) and A2.get(i)]
     if not done:
         print('no item rated by both raters yet'); return
-    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_v10_pc11.pkl', 'rb'))}
-    cmap = TL.rule_class_map('v10_pc11')
+    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_v10_pc12.pkl', 'rb'))}
+    cmap = TL.rule_class_map('v10_pc12')
     rep = {'rated_by_both': len(done), 'classes': {}}
     gold = {}
     for c in sorted({K[i]['class'] for i in done}):
@@ -55,18 +55,23 @@ def main():
         agree = [i for i in dec if A1[i] == A2[i]]
         for i in agree: gold[i] = A1[i] == 'VULN'
         R = dict(rated=len(its), unsure=len(its) - len(dec), kappa=k, agree_rate=round(len(agree) / max(1, len(dec)), 3), gold=len(agree), strata={})
-        for s in ('positives', 'rule_hit_otherlogic', 'rule_silent_other', 'neg_fix'):
+        for s in ('positives', 'rule_hit_otherlogic', 'rule_silent_other', 'neg_fix') + tuple(sorted({K[i]['stratum'] for i in agree if K[i]['stratum'].startswith('rule_sample:')})):
             for sp in ('dev', 'hold'):
                 g = [gold[i] for i in agree if K[i]['stratum'] == s and K[i]['split'] == sp]
                 if g: R['strata']['%s/%s' % (sp, s)] = dict(n=len(g), vuln=sum(g), vuln_rate=round(sum(g) / len(g), 3))
-        rules = collections.defaultdict(lambda: [0, 0])
-        for i in agree:
-            f = feats.get(K[i]['row_id'])
-            for x in (f['feats'] if f else ()):
-                if cmap.get(x) == c and x.startswith(('R:', 'S:', 'RK:')):
-                    rules[x][0] += gold[i]; rules[x][1] += 1
-        R['rules'] = {x: dict(tp=tp, n=n, precision=round(tp / n, 3), lcb=round(wilson_lcb(tp, n), 3), gate_090=(tp == n and n >= 29) or wilson_lcb(tp, n) >= 0.90)
-                      for x, (tp, n) in sorted(rules.items(), key=lambda kv: -kv[1][1])}
+        rules = collections.defaultdict(lambda: {'dev': [0, 0], 'hold': [0, 0]})
+        for i in agree:                                   # gate only on the rule's own uniform sample of firings (prereg §3)
+            st = K[i]['stratum']
+            if st.startswith('rule_sample:'):
+                x = 'R:' + st.split(':', 1)[1]; rules[x][K[i]['split']][0] += gold[i]; rules[x][K[i]['split']][1] += 1
+        # PREREG_label_grade_v1 §3: dev one-sided Wilson LCB >= 0.90, then hold point precision >= 0.85 with n >= 10
+        R['rules'] = {}
+        for x, v in sorted(rules.items(), key=lambda kv: -(kv[1]['dev'][1] + kv[1]['hold'][1])):
+            (dt, dn), (ht, hn) = v['dev'], v['hold']
+            dev_ok = dn > 0 and wilson_lcb(dt, dn, z=1.645) >= 0.90
+            hold_ok = hn >= 10 and ht / hn >= 0.85
+            R['rules'][x] = dict(dev_tp=dt, dev_n=dn, dev_precision=round(dt / dn, 3) if dn else None, dev_lcb_one_sided=round(wilson_lcb(dt, dn, z=1.645), 3),
+                                 hold_tp=ht, hold_n=hn, hold_precision=round(ht / hn, 3) if hn else None, label_grade=bool(dev_ok and hold_ok))
         rep['classes'][c] = R
     agent = {}
     for f, keep in (('relabel_tod_v1/relabel_tod_v1.tsv', lambda r: r['verdict'] == 'TOD'), ('relabel_ac_v1/relabel_ac_v1.tsv', lambda r: r['verdict'] == 'AC'),
@@ -85,8 +90,9 @@ def main():
         L += ['## %s — kappa %s, agreement %s, unsure %d, gold %d' % (c, R['kappa'], R['agree_rate'], R['unsure'], R['gold']), '',
               '| split/stratum | n | VULN | VULN rate |', '|---|---|---|---|']
         L += ['| %s | %d | %d | %s |' % (k, v['n'], v['vuln'], v['vuln_rate']) for k, v in R['strata'].items()]
-        L += ['', '| rule | gold n | TP | precision | Wilson LCB | gate 0.90 |', '|---|---|---|---|---|---|']
-        L += ['| %s | %d | %d | %s | %s | %s |' % (x, v['n'], v['tp'], v['precision'], v['lcb'], v['gate_090']) for x, v in R['rules'].items()] + ['']
+        L += ['', '| rule | dev TP/n | dev P | dev LCB (one-sided 95%) | hold TP/n | hold P | label-grade (prereg §3) |', '|---|---|---|---|---|---|---|']
+        L += ['| %s | %d/%d | %s | %s | %d/%d | %s | %s |' % (x, v['dev_tp'], v['dev_n'], v['dev_precision'], v['dev_lcb_one_sided'], v['hold_tp'], v['hold_n'],
+              v['hold_precision'], v['label_grade']) for x, v in R['rules'].items()] + ['']
     if 'agent_vs_human' in rep: L += ['Agent relabels vs human gold: %s' % rep['agent_vs_human']]
     open(os.path.join(H, 'SCORE.md'), 'w').write('\n'.join(L) + '\n')
     print(open(os.path.join(H, 'SCORE.md')).read()[:4000])
