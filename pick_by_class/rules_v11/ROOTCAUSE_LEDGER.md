@@ -4416,3 +4416,26 @@ check judged bounded/protected, which cannot be read here and may include errors
 Measured, NOT applied: the access check splits the benchmarks the other way - cve's IntegerOU gold sits on
 GUARDED functions (v3 guarded-only P .767 R .873: the 2018 CVE wave counted onlyOwner mintToken overflows),
 SmartBugs guarded 0/6, Salzano guarded .338 vs unguarded .509.
+
+## G72 (2026-12-11) - AccessControl, Rubixi-type guards: REJECTED as a label source; two FileCtx fixes kept
+
+Hypothesis (from G70's Salzano golds that carry a sender check): the guard is ineffective because the variable
+it compares msg.sender to can be written by anyone (Rubixi: the renamed constructor `DynamicPyramid()` sets
+`creator` for any caller). `ext_tools/guard_provenance.py`, three measured forms:
+1. The GUARDED function, when a guard variable is caller-writable: P .017 / .005 / 0 / 0 (DAppSCAN / Salzano /
+   SmartBugs / cve). Reading the Rubixi model case said why: the bug is the WRITER, not the guarded function.
+2. The unguarded public WRITER of a guard variable (the variable is privileged because the code compares the
+   sender with it - not because of its name, unlike G68). First cut P .017 / .021 / .222 / .082; reading cve
+   FPs found two errors of mine: LOCALS compared with msg.sender (`address owner = ownerOf(id)`, `prevOwner`,
+   storage pointers `sub`/`offer`) were taken as guard variables, and custom-named modifiers (`only(newOwner)`,
+   `only_owner`) were not seen as guards.
+3. Fixed (guard variables = state variables; a modifier whose body compares the sender is a guard, whatever its
+   name): P .000 / .043 / .261 / .235, recall .000 / .068 / .286 / .059, and 0 golds that no existing rule
+   already fires on any benchmark. It adds nothing; rejected.
+
+Kept, because they are correct by definition and shared by every context check: ctx_provenance.FileCtx now
+recognizes `modifier onlyowner {` (0.4, no parameter list), the 0.4 check `if (msg.sender != owner) throw;`,
+and sender-comparing modifiers of any name (`guard_mods`, also used by access_checked). Effect on the shipped
+G67 Reentrancy label: Salzano P .649 -> .635, R .420 -> .375 (37 -> 33 TP; callees set only behind an
+`if (msg.sender != owner) throw` are now ADMIN, as the definition says), SmartBugs unchanged (.800 / .903),
+DAppSCAN 1 -> 0 TP of 136. IntegerOU (G71) unchanged on all four.

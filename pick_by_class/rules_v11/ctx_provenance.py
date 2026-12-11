@@ -51,8 +51,10 @@ class FileCtx:
         self.funcs = []                                  # (decl, body, guarded)
         # G68: before 0.4.22 the constructor is the function NAMED LIKE ITS CONTRACT (function Ownable()).
         self.contracts = set(re.findall(r'\b(?:contract|library)\s+([A-Za-z_]\w*)', text))
-        for m in re.finditer(r'\b(function\s*\w*|constructor|modifier\s+\w+)\s*\(', text):
-            b = text.find('{', m.end()); s = text.find(';', m.end())
+        # G72: `modifier onlyowner {` (no parameter list, 0.4) is a modifier too
+        for m in re.finditer(r'\b(function\s*\w*|constructor|modifier\s+\w+)\s*([({])', text):
+            b = m.end() - 1 if m.group(2) == '{' else text.find('{', m.end())
+            s = -1 if m.group(2) == '{' else text.find(';', m.end())
             if b == -1 or (s != -1 and s < b): continue
             d, e = 0, None
             for i in range(b, len(text)):
@@ -65,12 +67,25 @@ class FileCtx:
             fname = m.group(1).split()[-1] if m.group(1).startswith('function') else ''
             ctor = (m.group(1).startswith('constructor') or fname in self.contracts or
                     re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl))
+            # G72: the 0.4 form `if (msg.sender != owner) throw;` / `if (owner != msg.sender) revert();` is a check too
             guarded = bool(ctor or GUARD_MOD.search(decl) or m.group(1).startswith('modifier') or
                            re.search(r'\b(?:internal|private)\b', decl) or
                            re.search(r'require\s*\(\s*(?:msg\s*\.\s*sender|_msgSender\(\))\s*==|'
-                                     r'require\s*\(\s*\w+\s*==\s*(?:msg\s*\.\s*sender|_msgSender\(\))|'
+                                     r'require\s*\(\s*[\w.\[\]]+\s*==\s*(?:msg\s*\.\s*sender|_msgSender\(\))|'
+                                     r'if\s*\(\s*(?:msg\s*\.\s*sender|_msgSender\(\))\s*!=|'
+                                     r'if\s*\(\s*[\w.\[\]]+\s*!=\s*(?:msg\s*\.\s*sender|_msgSender\(\))|'
                                      r'\bonly\w*\s*\(|hasRole\s*\(|_checkOwner|_onlyOwner', body))
             self.funcs.append((decl, body, guarded))
+        # G72: a modifier is an access check if its body compares the sender, whatever it is named
+        # (`only(newOwner)`, `only_owner`, `onlyowner`); functions using one are guarded.
+        sender_cmp = re.compile(r'(?:msg\s*\.\s*sender|_msgSender\s*\(\s*\)|tx\s*\.\s*origin)\s*(?:==|!=)|'
+                                r'(?:==|!=)\s*(?:msg\s*\.\s*sender|_msgSender\s*\(\s*\)|tx\s*\.\s*origin)')
+        self.guard_mods = {re.match(r'\s*modifier\s+(\w+)', d).group(1) for d, b, g in self.funcs
+                           if d.lstrip().startswith('modifier') and sender_cmp.search(b)}
+        if self.guard_mods:
+            gm = re.compile(r'\b(?:' + '|'.join(map(re.escape, self.guard_mods)) + r')\b')
+            self.funcs = [(d, b, g or bool(not d.lstrip().startswith('modifier') and gm.search(d.split(')', 1)[-1] if ')' in d else d)))
+                          for d, b, g in self.funcs]
         self._w = {}
 
     def written_by_user(self, var):
@@ -177,6 +192,12 @@ GUARD_BODY = re.compile(r'require\s*\(\s*' + _SENDER + r'\s*==|require\s*\(\s*[\
                         r'\bonly\w*\s*\(\s*\)|isOwner\s*\(|require\s*\(\s*\w*(?:auth|admin|owner|operator)\w*\s*\[\s*' + _SENDER, re.I)
 
 
+def _uses_guard_mod(decl, fctx):
+    mods = getattr(fctx, 'guard_mods', set())
+    tail = decl.split(')', 1)[-1] if ')' in decl else decl
+    return bool(mods and re.search(r'\b(?:' + '|'.join(map(re.escape, mods)) + r')\b', tail))
+
+
 def access_checked(func_text, fctx):
     """G69: the function carries an access check - an access modifier, a sender comparison or role check in the
     body, or it is a constructor / initializer / 0.4 named constructor."""
@@ -186,4 +207,4 @@ def access_checked(func_text, fctx):
         return True
     if re.match(r'\s*constructor\b', decl) or re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl):
         return True
-    return bool(GUARD_MOD.search(decl) or GUARD_BODY.search(rest))
+    return bool(GUARD_MOD.search(decl) or GUARD_BODY.search(rest) or _uses_guard_mod(decl, fctx))
