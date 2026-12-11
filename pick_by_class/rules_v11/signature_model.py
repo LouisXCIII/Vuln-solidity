@@ -90,6 +90,25 @@ def score(y, yhat):
     return prf(tp, fp, fn)
 
 
+def support(y, yhat):
+    """(labels emitted, true among them, Wilson 95% lower bound on precision).
+
+    Added 2026-12-11, OUTPUT ONLY - the verdict rule below is unchanged. The gate asks whether
+    precision is at least the policy's, and a model can pass that by labelling almost nothing:
+    the CVE-fitted IntegerOU model reads p=1.000 on SmartBugs from 2 labels. Printing how many
+    labels a precision rests on, and its lower bound, is what lets a reader tell a better labeller
+    from one that abstains. The rule itself was fixed in the architecture before these results
+    and is not moved after seeing them."""
+    import math
+    n = sum(1 for b in yhat if b)
+    k = sum(1 for a, b in zip(y, yhat) if a and b)
+    if not n:
+        return 0, 0, 0.0
+    z, ph = 1.96, k / n
+    lcb = (ph + z * z / (2 * n) - z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+    return n, k, lcb
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='/tmp/claude-0/s/831440846204/scratchpad')
@@ -170,15 +189,23 @@ def main():
         print('\n%-14s model=%-7s thr=%.2f   fit p=%.3f r=%.3f' % (cls, name, t, pfit, rfit))
         pol_h = score(yh, [policy_pred(cls, r['fired']) for r in hold])
         mod_h = score(yh, [x >= t for x in m.predict_proba(Xh)[:, 1]])
+        # the hold half of the FIT corpus, whatever that corpus is. It printed 'dappscan-hold'
+        # unconditionally, which mislabelled the CVE-fitted run's in-distribution split.
         print('   %-16s policy p=%.3f r=%.3f F1=%.3f   model p=%.3f r=%.3f F1=%.3f'
-              % ('dappscan-hold', pol_h[0], pol_h[1], pol_h[2], mod_h[0], mod_h[1], mod_h[2]))
+              % ('fit-hold', pol_h[0], pol_h[1], pol_h[2], mod_h[0], mod_h[1], mod_h[2]))
         ok = mod_h[0] >= pol_h[0]
         for n, Xg, yg in G:
-            pol_g = score(yg, [policy_pred(cls, r['fired']) for r in dict(gates)[n]])
-            mod_g = score(yg, [x >= t for x in m.predict_proba(Xg)[:, 1]])
+            pol_yhat = [policy_pred(cls, r['fired']) for r in dict(gates)[n]]
+            mod_yhat = [x >= t for x in m.predict_proba(Xg)[:, 1]]
+            pol_g = score(yg, pol_yhat)
+            mod_g = score(yg, mod_yhat)
             print('   %-16s policy p=%.3f r=%.3f F1=%.3f   model p=%.3f r=%.3f F1=%.3f %s'
                   % (n, pol_g[0], pol_g[1], pol_g[2], mod_g[0], mod_g[1], mod_g[2],
                      '' if mod_g[0] >= pol_g[0] else '<-- FAILS the gate'))
+            pn, pk, pl = support(yg, pol_yhat)
+            mn, mk, ml = support(yg, mod_yhat)
+            print('   %-16s   support: policy %d/%d labels true (lcb %.3f)   model %d/%d (lcb %.3f)   positives %d'
+                  % ('', pk, pn, pl, mk, mn, ml, sum(yg)))
             ok = ok and mod_g[0] >= pol_g[0]
         verdicts[cls] = 'model' if ok else 'keep policy'
         print('   verdict: %s' % verdicts[cls].upper())

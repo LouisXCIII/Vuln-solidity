@@ -3854,3 +3854,26 @@ mechanism - both are the same defect - but where the shape lands: `isOwner[param
 annotated functions and `hasRole(role, param)` does not. The candidate is now closed with evidence
 rather than left open for want of it. If a corpus appears where one of these four shapes is
 annotated, the tightening to use is the cast-tolerant, string-blanked one above, not the first one.
+
+## G52 (2026-12-11) - the labelling layer re-measured; human labels did not buy a better labeller
+
+Full write-up: `RESULTS_label_layer_2026-12-11.md`. The four things in it that belong in this ledger:
+
+1. **Tầng-1 work did not move tầng-2 precision.** v17 -> v22, OR precision moves in the third decimal
+   at most on every class and corpus. TOD L1 rose 0.363 -> 0.415 and its OR precision stayed 0.024.
+2. **A rule that is free at tầng 1 can cost precision at tầng 2.** AccessControl FAMILY-2 on Salzano
+   fell 0.344 -> 0.324; all 4 new flags are false and all have `ACC_V12_VERIFY_REVERSED` as the new
+   second family. fpr 0.0001 at the anchor level, and it manufactures agreement in the policy. The
+   KEEP criterion only looks at the anchor level.
+3. **The signature model's gate rewards abstention.** CVE-fitted IntegerOU "passes" where the
+   DAppSCAN-fitted one "fails", and the flip is SmartBugs at 2/2 against 2/16. On Salzano the two
+   have the same Wilson lower bound (0.392 / 0.393) and the DAppSCAN one emits 4.7x the labels.
+   Support and lower bounds are now printed; the rule is not changed after the fact.
+4. **cve_v1's gold is incomplete, and the confound test is what showed it.** The CVE model labels
+   134 of 19618 unlabelled same-corpus functions; 11 of 12 read are genuine unchecked arithmetic in
+   0.4 code. Excluding those functions instead of calling them negatives was correct, concretely.
+
+One operational note, because it happened twice in this project and once more today: in
+`cd X && V=... && cmd1 &` followed by `cmd2`, the `&` backgrounds the whole chain and `cmd2` runs in
+a shell that never did the `cd` or set `V`. ext_measure.py's PROD_FLAGS comment records the same
+trap for env flags.
