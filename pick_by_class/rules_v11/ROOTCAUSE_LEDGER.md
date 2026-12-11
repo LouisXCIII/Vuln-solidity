@@ -3877,3 +3877,22 @@ One operational note, because it happened twice in this project and once more to
 `cd X && V=... && cmd1 &` followed by `cmd2`, the `&` backgrounds the whole chain and `cmd2` runs in
 a shell that never did the `cd` or set `V`. ext_measure.py's PROD_FLAGS comment records the same
 trap for env flags.
+
+## G53 (2026-12-11) - why label precision is low: measured, in five parts
+
+Full write-up and the per-corpus table: `RESULTS_static_rules_2026-12-11.md`. What belongs here:
+
+* **Lift is stable, precision follows the base rate.** IntegerOU lift 6.8x-12.7x on four corpora while
+  precision ranges 0.066-0.326. P ~ lift x prevalence; prevalence on DAppSCAN is 0.03%-0.8%.
+* **On DAppSCAN the labels are not the class mechanism.** Of 173 IntegerOU annotations, 109 sit in 0.8
+  code with only checked arithmetic and 8 have no arithmetic at all: at most 56 (32%) can be overflow.
+  CTU_002's 5 TPs: 0 have a caller-chosen callee (FPs: 36%). PRIV_FUNDS's TPs: 60% are guarded. For
+  the three classes whose mechanism can be checked, the mechanism does not separate the gold, and for
+  two of them it selects against it.
+* **The rules also misfire for real**: sole-cause FP samples read SEM_INT 10/10, PRIV_FUNDS 7/8,
+  CTU_002 7/8 false. Both statements hold at once.
+* **Four mechanism gates were tried and rejected** - era for SEM_INT, unchecked-spot for SEM_INT,
+  caller-chosen callee for CTU_002, unguarded for PRIV_FUNDS - each because it separates nothing or
+  inverts.
+* The lever is an evaluation set whose labels ARE the mechanism; without it every DAppSCAN precision
+  number measures agreement with auditor categories.
