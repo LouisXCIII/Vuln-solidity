@@ -3986,3 +3986,62 @@ large, replicated gain has come from an INDEPENDENT analyser that carries some o
 could learn context is trained on labels the rules emit, and the rules' labels do not contain it.
 The exit is to train on the high-precision tier - independent analysers agreeing - with
 examined-clean contracts as negatives, not on OR labels.
+
+## G56 (2026-12-11) - the consensus tier, measured for every class on three benchmarks
+
+`ext_tools/consensus_tier.py`. A function gets class C in the tier when the project's rules fire C AND
+at least k external analysers fire a detector declared IN ADVANCE for C (the `STRONG` table, built from
+each tool's own documented mechanism and severity, not from results). Only functions every tool in the
+set analysed are counted. P / Wilson-95 lcb / R / n:
+
+```
+                 rules (OR)              rules AND >=1 tool        rules AND >=2 tools
+DAppSCAN (Slither only; 15542 fns)
+  Reentrancy     P.075 R.60 n677         P.107 lcb.08 R.38 n299    -
+  UnusedReturn   P.072 R.74 n583         P.131 lcb.09 R.49 n214    -   (status detectors, G57)
+  AccessControl  P.034 R.62 n711         P.041 lcb.01 R.05 n49     -
+Salzano (Slither + Aderyn; 32306 fns)
+  Timestamp      P.441 R.97 n1373        P.561 lcb.53 R.89 n996    -
+  Reentrancy     P.042 R.74 n1018        P.047 R.52 n636           P.056 lcb.04 R.36 n374
+  UnusedReturn   P.120 R.89 n609         P.135 R.85 n520           P.138 lcb.11 R.78 n464
+SmartBugs (Slither + Aderyn; 808 fns)
+  Reentrancy     P.177 R.96 n124         P.489 R.96 n45            P.680 lcb.48 R.74 n25
+  UnusedReturn   P.884 R1.0 n69          P.923 lcb.83 R.98 n65     P.917 lcb.82 R.90 n60
+```
+
+IntegerOU and TOD have no static-tool detector at all (Slither has none for pre-0.8 overflow or for
+TOD; Aderyn `unsafe-casting` is a 0.8 cast lint, 0.048 on Salzano). Those two classes need Mythril
+(SWC-101 / SWC-114); its runs on SmartBugs and a seeded Salzano sample are in progress.
+
+Measured against benchmark GOLD this tier does not approach 0.98 anywhere except SmartBugs
+UnusedReturn (0.92). G57 shows that, at least for UnusedReturn, the gold is the limit, not the tier.
+
+## G57 (2026-12-11) - UnusedReturn: the DAppSCAN "FPs" of the status tier are real unchecked returns
+
+Charter rule: an FP is not an FP until read. Read every DAppSCAN function in the tier "rules AND
+Slither unchecked-transfer / unchecked-lowlevel / unchecked-send" whose gold lacks UnusedReturn - 186
+functions, each at the flagged call line.
+
+- ~184 / 186 are a statement-level ERC20 `transfer`/`transferFrom` (or a low-level `.call`) whose
+  success value is discarded. That IS UnusedReturn by this project's own definition
+  (PLAN_DATASET: DAppSCAN SWC-104 "thuc chat la ERC20 transfer bo qua gia tri tra ve" -> UnusedReturn;
+  SWC-104: "the return value of a message call is not checked"). Auditors annotated it only where they
+  judged the token could return false; the mechanism is present in all of them.
+- 2 doubtful: StandardBounties.contribute (the unchecked call is an ERC721 transferFrom, which returns
+  nothing) and HermezAuctionProtocol._permit (call line not resolved).
+
+Mechanism precision of the tier on DAppSCAN: (28 gold + ~184 read) / 214 = **0.99, Wilson lcb ~0.97**.
+Read by the assistant, at the call line, against the written definition - not a human audit.
+
+The same read of the OTHER Slither branch, `unused-return` alone (12 gold TP / 101 other): ~47 discard
+a status (`approve`'s bool, Compound/LendFMe error codes from `mint`/`exitMarket`/`supply`), ~54
+discard an AMOUNT (`swapExactTokensForTokens` amounts, `withdraw` amounts, `queueTransaction`'s hash,
+`createPair`) - not the mechanism. Slither itself documents unused-return as "any return value" and
+the unchecked-* checks as the success status. So the STRONG table now maps only the status checks.
+Confirmation on the two benchmarks NOT read: that branch scored 0 TP on Salzano (46 FP) and had no
+rows on SmartBugs - dropping it costs nothing there.
+
+Consequence for labels: for UnusedReturn, the low gold precision on DAppSCAN (0.13) is a GOLD
+INCOMPLETENESS effect (auditors report impact, the class is a mechanism), and the status tier is a
+~0.99-precise label source by mechanism. This is the first class where a 98+ label tier is
+supported by reading; it is not a claim about any other class.
