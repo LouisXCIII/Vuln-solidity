@@ -4270,3 +4270,45 @@ Across G65-G66 the pattern is the same for Reentrancy, UnusedReturn and Timestam
 G63 fix, the remaining misses are annotations of a broader or different notion than the class's written
 mechanism, plus a handful of structural gaps (cast receivers, modifiers) that are either small or do not
 replicate. The measured recall there is capped by what the annotators meant, not by what the rules see.
+
+## G67 (2026-12-11) - context: who chooses the callee. A Reentrancy label tier from the project's own rules
+
+Question: G55's callee-trust split (untrusted / configured) did not replicate. Why, and is context the
+lever? `ext_tools/provenance.py` classifies the code a call runs, fixed before measuring:
+USER (msg.sender, a parameter, a local derived from one, a state variable some UNGUARDED function writes,
+a collection element indexed by msg.sender / a parameter and written by an unguarded function, a hook-
+capable ERC721/1155/777 transfer to a USER recipient), ADMIN (constant/immutable, a state variable written
+only in constructor/initializer/guarded/internal code, a getter/registry result), INERT (one-argument ETH
+.transfer/.send, 2300 gas), NONE (no external call). A function takes its most dangerous call.
+
+1. G55's failure was below the measurement: the 0.4 syntax `x.call.value(v)()` was parsed with `value`
+   as the method and `msg` as the receiver, so SmartBugs' textbook reentrancies landed in "configured".
+   With that fixed, Reentrancy-rule firings by provenance (gold rate):
+                 USER          ADMIN         INERT     NONE
+     DAppSCAN    37/365 .101   22/433 .051   0/19      9/246 .037
+     Salzano     62/519 .119   9/592  .015   0/300     1/508 .002
+     SmartBugs   29/87  .333   0/17   .000   0/26      1/15  .067
+   USER > ADMIN on all three; INERT is 0 TP in 345 firings everywhere. WHY: an attacker can only re-enter
+   through code they choose; an admin-set callee is a trust assumption, and 2300 gas cannot re-enter and
+   write state.
+2. The project's own definition of the class (PLAN_DATASET: "`.call` co kem gia tri, theo sau la lenh
+   ghi state") as two further context gates on the same firings:
+                              DAppSCAN            Salzano               SmartBugs
+     OR (today)               P.064 R.50 n1063    P.038 R.82 n1919      P.207 R.97 n145
+     + callee USER            P.101 R.27          P.119 R.70            P.333 R.94
+     + value-carrying .call   P.116 R.04 n43      P.390 R.60 n136       P.452 R.90 n62
+     + state write after it   P.500 R.01 n4       P.649 lcb.52 R.42 n57 P.800 lcb.64 R.90 n35
+   Read on DAppSCAN (the only readable one): the value-call FPs without a later write are ETH-send helpers
+   (_safeTransferETH, _sendETHOrWETH, _withdrawEth) and executors (Timelock.executeTransaction, execute,
+   _call) - the second half of the mechanism is absent. Salzano TPs lost to the write gate, counted only:
+   5 write state only BEFORE the call (CEI-compliant in the text), 11 write no state in the function or
+   in a callee after the call.
+   The last tier, built only from the project's rules plus context, matches the all-tools consensus on
+   SmartBugs (rules AND >=2 tools: P.800 R.73) at higher recall, and beats rules AND Slither reentrancy-eth
+   on Salzano (P.298 R.44 -> P.649 R.42).
+3. Not reached by this: DAppSCAN's Reentrancy is token-callback reentrancy (USER token/other .099; ADMIN
+   token calls carry the ERC777 tokensToSend/tokensReceived hook - the Lendf.me / imBTC mechanism - whose
+   presence depends on which token is deployed, not on the text).
+
+Use: a LABEL tier (which firings become training positives), not an anchor filter - anchors stay OR so
+the model still sees every candidate. Not yet wired into label emission (product decision).
