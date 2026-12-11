@@ -117,7 +117,7 @@ dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
 210cbb6072088d9f  ./pick_by_class/rules_v10/INVENTORY_2026-12-08.md
-9057a3ac7aea562c  ./pick_by_class/rules_v10/LEDGER_NOTES.md
+50c9207f5fd412c8  ./pick_by_class/rules_v10/LEDGER_NOTES.md
 b77800cf67447ab3  ./pick_by_class/rules_v10/PROJECT_CONTEXT.md
 f3a0c1e5fea76b01  ./pick_by_class/rules_v10/RESEARCH_tools_2026-12-08.md
 cd06b487ee3b7cf6  ./pick_by_class/rules_v10/RULES_AccessControl.md
@@ -152,6 +152,7 @@ dfff35e2afb54aac  ./pick_by_class/unified_v1/RULESET_v1.md
 eb507a4b979813d1  ./pick_by_class/unified_v1/features.py
 4e6045a877b12c72  ./pick_by_class/unified_v1/train_label_model.py
 502f934b11d54687  ./pick_by_class/verismart_gold_v1/build_verismart_gold.py
+c431301eabdf6d7b  ./pick_by_class/verismart_gold_v1/recall_check_intou.py
 721df3ec3d70d20e  ./project_context_v10.py
 8773aeacd5704d01  ./reentrancy_definition.py
 9049290c700c1bfe  ./reentrancy_v2.py

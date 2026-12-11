@@ -216,3 +216,11 @@ Fired before the fix in a changed function, then removed or guarded after; class
 - TOD_DEFI_NODEADLINE: 4/4 [0.51, 1] vs 3/41 = 0.07 [0.03, 0.19], ratio 13.7, disjoint (small n) → REVIEW (was anchor on labels: 16/38).
 - DOS_003: 0/11 on DoS fixes vs 9/53 on others → does not track fixed DoS (consistent with its anchor/off status).
 - Most rules have ≤ 11 class-matched observations: 1,392 of the 1,648 train fixes are OtherLogic.
+
+## 2026-12-11 · VeriSmart clean, n=39 — independent recall check of IntegerOU (verismart_gold_v1/recall_check_intou.py)
+Expert line labels (VeriSmart, S&P 2020), the 39 vulnerable functions NOT in the trainset; nothing tuned on them; frozen arm-A model
+(hgb, tau_label 0.9862 from out/A_full/report.json). Recall only.
+- INT_011 0.923 (36/39) · any v10 IntegerOU rule 0.949 · label model at LABEL-AGREE tau 0.923. Analyzer failed on 0 of the 39 files.
+- Missed by the model: 2018-11239 transfer and 2018-13327 transferFrom (no rule fires; score 0.70), 2018-13144 transferFrom (INT_008 only; 0.976).
+- Proxy only (not precision): on the 603 unlabelled functions of the same files INT_011 fires on 11.9%, the model labels 11.1%;
+  those functions are not verified safe.
