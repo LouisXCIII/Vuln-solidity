@@ -4045,3 +4045,13 @@ Consequence for labels: for UnusedReturn, the low gold precision on DAppSCAN (0.
 INCOMPLETENESS effect (auditors report impact, the class is a mechanism), and the status tier is a
 ~0.99-precise label source by mechanism. This is the first class where a 98+ label tier is
 supported by reading; it is not a claim about any other class.
+
+### G57 correction (same day) - mechanism precision is not label precision
+
+The project's labels are "co loi" (vulnerable), with the mechanism as a NECESSARY filter, and it
+uses `neg_verified` hard negatives defined as "co co che nhung an toan" (PLAN_DATASET 190-200).
+G55 applied exactly that to Reentrancy (a trusted callee is not a bug). G57 then counted every
+discarded `transfer` bool as positive, including a project's own token that always reverts - the
+opposite standard. So 0.99 is the tier's MECHANISM precision; its precision as a "vulnerable" label
+is not established by G57. The context that decides it is the same as G55's: can the caller choose
+the token (then it may return false without reverting), or is it fixed? Measured next (G58).
