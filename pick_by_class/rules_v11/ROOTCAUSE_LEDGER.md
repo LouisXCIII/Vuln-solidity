@@ -4186,3 +4186,17 @@ DAppSCAN case was read.
    supplied data - CallToUnknown by the project's definition) is missed; AvalaunchSale
    `require(token.balanceOf(address(this)) == 0)` is Slither's incorrect-equality (strict balance
    equality = griefable DoS), a shape no project rule has.
+
+## G64 (2026-12-11) - two shapes read from the tool-only golds: one rejected, one a definition mismatch
+
+1. DoS by strict equality on the contract's own balance (`dos_v13.py`, Slither incorrect-equality
+   vocabulary, balance case only; 8/8 cases). A/B at OR level: DAppSCAN +1 TP / +18 FP (the TP is
+   AvalaunchSale.depositTokens, the case that suggested it), Salzano 0 / +58, SmartBugs 0 / +1,
+   cve 0 / +12. No out-of-sample TP, lift ~41 < 50: NOT KEPT (KEEP empty, not wired into the analyzer).
+   Recorded because several "FPs" are the real griefing shape the gold does not carry, e.g. the
+   MasterChef `migrate` check `require(bal == newLpToken.balanceOf(address(this)))`, which anyone can
+   break for good by sending the contract new-LP dust first.
+2. CallToUnknown, RocketMinipool `fallback(bytes calldata _input) { delegateContract.delegatecall(_input) }`:
+   a standard proxy forwarding the caller's calldata to a CONFIGURED implementation. The project's
+   definition needs a caller-chosen target or caller-built call data for an arbitrary target; a rule that
+   fires on every proxy fallback would flag all of them. Definition mismatch with the annotation - no rule.
