@@ -4200,3 +4200,45 @@ DAppSCAN case was read.
    a standard proxy forwarding the caller's calldata to a CONFIGURED implementation. The project's
    definition needs a caller-chosen target or caller-built call data for an arbitrary target; a rule that
    fires on every proxy fallback would flag all of them. Definition mismatch with the annotation - no rule.
+
+## G65 (2026-12-11) - the Reentrancy bottleneck, accounted for: it is the annotation, not the call graph
+
+Question asked: is the recall/precision bottleneck interprocedural (G63: 6 of 8 tool-only golds)?
+Measured three ways on all four benchmarks, then every DAppSCAN miss classified and a sample read.
+
+1. Naive inlining (`ext_tools/inline_ab.py`: callee bodies spliced in at call sites, depth 2, existing
+   rules re-run): ree_v11 +2 TP / +205 FP on DAppSCAN, 0 TP / +209 / +17 / +54 on Salzano / SmartBugs /
+   cve; ree_v12 0 TP everywhere. WHY it fails, read on 40 FPs: most callers are thin wrappers
+   (Compound mintInternal -> mintFresh, repayBorrowBehalfInternal -> repayBorrowFresh) whose callee holds
+   BOTH the call and the write; inlining copies the callee's evidence onto every wrapper. It counts the
+   same pattern twice and adds no information.
+2. Boundary-crossing only (`ext_tools/boundary_ab.py`: the window must open in one function and close
+   in the other - callee calls, caller writes after the call site; or caller calls, then a callee
+   writes): DAppSCAN 2 TP / 82 FP, and both TPs are nonReentrant-guarded functions; on unguarded
+   functions 0 TP on all four benchmarks (57 / 57 / 5 / 17 FP). The FPs read are the G55 context again:
+   MasterChef set/updatePool minting the farm's own reward token, Liquity openTrove minting LUSD.
+3. Where the 68 missed DAppSCAN Reentrancy golds (of 136) actually are:
+     27  no external call anywhere in the function text (setAllowance, liquidateBorrowAllowed,
+         _setComptroller ...): annotation placed on a callback target / neighbour, not the mechanism
+     ~25 external call present but every state write is BEFORE it - checks-effects-interactions is
+         followed (BaseRewards.getReward and TokenDrop.claim zero the reward, then transfer; WETHGateway,
+         yToken.withdrawETH have no write after the call). Auditors annotate "external token call" as
+         potential reentrancy; the project's definition is "call, then a state write"
+      8  nonReentrant-guarded (ve.withdraw, LPGauge.deposit ...)
+      3  call then a state write the rule did not see: LiquidityStaking.deposit (cast receiver -> the
+         G63 RULES_REE_CAST fix), yWETH.withdrawETH (only a local written), TokensRelayer (local)
+      1  the pattern is in a MODIFIER (refundsAttachedEth: `_;` then msg.sender.transfer)
+      1  view function (read-only reentrancy surface)
+      ~3 other (Gearbox adapters' balance-delta around executeOrder; Pod.depositTo mints shares and
+         only then pulls tokens)
+   So at most ~5 of the 68 (7%) are the project's mechanism with a rule-visible fix; ~60 are annotations
+   of something else. Gold recall on DAppSCAN Reentrancy is capped near 0.55 by the definition, and no
+   rule change - text or interprocedural - can move it far without labelling CEI-compliant code as
+   reentrant, which the definition forbids.
+
+Why this matters for "improve the rules": a rule change raises a measured number for one of three
+reasons - (a) it reaches the mechanism where the rule was blind (G63 anchor lines: real, +0.10 recall),
+(b) it matches the annotator's broader notion (would raise DAppSCAN recall but labels CEI-compliant
+code - against the definition), or (c) it fires more and the gold happens to be there. Only (a) is
+kept. For Reentrancy the (a)-reachable remainder is ~5 functions; the real precision lever is callee
+trust (G55), not structure.
