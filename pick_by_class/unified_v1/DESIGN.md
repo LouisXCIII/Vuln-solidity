@@ -28,27 +28,48 @@ train or sealed data (peer review 2026-12-11), so none of them is evidence here 
 4. **Two arms.** A = the dataset's labels (human sources; main). B = agent relabels (LLM verdicts; declared ablation only, until the
    user decides or a human sample shows agreement).
 
-## Results (dev OOF, arm A unless noted; hold NOT yet scored)
+## Review round 1 (peer data/ML lead, 2026-12-11) — all seven points applied
 
-| class | AUC (pre-0.8 / 0.8+) | best operating point (LCB target: n, P, R) | OR vote P / R | v10 label-tier rules P / R |
-|---|---|---|---|---|
-| IntegerOU | 0.96 (0.90 / 0.92) | **0.9: 193, P 0.94, R 0.72**; 0.8: P 0.85, R 0.86 | 0.89 / 0.68 | 0.93 / 0.62 |
-| UnusedReturn | 0.91 (0.94 / 0.90) | 0.7: 65, P 0.82, R 0.38 | 0.41 / 0.60 | 0.55 / 0.54 |
-| Timestamp (A) | 0.98 (0.79 / 0.99) | 0.8: 27, P 0.96, R 0.15 | 0.29 / 0.47 | 0.62 / 0.05 |
-| BadRandomness (B only) | 1.00 | 0.7: 18, P 0.94, R 1.00 (n = 17) | 0.81 / 1.00 | 0.81 / 1.00 |
-| TOD | 0.77 | no point reaches LCB 0.5 | 0.27 / 0.26 | 0.48 / 0.06 |
-| AccessControl | 0.77 | none | 0.32 / 0.24 | — |
-| Reentrancy | 0.71 | none | 0.08 / 0.71 | 0.31 / 0.20 |
-| DoS | 0.57 | none | 0.13 / 0.14 | 0.50 / 0.01 |
+1. **Hold is not fresh** for rule-derived choices (hold numbers reported since 12-07; rules changed after). `--final-hold` is now
+   `--dev-look-hold` and is labelled a development look. The real gate is a new human-gold hold (positives + negatives) from
+   never-inspected families, then the PROTECTED one-look.
+2. Every precision is **label-agreement**, not true precision; the tier is **LABEL-AGREE**, and nothing is label-grade before human gold.
+3. RULESET tiers come from **arm A** (dataset labels); arm B (agent relabels) is shown beside and never sets a tier. RAND_001 → REVIEW
+   (17/0 on agent labels, blind audit 0.33). BadRandomness is marked ablation-only (it exists only through the agent relabels).
+4. **Threshold optimism removed**: tau chosen on dev folds 0-1, all reported numbers are fold 2; min support 30.
+5. **IntegerOU era guard**: tau must be reached on pre-0.8 rows alone; no IntegerOU tier on 0.8+ code without unchecked / assembly /
+   explicit downcast (new feature C:downcast). Fold-2 pre-0.8 and 0.8+ numbers are reported separately.
+6. **Negatives**: `--neg-mode full | half (OtherLogic weight 0.5) | exclude_hit (OtherLogic rows hit by a rule of the class left out
+   of training)`; the evaluation set is always the full set. The three modes give near-identical results (table below).
+7. **Feature provenance** (what each feature family was developed on):
 
-Reading:
-- **The model beats both baselines where the mechanism is local** (IntegerOU: same precision as the best rule tier at +10 points
-  recall; UnusedReturn: P 0.82 vs 0.55).
-- **Arm A Timestamp AUC 0.98 is a warning, not a success.** The raw Timestamp positives are mostly deadline checks (agent relabel:
-  15/291 are SWC-116/120); the model learns "uses the timestamp", i.e. it reproduces the wrong labels faithfully.
-- **No class reaches a provable 0.9 except IntegerOU**, and the reason is the yardstick: negatives contain real bugs
-  (blind audit v2: 30/33 RET_V10_ERC20 hits on negatives are real), so a precision LCB against these labels is capped below the
-  true precision. A label model cannot prove more precision than its labels allow: the label-source bottleneck, measured.
+| family | developed on | PROTECTED exposure |
+|---|---|---|
+| `R:` v10 rules | this trainset, dev folds; hold folds seen since 12-07 | none (sealed sets never read by the harness) |
+| `RK:` call kind/target | v10 reentrancy module, same as above | none |
+| `S:` Slither detectors | stock Slither 0.11.6, not tuned | none |
+| `P:` callee provenance | rules_v11 G67 (cloud): cve_v1, SmartBugs, Salzano, **DAppSCAN** (whose measured corpus contained sealed_test_v2) | **cannot be ruled out** → `--no-prov` ablation reported |
+| `C:` context predicates | written here 2026-12-11 from the SWC definitions, before any fit | none |
+
+## Results after review round 1 (arm A, neg-mode full; tau on folds 0-1, numbers on fold 2; label-agreement)
+
+| class | OOF AUC (pre-0.8 / 0.8+) | AUC without P: | fold 2 at LCB 0.9 | fold 2 at LCB 0.5 | OR fold 2 | rule tier fold 2 |
+|---|---|---|---|---|---|---|
+| IntegerOU | 0.97 (0.90 / 0.95) | 0.98 | n 21, agree 1.00, R 0.29 | n 118, 0.38, R 0.62 | 0.88, R 0.69 | **0.96, R 0.62** |
+| UnusedReturn | 0.91 (0.94 / 0.90) | 0.90 | — | n 43, 0.63, R 0.47 | 0.40, R 0.55 | 0.55, R 0.48 |
+| Timestamp | 0.98 (0.79 / 0.99) | 0.97 | — | n 69, 0.59, R 0.80 | 0.26, R 0.55 | 0.60, R 0.06 |
+| TOD | 0.78 | 0.79 | — | — | 0.19, R 0.23 | 0.36, R 0.05 |
+| AccessControl | 0.77 | 0.80 | — | — | 0.35, R 0.26 | — |
+| Reentrancy | 0.72 | 0.68 | — | — | 0.08, R 0.61 | 0.35, R 0.33 |
+| DoS | 0.57 | 0.57 | — | — | 0.14, R 0.13 | 0.67, R 0.02 |
+
+Negative modes (full / half / exclude_hit): within ±0.05 AUC on every class; same operating points. Arm B: every class abstains
+at LCB ≥ 0.5 on fold 2 (10–20 positives per fold are too few to certify a threshold).
+
+**Reading after the stricter protocol:** with the current labels the supervised model **does not yet beat the fixed rule tier**
+where one exists (IntegerOU rule tier: agreement 0.96 at recall 0.62 on fold 2, no threshold to choose; the model needs ~20 fold-2
+positives per class to certify anything). Its value is the ranking (AUC 0.77–0.97) for REVIEW queues and for classes without a
+rule tier. Both conclusions wait on human gold; nothing here is a label-grade claim.
 
 ## What unblocks it (in order)
 
