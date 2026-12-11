@@ -3896,3 +3896,21 @@ Full write-up and the per-corpus table: `RESULTS_static_rules_2026-12-11.md`. Wh
   inverts.
 * The lever is an evaluation set whose labels ARE the mechanism; without it every DAppSCAN precision
   number measures agreement with auditor categories.
+
+## G54 (2026-12-11) - the vendor rule sets were cloned, read, and never run; now run
+
+Write-up: `RESULTS_external_tools_2026-12-11.md`. Runners: `ext_tools/slither_lf.py`, `aderyn_lf.py`,
+`mythril_lf.py`, `compare_lf.py`.
+
+* Slither and Aderyn run on all three benchmarks they can compile; Mythril runs on SmartBugs; Wake
+  (>= 0.6.2), 4naly3er (0.8.23 only) and semgrep-rules (no Solidity) cannot run on these corpora, each
+  for a stated reason; Securify2 (>= 0.5.8) needs the proxy CA inside its Docker build.
+* **Rules AND Slither's High-impact `reentrancy-eth`** raises Reentrancy precision 0.075 -> 0.162,
+  0.037 -> 0.298, 0.206 -> 0.800 on DAppSCAN / Salzano / SmartBugs - the strongest replicated precision
+  lever found. Recall falls hard on DAppSCAN; it is a confidence tier, not a filter.
+* Agreement with Slither also raises UnusedReturn precision on all three. Timestamp is inconsistent.
+* Two defects of mine fixed on the way: the pipeline's `solc` field is the parse fallback, not the
+  file's compiler (now chosen from the pragma); and three of Slither's reentrancy checks were mapped to
+  a class their own documentation says they are not.
+* DAppSCAN compiles for 62% of files because the dataset ships a subset of each project - a ceiling on
+  any compiler-based tool there, stated with every number.
