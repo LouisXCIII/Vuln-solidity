@@ -4242,3 +4242,31 @@ reasons - (a) it reaches the mechanism where the rule was blind (G63 anchor line
 code - against the definition), or (c) it fires more and the gold happens to be there. Only (a) is
 kept. For Reentrancy the (a)-reachable remainder is ~5 functions; the real precision lever is callee
 trust (G55), not structure.
+
+## G66 (2026-12-11) - UnusedReturn and Timestamp misses accounted; the modifier gap measured
+
+UnusedReturn, DAppSCAN (109 gold, 35 missed by the v22 rows):
+  11  ret_v12 fires on the body - recovered by the G63 anchor-line fix
+  16  no transfer / approve / low-level call in the annotated function: the annotation sits on a math
+      helper (ECOPToken.pwr), a view (balanceOfy3CRVinWant), a token's OWN transfer/_transfer definition,
+      or names a different mechanism - ChainlinkPriceFeed getPrice/_getLatestRoundData is "latestRoundData
+      not validated for staleness", a data-validation finding, not a discarded success flag
+   5  the return value IS checked or assigned (HyksosCyberkongz payErc20/depositErc20, Transfers.safeTransfer)
+   3  other
+  After G63 nothing rule-reachable is left in this class's DAppSCAN misses.
+
+Timestamp, DAppSCAN (87 gold, 16 missed): 10 assign / do arithmetic with block.timestamp only (outside
+the project's definition: block value in a condition, hash, % or blockhash); 3 have no block value at
+all; 2 are MODIFIERS with `require(now ...)` (Crowdfund duringCrowdfund / onlyAfterCrowdfund); 1 via a
+callee.
+
+The modifier gap, all classes: gold on a modifier row and missed - DAppSCAN 8 (Timestamp 3, IntegerOU 4,
+Reentrancy 1), Salzano 5, SmartBugs 0, cve 0. A Timestamp pass over modifiers with the project's own
+definition: DAppSCAN +2 TP / +12 FP (P .143 vs .055 on functions), Salzano 0 TP / +32 FP (vs .391 on
+functions). Does not replicate on the second benchmark: NOT KEPT. (Salzano is numbers-only, so why its
+32 are all off-gold cannot be read.)
+
+Across G65-G66 the pattern is the same for Reentrancy, UnusedReturn and Timestamp on DAppSCAN: after the
+G63 fix, the remaining misses are annotations of a broader or different notion than the class's written
+mechanism, plus a handful of structural gaps (cast receivers, modifiers) that are either small or do not
+replicate. The measured recall there is capped by what the annotators meant, not by what the rules see.
