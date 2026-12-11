@@ -3914,3 +3914,75 @@ Write-up: `RESULTS_external_tools_2026-12-11.md`. Runners: `ext_tools/slither_lf
   a class their own documentation says they are not.
 * DAppSCAN compiles for 62% of files because the dataset ships a subset of each project - a ceiling on
   any compiler-based tool there, stated with every number.
+
+## G55 (2026-12-11) - where precision is lost: the rules see structure, not context
+
+The question asked was where the bottleneck is. Measured, in order.
+
+**Reach is not it.** L1 is 0.945-0.999 wherever labels are the mechanism (Salzano, SmartBugs,
+cve_v1). Precision is, and it was low before this session's work and after it (G52: v17 vs v22 moves
+the third decimal).
+
+**Hypothesis 6 of the precision series, REJECTED - ACC_V11_PRIV_FUNDS's false positives settle the
+caller's own claim.** The shipped exclusion only knows `balances[msg.sender]` / `_balanceOf[msg.sender]`;
+generalised to any caller-keyed ledger (`investedAmountOf[msg.sender]`, a `storage` alias of
+`userInfo[pid][msg.sender]`, ...):
+
+```
+            FP removed   TP removed   precision
+DAppSCAN        180          1       0.027 -> 0.033
+Salzano          92          5       0.020 -> 0.018   worse
+SmartBugs         4          0       0.050 -> 0.053
+```
+
+It explains 20% / 6% of the false positives and costs Salzano TPs. Not applied.
+(`ext_tools/own_ledger_experiment.py`)
+
+**Rule 3 applied to the best lever.** The 31 "false positives" of the Reentrancy tier (rules AND
+Slither's `reentrancy-eth`) on DAppSCAN, read one by one, with the question that decides a re-entry -
+is state written AFTER the first external call:
+
+```
+state written after a call to an admin-configured token (MasterChef lpToken, collateral)   9
+the call cannot re-enter (tx.origin, .transfer, call{gas: 3000})                           4
+a call, and no state write after it in the body                                            5
+the call is in a callee (Slither is interprocedural)                                      11
+plainly exploitable                                                                       ~0
+```
+
+So these are NOT missing labels: the auditor was right. Rules and Slither both see the CEI
+**structure**; neither knows **who controls the called code**. That is the layer under the rule that
+METHOD_CHARTER step 3 says to look for, and it is missing.
+
+**A callee-trust model, measured (`ext_tools/callee_trust.py`).** Every function a Reentrancy rule
+fires on, classed by the most dangerous call in its body:
+
+```
+             untrusted          configured         inert             none (no local call)
+DAppSCAN     22/201  0.099      39/585  0.062      1/5    0.167      6/204  0.029
+Salzano      22/309  0.066      47/947  0.047      1/98   0.010      2/493  0.004
+SmartBugs     7/46   0.132      21/33   0.389      1/20   0.048      1/16   0.059
+```
+
+`none` and `inert` are near zero everywhere - that part replicates. untrusted vs configured does not
+(SmartBugs inverts it, partly my classifier's misreads of 0.4 code), so it is not used. Dropping
+`none` + `inert` from the OR labels:
+
+```
+              DAppSCAN          Salzano           SmartBugs
+precision     0.075 -> 0.084    0.037 -> 0.053    0.206 -> 0.270
+recall        0.60  -> 0.53     0.81  -> 0.79     0.97  -> 0.93
+```
+
+Replicated on three benchmarks, small. Stacked on the Slither tier it adds nothing, because that
+tier already excludes those shapes.
+
+**The bottleneck, stated.** Syntax-level rules detect the STRUCTURE of a vulnerability (a call before
+a write; funds leaving; arithmetic) but precision needs CONTEXT the rules do not model: who controls
+the callee, whether the function was meant to be restricted, whether the arithmetic is checked or
+bounded. Six rule-level precision fixes have now been measured and rejected or found small; every
+large, replicated gain has come from an INDEPENDENT analyser that carries some of that context
+(Slither's IR dataflow, Mythril's symbolic execution). And there is a loop to break: the model that
+could learn context is trained on labels the rules emit, and the rules' labels do not contain it.
+The exit is to train on the high-precision tier - independent analysers agreeing - with
+examined-clean contracts as negatives, not on OR labels.
