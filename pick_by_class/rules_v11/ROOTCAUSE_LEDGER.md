@@ -4091,3 +4091,18 @@ are the same pattern in other functions of the same audit (an instance reported 
 G57's ~0.99 (read) therefore stands as this class's label precision under the project's definition -
 with two qualifiers kept: the read was the assistant's, and Salzano/SmartBugs define the class as
 low-level only, so on them the tier is measured against a narrower class (0.805 / 0.816 low-level).
+
+## G59 (2026-12-11) - on the mechanism-faithful benchmark the static tools are blind to both main classes
+
+Slither 0.11.6 run on cve_v1 (1427 files, 1305 analysed, 116 with no matching solc, 6 failures).
+cve_v1 gold: IntegerOU 562, AccessControl 133 functions analysed. Every Slither detector that fires on
+a gold function: AccessControl - naming-convention 111, deprecated-standards 64, external-function 7,
+tautology 5, missing-zero-check 3 (all lint); IntegerOU - deprecated-standards 29,
+reentrancy-unlimited-gas 28, naming-convention 21 (all unrelated). Its AccessControl detectors
+(arbitrary-send-eth 41, arbitrary-send-erc20 22, suicidal 1) fire only on non-gold functions: the tier
+"rules AND Slither" is 0/64 on cve_v1.
+
+Slither has no detector for an unprotected owner/mint setter (protected-vars needs developer
+annotations) and none for pre-0.8 overflow. So for the two classes that make up 94% of cve_v1, the
+project's own rules are the ONLY static detector (L1 1.00 / 0.89) and no consensus tier can be built
+from Slither or Aderyn. The independent check for them has to be Mythril (SWC-101, SWC-105/106).
