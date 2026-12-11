@@ -4457,3 +4457,34 @@ precision and halve Salzano's: it does not replicate, so nothing is shipped. The
 SWC-116 and SWC-120, which are different mechanisms with different exploitability. Recommendation (a taxonomy
 decision, not taken here): split Timestamp into BadRandomness (block value -> hash/%/blockhash -> winner or
 amount) and TimeDependence, and label each against its own definition.
+
+## G74 (2026-12-11) - DoS context rejected; the benchmarks split into two label semantics; combined tiers
+
+1. DoS by the project's own definition (`ext_tools/dos_context.py`: a revert-on-failure payment to a STATE
+   address an unguarded function installs - King of the Ether - or to an element iterated in a loop):
+   P .091 / .029 / .222 / 0 (DAppSCAN / Salzano / SmartBugs / cve), recall <= .033 except SmartBugs. Counting
+   Salzano's 242 DoS golds said why: 232 contain a loop, 161 loop over .length - its DoS is the block-gas-limit
+   kind (it pools DoS with DoSGas). So:
+2. SWC-128's own criterion ("an array that can be artificially inflated by users", `ext_tools/gas_context.py`):
+   loops over a state array that an unguarded function grows vs one only guarded code grows. USER-GROWABLE
+   P .043 / .110 / 0, ADMIN-GROWN .114 / .202 / .500 - the admin-grown group is HIGHER. The golds flag any loop
+   over dynamic data, whoever grows it. Rejected.
+3. The pattern across G58-G74, now explicit. Exploitability context (who controls the callee, the operand,
+   the array) RAISES precision where the gold is a mechanism - SmartBugs-curated (curated per mechanism) and
+   cve_v1 (one CVE per function) - and LOWERS recall where the gold is a lint (Salzano: any raw arithmetic,
+   any loop, any `now`) or an auditor's broader notion (DAppSCAN: CEI-compliant token calls as reentrancy,
+   onlyOwner withdrawals as SWC-105). One label set cannot score high on both semantics. The project's labels
+   are "vulnerable" with mechanism-present-but-safe hard negatives and a T1-EXPLOIT tier, i.e. the mechanism
+   semantics; the primary yardstick is therefore SmartBugs-curated + cve_v1 (+ dfhl for reach), with Salzano
+   and DAppSCAN reported as agreement with a lint / auditor notion, not as the target.
+4. Context AND external tool, on the functions every tool analysed:
+                                     SmartBugs (614 fns)       cve sample (Mythril)     Salzano sample
+     Reentrancy context              P .913 lcb .73 R .95      -                        n 2
+     IntegerOU context               P .731 R .95              P .638 R .97             P .532 R .33
+     IntegerOU context AND Mythril   P 1.000 (14/14) lcb .78   P .864 lcb .67 R .31     P .750 n 4
+                                     R .70
+   Read the 3 cve FPs of the last tier: TokenCoinExchanger.getToken (anyone mints to themselves with a raw
+   add - a real overflow, gold filed under AccessControl), MainstreetToken.addTokens (fromCrowdfund) and
+   LinkToken.mint (onlyOwner) in cve's NEGATIVE files - while cve's positive files count onlyOwner mintToken
+   overflows as vulnerable. Within cve, an admin-only overflow is positive exactly where someone filed a CVE;
+   that is not a property of the code, and no rule can learn it.
