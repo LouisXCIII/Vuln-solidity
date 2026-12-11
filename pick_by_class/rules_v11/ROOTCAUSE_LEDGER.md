@@ -4512,3 +4512,20 @@ SmartBugs' own category directories (bad_randomness / time_manipulation), the on
   Timestamp as one class    P .200 R .882 F1 .326
   BadRandomness             P .370 R .909 F1 .526
   TimeDependence            P .062 R .500 F1 .111   (SmartBugs labels a contract with one category only)
+
+## G76 (2026-12-11) - external tools on the training corpus that is on this machine
+
+The project's training set (picks_v1_gated3 / trainset_v1) is not on this machine (only a 132-row test
+fixture is); its positives come from verified sources (fix pairs, exploits, CVEs, audits), not from label_emit.
+The two trainable sources that ARE here were used: T2-CVE (cve_sources) and T1-EXPLOIT (DeFiHackLabs < 2025).
+- Slither on cve_v1: done in G59 (1305 / 1427 files). Mythril on the 483 cve files holding IntegerOU gold not
+  in the earlier sample: running in the background (3 workers; hours).
+- Slither on the files holding the exploited entry functions of DeFiHackLabs < 2025 (`dfhl_tag`: 124 bodies,
+  70 files, 63 victims; 47 files analysed, 23 failed on imports). Of 92 exploited functions analysed: any
+  Slither finding 63, a pre-declared strong detector 40 (Reentrancy 28, Timestamp 17, UnusedReturn 13, DoS 7,
+  DoSGas 3, AccessControl 1). The project's tier-A context: Reentrancy 1, IntegerOU 15.
+  Slither's reentrancy checks reach 28 exploited functions where the Reentrancy context reaches 1: they follow
+  state writes through internal calls on SlithIR and do not require the call to carry ETH - the shape of
+  modern DeFi reentrancy that G75 found the context gate misses. For REACH on real exploits the tool is the
+  better signal; for PRECISION on the curated mechanism benchmark the context tier is (SmartBugs .80 vs
+  rules AND Slither >=2 tools .80 at lower recall, G60). Consistent with G75: context grades, it does not filter.
