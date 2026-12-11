@@ -4106,3 +4106,12 @@ Slither has no detector for an unprotected owner/mint setter (protected-vars nee
 annotations) and none for pre-0.8 overflow. So for the two classes that make up 94% of cve_v1, the
 project's own rules are the ONLY static detector (L1 1.00 / 0.89) and no consensus tier can be built
 from Slither or Aderyn. The independent check for them has to be Mythril (SWC-101, SWC-105/106).
+
+## G60 (2026-12-11) - Mythril on SmartBugs, final (139/143 analysed)
+
+Rules AND Mythril (828 fns): IntegerOU P0.652 lcb0.45 R0.75 (n23) - the interim 0.833 on 60 files did
+not hold on the full set. Reentrancy 0.318, UnusedReturn 0.889, AccessControl 0.263.
+All four tools (614 fns every tool analysed), rules AND >=2 tools: Reentrancy P0.800 lcb0.58 R0.73
+(n20), UnusedReturn 0.931 lcb0.84 R0.93 (n58), AccessControl 0.600 (n5); IntegerOU >=1 tool 0.750
+lcb0.53 R0.75 (n20; Mythril is its only tool). Replication of the IntegerOU tier awaits the Salzano
+and cve_v1 Mythril samples.
