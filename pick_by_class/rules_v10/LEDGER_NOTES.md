@@ -208,3 +208,11 @@ R0.54 P0.49 · TOD R0.42 P0.14 · AccessControl R0.33 P0.20 · DoS R0.09 P0.10 �
 TOD_V10_USER_PARAM: no hit on labelled dev rows (rare shape; 0 hits in 400 sample files). RAND_001 on lines that hold the timestamp
 stays Timestamp (5 TP / 9 FP) → anchor tier for Timestamp. Reentrancy state hazard: already R1/R2; typed-target trust needs the
 deployed callee, which one file does not give → stays anchor.
+
+## 2026-12-11 · Fix differential per v10 rule (fix_differential_v1/fix_diff_v10_rules.py; U1 pairs_v3 TRAIN only, 1,648 pairs)
+Fired before the fix in a changed function, then removed or guarded after; class-matched fixes vs other fixes (Wilson 95%).
+- RET_V10_ERC20: matched 8/9 = 0.89 [0.57, 0.98] vs other 12/41 = 0.29 [0.18, 0.45], ratio 3.0, CIs disjoint → second, contamination-free
+  evidence next to the blind audit (0.94) → LABEL-CANDIDATE (human gold next).
+- TOD_DEFI_NODEADLINE: 4/4 [0.51, 1] vs 3/41 = 0.07 [0.03, 0.19], ratio 13.7, disjoint (small n) → REVIEW (was anchor on labels: 16/38).
+- DOS_003: 0/11 on DoS fixes vs 9/53 on others → does not track fixed DoS (consistent with its anchor/off status).
+- Most rules have ≤ 11 class-matched observations: 1,392 of the 1,648 train fixes are OtherLogic.

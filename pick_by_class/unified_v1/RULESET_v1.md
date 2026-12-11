@@ -4,112 +4,112 @@ Tiers: LABEL-CANDIDATE → human gold check before any label use; ANCHOR → loc
 Tier from arm A (dataset labels, dev split, v10_pc11; label-AGREEMENT, not true precision). Arm B (agent relabels, LLM verdicts) shown
 beside it, never used for the tier. blind = independent-agent audit (not human). BadRandomness exists only in arm B: ablation only.
 
-| class | rule | tier | arm A dev TP/FP | arm A agree | arm B TP/FP | blind P | model weight (arm A) |
-|---|---|---|---|---|---|---|---|
-| AccessControl | ACC_OWN | ANCHOR | 6/2 | 0.75 | 2/2 | None | 1.319 |
-| AccessControl | ACC_V10_SETTER | ANCHOR | 5/7 | 0.417 | 4/7 | 0.25 | 1.431 |
-| AccessControl | ACC_V10_ACVAR | ANCHOR | 4/3 | 0.571 | 1/3 | 0.17 | 0.641 |
-| AccessControl | ACC_V10_OBJ | ANCHOR | 4/2 | 0.667 | 1/2 | 0.05 | 1.59 |
-| AccessControl | ACC_003 | ANCHOR | 2/4 | 0.333 | 1/4 | None | 0.614 |
-| AccessControl | ACC_INITLIB | ANCHOR | 1/0 | 1.0 | 1/0 | None | None |
-| AccessControl | ACC_V10_CALLBACK | ANCHOR | 1/8 | 0.111 | 1/8 | 0.15 | 0.555 |
-| AccessControl | ACC_V10_FROM | ANCHOR | 1/7 | 0.125 | 1/7 | 0.21 | 0.746 |
-| AccessControl | ACC_015 | ANCHOR-UNPROVEN | 0/5 | 0.0 | 0/5 | None | -0.23 |
-| AccessControl | ACC_MINT | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| AccessControl | ACC_MODNOP | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| AccessControl | ACC_SET | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| AccessControl | ACC_V10_CB_AUTH | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| AccessControl | ACC_V10_COMPOSITE | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| BadRandomness (ablation) | RAND_001 | REVIEW | 0/0 | None | 17/0 | 0.33 | None |
-| CallToUnknown | CTU_003 | ANCHOR | 5/7 | 0.417 | 5/7 | None | None |
-| CallToUnknown | CTU_007 | ANCHOR | 1/14 | 0.067 | 1/14 | None | None |
-| CallToUnknown | CTU_006 | ANCHOR-UNPROVEN | 0/20 | 0.0 | 0/20 | None | None |
-| CallToUnknown | CTU_008 | ANCHOR-UNPROVEN | 0/9 | 0.0 | 0/9 | None | None |
-| CallToUnknown | CTU_009 | ANCHOR-UNPROVEN | 0/6 | 0.0 | 0/6 | None | None |
-| CallToUnknown | CTU_010 | ANCHOR-UNPROVEN | 0/31 | 0.0 | 0/31 | None | None |
-| DoS | DOS_003 | ANCHOR | 9/76 | 0.106 | 6/76 | None | -0.026 |
-| DoS | DOS_V10_TOKEN_RCV | ANCHOR | 4/38 | 0.095 | 4/38 | None | -0.164 |
-| DoS | DOS_D2 | ANCHOR | 3/4 | 0.429 | 3/4 | None | 0.393 |
-| DoS | DOS_005 | ANCHOR | 2/13 | 0.133 | 1/13 | None | 0.005 |
-| DoS | DOS_D1 | ANCHOR | 2/3 | 0.4 | 2/3 | None | 0.124 |
-| DoS | DOS_V10_PUSH_REVERT | ANCHOR | 2/0 | 1.0 | 2/0 | None | None |
-| DoS | DOS_V10_PUSH_USER | ANCHOR | 2/4 | 0.333 | 2/4 | None | 0.134 |
-| DoS | DOS_D3 | ANCHOR | 1/3 | 0.25 | 1/3 | None | 0.032 |
-| DoS | DOS_001 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| DoS | DOS_002 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| DoS | DOS_006 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| DoS | DOS_V10_LOOPVAR | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| DoS | DOS_V10_STRICT_BAL | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| DoSGas | GAS_006 | ANCHOR | 6/132 | 0.043 | 6/132 | None | None |
-| DoSGas | GAS_G1 | ANCHOR | 5/25 | 0.167 | 5/25 | None | None |
-| DoSGas | GAS_005 | ANCHOR | 2/33 | 0.057 | 2/33 | None | None |
-| DoSGas | GAS_002 | ANCHOR | 1/173 | 0.006 | 1/173 | None | None |
-| IntegerOU | INT_011 | LABEL-CANDIDATE | 154/10 | 0.939 | 42/10 | None | None |
-| IntegerOU | INT_008 | ANCHOR | 28/10 | 0.737 | 5/10 | None | None |
-| IntegerOU | INT_V10_UNGUARDED_SUB | ANCHOR | 7/2 | 0.778 | 3/2 | None | None |
-| IntegerOU | INT_V10_BATCHMUL | ANCHOR | 1/0 | 1.0 | 1/0 | None | None |
-| IntegerOU | INT_V10_LOOPSUB | ANCHOR | 1/0 | 1.0 | 1/0 | None | None |
-| Reentrancy | REEN_V10_R1 | ANCHOR | 17/91 | 0.157 | 17/91 | 0.36 | 1.523 |
-| Reentrancy | REEN_V10_BENIGN | ANCHOR | 5/37 | 0.119 | 5/37 | None | 1.026 |
-| Reentrancy | REEN_V10_CALLONLY | ANCHOR | 3/38 | 0.073 | 3/38 | None | 0.183 |
-| Reentrancy | REEN_V10_BENIGN_CONST | ANCHOR | 2/16 | 0.111 | 2/16 | None | 1.004 |
-| Reentrancy | REEN_V10_R3 | ANCHOR | 2/9 | 0.182 | 2/9 | None | 0.274 |
-| Reentrancy | REEN_V10_BALDELTA | ANCHOR | 1/19 | 0.05 | 1/19 | None | 0.256 |
-| Reentrancy | REEN_V10_BENIGN_ADM | ANCHOR | 1/9 | 0.1 | 1/9 | None | -0.058 |
-| Reentrancy | REEN_V10_R1_ADM | ANCHOR | 1/35 | 0.028 | 1/35 | None | 0.381 |
-| Reentrancy | REEN_V10_R1_OWN | ANCHOR | 1/11 | 0.083 | 1/11 | None | -0.006 |
-| Reentrancy | REEN_V10_R2 | ANCHOR | 1/13 | 0.071 | 1/13 | None | 0.071 |
-| Reentrancy | REEN_V10_R2_ADM | ANCHOR | 1/3 | 0.25 | 1/3 | None | 0.264 |
-| Reentrancy | REEN_V10_R3_OWN | ANCHOR | 1/2 | 0.333 | 1/2 | None | 0.211 |
-| Reentrancy | REEN_013 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| Reentrancy | REEN_014 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| Reentrancy | REEN_V10_BENIGN_ADM_OWN | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| Reentrancy | REEN_V10_BENIGN_CONST_OWN | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| Reentrancy | REEN_V10_BENIGN_OWN | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | -0.093 |
-| Reentrancy | REEN_V10_R1_ADM_OWN | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | -0.094 |
-| Reentrancy | REEN_V10_R1_CONST | ANCHOR-UNPROVEN | 0/20 | 0.0 | 0/20 | None | -0.386 |
-| Reentrancy | REEN_V10_R1_CONST_OWN | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | -0.12 |
-| Reentrancy | REEN_V10_R2_CONST | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | -0.067 |
-| Reentrancy | REEN_V10_R2_CONST_OWN | ANCHOR-UNPROVEN | 0/3 | 0.0 | 0/3 | None | -0.019 |
-| TOD | TOD_DEFI_NODEADLINE | ANCHOR | 16/38 | 0.296 | 3/38 | None | 0.569 |
-| TOD | TOD_DEFI_NOBOUND | ANCHOR | 12/42 | 0.222 | 8/42 | None | 0.639 |
-| TOD | TOD_DEFI_CALLEE | ANCHOR | 9/35 | 0.205 | 0/35 | None | 0.404 |
-| TOD | TOD_DEFI_ZERO | ANCHOR | 7/7 | 0.5 | 6/7 | None | 0.734 |
-| TOD | TOD_DEFI_DEADLINE | ANCHOR | 6/4 | 0.6 | 5/4 | None | 0.602 |
-| TOD | TOD_DEFI_SPOT | ANCHOR | 6/26 | 0.188 | 1/26 | None | 0.337 |
-| TOD | TOD_T5 | ANCHOR | 5/5 | 0.5 | 5/5 | None | 0.492 |
-| TOD | TOD_T5D | ANCHOR | 2/1 | 0.667 | 0/1 | None | 0.422 |
-| TOD | TOD_DEFI_4626ENTRY | ANCHOR | 1/7 | 0.125 | 1/7 | None | 0.045 |
-| TOD | TOD_V10_UNBOUND_CLAIM | ANCHOR | 1/1 | 0.5 | 0/1 | None | None |
-| TOD | TOD_DEFI_4626 | ANCHOR-UNPROVEN | 0/12 | 0.0 | 0/12 | None | -0.248 |
-| TOD | TOD_T2 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| TOD | TOD_T3 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| TOD | TOD_V10_PERMIT | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | None |
-| TOD | TOD_V10_SLIP_NOTPROP | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | None |
-| Timestamp | TIME_V10_ENTROPY | REVIEW | 8/5 | 0.615 | 8/5 | 0.9 | None |
-| Timestamp | RAND_001 | ANCHOR | 5/9 | 0.357 | 5/9 | 0.33 | None |
-| Timestamp | TIME_V10_EQ | ANCHOR | 1/0 | 1.0 | 1/0 | None | None |
-| UnusedReturn | RET_V10_ERC20 | REVIEW | 42/33 | 0.56 | 42/33 | 0.94 | 0.494 |
-| UnusedReturn | EXC_007 | ANCHOR | 74/35 | 0.679 | 74/35 | None | 1.868 |
-| UnusedReturn | EXC_001 | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | -0.042 |
-| UnusedReturn | EXC_002 | ANCHOR-UNPROVEN | 0/6 | 0.0 | 0/6 | None | -0.044 |
-| UnusedReturn | EXC_005 | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | -0.052 |
-| UnusedReturn | EXC_006 | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | -0.047 |
-| None | CTU_002 | OFF | 0/0 | None | 0/0 | None | None |
-| None | DOS_V10_APPROVE_NONZERO | OFF | 0/0 | None | 0/0 | None | None |
-| None | DOS_V10_PUSH_ADMIN | OFF | 0/0 | None | 0/0 | 0.08 | None |
-| None | DOS_V10_PUSH_OTHER | OFF | 0/0 | None | 0/0 | 0.06 | None |
-| None | INT_002 | OFF | 0/0 | None | 0/0 | None | None |
-| None | INT_003 | OFF | 0/0 | None | 0/0 | 0.07 | None |
-| None | INT_009 | OFF | 0/0 | None | 0/0 | 0.07 | None |
-| None | RET_001 | OFF | 0/0 | None | 0/0 | 0.4 | None |
-| None | RET_002 | OFF | 0/0 | None | 0/0 | 0.13 | None |
-| None | SEM_INT | OFF | 0/0 | None | 0/0 | None | None |
-| None | TIME_001 | OFF | 0/0 | None | 0/0 | 0.0 | None |
-| None | TIME_003 | OFF | 0/0 | None | 0/0 | None | None |
-| None | TIME_004 | OFF | 0/0 | None | 0/0 | None | None |
-| None | TIME_007 | OFF | 0/0 | None | 0/0 | None | None |
-| None | TIME_011 | OFF | 0/0 | None | 0/0 | None | None |
-| None | TIME_012 | OFF | 0/0 | None | 0/0 | None | None |
+| class | rule | tier | arm A dev TP/FP | arm A agree | arm B TP/FP | blind P | fix diff matched vs other (disjoint) | model weight (arm A) |
+|---|---|---|---|---|---|---|---|---|
+| AccessControl | ACC_OWN | ANCHOR | 6/2 | 0.75 | 2/2 | None |  | 1.319 |
+| AccessControl | ACC_V10_SETTER | ANCHOR | 5/7 | 0.417 | 4/7 | 0.25 | 0/0 vs 1/1 | 1.431 |
+| AccessControl | ACC_V10_ACVAR | ANCHOR | 4/3 | 0.571 | 1/3 | 0.17 | 0/0 vs 0/2 | 0.641 |
+| AccessControl | ACC_V10_OBJ | ANCHOR | 4/2 | 0.667 | 1/2 | 0.05 | 0/0 vs 4/17 | 1.59 |
+| AccessControl | ACC_003 | ANCHOR | 2/4 | 0.333 | 1/4 | None | 0/0 vs 1/1 | 0.614 |
+| AccessControl | ACC_INITLIB | ANCHOR | 1/0 | 1.0 | 1/0 | None |  | None |
+| AccessControl | ACC_V10_CALLBACK | ANCHOR | 1/8 | 0.111 | 1/8 | 0.15 | 0/0 vs 1/2 | 0.555 |
+| AccessControl | ACC_V10_FROM | ANCHOR | 1/7 | 0.125 | 1/7 | 0.21 | 0/0 vs 0/2 | 0.746 |
+| AccessControl | ACC_015 | ANCHOR-UNPROVEN | 0/5 | 0.0 | 0/5 | None |  | -0.23 |
+| AccessControl | ACC_MINT | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | 1/1 vs 1/7 | None |
+| AccessControl | ACC_MODNOP | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None |  | None |
+| AccessControl | ACC_SET | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| AccessControl | ACC_V10_CB_AUTH | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| AccessControl | ACC_V10_COMPOSITE | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| BadRandomness (ablation) | RAND_001 | REVIEW | 0/0 | None | 17/0 | 0.33 |  | None |
+| CallToUnknown | CTU_003 | ANCHOR | 5/7 | 0.417 | 5/7 | None | 0/0 vs 5/8 | None |
+| CallToUnknown | CTU_007 | ANCHOR | 1/14 | 0.067 | 1/14 | None | 0/0 vs 0/2 | None |
+| CallToUnknown | CTU_006 | ANCHOR-UNPROVEN | 0/20 | 0.0 | 0/20 | None | 1/1 vs 6/22 | None |
+| CallToUnknown | CTU_008 | ANCHOR-UNPROVEN | 0/9 | 0.0 | 0/9 | None | 1/1 vs 2/5 | None |
+| CallToUnknown | CTU_009 | ANCHOR-UNPROVEN | 0/6 | 0.0 | 0/6 | None | 0/0 vs 3/4 | None |
+| CallToUnknown | CTU_010 | ANCHOR-UNPROVEN | 0/31 | 0.0 | 0/31 | None | 0/0 vs 2/24 | None |
+| DoS | DOS_003 | ANCHOR | 9/76 | 0.106 | 6/76 | None | 0/11 vs 9/53 | -0.026 |
+| DoS | DOS_V10_TOKEN_RCV | ANCHOR | 4/38 | 0.095 | 4/38 | None | 0/1 vs 4/15 | -0.164 |
+| DoS | DOS_D2 | ANCHOR | 3/4 | 0.429 | 3/4 | None | 0/0 vs 0/2 | 0.393 |
+| DoS | DOS_005 | ANCHOR | 2/13 | 0.133 | 1/13 | None | 0/0 vs 2/7 | 0.005 |
+| DoS | DOS_D1 | ANCHOR | 2/3 | 0.4 | 2/3 | None |  | 0.124 |
+| DoS | DOS_V10_PUSH_REVERT | ANCHOR | 2/0 | 1.0 | 2/0 | None |  | None |
+| DoS | DOS_V10_PUSH_USER | ANCHOR | 2/4 | 0.333 | 2/4 | None |  | 0.134 |
+| DoS | DOS_D3 | ANCHOR | 1/3 | 0.25 | 1/3 | None |  | 0.032 |
+| DoS | DOS_001 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | 0/0 vs 0/3 | None |
+| DoS | DOS_002 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None |  | None |
+| DoS | DOS_006 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| DoS | DOS_V10_LOOPVAR | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| DoS | DOS_V10_STRICT_BAL | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None |  | None |
+| DoSGas | GAS_006 | ANCHOR | 6/132 | 0.043 | 6/132 | None | 0/0 vs 7/60 | None |
+| DoSGas | GAS_G1 | ANCHOR | 5/25 | 0.167 | 5/25 | None | 0/1 vs 3/7 | None |
+| DoSGas | GAS_005 | ANCHOR | 2/33 | 0.057 | 2/33 | None | 0/0 vs 1/19 | None |
+| DoSGas | GAS_002 | ANCHOR | 1/173 | 0.006 | 1/173 | None | 0/1 vs 10/94 | None |
+| IntegerOU | INT_011 | LABEL-CANDIDATE | 154/10 | 0.939 | 42/10 | None |  | None |
+| IntegerOU | INT_008 | ANCHOR | 28/10 | 0.737 | 5/10 | None | 0/0 vs 0/10 | None |
+| IntegerOU | INT_V10_UNGUARDED_SUB | ANCHOR | 7/2 | 0.778 | 3/2 | None | 0/0 vs 2/3 | None |
+| IntegerOU | INT_V10_BATCHMUL | ANCHOR | 1/0 | 1.0 | 1/0 | None |  | None |
+| IntegerOU | INT_V10_LOOPSUB | ANCHOR | 1/0 | 1.0 | 1/0 | None |  | None |
+| Reentrancy | REEN_V10_R1 | ANCHOR | 17/91 | 0.157 | 17/91 | 0.36 | 0/1 vs 7/33 | 1.523 |
+| Reentrancy | REEN_V10_BENIGN | ANCHOR | 5/37 | 0.119 | 5/37 | None | 0/0 vs 9/20 | 1.026 |
+| Reentrancy | REEN_V10_CALLONLY | ANCHOR | 3/38 | 0.073 | 3/38 | None | 0/0 vs 9/37 | 0.183 |
+| Reentrancy | REEN_V10_BENIGN_CONST | ANCHOR | 2/16 | 0.111 | 2/16 | None | 0/0 vs 15/19 | 1.004 |
+| Reentrancy | REEN_V10_R3 | ANCHOR | 2/9 | 0.182 | 2/9 | None |  | 0.274 |
+| Reentrancy | REEN_V10_BALDELTA | ANCHOR | 1/19 | 0.05 | 1/19 | None | 0/0 vs 1/3 | 0.256 |
+| Reentrancy | REEN_V10_BENIGN_ADM | ANCHOR | 1/9 | 0.1 | 1/9 | None | 0/0 vs 2/5 | -0.058 |
+| Reentrancy | REEN_V10_R1_ADM | ANCHOR | 1/35 | 0.028 | 1/35 | None | 0/0 vs 2/7 | 0.381 |
+| Reentrancy | REEN_V10_R1_OWN | ANCHOR | 1/11 | 0.083 | 1/11 | None | 0/0 vs 4/12 | -0.006 |
+| Reentrancy | REEN_V10_R2 | ANCHOR | 1/13 | 0.071 | 1/13 | None | 0/0 vs 1/1 | 0.071 |
+| Reentrancy | REEN_V10_R2_ADM | ANCHOR | 1/3 | 0.25 | 1/3 | None | 0/0 vs 0/4 | 0.264 |
+| Reentrancy | REEN_V10_R3_OWN | ANCHOR | 1/2 | 0.333 | 1/2 | None |  | 0.211 |
+| Reentrancy | REEN_013 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| Reentrancy | REEN_014 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| Reentrancy | REEN_V10_BENIGN_ADM_OWN | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None | 0/0 vs 1/5 | None |
+| Reentrancy | REEN_V10_BENIGN_CONST_OWN | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | 0/0 vs 1/5 | None |
+| Reentrancy | REEN_V10_BENIGN_OWN | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | 0/0 vs 1/2 | -0.093 |
+| Reentrancy | REEN_V10_R1_ADM_OWN | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | 0/0 vs 0/4 | -0.094 |
+| Reentrancy | REEN_V10_R1_CONST | ANCHOR-UNPROVEN | 0/20 | 0.0 | 0/20 | None | 1/2 vs 38/78 | -0.386 |
+| Reentrancy | REEN_V10_R1_CONST_OWN | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | 0/0 vs 0/5 | -0.12 |
+| Reentrancy | REEN_V10_R2_CONST | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | 0/0 vs 1/6 | -0.067 |
+| Reentrancy | REEN_V10_R2_CONST_OWN | ANCHOR-UNPROVEN | 0/3 | 0.0 | 0/3 | None | 0/0 vs 0/4 | -0.019 |
+| TOD | TOD_DEFI_NODEADLINE | REVIEW | 16/38 | 0.296 | 3/38 | None | 4/4 vs 3/41 ✓ | 0.569 |
+| TOD | TOD_DEFI_NOBOUND | ANCHOR | 12/42 | 0.222 | 8/42 | None | 0/2 vs 2/21 | 0.639 |
+| TOD | TOD_DEFI_CALLEE | ANCHOR | 9/35 | 0.205 | 0/35 | None | 0/1 vs 10/71 | 0.404 |
+| TOD | TOD_DEFI_ZERO | ANCHOR | 7/7 | 0.5 | 6/7 | None | 1/1 vs 1/6 | 0.734 |
+| TOD | TOD_DEFI_DEADLINE | ANCHOR | 6/4 | 0.6 | 5/4 | None | 0/0 vs 0/4 | 0.602 |
+| TOD | TOD_DEFI_SPOT | ANCHOR | 6/26 | 0.188 | 1/26 | None | 0/3 vs 11/23 | 0.337 |
+| TOD | TOD_T5 | ANCHOR | 5/5 | 0.5 | 5/5 | None | 0/0 vs 0/1 | 0.492 |
+| TOD | TOD_T5D | ANCHOR | 2/1 | 0.667 | 0/1 | None | 0/0 vs 0/2 | 0.422 |
+| TOD | TOD_DEFI_4626ENTRY | ANCHOR | 1/7 | 0.125 | 1/7 | None |  | 0.045 |
+| TOD | TOD_V10_UNBOUND_CLAIM | ANCHOR | 1/1 | 0.5 | 0/1 | None |  | None |
+| TOD | TOD_DEFI_4626 | ANCHOR-UNPROVEN | 0/12 | 0.0 | 0/12 | None | 0/0 vs 12/35 | -0.248 |
+| TOD | TOD_T2 | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None |  | None |
+| TOD | TOD_T3 | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None |  | None |
+| TOD | TOD_V10_PERMIT | ANCHOR-UNPROVEN | 0/1 | 0.0 | 0/1 | None | 0/0 vs 0/1 | None |
+| TOD | TOD_V10_SLIP_NOTPROP | ANCHOR-UNPROVEN | 0/2 | 0.0 | 0/2 | None |  | None |
+| Timestamp | TIME_V10_ENTROPY | REVIEW | 8/5 | 0.615 | 8/5 | 0.9 |  | None |
+| Timestamp | RAND_001 | ANCHOR | 5/9 | 0.357 | 5/9 | 0.33 |  | None |
+| Timestamp | TIME_V10_EQ | ANCHOR | 1/0 | 1.0 | 1/0 | None | 0/0 vs 0/6 | None |
+| UnusedReturn | RET_V10_ERC20 | LABEL-CANDIDATE | 42/33 | 0.56 | 42/33 | 0.94 | 8/9 vs 12/41 ✓ | 0.494 |
+| UnusedReturn | EXC_007 | ANCHOR | 74/35 | 0.679 | 74/35 | None |  | 1.868 |
+| UnusedReturn | EXC_001 | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None |  | -0.042 |
+| UnusedReturn | EXC_002 | ANCHOR-UNPROVEN | 0/6 | 0.0 | 0/6 | None | 0/0 vs 1/1 | -0.044 |
+| UnusedReturn | EXC_005 | ANCHOR-UNPROVEN | 0/7 | 0.0 | 0/7 | None | 0/0 vs 1/2 | -0.052 |
+| UnusedReturn | EXC_006 | ANCHOR-UNPROVEN | 0/4 | 0.0 | 0/4 | None | 0/0 vs 0/1 | -0.047 |
+| None | CTU_002 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | DOS_V10_APPROVE_NONZERO | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | DOS_V10_PUSH_ADMIN | OFF | 0/0 | None | 0/0 | 0.08 |  | None |
+| None | DOS_V10_PUSH_OTHER | OFF | 0/0 | None | 0/0 | 0.06 |  | None |
+| None | INT_002 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | INT_003 | OFF | 0/0 | None | 0/0 | 0.07 |  | None |
+| None | INT_009 | OFF | 0/0 | None | 0/0 | 0.07 |  | None |
+| None | RET_001 | OFF | 0/0 | None | 0/0 | 0.4 |  | None |
+| None | RET_002 | OFF | 0/0 | None | 0/0 | 0.13 |  | None |
+| None | SEM_INT | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | TIME_001 | OFF | 0/0 | None | 0/0 | 0.0 |  | None |
+| None | TIME_003 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | TIME_004 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | TIME_007 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | TIME_011 | OFF | 0/0 | None | 0/0 | None |  | None |
+| None | TIME_012 | OFF | 0/0 | None | 0/0 | None |  | None |
 
-Totals: ANCHOR 51, ANCHOR-UNPROVEN 34, OFF 16, REVIEW 3, LABEL-CANDIDATE 1
+Totals: ANCHOR 50, ANCHOR-UNPROVEN 34, OFF 16, REVIEW 3, LABEL-CANDIDATE 2

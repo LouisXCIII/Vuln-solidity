@@ -93,6 +93,7 @@ cf2dcd942055711a  ./pick_by_class/demo/DemoBank.sol
 588e030e67a05e1c  ./pick_by_class/demo/run_one_contract.py
 7321e56a9db63207  ./pick_by_class/expand_v1/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/expand_v1/compile_fix_v2.py
+2f95bd7e6bff3518  ./pick_by_class/fix_differential_v1/fix_diff_v10_rules.py
 fad001ddc7953602  ./pick_by_class/fix_differential_v1/fix_differential.py
 b7a12ee0aa9c177c  ./pick_by_class/fix_differential_v1/fix_differential_matched.py
 3f0106669b1a9d0a  ./pick_by_class/formal_check_bccc_v2/formal_check_bccc.py
@@ -104,6 +105,9 @@ f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
 39d452112bb2d479  ./pick_by_class/gate_v1.py
 ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
+88ebe432e6711686  ./pick_by_class/human_gold_v1/DEFINITIONS.md
+f32552d2b6f39052  ./pick_by_class/human_gold_v1/build_kit.py
+c3dca6a59773ac69  ./pick_by_class/human_gold_v1/score_gold.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
@@ -113,7 +117,7 @@ dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_
 593e6983637b8ba1  ./pick_by_class/review_sample.py
 2b53d52f24eaa121  ./pick_by_class/review_score.py
 210cbb6072088d9f  ./pick_by_class/rules_v10/INVENTORY_2026-12-08.md
-5f899d5d43be51ef  ./pick_by_class/rules_v10/LEDGER_NOTES.md
+9057a3ac7aea562c  ./pick_by_class/rules_v10/LEDGER_NOTES.md
 b77800cf67447ab3  ./pick_by_class/rules_v10/PROJECT_CONTEXT.md
 f3a0c1e5fea76b01  ./pick_by_class/rules_v10/RESEARCH_tools_2026-12-08.md
 cd06b487ee3b7cf6  ./pick_by_class/rules_v10/RULES_AccessControl.md
@@ -143,8 +147,8 @@ c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 1a740aa8109ea863  ./pick_by_class/unified_v1/DESIGN.md
-9c514810130bd476  ./pick_by_class/unified_v1/RULESET_v1.md
-37977a7cf03ebc49  ./pick_by_class/unified_v1/build_ruleset.py
+dfff35e2afb54aac  ./pick_by_class/unified_v1/RULESET_v1.md
+4520c307f40cd7e8  ./pick_by_class/unified_v1/build_ruleset.py
 eb507a4b979813d1  ./pick_by_class/unified_v1/features.py
 4e6045a877b12c72  ./pick_by_class/unified_v1/train_label_model.py
 502f934b11d54687  ./pick_by_class/verismart_gold_v1/build_verismart_gold.py
