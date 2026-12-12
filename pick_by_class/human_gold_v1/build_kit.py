@@ -49,16 +49,25 @@ def inspected_families(rows_by_id):
 
 
 def main():
+    global H
     ap = argparse.ArgumentParser(); ap.add_argument('--per', type=int, default=60); ap.add_argument('--classes', default=','.join(CLS_DEFAULT))
     ap.add_argument('--seed', type=int, default=20261211)
     ap.add_argument('--rule-samples', default='INT_011,RET_V10_ERC20,TIME_V10_ENTROPY,TOD_DEFI_NODEADLINE')
-    ap.add_argument('--rule-dev', type=int, default=50); ap.add_argument('--rule-hold', type=int, default=20); a = ap.parse_args()
+    ap.add_argument('--rule-dev', type=int, default=50); ap.add_argument('--rule-hold', type=int, default=20)
+    ap.add_argument('--exclude-keys', default='', help='comma-separated KEY tsv files of earlier kits: their row ids are never sampled again')
+    ap.add_argument('--out-dir', default=H); ap.add_argument('--tag', default='v10_pc12'); a = ap.parse_args()
+    H = a.out_dir; os.makedirs(H, exist_ok=True)
+    seen = set()
+    for kp in [x for x in a.exclude_keys.split(',') if x]:
+        for l in open(kp).read().split('\n')[1:]:
+            f_ = l.split('\t')
+            if len(f_) > 1: seen.add(f_[1])
     os.chdir(D)
     X = set()
     for p in FE.EXCL: X |= {l.split('\t')[0] for l in open(p) if l.strip()}
     raw = {r['id']: r for r in map(json.loads, gzip.open('pick_by_class/expand_v1/trainset_v1.jsonl.gz', 'rt')) if r['id'] not in X}
-    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_v10_pc12.pkl', 'rb'))}
-    cmap = TL.rule_class_map('v10_pc12')
+    feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_%s.pkl' % a.tag, 'rb'))}
+    cmap = TL.rule_class_map(a.tag)
     rand = {l.split('\t')[0] for l in open('pick_by_class/relabel_rand_v1/relabel_rand_v1.tsv').read().split('\n')[1:] if l}
     insp = inspected_families(raw)
     U2R = collections.defaultdict(set)
@@ -73,13 +82,14 @@ def main():
     rng = random.Random(a.seed); items = []; manifest = {'per_set': a.per, 'seed': a.seed, 'classes': {}}
     quota = [('positives', 25), ('rule_hit_otherlogic', 15), ('rule_silent_other', 10), ('neg_fix', 10)]
     scale = a.per / 60.0
-    for c in a.classes.split(','):
+    for c in [x for x in a.classes.split(',') if x]:
         pools = collections.defaultdict(lambda: collections.defaultdict(list))
         for rid, r in raw.items():
             f = feats.get(rid)
             if not f or not f['ok'] or not r.get('code'): continue
             split = f['split']
             if split == 'hold' and r.get('family') in insp: continue        # hold gold: never-inspected families only
+            if rid in seen: continue
             cl = FE.NORM.get(r['cls'], r['cls'])
             if c == 'BadRandomness': is_pos = rid in rand and r['role'] == 'pos'
             else: is_pos = r['role'] == 'pos' and cl == c and not (c == 'Timestamp' and rid in rand)
@@ -108,7 +118,7 @@ def main():
         manifest.setdefault('rule_samples', {})[rule] = {}
         for split, q in (('dev', a.rule_dev), ('hold', a.rule_hold)):
             pool = sorted(rid for rid, r in raw.items() if feats.get(rid) and feats[rid]['ok'] and feats[rid]['split'] == split and r.get('code')
-                          and 'R:' + rule in feats[rid]['feats'] and (rid, c) not in taken
+                          and 'R:' + rule in feats[rid]['feats'] and (rid, c) not in taken and rid not in seen
                           and not (split == 'hold' and r.get('family') in insp))
             rng.shuffle(pool); pick = pool[:q]
             manifest['rule_samples'][rule][split] = dict(selected=len(pick), pool=len(pool))
@@ -135,7 +145,7 @@ def main():
          'For each item: decide whether THIS function contains a vulnerability of THE CLASS NAMED in its header. Judge from the code shown;',
          'if the verdict depends on code that is not shown, answer UNSURE and say what is missing in the note. Do not look anything up in the',
          'project, the dataset or any tool output. Write VULN, SAFE or UNSURE, a confidence, and an optional short note.', '']
-    for c in a.classes.split(','): L += ['## ' + c, DEF[c], '']
+    for c in sorted({it['cls'] for it in items}): L += ['## ' + c, DEF[c], '']
     open(os.path.join(H, 'DEFINITIONS.md'), 'w').write('\n'.join(L))
     manifest.update(items=len(items), hold_rule='family folds 3-4 and family not in any ledger/blind-audit dump',
                     inspected_families_excluded_from_hold=len(insp),

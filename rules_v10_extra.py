@@ -45,6 +45,24 @@ def _hit(out, ctx, f, pos, pid, vtype):
     out.append(dict(pid=pid, vtype=vtype, line=ctx.text.count('\n', 0, pos) + 1, func=f['name'], func_line=f['line0'] + 1))
 
 
+_FCTX = {}
+
+
+def _token_is_user(obj, f, ctx):
+    """True if the token receiver expression is chosen by the caller (rules_v11 G67 ctx_provenance.recv_class == 'USER')."""
+    try:
+        import sys as _s, os as _o
+        p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'pick_by_class', 'rules_v11_import')
+        if p not in _s.path: _s.path.insert(0, p)
+        import ctx_provenance as CP
+        key = hash(ctx.text)
+        if _FCTX.get('k') != key: _FCTX.update(k=key, v=CP.FileCtx(ctx.text))
+        locals_ = {m.group(1): m.group(2) for m in re.finditer(r'\b[A-Za-z_]\w*(?:\s+(?:payable|memory|storage))?\s+([a-z_]\w*)\s*=\s*([^;]+);', f['body'])}
+        return CP.recv_class(obj, set(f['params']), locals_, _FCTX['v']) == 'USER'
+    except Exception:
+        return False
+
+
 def detect_file(src):
     ctx = _D.Ctx(src)
     out = []
@@ -216,7 +234,13 @@ def detect_file(src):
             if fn_ == 'transfer' and na != 2: continue
             if fn_ == 'transferFrom' and (na != 3 or re.search(r'\b(?:token_?[iI]d|_?id|nftId|tokenIds?\[)', args.split(',')[-1])): continue
             if fn_ == 'send' and na != 1: continue
-            _hit(out, ctx, f, b0 + m.start(1), 'RET_V10_ERC20', 'UnusedReturn'); break
+            _hit(out, ctx, f, b0 + m.start(1), 'RET_V10_ERC20', 'UnusedReturn')
+            # RET_V11_USER_TOKEN (v10.1, 2026-12-12; agent-rated gold A3: under the "exploitable" principle a raw transfer of a FIXED token
+            # that reverts anyway is SAFE): keep the label-tier variant only for ETH send (the recipient can make it fail) or a token whose
+            # address the caller chooses (parameter, local derived from one, or storage an unguarded function writes; ctx_provenance).
+            if fn_ == 'send' or _token_is_user(obj, f, ctx):
+                _hit(out, ctx, f, b0 + m.start(1), 'RET_V11_USER_TOKEN', 'UnusedReturn')
+            break
     # DOS_V10_PUSH_REVERT (SWC-113 DoS with failed call; blind audit v1 true pattern): a loop over a state array that any caller can
     # grow sends ETH to each element with a reverting primitive (transfer, require(send), require(call{value})). One recipient that
     # reverts (a contract without payable fallback) blocks the whole loop for everyone.
