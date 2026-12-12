@@ -28,3 +28,9 @@ no rescue edit inside this prereg.
 
 ## 5. Not evidence
 Same list as v1 §5, plus every item of the v1 kits (seen with answers).
+
+## Addendum A1 (2026-12-12, BEFORE any v2 answer) — agreement statistic
+A rule-sample kit is dominated by one verdict when the rule is precise, and Cohen's kappa then collapses toward 0 even at >90% raw
+agreement (kappa paradox; shown on simulated answers). The §3 condition "kappa < 0.4 → no decision" is therefore replaced, for this
+prereg, by **Gwet's AC1 < 0.4 → no decision**; Cohen's kappa, PABAK and raw agreement are still reported. score_gold.py computes all four.
+No rule, sample or gate threshold changed.

@@ -29,6 +29,15 @@ def kappa(a, b):
     return None if pe == 1 else round((po - pe) / (1 - pe), 3)
 
 
+def ac1_pabak(a, b):
+    """Gwet's AC1 and PABAK for two raters, binary; robust to extreme prevalence (where Cohen's kappa collapses)."""
+    n = len(a)
+    if not n: return None, None
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pi = (sum(a) + sum(b)) / (2 * n); pe = 2 * pi * (1 - pi)
+    return (None if pe == 1 else round((po - pe) / (1 - pe), 3)), round(2 * po - 1, 3)
+
+
 def read(p):
     out = {}
     for r in csv.reader(open(p), delimiter='\t'):
@@ -52,9 +61,10 @@ def main():
         its = [i for i in done if K[i]['class'] == c]
         dec = [i for i in its if A1[i] != 'UNSURE' and A2[i] != 'UNSURE']
         k = kappa([A1[i] == 'VULN' for i in dec], [A2[i] == 'VULN' for i in dec])
+        ac1, pabak = ac1_pabak([A1[i] == 'VULN' for i in dec], [A2[i] == 'VULN' for i in dec])
         agree = [i for i in dec if A1[i] == A2[i]]
         for i in agree: gold[i] = A1[i] == 'VULN'
-        R = dict(rated=len(its), unsure=len(its) - len(dec), kappa=k, agree_rate=round(len(agree) / max(1, len(dec)), 3), gold=len(agree), strata={})
+        R = dict(rated=len(its), unsure=len(its) - len(dec), kappa=k, ac1=ac1, pabak=pabak, agree_rate=round(len(agree) / max(1, len(dec)), 3), gold=len(agree), strata={})
         for s in ('positives', 'rule_hit_otherlogic', 'rule_silent_other', 'neg_fix') + tuple(sorted({K[i]['stratum'] for i in agree if K[i]['stratum'].startswith('rule_sample:')})):
             for sp in ('dev', 'hold'):
                 g = [gold[i] for i in agree if K[i]['stratum'] == s and K[i]['split'] == sp]
@@ -87,7 +97,7 @@ def main():
     json.dump(rep, open(os.path.join(H, 'score.json'), 'w'), indent=1)
     L = ['# Human gold v1 — score (%d items rated by both raters)' % len(done), '']
     for c, R in rep['classes'].items():
-        L += ['## %s — kappa %s, agreement %s, unsure %d, gold %d' % (c, R['kappa'], R['agree_rate'], R['unsure'], R['gold']), '',
+        L += ['## %s — kappa %s, AC1 %s, PABAK %s, agreement %s, unsure %d, gold %d' % (c, R['kappa'], R['ac1'], R['pabak'], R['agree_rate'], R['unsure'], R['gold']), '',
               '| split/stratum | n | VULN | VULN rate |', '|---|---|---|---|']
         L += ['| %s | %d | %d | %s |' % (k, v['n'], v['vuln'], v['vuln_rate']) for k, v in R['strata'].items()]
         L += ['', '| rule | dev TP/n | dev P | dev LCB (one-sided 95%) | hold TP/n | hold P | label-grade (prereg §3) |', '|---|---|---|---|---|---|---|']
