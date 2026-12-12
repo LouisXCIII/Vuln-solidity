@@ -81,7 +81,7 @@ caabd7e385afd50c  ./model_fixes_v9.py
 e612c626bfc4b59d  ./model_rope_commuting.py
 8daecbe3eacabcb6  ./near_duplicate_grouping.py
 d409c40d3a3699b6  ./optimal_slicing_integration.py
-ea449d1f3776fc64  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
+9799f0728dabcc87  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md

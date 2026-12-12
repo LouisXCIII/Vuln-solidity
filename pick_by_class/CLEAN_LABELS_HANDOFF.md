@@ -42,3 +42,28 @@ all ACC_V10_* .05–.25. Per-rule causes and fixes: `rules_v10/RULE_ERRORS_SUMMA
 
 P5 step-2 (LLM-drafted harness + Foundry execution) touches two standing constraints on this machine: no LLM labels, and no forge/
 PoC execution without explicit approval. Not run here.
+
+## 5. Update 2026-12-12 — frozen rules, prereg, agent-rated gold results (aggregate only; items / answers / KEY stay local)
+
+- **Freeze:** rules v10.0 + label model v1 at commit 733efcb (measured as v10_pc12). Prereg: `pick_by_class/unified_v1/PREREG_label_grade_v1.md`
+  (+ addenda A1–A3). Gate = each rule's own uniform firing sample: dev one-sided Wilson LCB ≥ 0.90, then hold P ≥ 0.85, n ≥ 10.
+- **Gold:** 714 items (IntegerOU, UnusedReturn, Timestamp, TOD), rated by two isolated LLM agents (user decision) → AGENT-RATED GOLD,
+  not human. Kappa: IntegerOU 0.888, TOD 0.733, Timestamp 1.0, UnusedReturn 0.725.
+- **Gate results:** no rule passes on agent gold.
+
+  | rule | dev | one-sided LCB | hold | outcome |
+  |---|---|---|---|---|
+  | RET_V10_ERC20 | 37/40 (0.925) | 0.827 | 16/17 | fail (close) |
+  | INT_011 | 9/50 | — | 2/19 | fail under the "exploitable" IntegerOU definition (user kept it 2026-12-12) |
+  | TOD_DEFI_NODEADLINE | 3/45 | — | 0/18 | fail |
+  | TIME_V10_ENTROPY | 16/20 | 0.62 | 3/4 | undecided (too few firings in the corpus) |
+
+- **Dataset positives judged vulnerable by both agents** (480-item round): IntegerOU 5/49, Timestamp 3/49, TOD 11/39, UnusedReturn 27/47.
+- **Definition sensitivities that drive the numbers** (please use the same reading in your branches):
+  IntegerOU = exploitable by an untrusted actor (owner-only / owner-set operands are NOT vulnerable; CVE/VeriSmart count them);
+  UnusedReturn: a raw transfer of a token that reverts anyway (protocol-own, WETH, USDC…) is the main rater disagreement; under the
+  exploitable principle it is SAFE.
+- **Other evidence:** VeriSmart-clean n=39 IntegerOU recall INT_011 0.923 (can-wrap notion); fix differential on U1 train pairs:
+  RET_V10_ERC20 0.89 vs 0.29 (disjoint), TOD_DEFI_NODEADLINE 4/4 vs 0.07.
+- **Next here:** rules v10.1 for the measured FP causes (RET: only user-chosen tokens; ETH helper FP; TOD_DEFI_NODEADLINE), under a
+  NEW prereg scored on NEW samples never rated before.
