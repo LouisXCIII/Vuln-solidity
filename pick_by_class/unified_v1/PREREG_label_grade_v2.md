@@ -34,3 +34,20 @@ A rule-sample kit is dominated by one verdict when the rule is precise, and Cohe
 agreement (kappa paradox; shown on simulated answers). The §3 condition "kappa < 0.4 → no decision" is therefore replaced, for this
 prereg, by **Gwet's AC1 < 0.4 → no decision**; Cohen's kappa, PABAK and raw agreement are still reported. score_gold.py computes all four.
 No rule, sample or gate threshold changed.
+
+## Addendum A2 (2026-12-12) — result on the 66-item AGENT-RATED GOLD (formal session; stored outside git in trainning/agent_gold_v2_66/)
+- Raters: Opus 5.5 66/66 VULN, Fable 5.1 66/66 VULN, 0 UNSURE. AC1 1.0, PABAK 1.0, agreement 1.0 (Cohen's kappa undefined).
+- **RET_V11_USER_TOKEN: dev 46/46 (one-sided Wilson LCB 0.944), hold 20/20 → passes §4 ON AGENT GOLD** ("passes on agent gold", not
+  label-grade by human audit; v1 A2).
+- Caveats, recorded with the result:
+  1. Homogeneous kit: all 66 items are firings of one rule in one class, with no decoys, which favours VULN. Evidence of a context effect:
+     rater1 judged protocol-own-token raw transfers and send-as-last-statement SAFE in the v1 rounds and VULN here (it flagged six items
+     as ambiguous itself). From v3 on, rule-sample kits mix in ≥ 30% decoys (rule-silent and other-class items).
+  2. Margin: 45/46 → LCB 0.908 (pass), 44/46 → 0.877 (fail). Two dev items are raw transfers of a protocol token whose type is not
+     shown — the v1 A3 "token that reverts anyway" clause. Both raters said VULN and the code does not establish that the token reverts,
+     so the result stands as recorded; if both were read SAFE the rule would fail dev.
+  3. The relabel-vs-gold line printed by the scorer (n 27, agreement 0.148) was a scorer artefact (relabel verdicts of other classes were
+     matched by row id alone). Fixed: verdicts are matched by (row id, class); no relabel file exists for UnusedReturn, so there is no
+     comparison for this kit.
+- Consequence: RET_V11_USER_TOKEN becomes the first rule emitted as a LABEL (tier "LABEL-AGENT-GOLD") for UnusedReturn, with these
+  caveats attached; RET_V10_ERC20 stays ANCHOR. A human rating of the same 66 items, or a v3 decoy-mixed sample, would upgrade or revoke it.

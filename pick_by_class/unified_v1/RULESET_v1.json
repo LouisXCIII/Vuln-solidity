@@ -572,7 +572,7 @@
  {
   "rule": "INT_011",
   "cls": "IntegerOU",
-  "tier": "LABEL-CANDIDATE",
+  "tier": "ANCHOR",
   "ablation_only_class": false,
   "dev_tp": 153,
   "dev_fp": 5,
@@ -977,7 +977,7 @@
  {
   "rule": "TOD_DEFI_NODEADLINE",
   "cls": "TOD",
-  "tier": "REVIEW",
+  "tier": "ANCHOR",
   "ablation_only_class": false,
   "dev_tp": 16,
   "dev_fp": 38,
@@ -1245,19 +1245,19 @@
   "fixdiff_disjoint": false
  },
  {
-  "rule": "RET_V10_ERC20",
+  "rule": "RET_V11_USER_TOKEN",
   "cls": "UnusedReturn",
-  "tier": "LABEL-CANDIDATE",
+  "tier": "LABEL-AGENT-GOLD",
   "ablation_only_class": false,
-  "dev_tp": 42,
-  "dev_fp": 33,
-  "dev_agree": 0.56,
-  "armB_tp": 42,
-  "armB_fp": 33,
-  "blind_audit_precision": 0.94,
-  "model_weight": 0.494,
-  "fixdiff": "8/9 vs 12/41",
-  "fixdiff_disjoint": true
+  "dev_tp": 41,
+  "dev_fp": 12,
+  "dev_agree": 0.774,
+  "armB_tp": 41,
+  "armB_fp": 12,
+  "blind_audit_precision": null,
+  "model_weight": null,
+  "fixdiff": null,
+  "fixdiff_disjoint": false
  },
  {
   "rule": "EXC_007",
@@ -1273,6 +1273,21 @@
   "model_weight": 1.868,
   "fixdiff": null,
   "fixdiff_disjoint": false
+ },
+ {
+  "rule": "RET_V10_ERC20",
+  "cls": "UnusedReturn",
+  "tier": "ANCHOR",
+  "ablation_only_class": false,
+  "dev_tp": 42,
+  "dev_fp": 33,
+  "dev_agree": 0.56,
+  "armB_tp": 42,
+  "armB_fp": 33,
+  "blind_audit_precision": 0.94,
+  "model_weight": 0.494,
+  "fixdiff": "8/9 vs 12/41",
+  "fixdiff_disjoint": true
  },
  {
   "rule": "EXC_001",

@@ -107,7 +107,7 @@ ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
 d7047545b8fb3913  ./pick_by_class/human_gold_v1/DEFINITIONS.md
 e85f46512568f387  ./pick_by_class/human_gold_v1/build_kit.py
-9e864773d71ec8ba  ./pick_by_class/human_gold_v1/score_gold.py
+1057888ff39af144  ./pick_by_class/human_gold_v1/score_gold.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
@@ -148,11 +148,11 @@ c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 1a740aa8109ea863  ./pick_by_class/unified_v1/DESIGN.md
 6fd660c9c420b64f  ./pick_by_class/unified_v1/PREREG_label_grade_v1.md
-ee0cc117a1de966f  ./pick_by_class/unified_v1/PREREG_label_grade_v2.md
-2c9d311b48889085  ./pick_by_class/unified_v1/RULESET_v1.json
-240d7cbfd17f0ee3  ./pick_by_class/unified_v1/RULESET_v1.md
+7dc10f2b00cd9163  ./pick_by_class/unified_v1/PREREG_label_grade_v2.md
+486e72fba4376f55  ./pick_by_class/unified_v1/RULESET_v1.json
+f47c86611dbda18e  ./pick_by_class/unified_v1/RULESET_v1.md
 3226bdc3f3bf47a9  ./pick_by_class/unified_v1/bench_recall.py
-4e325baa68f1cfae  ./pick_by_class/unified_v1/build_ruleset.py
+497c6fa1b4210755  ./pick_by_class/unified_v1/build_ruleset.py
 eb507a4b979813d1  ./pick_by_class/unified_v1/features.py
 3138f98532d24690  ./pick_by_class/unified_v1/train_label_model.py
 502f934b11d54687  ./pick_by_class/verismart_gold_v1/build_verismart_gold.py

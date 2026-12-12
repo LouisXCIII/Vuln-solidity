@@ -84,13 +84,15 @@ def main():
                                  hold_tp=ht, hold_n=hn, hold_precision=round(ht / hn, 3) if hn else None, label_grade=bool(dev_ok and hold_ok))
         rep['classes'][c] = R
     agent = {}
-    for f, keep in (('relabel_tod_v1/relabel_tod_v1.tsv', lambda r: r['verdict'] == 'TOD'), ('relabel_ac_v1/relabel_ac_v1.tsv', lambda r: r['verdict'] == 'AC'),
-                    ('relabel_int_v1/relabel_int_v1.tsv', lambda r: r['verdict'] in ('WRAP_ARITH', 'BATCH_MUL', 'UNSAFE_CAST', 'ASSEMBLY')),
-                    ('relabel_time_v1/relabel_time_v1.tsv', lambda r: r['verdict'] in ('ENTROPY', 'EXACT_EQ', 'SHORT_WINDOW'))):
+    # keyed by (row id, class): a relabel verdict is compared only with a gold item of the SAME class (2026-12-12 fix: the class-free
+    # key compared e.g. a TOD relabel with an UnusedReturn item, which printed agreement 0.148 on the v2 kit)
+    for f, cl, keep in (('relabel_tod_v1/relabel_tod_v1.tsv', 'TOD', lambda r: r['verdict'] == 'TOD'), ('relabel_ac_v1/relabel_ac_v1.tsv', 'AccessControl', lambda r: r['verdict'] == 'AC'),
+                        ('relabel_int_v1/relabel_int_v1.tsv', 'IntegerOU', lambda r: r['verdict'] in ('WRAP_ARITH', 'BATCH_MUL', 'UNSAFE_CAST', 'ASSEMBLY')),
+                        ('relabel_time_v1/relabel_time_v1.tsv', 'Timestamp', lambda r: r['verdict'] in ('ENTROPY', 'EXACT_EQ', 'SHORT_WINDOW'))):
         p = os.path.join(D, 'pick_by_class', f)
         if os.path.exists(p):
-            for r in csv.DictReader(open(p), delimiter='\t'): agent[r['row_id']] = keep(r)
-    both = [(gold[i], agent[K[i]['row_id']]) for i in gold if K[i]['row_id'] in agent]
+            for r in csv.DictReader(open(p), delimiter='\t'): agent[(r['row_id'], cl)] = keep(r)
+    both = [(gold[i], agent[(K[i]['row_id'], K[i]['class'])]) for i in gold if (K[i]['row_id'], K[i]['class']) in agent]
     if both:
         rep['agent_vs_human'] = dict(n=len(both), agree=round(sum(a == b for a, b in both) / len(both), 3),
                                      kappa=kappa([a for a, _ in both], [b for _, b in both]))
