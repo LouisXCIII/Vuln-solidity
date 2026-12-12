@@ -63,3 +63,25 @@ Kit: 714 items. No rule, threshold or gate changed.
    (owner-only mint, owner-set price), which CVE / VeriSmart count as vulnerable. INT_011 scored 4/50 there. Whether IntegerOU means
    "can wrap" (SWC-101 lint) or "exploitable by an untrusted actor" is a definition decision for the user; if it is changed after this
    point, IntegerOU must be re-rated and the change reported as post hoc.
+
+## Addendum A3 (2026-12-12) — results on the 714-item AGENT-RATED GOLD (formal session scored with score_gold.py; stored outside git
+in trainning/agent_gold_v1_714/) and the user's definition decision
+- Kappa (two LLM raters): IntegerOU 0.888, TOD 0.733, Timestamp 1.0, UnusedReturn 0.725 → decisions allowed (§2).
+- §3 on the rule_sample strata:
+  | rule | dev agreed-VULN / gold | dev P | one-sided LCB | hold | outcome |
+  |---|---|---|---|---|---|
+  | RET_V10_ERC20 | 37/40 | 0.925 | 0.827 | 16/17 (0.94) | FAIL (LCB < 0.90) |
+  | INT_011 | 9/50 | 0.18 | — | 2/19 | FAIL |
+  | TOD_DEFI_NODEADLINE | 3/45 | 0.07 | — | 0/18 | FAIL |
+  | TIME_V10_ENTROPY | 16/20 | 0.80 | 0.62 | 3/4 | UNDECIDED (n below the gate's minimum, by design) |
+  **No rule passes the gate on agent gold.** All four stay ANCHOR under this prereg; no rescue edit is made.
+- User decision 2026-12-12: IntegerOU keeps the "exploitable by an untrusted actor" definition (DEFINITIONS unchanged); no re-rating.
+  INT_011 therefore measures "can wrap" (CVE/VeriSmart notion, recall 0.92 there) and is not precise for the exploitable notion.
+- RET_V10_ERC20: 12 of the 17 non-VULN dev items are rater DISAGREEMENTS on one clause — a raw ERC20 transfer of a token that reverts
+  anyway (protocol-own token, WETH, USDC, sUSD, gOHM…): rater1 SAFE, rater2 VULN. Under the user's "exploitable" principle the SAFE
+  reading is the consistent one. Agreed SAFE: an ETH library helper with no ignored bool (G0252, a real rule FP) and three protocol-own
+  reverting tokens. Two more disagreements: owner.send as the last statement.
+- Rater consistency: rater1 judged "send as the last statement" SAFE in the 480 round and VULN in the 565 round (intra-model drift).
+- Agent relabels (relabel_*_v1) vs this agent gold: n 211, agreement 0.787, kappa 0.415 (agent vs agent; not validation).
+- Next (outside this prereg): rules v10.1 may address the measured FP causes (RET: transfers of tokens declared/known to revert and
+  ETH helpers; TOD_DEFI_NODEADLINE; INT_011 trusted operands) only under a NEW prereg, scored on NEW samples never rated here.

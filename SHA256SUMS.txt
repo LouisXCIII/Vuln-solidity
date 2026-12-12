@@ -147,7 +147,7 @@ c237d122e5cded31  ./pick_by_class/solodit_fetch.py
 c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 8d5dc209478ec1cf  ./pick_by_class/tod_diag_2026-12-07/tod_diag.py
 1a740aa8109ea863  ./pick_by_class/unified_v1/DESIGN.md
-2ea33c12575bcb81  ./pick_by_class/unified_v1/PREREG_label_grade_v1.md
+6fd660c9c420b64f  ./pick_by_class/unified_v1/PREREG_label_grade_v1.md
 2c9d311b48889085  ./pick_by_class/unified_v1/RULESET_v1.json
 240d7cbfd17f0ee3  ./pick_by_class/unified_v1/RULESET_v1.md
 3226bdc3f3bf47a9  ./pick_by_class/unified_v1/bench_recall.py
