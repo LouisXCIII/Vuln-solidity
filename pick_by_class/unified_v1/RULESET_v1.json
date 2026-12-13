@@ -585,6 +585,21 @@
   "fixdiff_disjoint": false
  },
  {
+  "rule": "INT_V11_USER_OPERAND",
+  "cls": "IntegerOU",
+  "tier": "ANCHOR",
+  "ablation_only_class": false,
+  "dev_tp": 38,
+  "dev_fp": 3,
+  "dev_agree": 0.927,
+  "armB_tp": 17,
+  "armB_fp": 3,
+  "blind_audit_precision": null,
+  "model_weight": null,
+  "fixdiff": null,
+  "fixdiff_disjoint": false
+ },
+ {
   "rule": "INT_008",
   "cls": "IntegerOU",
   "tier": "ANCHOR",

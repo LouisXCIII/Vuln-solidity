@@ -82,6 +82,9 @@ def main():
             hold_ok = hn >= 10 and ht / hn >= 0.85
             R['rules'][x] = dict(dev_tp=dt, dev_n=dn, dev_precision=round(dt / dn, 3) if dn else None, dev_lcb_one_sided=round(wilson_lcb(dt, dn, z=1.645), 3),
                                  hold_tp=ht, hold_n=hn, hold_precision=round(ht / hn, 3) if hn else None, label_grade=bool(dev_ok and hold_ok))
+        # PREREG v3 §4: decoys (every non-rule_sample item of the class) must not be judged VULN as often as the rule sample, else context effect
+        dg = [gold[i] for i in agree if not K[i]['stratum'].startswith('rule_sample:')]
+        R['decoys'] = dict(n=len(dg), vuln=sum(dg), vuln_rate=round(sum(dg) / len(dg), 3) if dg else None, safe=len(dg) - sum(dg))
         rep['classes'][c] = R
     agent = {}
     # keyed by (row id, class): a relabel verdict is compared only with a gold item of the SAME class (2026-12-12 fix: the class-free
@@ -102,6 +105,7 @@ def main():
         L += ['## %s — kappa %s, AC1 %s, PABAK %s, agreement %s, unsure %d, gold %d' % (c, R['kappa'], R['ac1'], R['pabak'], R['agree_rate'], R['unsure'], R['gold']), '',
               '| split/stratum | n | VULN | VULN rate |', '|---|---|---|---|']
         L += ['| %s | %d | %d | %s |' % (k, v['n'], v['vuln'], v['vuln_rate']) for k, v in R['strata'].items()]
+        if R['decoys']['n']: L += ['', 'Decoys (non-rule-sample items): n %d, VULN %d, SAFE %d, VULN rate %s' % (R['decoys']['n'], R['decoys']['vuln'], R['decoys']['safe'], R['decoys']['vuln_rate'])]
         L += ['', '| rule | dev TP/n | dev P | dev LCB (one-sided 95%) | hold TP/n | hold P | label-grade (prereg §3) |', '|---|---|---|---|---|---|---|']
         L += ['| %s | %d/%d | %s | %s | %d/%d | %s | %s |' % (x, v['dev_tp'], v['dev_n'], v['dev_precision'], v['dev_lcb_one_sided'], v['hold_tp'], v['hold_n'],
               v['hold_precision'], v['label_grade']) for x, v in R['rules'].items()] + ['']

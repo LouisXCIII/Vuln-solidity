@@ -337,6 +337,7 @@ def detect_file(src):
                 if guard or re.search(r'\.\s*sub\s*\(', body[m.start() - 40:m.end() + 5]):
                     continue
                 _hit(out, ctx, f, b0 + m.start(), 'INT_V10_UNGUARDED_SUB', 'IntegerUO'); break
+    _int_v11(ctx, out, old)
     # TOD_V10_USER_PARAM (SWC-114 front-running by a non-admin party; relabel_tod_v1 "other": referrer raises referrerFees[msg.sender],
     # order creator changes limitPrice before fillOrder). A public, unprotected setter writes a price/fee/rate-like value keyed by the
     # caller (M[msg.sender] = p, or a struct field of an entry the caller owns) straight from a parameter with no delay; another public
@@ -370,6 +371,112 @@ def detect_file(src):
                 _hit(out, ctx, f, f['body_start'] + m.start(), 'DOS_V10_QUEUE', 'DenialOfService')
                 break
     return out
+
+
+# ---- INT_V11_USER_OPERAND (v10.2, 2026-12-13) ----
+# SWC-101 under the "exploitable by an untrusted actor" reading the user kept (2026-12-12). INT_011 failed PREREG v1 (9/50 on agent
+# gold); the raters' reasons on its 41 SAFE items: subtraction guarded by an earlier if/while/require, owner-only operands, operands
+# bounded by msg.value or the token supply, wrap only in an RNG seed / event. In pre-0.8 code or an unchecked block, in a function any
+# caller reaches with no auth check, this fires on
+#   - `A - B` / `A -= B` with a caller-chosen operand on either side (integer parameter, a local computed from one, msg.value) and no
+#     require/assert/if/while before it that mentions both operands' root names;
+#   - `A + B` / `A * B` / `+=` / `*=` with a caller-chosen integer parameter (or local from one; never msg.value) that no earlier
+#     condition bounds on its own (`v <= X`, `X >= v`: a comparison whose side is the wrapping sum itself is the bug, not a bound),
+#     and no overflow check `A + v >= A` anywhere in the function;
+# and only when the result reaches storage (a state-variable write, directly or through a local), a require/if/assert condition, or a
+# value transfer. Not inside emit / keccak256 / sha3 / sha256 arguments.
+_I11_OPND = r'(?:[A-Za-z_][\w.]*(?:\s*\[[^\[\]]*\])*|\d+)'
+_I11_BIN = re.compile(r'(' + _I11_OPND + r')\s*(?<![+\-*/])([-+*])(?![=+\-*/])\s*(?=(' + _I11_OPND + r'))(?!\d+\s*(?:days|hours|minutes|weeks|seconds|ether|finney|szabo|wei)\b)')
+_I11_CMPD = re.compile(r'(' + _I11_OPND + r')\s*([-+*])=(?!=)\s*(?=(' + _I11_OPND + r'))')
+_I11_CMP = re.compile(r'(?:require|assert|if|while)\s*\(([^;{]*)')
+
+
+def _i11_root(e):
+    return re.split(r'[\[.\s(]', e.strip())[0]
+
+
+def _i11_bounded(v, pre):
+    for c in _I11_CMP.finditer(pre):
+        for part in re.split(r'&&|\|\|', c.group(1)):
+            sides = re.split(r'<=|>=|(?<![<>=!])[<>](?![<>=])', part)
+            if len(sides) < 2:
+                continue
+            if any(s.strip().strip('()').strip() == v for s in sides):
+                return True
+    return False
+
+
+def _int_v11(ctx, out, old):
+    unch = [(m.end() - 1, _D.match_close(ctx.text, m.end() - 1)) for m in re.finditer(r'\bunchecked\s*\{', ctx.text)]
+    if not old and not unch:
+        return
+    for f in ctx.funcs:
+        if f['kind'] != 'function' or not f['name'] or ctx.view(f) or ctx.protected(f) or not ctx.reachable_open(f):
+            continue
+        body, b0, params = f['body'], f['body_start'], f['params']
+        U = {p_ for p_, t in params.items() if re.match(r'u?int\d*$', t.strip().split()[0] if t.strip() else '')}
+        if not U and 'msg.value' not in body:
+            continue
+        for lm in re.finditer(r'\b(?:u?int\d*\s+)?([a-z_]\w*)\s*=(?!=)\s*([^;]+);', body):   # one pass of local taint, in order
+            if lm.group(1) not in ctx.state_vars and lm.group(1) not in params and \
+                    any(re.search(r'\b' + re.escape(u) + r'\b', lm.group(2)) for u in U) and '.length' not in lm.group(2):
+                U.add(lm.group(1))
+        UR = U | {'msg.value'}
+        for m in sorted(list(_I11_BIN.finditer(body)) + list(_I11_CMPD.finditer(body)), key=lambda x: x.start()):
+            a, op, b = m.group(1), m.group(2), m.group(3)
+            pos = b0 + m.start()
+            if not old and not any(s < pos < e for s, e in unch):
+                continue
+            if a.isdigit() and b.isdigit():
+                continue
+            st0 = max(body.rfind(';', 0, m.start()), body.rfind('{', 0, m.start()), body.rfind('}', 0, m.start())) + 1
+            st1 = body.find(';', m.end())
+            stmt = body[st0:st1 if st1 > 0 else len(body)]
+            if re.search(r'^\s*(?:emit|for)\b|keccak256|sha3|sha256|\.length\b', stmt):
+                continue
+            if re.search(r'\b(?:add|sub|mul|safe\w+)\s*\(', body[max(0, m.start() - 30):m.start()]):
+                continue
+            pre = body[:m.start()]
+            if op == '-':
+                if not ({a, b} & UR) and not ({_i11_root(a), _i11_root(b)} & U):
+                    continue
+                ra, rb = re.escape(_i11_root(a)), re.escape(_i11_root(b))
+                if a.isdigit() or b.isdigit():
+                    other = rb if a.isdigit() else ra
+                    if re.search(r'(?:require|assert|if|while)\s*\([^;{]*\b' + other + r'\b', pre):
+                        continue
+                elif re.search(r'(?:require|assert|if|while)\s*\([^;{]*(?:\b' + ra + r'\b[^;{]*\b' + rb + r'\b|\b' + rb + r'\b[^;{]*\b' + ra + r'\b)', pre):
+                    continue
+            else:
+                us = [x for x in (a, b) if x in U]
+                if not us:
+                    continue
+                if all(_i11_bounded(v, pre) for v in us):
+                    continue
+                o = b if a in us else a
+                if re.search(r'\b' + re.escape(_i11_root(o)) + r'\b\s*' + re.escape(op) + r'[^;]*(?:>=?|<=?)\s*\b' + re.escape(_i11_root(o)) + r'\b', body):
+                    continue
+            # sink: storage write, condition, value transfer (directly or through a local assigned here)
+            lhs = re.match(r'\s*(?:u?int\d*\s+)?([A-Za-z_]\w*)[^=;]*?(?<![=!<>])(?:[-+*/]?=)(?!=)', stmt)
+            cond = re.search(r'\b(?:require|assert|if)\s*\(', stmt)
+            xfer = re.search(r'\.\s*(?:transfer|send|call|_mint|mint|safeTransfer\w*)\b|_transfer\s*\(', stmt)
+            sink = bool(cond or xfer)
+            if lhs and not sink:
+                L = lhs.group(1)
+                if L in ctx.state_vars and L not in ctx.constants:
+                    sink = True
+                elif L not in ctx.state_vars:
+                    rest = body[st1:] if st1 > 0 else ''
+                    for u in re.finditer(r'[^;{}]*\b' + re.escape(L) + r'\b[^;{}]*;', rest):
+                        s2 = u.group()
+                        l2 = re.match(r'\s*([A-Za-z_]\w*)[^=;]*?(?<![=!<>])(?:[-+*/]?=)(?!=)', s2)
+                        if re.search(r'\b(?:require|assert|if)\s*\(|\.\s*(?:transfer|send|call|_mint|mint|safeTransfer\w*)\b|_transfer\s*\(', s2) or \
+                                (l2 and l2.group(1) in ctx.state_vars and l2.group(1) not in ctx.constants):
+                            sink = True
+                            break
+            if sink:
+                _hit(out, ctx, f, pos, 'INT_V11_USER_OPERAND', 'IntegerUO')
+                break
 
 
 # ---- shared AccessControl false-positive filter (blind audit v3, 160 random ACC_V10_* hits: precision 0.05-0.25) ----

@@ -55,7 +55,9 @@ def main():
     ap.add_argument('--rule-samples', default='INT_011,RET_V10_ERC20,TIME_V10_ENTROPY,TOD_DEFI_NODEADLINE')
     ap.add_argument('--rule-dev', type=int, default=50); ap.add_argument('--rule-hold', type=int, default=20)
     ap.add_argument('--exclude-keys', default='', help='comma-separated KEY tsv files of earlier kits: their row ids are never sampled again')
-    ap.add_argument('--out-dir', default=H); ap.add_argument('--tag', default='v10_pc12'); a = ap.parse_args()
+    ap.add_argument('--out-dir', default=H); ap.add_argument('--tag', default='v10_pc12')
+    ap.add_argument('--inject', default='', help='comma-separated TSV files (row_id, rule, class, ...): pseudo-rules such as unified_v1/out/agree_<R>.tsv, sampled like rules')
+    a = ap.parse_args()
     H = a.out_dir; os.makedirs(H, exist_ok=True)
     seen = set()
     for kp in [x for x in a.exclude_keys.split(',') if x]:
@@ -68,6 +70,11 @@ def main():
     raw = {r['id']: r for r in map(json.loads, gzip.open('pick_by_class/expand_v1/trainset_v1.jsonl.gz', 'rt')) if r['id'] not in X}
     feats = {r['id']: r for r in pickle.load(open(D + '/pick_by_class/unified_v1/out/features_%s.pkl' % a.tag, 'rb'))}
     cmap = TL.rule_class_map(a.tag)
+    for ip in [x for x in a.inject.split(',') if x]:            # pseudo-rules (family agreement, 2026-12-13)
+        for l in open(ip).read().split('\n')[1:]:
+            q = l.split('\t')
+            if len(q) >= 3 and q[0] in feats:
+                feats[q[0]]['feats'] = set(feats[q[0]]['feats']) | {'R:' + q[1]}; cmap['R:' + q[1]] = q[2]
     rand = {l.split('\t')[0] for l in open('pick_by_class/relabel_rand_v1/relabel_rand_v1.tsv').read().split('\n')[1:] if l}
     insp = inspected_families(raw)
     U2R = collections.defaultdict(set)
