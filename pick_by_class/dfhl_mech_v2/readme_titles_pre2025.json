@@ -1,0 +1,2917 @@
+[
+{
+"date": "20241227",
+"name": "Bizness",
+"type": "reentrancy"
+},
+{
+"date": "20241223",
+"name": "Moonhacker",
+"type": "improper input validation"
+},
+{
+"date": "20241218",
+"name": "Slurpy",
+"type": "logic flaw"
+},
+{
+"date": "20241216",
+"name": "BTC24H",
+"type": "logic flaw"
+},
+{
+"date": "20241214",
+"name": "JHY",
+"type": "logic flaw"
+},
+{
+"date": "20241210",
+"name": "LABUBUToken",
+"type": "logic flaw"
+},
+{
+"date": "20241210",
+"name": "CloberDEX",
+"type": "reentrancy"
+},
+{
+"date": "20241203",
+"name": "Pledge",
+"type": "access control"
+},
+{
+"date": "20241126",
+"name": "NFTG",
+"type": "access control"
+},
+{
+"date": "20241124",
+"name": "Proxy_b7e1",
+"type": "logic flaw"
+},
+{
+"date": "20241123",
+"name": "Ak1111",
+"type": "access control"
+},
+{
+"date": "20241121",
+"name": "Matez",
+"type": "integer truncation"
+},
+{
+"date": "20241120",
+"name": "MainnetSettler",
+"type": "access control"
+},
+{
+"date": "20241119",
+"name": "PolterFinance",
+"type": "flashloan attack"
+},
+{
+"date": "20241117",
+"name": "MFT",
+"type": "logic flaw"
+},
+{
+"date": "20241114",
+"name": "vETH",
+"type": "vulnerable price dependency"
+},
+{
+"date": "20241111",
+"name": "DeltaPrime",
+"type": "reentrancy"
+},
+{
+"date": "20241109",
+"name": "X319",
+"type": "access control"
+},
+{
+"date": "20241107",
+"name": "ChiSale",
+"type": "logic flaw"
+},
+{
+"date": "20241107",
+"name": "CoW",
+"type": "access control"
+},
+{
+"date": "20241107",
+"name": "UniV2",
+"type": "rug pull"
+},
+{
+"date": "20241105",
+"name": "RPP",
+"type": "logic flaw"
+},
+{
+"date": "20241029",
+"name": "BUBAI",
+"type": "rug pull"
+},
+{
+"date": "20241026",
+"name": "CompoundFork",
+"type": "flashloan attack"
+},
+{
+"date": "20241022",
+"name": "Erc20transfer",
+"type": "access control"
+},
+{
+"date": "20241022",
+"name": "VISTA",
+"type": "flashmint receive error"
+},
+{
+"date": "20241013",
+"name": "MorphoBlue",
+"type": "overpriced asset in oracle"
+},
+{
+"date": "20241011",
+"name": "P719Token",
+"type": "price manipulation inflate attack"
+},
+{
+"date": "20241006",
+"name": "HYDT",
+"type": "oracle price manipulation"
+},
+{
+"date": "20241006",
+"name": "SASHAToken",
+"type": "price manipulation"
+},
+{
+"date": "20241005",
+"name": "AIZPTToken",
+"type": "wrong price calculation"
+},
+{
+"date": "20241002",
+"name": "LavaLending",
+"type": "price manipulation"
+},
+{
+"date": "20241001",
+"name": "FireToken",
+"type": "pair manipulation with transfer function"
+},
+{
+"date": "20240926",
+"name": "OnyxDAO",
+"type": "fake market"
+},
+{
+"date": "20240926",
+"name": "Bedrock_DeFi",
+"type": "swap eth/btc 1/1 in mint function"
+},
+{
+"date": "20240924",
+"name": "MARA",
+"type": "price manipulation"
+},
+{
+"date": "20240923",
+"name": "PestoToken",
+"type": "price manipulation"
+},
+{
+"date": "20240923",
+"name": "Bankroll_Network",
+"type": "incorrect input validation"
+},
+{
+"date": "20240920",
+"name": "DOGGO",
+"type": "logic flaw"
+},
+{
+"date": "20240920",
+"name": "Shezmu",
+"type": "access control"
+},
+{
+"date": "20240918",
+"name": "Unverified_766a",
+"type": "access control"
+},
+{
+"date": "20240915",
+"name": "WXETA",
+"type": "logic flaw"
+},
+{
+"date": "20240913",
+"name": "Unverified_5697",
+"type": "access control"
+},
+{
+"date": "20240913",
+"name": "OTSeaStaking",
+"type": "logic flaw"
+},
+{
+"date": "20240912",
+"name": "Unverified_03f9",
+"type": "access control"
+},
+{
+"date": "20240911",
+"name": "INUMI",
+"type": "access control"
+},
+{
+"date": "20240911",
+"name": "INUMI_db27",
+"type": "access control"
+},
+{
+"date": "20240911",
+"name": "AIRBTC",
+"type": "access control"
+},
+{
+"date": "20240910",
+"name": "Caterpillar_Coin_CUT",
+"type": "price manipulation"
+},
+{
+"date": "20240905",
+"name": "Unverified_a89f",
+"type": "access control"
+},
+{
+"date": "20240905",
+"name": "PLN",
+"type": "access control"
+},
+{
+"date": "20240905",
+"name": "HANAToken",
+"type": "price manipulation"
+},
+{
+"date": "20240904",
+"name": "Unverified_16d0",
+"type": "access control"
+},
+{
+"date": "20240903",
+"name": "Penpiexyz_io",
+"type": "reentrancy and reward manipulation"
+},
+{
+"date": "20240902",
+"name": "Pythia",
+"type": "logic flaw"
+},
+{
+"date": "20240828",
+"name": "Unverified_667d",
+"type": "access control"
+},
+{
+"date": "20240828",
+"name": "AAVE",
+"type": "arbitrary call error"
+},
+{
+"date": "20240820",
+"name": "COCO",
+"type": "logic flaw"
+},
+{
+"date": "20240816",
+"name": "Zenterest",
+"type": "price out of date"
+},
+{
+"date": "20240816",
+"name": "OMPxContract",
+"type": "flashloan"
+},
+{
+"date": "20240814",
+"name": "YodlRouter",
+"type": "arbitrary call"
+},
+{
+"date": "20240813",
+"name": "VOW",
+"type": "misconfiguration"
+},
+{
+"date": "20240812",
+"name": "iVest",
+"type": "business logic flaw"
+},
+{
+"date": "20240806",
+"name": "Novax",
+"type": "price manipulation"
+},
+{
+"date": "20240801",
+"name": "Convergence",
+"type": "incorrect input validation"
+},
+{
+"date": "20240724",
+"name": "Spectra_finance",
+"type": "incorrect input validation"
+},
+{
+"date": "20240723",
+"name": "MEVbot_0xdd7c",
+"type": "incorrect input validation"
+},
+{
+"date": "20240716",
+"name": "Lifiprotocol",
+"type": "incorrect input validation"
+},
+{
+"date": "20240714",
+"name": "Minterest",
+"type": "reentrancy"
+},
+{
+"date": "20240712",
+"name": "DoughFina",
+"type": "incorrect input validation"
+},
+{
+"date": "20240711",
+"name": "SBT",
+"type": "business logic flaw"
+},
+{
+"date": "20240711",
+"name": "GAX",
+"type": "lack of access control"
+},
+{
+"date": "20240708",
+"name": "LW",
+"type": "integer underflow"
+},
+{
+"date": "20240705",
+"name": "DeFiPlaza",
+"type": "loss of precision"
+},
+{
+"date": "20240703",
+"name": "UnverifiedContr_0x452E25",
+"type": "lack of access control"
+},
+{
+"date": "20240702",
+"name": "MRP",
+"type": "reentrancy"
+},
+{
+"date": "20240628",
+"name": "Will",
+"type": "business logic flaw"
+},
+{
+"date": "20240627",
+"name": "APEMAGA",
+"type": "business logic flaw"
+},
+{
+"date": "20240618",
+"name": "INcufi",
+"type": "business logic flaw"
+},
+{
+"date": "20240617",
+"name": "Dyson_money",
+"type": "business logic flaw"
+},
+{
+"date": "20240616",
+"name": "WIFCOIN_ETH",
+"type": "business logic flaw"
+},
+{
+"date": "20240611",
+"name": "Crb2",
+"type": "business logic flaw"
+},
+{
+"date": "20240611",
+"name": "JokInTheBox",
+"type": "business logic flaw"
+},
+{
+"date": "20240610",
+"name": "UwuLend - Price Manipulation",
+"type": "price manipulation"
+},
+{
+"date": "20240610",
+"name": "Bazaar",
+"type": "insufficient permission check"
+},
+{
+"date": "20240608",
+"name": "YYStoken",
+"type": "business logic flaw"
+},
+{
+"date": "20240606",
+"name": "SteamSwap",
+"type": "logic flaw"
+},
+{
+"date": "20240606",
+"name": "MineSTM",
+"type": "business logic flaw"
+},
+{
+"date": "20240604",
+"name": "NCD",
+"type": "business logic flaw"
+},
+{
+"date": "20240601",
+"name": "VeloCore",
+"type": "lack of access control"
+},
+{
+"date": "20240531",
+"name": "Liquiditytokens",
+"type": "business logic flaw"
+},
+{
+"date": "20240531",
+"name": "MixedSwapRouter",
+"type": "arbitrary call"
+},
+{
+"date": "20240529",
+"name": "SCROLL",
+"type": "integer underflow"
+},
+{
+"date": "20240529",
+"name": "MetaDragon",
+"type": "lack of access control"
+},
+{
+"date": "20240528",
+"name": "Tradeonorion",
+"type": "business logic flaw"
+},
+{
+"date": "20240528",
+"name": "EXcommunity",
+"type": "business logic flaw"
+},
+{
+"date": "20240527",
+"name": "RedKeysCoin",
+"type": "weak rng"
+},
+{
+"date": "20240526",
+"name": "NORMIE",
+"type": "business logic flaw"
+},
+{
+"date": "20240522",
+"name": "Burner",
+"type": "sandwich ack"
+},
+{
+"date": "20240516",
+"name": "TCH",
+"type": "signature malleability vulnerability"
+},
+{
+"date": "20240514",
+"name": "Sonne Finance",
+"type": "precision loss"
+},
+{
+"date": "20240514",
+"name": "PredyFinance",
+"type": "reentrancy"
+},
+{
+"date": "20240512",
+"name": "TGC",
+"type": "business logic flaw"
+},
+{
+"date": "20240510",
+"name": "GFOX",
+"type": "lack of access control"
+},
+{
+"date": "20240510",
+"name": "TSURU",
+"type": "insufficient validation"
+},
+{
+"date": "20240508",
+"name": "GPU",
+"type": "self transfer"
+},
+{
+"date": "20240507",
+"name": "SATURN",
+"type": "price manipulation"
+},
+{
+"date": "20240506",
+"name": "OSN",
+"type": "reward distribution problem"
+},
+{
+"date": "20240430",
+"name": "Yield",
+"type": "business logic flaw"
+},
+{
+"date": "20240430",
+"name": "PikeFinance",
+"type": "uninitialized proxy"
+},
+{
+"date": "20240427",
+"name": "BNBX",
+"type": "precision loss"
+},
+{
+"date": "20240425",
+"name": "NGFS",
+"type": "bad access control"
+},
+{
+"date": "20240424",
+"name": "XBridge",
+"type": "logic flaw"
+},
+{
+"date": "20240424",
+"name": "YIEDL",
+"type": "input validation"
+},
+{
+"date": "20240422",
+"name": "Z123",
+"type": "price manipulation"
+},
+{
+"date": "20240420",
+"name": "Rico",
+"type": "arbitrary call"
+},
+{
+"date": "20240419",
+"name": "HedgeyFinance",
+"type": "logic flaw"
+},
+{
+"date": "20240417",
+"name": "UnverifiedContr_0x00C409",
+"type": "unverified external call"
+},
+{
+"date": "20240416",
+"name": "SATX",
+"type": "logic flaw"
+},
+{
+"date": "20240416",
+"name": "MARS_DEFI",
+"type": "bad reflection"
+},
+{
+"date": "20240415",
+"name": "GFA",
+"type": "business logic flaw"
+},
+{
+"date": "20240415",
+"name": "ChaingeFinance",
+"type": "arbitrary external call"
+},
+{
+"date": "20240414",
+"name": "Hackathon",
+"type": "business logic flaw"
+},
+{
+"date": "20240412",
+"name": "FIL314",
+"type": "insufficient validation and price manipulation"
+},
+{
+"date": "20240412",
+"name": "SumerMoney",
+"type": "reentrancy"
+},
+{
+"date": "20240412",
+"name": "GROKD",
+"type": "lack of access control"
+},
+{
+"date": "20240410",
+"name": "BigBangSwap",
+"type": "precision loss"
+},
+{
+"date": "20240409",
+"name": "UPS",
+"type": "business logic flaw"
+},
+{
+"date": "20240408",
+"name": "SQUID",
+"type": "sandwich attack"
+},
+{
+"date": "20240404",
+"name": "WSM",
+"type": "manipulating price"
+},
+{
+"date": "20240402",
+"name": "HoppyFrogERC",
+"type": "business logic flaw"
+},
+{
+"date": "20240401",
+"name": "ATM",
+"type": "business logic flaw"
+},
+{
+"date": "20240401",
+"name": "OpenLeverage",
+"type": "business logic flaw"
+},
+{
+"date": "20240329",
+"name": "ETHFIN",
+"type": "lack of access control"
+},
+{
+"date": "20240329",
+"name": "PrismaFi",
+"type": "insufficient validation"
+},
+{
+"date": "20240328",
+"name": "LavaLending",
+"type": "business logic flaw"
+},
+{
+"date": "20240325",
+"name": "ZongZi",
+"type": "price manipulation"
+},
+{
+"date": "20240324",
+"name": "ARK",
+"type": "business logic flaw"
+},
+{
+"date": "20240323",
+"name": "CGT",
+"type": "incorrect access control"
+},
+{
+"date": "20240321",
+"name": "SSS",
+"type": "token balance doubles on transfer to self"
+},
+{
+"date": "20240320",
+"name": "Paraswap",
+"type": "incorrect access control"
+},
+{
+"date": "20240314",
+"name": "MO",
+"type": "business logic flaw"
+},
+{
+"date": "20240313",
+"name": "IT",
+"type": "business logic flaw"
+},
+{
+"date": "20240312",
+"name": "BBT",
+"type": "business logic flaw"
+},
+{
+"date": "20240311",
+"name": "Binemon",
+"type": "precission loss"
+},
+{
+"date": "20240309",
+"name": "Juice",
+"type": "business logic flaw"
+},
+{
+"date": "20240309",
+"name": "UnizenIO",
+"type": "unverified external call"
+},
+{
+"date": "20240307",
+"name": "GHT",
+"type": "business logic flaw"
+},
+{
+"date": "20240306",
+"name": "ALP",
+"type": "public internal function"
+},
+{
+"date": "20240306",
+"name": "TGBS",
+"type": "business logic flaw"
+},
+{
+"date": "20240305",
+"name": "Woofi",
+"type": "price manipulation"
+},
+{
+"date": "20240228",
+"name": "Seneca",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20240228",
+"name": "SMOOFSStaking",
+"type": "reentrancy"
+},
+{
+"date": "20240223",
+"name": "Zoomer",
+"type": "business logic flaw"
+},
+{
+"date": "20240223",
+"name": "CompoundUni",
+"type": "oracle bad price"
+},
+{
+"date": "20240223",
+"name": "BlueberryProtocol",
+"type": "logic flaw"
+},
+{
+"date": "20240222",
+"name": "SwarmMarkets",
+"type": "lack of validation"
+},
+{
+"date": "20240221",
+"name": "DeezNutz404",
+"type": "lack of validation"
+},
+{
+"date": "20240221",
+"name": "GAIN",
+"type": "bad function implementation"
+},
+{
+"date": "20240220",
+"name": "EGGX",
+"type": "reentrancy"
+},
+{
+"date": "20240219",
+"name": "RuggedArt",
+"type": "reentrancy"
+},
+{
+"date": "20240216",
+"name": "ParticleTrade",
+"type": "lack of validation data"
+},
+{
+"date": "20240215",
+"name": "DualPools",
+"type": "precision truncation"
+},
+{
+"date": "20240215",
+"name": "Babyloogn",
+"type": "lack of validation"
+},
+{
+"date": "20240215",
+"name": "Miner",
+"type": "lack of validation dst address"
+},
+{
+"date": "20240213",
+"name": "MINER BSC",
+"type": "price manipulation"
+},
+{
+"date": "20240211",
+"name": "Game",
+"type": "reentrancy  business logic flaw"
+},
+{
+"date": "20240210",
+"name": "FILX DN404",
+"type": "access control"
+},
+{
+"date": "20240208",
+"name": "Pandora404",
+"type": "interger underflow"
+},
+{
+"date": "20240205",
+"name": "BurnsDefi",
+"type": "price manipulation"
+},
+{
+"date": "20240202",
+"name": "ADC",
+"type": "incorrect access control"
+},
+{
+"date": "20240201",
+"name": "AffineDeFi",
+"type": "lack of validation userdata"
+},
+{
+"date": "20240130",
+"name": "XSIJ",
+"type": "business logic flaw"
+},
+{
+"date": "20240130",
+"name": "MIMSpell",
+"type": "precission loss"
+},
+{
+"date": "20240129",
+"name": "PeapodsFinance",
+"type": "reentrancy"
+},
+{
+"date": "20240128",
+"name": "BarleyFinance",
+"type": "reentrancy"
+},
+{
+"date": "20240127",
+"name": "CitadelFinance",
+"type": "price manipulation"
+},
+{
+"date": "20240125",
+"name": "NBLGAME",
+"type": "reentrancy"
+},
+{
+"date": "20240122",
+"name": "DAO_SoulMate",
+"type": "incorrect access control"
+},
+{
+"date": "20240117",
+"name": "BmiZapper",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20240117",
+"name": "SocketGateway",
+"type": "lack of calldata validation"
+},
+{
+"date": "20240115",
+"name": "Shell_MEV_0xa898",
+"type": "lack of access control"
+},
+{
+"date": "20240112",
+"name": "WiseLending",
+"type": "bad healthfactor check"
+},
+{
+"date": "20240110",
+"name": "Freedom",
+"type": "lack of access control"
+},
+{
+"date": "20240110",
+"name": "LQDX Alert",
+"type": "unauthorized transferfrom"
+},
+{
+"date": "20240104",
+"name": "Gamma",
+"type": "price manipulation"
+},
+{
+"date": "20240102",
+"name": "MIC",
+"type": "business logic flaw"
+},
+{
+"date": "20240102",
+"name": "RadiantCapital",
+"type": "loss of precision"
+},
+{
+"date": "20240101",
+"name": "OrbitChain",
+"type": "incorrect input validation"
+},
+{
+"date": "20231231",
+"name": "Channels BUSD&USDC",
+"type": "price manipulation"
+},
+{
+"date": "20231230",
+"name": "ChannelsFinance",
+"type": "compoundv2 inflation attack"
+},
+{
+"date": "20231228",
+"name": "CCV",
+"type": "precision loss"
+},
+{
+"date": "20231228",
+"name": "DominoTT",
+"type": "precision loss"
+},
+{
+"date": "20231225",
+"name": "Telcoin",
+"type": "storage collision"
+},
+{
+"date": "20231222",
+"name": "PineProtocol",
+"type": "business logic flaw"
+},
+{
+"date": "20231220",
+"name": "TransitFinance",
+"type": "lack of validation pool"
+},
+{
+"date": "20231217",
+"name": "Bob",
+"type": "price manipulation"
+},
+{
+"date": "20231217",
+"name": "FloorProtocol",
+"type": "business logic flaw"
+},
+{
+"date": "20231216",
+"name": "GoodDollar",
+"type": "lack of input validation  reentrancy"
+},
+{
+"date": "20231216",
+"name": "KEST",
+"type": "business logic flaw"
+},
+{
+"date": "20231216",
+"name": "NFTTrader",
+"type": "reentrancy"
+},
+{
+"date": "20231214",
+"name": "PHIL",
+"type": "business logic flaw"
+},
+{
+"date": "20231213",
+"name": "HYPR",
+"type": "business logic flaw"
+},
+{
+"date": "20231211",
+"name": "GoodCompound",
+"type": "price manipulation"
+},
+{
+"date": "20231209",
+"name": "BCT",
+"type": "price manipulation"
+},
+{
+"date": "20231207",
+"name": "HNet",
+"type": "business logic flaw"
+},
+{
+"date": "20231206",
+"name": "TIME",
+"type": "arbitrary address spoofing attack"
+},
+{
+"date": "20231206",
+"name": "ElephantStatus",
+"type": "price manipulation"
+},
+{
+"date": "20231205",
+"name": "MAMO",
+"type": "price manipulation"
+},
+{
+"date": "20231205",
+"name": "BEARNDAO",
+"type": "business logic flaw"
+},
+{
+"date": "20231202",
+"name": "bZxProtocol",
+"type": "inflation attack"
+},
+{
+"date": "20231201",
+"name": "UnverifiedContr_0x431abb",
+"type": "business logic flaw"
+},
+{
+"date": "20231130",
+"name": "EEE",
+"type": "price manipulation"
+},
+{
+"date": "20231130",
+"name": "CAROLProtocol",
+"type": "price manipulation via reentrancy"
+},
+{
+"date": "20231129",
+"name": "Burntbubba",
+"type": "price manipulation"
+},
+{
+"date": "20231129",
+"name": "AIS",
+"type": "access control"
+},
+{
+"date": "20231128",
+"name": "FiberRouter",
+"type": "input validation"
+},
+{
+"date": "20231125",
+"name": "MetaLend",
+"type": "compoundv2 inflation attack"
+},
+{
+"date": "20231125",
+"name": "TheNFTV2",
+"type": "logic flaw"
+},
+{
+"date": "20231122",
+"name": "KyberSwap",
+"type": "precision loss"
+},
+{
+"date": "20231117",
+"name": "Token8633_9419",
+"type": "price manipulation"
+},
+{
+"date": "20231117",
+"name": "ShibaToken",
+"type": "business logic flaw"
+},
+{
+"date": "20231116",
+"name": "WECO",
+"type": "business logic flaw"
+},
+{
+"date": "20231115",
+"name": "EHX",
+"type": "lack of slippage control"
+},
+{
+"date": "20231115",
+"name": "XAI",
+"type": "business logic flaw"
+},
+{
+"date": "20231115",
+"name": "LinkDAO",
+"type": "bad k value verification"
+},
+{
+"date": "20231114",
+"name": "OKC Project",
+"type": "instant rewards unlocked"
+},
+{
+"date": "20231112",
+"name": "MEV_0x8c2d",
+"type": "lack of access control"
+},
+{
+"date": "20231112",
+"name": "MEV_0xa247",
+"type": "incorrect access control"
+},
+{
+"date": "20231111",
+"name": "Mahalend",
+"type": "donate inflation exchangerate  rounding error"
+},
+{
+"date": "20231110",
+"name": "Raft_fi",
+"type": "donate inflation exchangerate  rounding error"
+},
+{
+"date": "20231110",
+"name": "GrokToken",
+"type": "lack of slippage protection"
+},
+{
+"date": "20231107",
+"name": "RBalancer",
+"type": "business logic flaw"
+},
+{
+"date": "20231107",
+"name": "MEVbot",
+"type": "lack of access control"
+},
+{
+"date": "20231106",
+"name": "TrustPad",
+"type": "lack of msgsender address verification"
+},
+{
+"date": "20231106",
+"name": "TheStandard_io",
+"type": "lack of slippage protection"
+},
+{
+"date": "20231106",
+"name": "KR",
+"type": "precission loss"
+},
+{
+"date": "20231102",
+"name": "BRAND",
+"type": "lack of access control"
+},
+{
+"date": "20231102",
+"name": "3913Token",
+"type": "deflationary token attack"
+},
+{
+"date": "20231101",
+"name": "SwampFinance",
+"type": "business logic flaw"
+},
+{
+"date": "20231101",
+"name": "OnyxProtocol",
+"type": "precission loss vulnerability"
+},
+{
+"date": "20231031",
+"name": "UniBotRouter",
+"type": "arbitrary external call"
+},
+{
+"date": "20231030",
+"name": "LaEeb",
+"type": "lack slippage protection"
+},
+{
+"date": "20231028",
+"name": "AstridProtocol",
+"type": "business logic flaw"
+},
+{
+"date": "20231024",
+"name": "MaestroRouter2",
+"type": "arbitrary external call"
+},
+{
+"date": "20231022",
+"name": "OpenLeverage",
+"type": "business logic flaw"
+},
+{
+"date": "20231019",
+"name": "kTAF",
+"type": "compoundv2 inflation attack"
+},
+{
+"date": "20231018",
+"name": "HopeLend",
+"type": "div precision loss"
+},
+{
+"date": "20231018",
+"name": "MicDao",
+"type": "price manipulation"
+},
+{
+"date": "20231013",
+"name": "BelugaDex",
+"type": "price manipulation"
+},
+{
+"date": "20231013",
+"name": "WiseLending",
+"type": "donate inflation exchangerate  rounding error"
+},
+{
+"date": "20231012",
+"name": "Platypus",
+"type": "business logic flaw"
+},
+{
+"date": "20231011",
+"name": "BH",
+"type": "price manipulation"
+},
+{
+"date": "20231008",
+"name": "ZS",
+"type": "business logic flaw"
+},
+{
+"date": "20231008",
+"name": "pSeudoEth",
+"type": "pool manipulation"
+},
+{
+"date": "20231007",
+"name": "StarsArena",
+"type": "reentrancy"
+},
+{
+"date": "20231005",
+"name": "DePayRouter",
+"type": "business logic flaw"
+},
+{
+"date": "20230930",
+"name": "FireBirdPair",
+"type": "lack slippage protection"
+},
+{
+"date": "20230929",
+"name": "DEXRouter",
+"type": "arbitrary external call"
+},
+{
+"date": "20230926",
+"name": "XSDWETHpool",
+"type": "reentrancy"
+},
+{
+"date": "20230924",
+"name": "KubSplit",
+"type": "pool manipulation"
+},
+{
+"date": "20230921",
+"name": "CEXISWAP",
+"type": "incorrect access control"
+},
+{
+"date": "20230916",
+"name": "uniclyNFT",
+"type": "reentrancy"
+},
+{
+"date": "20230911",
+"name": "0x0DEX",
+"type": "parameter manipulation"
+},
+{
+"date": "20230909",
+"name": "BFCToken",
+"type": "business logic flaw"
+},
+{
+"date": "20230908",
+"name": "APIG",
+"type": "business logic flaw"
+},
+{
+"date": "20230907",
+"name": "HCT",
+"type": "price manipulation"
+},
+{
+"date": "20230905",
+"name": "QuantumWN",
+"type": "rebasing logic issue"
+},
+{
+"date": "20230905",
+"name": "JumpFarm",
+"type": "rebasing logic issue"
+},
+{
+"date": "20230905",
+"name": "HeavensGate",
+"type": "rebasing logic issue"
+},
+{
+"date": "20230905",
+"name": "FloorDAO",
+"type": "rebasing logic issue"
+},
+{
+"date": "20230902",
+"name": "DAppSocial",
+"type": "business logic flaw"
+},
+{
+"date": "20230829",
+"name": "EAC",
+"type": "price manipulation"
+},
+{
+"date": "20230827",
+"name": "Balancer",
+"type": "rounding error  business logic flaw"
+},
+{
+"date": "20230826",
+"name": "SVT",
+"type": "flawed price calculation"
+},
+{
+"date": "20230824",
+"name": "GSS",
+"type": "skim token balance"
+},
+{
+"date": "20230821",
+"name": "EHIVE",
+"type": "business logic flaw"
+},
+{
+"date": "20230819",
+"name": "BTC20",
+"type": "price manipulation"
+},
+{
+"date": "20230818",
+"name": "ExactlyProtocol",
+"type": "insufficient validation"
+},
+{
+"date": "20230814",
+"name": "ZunamiProtocol",
+"type": "price manipulation"
+},
+{
+"date": "20230809",
+"name": "EarningFram",
+"type": "reentrancy"
+},
+{
+"date": "20230802",
+"name": "CurveBurner",
+"type": "lack slippage protection"
+},
+{
+"date": "20230802",
+"name": "Uwerx",
+"type": "fault logic"
+},
+{
+"date": "20230801",
+"name": "NeutraFinance",
+"type": "price manipulation"
+},
+{
+"date": "20230801",
+"name": "LeetSwap",
+"type": "access control"
+},
+{
+"date": "20230731",
+"name": "GYMNET",
+"type": "insufficient validation"
+},
+{
+"date": "20230730",
+"name": "Curve",
+"type": "vyper compiler bug  reentrancy"
+},
+{
+"date": "20230726",
+"name": "Carson",
+"type": "price manipulation"
+},
+{
+"date": "20230724",
+"name": "Palmswap",
+"type": "business logic flaw"
+},
+{
+"date": "20230723",
+"name": "MintoFinance",
+"type": "signature replay"
+},
+{
+"date": "20230722",
+"name": "ConicFinance02",
+"type": "price manipulation"
+},
+{
+"date": "20230721",
+"name": "ConicFinance",
+"type": "read only reentrancy  misconfiguration"
+},
+{
+"date": "20230721",
+"name": "SUT",
+"type": "business logic flaw"
+},
+{
+"date": "20230720",
+"name": "Utopia",
+"type": "business logic flaw"
+},
+{
+"date": "20230720",
+"name": "FFIST",
+"type": "business logic flaw"
+},
+{
+"date": "20230718",
+"name": "APEDAO",
+"type": "business logic flaw"
+},
+{
+"date": "20230718",
+"name": "BNO",
+"type": "invalid emergency withdraw mechanism"
+},
+{
+"date": "20230717",
+"name": "NewFi",
+"type": "lack slippage protection"
+},
+{
+"date": "20230715",
+"name": "USDTStakingContract28",
+"type": "lack of access control"
+},
+{
+"date": "20230712",
+"name": "Platypus",
+"type": "bussiness logic flaw"
+},
+{
+"date": "20230712",
+"name": "WGPT",
+"type": "business logic flaw"
+},
+{
+"date": "20230711",
+"name": "RodeoFinance",
+"type": "twap oracle manipulation"
+},
+{
+"date": "20230711",
+"name": "Libertify",
+"type": "reentrancy"
+},
+{
+"date": "20230710",
+"name": "ArcadiaFi",
+"type": "reentrancy"
+},
+{
+"date": "20230708",
+"name": "CIVNFT",
+"type": "lack of access control"
+},
+{
+"date": "20230708",
+"name": "Civfund",
+"type": "lack of access control"
+},
+{
+"date": "20230707",
+"name": "LUSD",
+"type": "price manipulation attack"
+},
+{
+"date": "20230704",
+"name": "BambooIA",
+"type": "price manipulation attack"
+},
+{
+"date": "20230704",
+"name": "BaoCommunity",
+"type": "donate inflation exchangerate  rounding error"
+},
+{
+"date": "20230703",
+"name": "AzukiDAO",
+"type": "invalid signature verification"
+},
+{
+"date": "20230630",
+"name": "Biswap",
+"type": "v3migrator exploit"
+},
+{
+"date": "20230630",
+"name": "MyAi",
+"type": "business loigc"
+},
+{
+"date": "20230628",
+"name": "Themis",
+"type": "manipulation of prices using flashloan"
+},
+{
+"date": "20230627",
+"name": "UnverifiedContr_9ad32",
+"type": "business loigc flaw"
+},
+{
+"date": "20230627",
+"name": "STRAC",
+"type": "business loigc"
+},
+{
+"date": "20230623",
+"name": "SHIDO",
+"type": "business loigc"
+},
+{
+"date": "20230621",
+"name": "BabyDogeCoin02",
+"type": "lack slippage protection"
+},
+{
+"date": "20230621",
+"name": "BUNN",
+"type": "reflection tokens"
+},
+{
+"date": "20230620",
+"name": "MIM",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20230619",
+"name": "Contract_0x7657",
+"type": "business loigc"
+},
+{
+"date": "20230618",
+"name": "ARA",
+"type": "incorrect handling of permissions"
+},
+{
+"date": "20230617",
+"name": "MidasCapitalXYZ",
+"type": "precision loss"
+},
+{
+"date": "20230617",
+"name": "Pawnfi",
+"type": "business logic flaw"
+},
+{
+"date": "20230615",
+"name": "CFC",
+"type": "uniswap skim token balance attack"
+},
+{
+"date": "20230615",
+"name": "DEPUSDT_LEVUSDC",
+"type": "incorrect access control"
+},
+{
+"date": "20230612",
+"name": "Sturdy Finance",
+"type": "read only reentrancy"
+},
+{
+"date": "20230611",
+"name": "SellToken04",
+"type": "price manipulation"
+},
+{
+"date": "20230607",
+"name": "CompounderFinance",
+"type": "manipulation of funds through fluctuations in the amount of exchangeable assets"
+},
+{
+"date": "20230606",
+"name": "VINU",
+"type": "price manipulation"
+},
+{
+"date": "20230606",
+"name": "UN",
+"type": "price manipulation"
+},
+{
+"date": "20230602",
+"name": "NST SimpleSwap",
+"type": "unverified contract wrong approval"
+},
+{
+"date": "20230601",
+"name": "DDCoin",
+"type": "flashloan attack and smart contract vulnerability"
+},
+{
+"date": "20230601",
+"name": "Cellframenet",
+"type": "calculation issues during liquidity migration"
+},
+{
+"date": "20230531",
+"name": "ERC20TokenBank",
+"type": "price manipulation"
+},
+{
+"date": "20230529",
+"name": "Jimbo",
+"type": "protocol specific price manipulation"
+},
+{
+"date": "20230529",
+"name": "BabyDogeCoin",
+"type": "lack slippage protection"
+},
+{
+"date": "20230529",
+"name": "FAPEN",
+"type": "wrong balance check"
+},
+{
+"date": "20230529",
+"name": "NOON_NO",
+"type": "wrong visibility in function"
+},
+{
+"date": "20230525",
+"name": "GPT",
+"type": "fee machenism exploitation"
+},
+{
+"date": "20230524",
+"name": "LocalTrade",
+"type": "improper access control of close source contract"
+},
+{
+"date": "20230524",
+"name": "CS",
+"type": "outdated global variable"
+},
+{
+"date": "20230523",
+"name": "LFI",
+"type": "business logic flaw"
+},
+{
+"date": "20230514",
+"name": "landNFT",
+"type": "lack of permission control"
+},
+{
+"date": "20230514",
+"name": "SellToken03",
+"type": "unchecked user input"
+},
+{
+"date": "20230513",
+"name": "Bitpaidio",
+"type": "business logic flaw"
+},
+{
+"date": "20230513",
+"name": "SellToken02",
+"type": "price manipulation"
+},
+{
+"date": "20230512",
+"name": "LW",
+"type": "flashloan price manipulation"
+},
+{
+"date": "20230511",
+"name": "SellToken01",
+"type": "business logic flaw"
+},
+{
+"date": "20230510",
+"name": "SNK",
+"type": "reward calculation error"
+},
+{
+"date": "20230509",
+"name": "MCC",
+"type": "reflection token"
+},
+{
+"date": "20230509",
+"name": "HODL",
+"type": "reflection token"
+},
+{
+"date": "20230506",
+"name": "Melo",
+"type": "access control"
+},
+{
+"date": "20230505",
+"name": "DEI",
+"type": "wrong implemention"
+},
+{
+"date": "20230503",
+"name": "NeverFall",
+"type": "price manipulation"
+},
+{
+"date": "20230502",
+"name": "Level",
+"type": "business logic flaw"
+},
+{
+"date": "20230428",
+"name": "0vix",
+"type": "flashloan price manipulation"
+},
+{
+"date": "20230427",
+"name": "SiloFinance",
+"type": "business logic flaw"
+},
+{
+"date": "20230424",
+"name": "Axioma",
+"type": "business logic flaw"
+},
+{
+"date": "20230419",
+"name": "OLIFE",
+"type": "reflection token"
+},
+{
+"date": "20230416",
+"name": "Swapos V2",
+"type": "error k value attack"
+},
+{
+"date": "20230415",
+"name": "HundredFinance",
+"type": "donate inflation exchangerate  rounding error"
+},
+{
+"date": "20230413",
+"name": "yearnFinance",
+"type": "misconfiguration"
+},
+{
+"date": "20230412",
+"name": "MetaPoint",
+"type": "unrestricted approval"
+},
+{
+"date": "20230411",
+"name": "Paribus",
+"type": "reentrancy"
+},
+{
+"date": "20230409",
+"name": "SushiSwap",
+"type": "unchecked user input"
+},
+{
+"date": "20230405",
+"name": "Sentiment",
+"type": "read only reentrancy"
+},
+{
+"date": "20230402",
+"name": "Allbridge",
+"type": "flashloan price manipulation"
+},
+{
+"date": "20230328",
+"name": "SafeMoon Hack",
+"type": ""
+},
+{
+"date": "20230328",
+"name": "THENA",
+"type": "thena   yield protocol flaw"
+},
+{
+"date": "20230325",
+"name": "DBW",
+"type": "dbw  business logic flaw"
+},
+{
+"date": "20230322",
+"name": "BIGFI",
+"type": "bigfi   reflection token"
+},
+{
+"date": "20230317",
+"name": "ParaSpace NFT",
+"type": "paraspace nft   flashloan  scaledbalanceof manipulation"
+},
+{
+"date": "20230315",
+"name": "Poolz",
+"type": "poolz   integer overflow"
+},
+{
+"date": "20230313",
+"name": "EulerFinance",
+"type": "eulerfinance   business logic flaw"
+},
+{
+"date": "20230308",
+"name": "DKP",
+"type": "dkp   flashloan price manipulation"
+},
+{
+"date": "20230307",
+"name": "Phoenix",
+"type": "phoenix   access control  arbitrary external call"
+},
+{
+"date": "20230227",
+"name": "LaunchZone",
+"type": "launchzone   access control"
+},
+{
+"date": "20230227",
+"name": "SwapX",
+"type": "swapx   access control"
+},
+{
+"date": "20230224",
+"name": "EFVault",
+"type": "efvault   storage collision"
+},
+{
+"date": "20230222",
+"name": "DYNA",
+"type": "dyna   business logic flaw"
+},
+{
+"date": "20230218",
+"name": "RevertFinance",
+"type": "revertfinance   arbitrary external call vulnerability"
+},
+{
+"date": "20230217",
+"name": "Starlink",
+"type": "starlink   business logic flaw"
+},
+{
+"date": "20230217",
+"name": "Dexible",
+"type": "dexible   arbitrary external call vulnerability"
+},
+{
+"date": "20230217",
+"name": "Platypusdefi",
+"type": "platypusdefi   business logic flaw"
+},
+{
+"date": "20230210",
+"name": "Sheep Token",
+"type": "sheep   reflection token"
+},
+{
+"date": "20230210",
+"name": "dForce",
+"type": "dforce   read only reentrancy"
+},
+{
+"date": "20230207",
+"name": "CowSwap",
+"type": "cowswap   arbitrary external call vulnerability"
+},
+{
+"date": "20230206",
+"name": "FDP Token",
+"type": "fdp   reflection token"
+},
+{
+"date": "20230203",
+"name": "Orion Protocol",
+"type": "orion protocol   reentrancy"
+},
+{
+"date": "20230203",
+"name": "Spherax USDs",
+"type": "spherax usds   balance recalculation bug"
+},
+{
+"date": "20230202",
+"name": "BonqDAO",
+"type": "bonqdao   price oracle manipulation"
+},
+{
+"date": "20230130",
+"name": "BEVO",
+"type": "bevo   reflection token"
+},
+{
+"date": "20230126",
+"name": "TomInu Token",
+"type": "tinu   reflection token"
+},
+{
+"date": "20230119",
+"name": "SHOCO Token",
+"type": "shoco   reflection token"
+},
+{
+"date": "20230119",
+"name": "ThoreumFinance",
+"type": "thoreumfinance business logic flaw"
+},
+{
+"date": "20230118",
+"name": "QTN Token",
+"type": "qtntoken   business logic flaw"
+},
+{
+"date": "20230118",
+"name": "UPS Token",
+"type": "upstoken   business logic flaw"
+},
+{
+"date": "20230117",
+"name": "OmniEstate",
+"type": "omniestate   no input parameter check"
+},
+{
+"date": "20230116",
+"name": "MidasCapital",
+"type": "midascapital   read only reentrancy"
+},
+{
+"date": "20230111",
+"name": "UFDao",
+"type": "ufdao   incorrect parameter setting"
+},
+{
+"date": "20230111",
+"name": "ROE",
+"type": "roefinance   flashloan price manipulation"
+},
+{
+"date": "20230110",
+"name": "BRA",
+"type": "bra   business logic flaw"
+},
+{
+"date": "20230103",
+"name": "GDS",
+"type": "gds   business logic flaw"
+},
+{
+"date": "20221230",
+"name": "DFS",
+"type": "dfs   insufficient validation  flashloan"
+},
+{
+"date": "20221229",
+"name": "JAY",
+"type": "jay   insufficient validation  reentrancy"
+},
+{
+"date": "20221225",
+"name": "Rubic",
+"type": "rubic   arbitrary external call vulnerability"
+},
+{
+"date": "20221223",
+"name": "Defrost",
+"type": "defrost   reentrancy"
+},
+{
+"date": "20221214",
+"name": "Nmbplatform",
+"type": "nmbplatform   flashloan price manipulation"
+},
+{
+"date": "20221214",
+"name": "FPR",
+"type": "fpr   access control"
+},
+{
+"date": "20221213",
+"name": "ElasticSwap",
+"type": "elasticswap   business logic flaw"
+},
+{
+"date": "20221212",
+"name": "BGLD",
+"type": "bgld deflationary token   flashloan price manipulation"
+},
+{
+"date": "20221211",
+"name": "Lodestar",
+"type": "lodestar   flashloan price manipulation"
+},
+{
+"date": "20221211",
+"name": "MEVbot_0x28d9",
+"type": "mevbot_0x28d9   insufficient validation"
+},
+{
+"date": "20221210",
+"name": "MUMUG",
+"type": "mumug   flashloan price manipulation"
+},
+{
+"date": "20221210",
+"name": "TIFIToken",
+"type": "tifitoken   flashloan price manipulation"
+},
+{
+"date": "20221209",
+"name": "NOVAToken",
+"type": "novatoken   malicious unlimted minting rugged"
+},
+{
+"date": "20221207",
+"name": "AES",
+"type": "aes deflationary token   business logic flaw  flashloan price manipulation"
+},
+{
+"date": "20221205",
+"name": "RFB",
+"type": "rfb   predicting random numbers"
+},
+{
+"date": "20221205",
+"name": "BBOX",
+"type": "bbox   flashloan price manipulation"
+},
+{
+"date": "20221202",
+"name": "OverNight",
+"type": "overnight   flashloan attack"
+},
+{
+"date": "20221201",
+"name": "APC",
+"type": "apc   flashloan  price manipulation"
+},
+{
+"date": "20221129",
+"name": "MBC & ZZSH",
+"type": "mbc  zzsh   business logic flaw  access control"
+},
+{
+"date": "20221129",
+"name": "SEAMAN",
+"type": "seaman   business logic flaw"
+},
+{
+"date": "20221123",
+"name": "NUM",
+"type": "num   protocol token incompatible"
+},
+{
+"date": "20221122",
+"name": "AUR",
+"type": "aur   lack of permission check"
+},
+{
+"date": "20221121",
+"name": "SDAO",
+"type": "sdao   business logic flaw"
+},
+{
+"date": "20221119",
+"name": "AnnexFinance",
+"type": "annexfinance   verify flashloan callback"
+},
+{
+"date": "20221118",
+"name": "Polynomial",
+"type": "polynomial   no input validation"
+},
+{
+"date": "20221117",
+"name": "UEarnPool",
+"type": "uearnpool   flashloan attack"
+},
+{
+"date": "20221116",
+"name": "SheepFarm",
+"type": "sheepfarm   no input validation"
+},
+{
+"date": "20221110",
+"name": "DFXFinance",
+"type": "dfxfinance   reentrancy"
+},
+{
+"date": "20221109",
+"name": "brahTOPG",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20221108",
+"name": "MEV_0ad8",
+"type": "arbitrary call"
+},
+{
+"date": "20221108",
+"name": "Kashi",
+"type": "price caching design defect"
+},
+{
+"date": "20221107",
+"name": "MooCAKECTX",
+"type": "flashloan attack"
+},
+{
+"date": "20221105",
+"name": "BDEX",
+"type": "business logic flaw"
+},
+{
+"date": "20221027",
+"name": "VTF",
+"type": "incorrect reward calculation"
+},
+{
+"date": "20221027",
+"name": "Team Finance",
+"type": "liquidity migration exploit"
+},
+{
+"date": "20221026",
+"name": "N00d Token",
+"type": "reentrancy"
+},
+{
+"date": "20221025",
+"name": "ULME",
+"type": "access control"
+},
+{
+"date": "20221024",
+"name": "Market",
+"type": "read only reentrancy"
+},
+{
+"date": "20221024",
+"name": "MulticallWithoutCheck",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20221021",
+"name": "OlympusDAO",
+"type": "no input validation"
+},
+{
+"date": "20221020",
+"name": "HEALTH Token",
+"type": "transfer logic flaw"
+},
+{
+"date": "20221019",
+"name": "BEGO Token",
+"type": "incorrect signature verification"
+},
+{
+"date": "20221018",
+"name": "HPAY",
+"type": "access control"
+},
+{
+"date": "20221018",
+"name": "PLTD Token",
+"type": "transfer logic flaw"
+},
+{
+"date": "20221017",
+"name": "Uerii Token",
+"type": "access control"
+},
+{
+"date": "20221014",
+"name": "INUKO Token",
+"type": "flashloan price manipulation"
+},
+{
+"date": "20221014",
+"name": "EFLeverVault",
+"type": "verify flashloan callback"
+},
+{
+"date": "20221014",
+"name": "MEVBOT a47b",
+"type": "mevbot a47b"
+},
+{
+"date": "20221012",
+"name": "ATK",
+"type": "flashloan manipulate price"
+},
+{
+"date": "20221011",
+"name": "Rabby Wallet SwapRouter",
+"type": "arbitrary external call vulnerability"
+},
+{
+"date": "20221011",
+"name": "Templedao",
+"type": "insufficient access control"
+},
+{
+"date": "20221010",
+"name": "Carrot",
+"type": "public functioncall"
+},
+{
+"date": "20221009",
+"name": "Xave Finance",
+"type": "malicious proposal mint  transfer ownership"
+},
+{
+"date": "20221006",
+"name": "RES-Token",
+"type": "pair manipulate"
+},
+{
+"date": "20221002",
+"name": "Transit Swap",
+"type": "incorrect owner address validation"
+},
+{
+"date": "20221001",
+"name": "BabySwap",
+"type": "parameter access control"
+},
+{
+"date": "20221001",
+"name": "RL",
+"type": "incorrect reward calculation"
+},
+{
+"date": "20221001",
+"name": "Thunder Brawl",
+"type": "reentrancy"
+},
+{
+"date": "20220929",
+"name": "BXH",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220928",
+"name": "MEVBOT Badc0de",
+"type": "Badc0de"
+},
+{
+"date": "20220923",
+"name": "RADT-DAO",
+"type": "pair manipulate"
+},
+{
+"date": "20220913",
+"name": "MevBot Private TX",
+"type": ""
+},
+{
+"date": "20220909",
+"name": "DPC",
+"type": "incorrect reward calculation"
+},
+{
+"date": "20220908",
+"name": "YYDS",
+"type": "pair manipulate"
+},
+{
+"date": "20220908",
+"name": "NewFreeDAO",
+"type": "flashloans attack"
+},
+{
+"date": "20220908",
+"name": "Ragnarok Online Invasion",
+"type": "broken access control"
+},
+{
+"date": "20220906",
+"name": "NXUSD",
+"type": "flashloan price oracle manipulation"
+},
+{
+"date": "20220905",
+"name": "ZoomproFinance",
+"type": "flashloans  price manipulation"
+},
+{
+"date": "20220902",
+"name": "ShadowFi",
+"type": "access control"
+},
+{
+"date": "20220902",
+"name": "Bad Guys by RPF",
+"type": "business logic flaw  missing check for number of nft to mint"
+},
+{
+"date": "20220828",
+"name": "DDC",
+"type": ""
+},
+{
+"date": "20220824",
+"name": "LuckyTiger NFT",
+"type": "predicting random numbers"
+},
+{
+"date": "20220816",
+"name": "Circle_2",
+"type": "price manipulation"
+},
+{
+"date": "20220813",
+"name": "Circle",
+"type": "price manipulation"
+},
+{
+"date": "20220810",
+"name": "XSTABLE Protocol",
+"type": "incorrect logic check"
+},
+{
+"date": "20220809",
+"name": "ANCH",
+"type": "skim token balance"
+},
+{
+"date": "20220807",
+"name": "EGD Finance",
+"type": "flashloans  price manipulation"
+},
+{
+"date": "20220804",
+"name": "EtnProduct",
+"type": "business logic flaw"
+},
+{
+"date": "20220803",
+"name": "Qixi",
+"type": "underflow"
+},
+{
+"date": "20220802",
+"name": "Nomad Bridge",
+"type": "business logic flaw  incorrect acceptable merkle root checks"
+},
+{
+"date": "20220801",
+"name": "Reaper Farm",
+"type": "business logic flaw  lack of access control mechanism"
+},
+{
+"date": "20220725",
+"name": "LPC",
+"type": "business logic flaw  incorrect recipient balance check did not check senderrecipient in transfer"
+},
+{
+"date": "20220723",
+"name": "Audius",
+"type": "storage collision  malicious proposal"
+},
+{
+"date": "20220713",
+"name": "SpaceGodzilla",
+"type": "flashloans  price manipulation"
+},
+{
+"date": "20220710",
+"name": "Omni NFT",
+"type": "reentrancy"
+},
+{
+"date": "20220706",
+"name": "FlippazOne NFT",
+"type": "accesscontrol"
+},
+{
+"date": "20220701",
+"name": "Quixotic - Optimism NFT Marketplace",
+"type": "optimism nft marketplace"
+},
+{
+"date": "20220626",
+"name": "XCarnival",
+"type": "infinite number of loans"
+},
+{
+"date": "20220624",
+"name": "Harmony's Horizon Bridge",
+"type": "private key compromised"
+},
+{
+"date": "20220618",
+"name": "SNOOD",
+"type": "miscalculation on _spendallowance"
+},
+{
+"date": "20220616",
+"name": "InverseFinance",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220608",
+"name": "GYMNetwork",
+"type": "accesscontrol"
+},
+{
+"date": "20220608",
+"name": "Optimism - Wintermute",
+"type": "wintermute"
+},
+{
+"date": "20220606",
+"name": "Discover",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220529",
+"name": "NOVO Protocol",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220524",
+"name": "HackDao",
+"type": "skim token balance"
+},
+{
+"date": "20220517",
+"name": "ApeCoin",
+"type": "flashloan"
+},
+{
+"date": "20220508",
+"name": "Fortress Loans",
+"type": "malicious proposal  price oracle manipulation"
+},
+{
+"date": "20220430",
+"name": "Saddle Finance",
+"type": "swap metapool attack"
+},
+{
+"date": "20220430",
+"name": "Rari Capital/Fei Protocol",
+"type": "flashloan attack  reentrancy"
+},
+{
+"date": "20220428",
+"name": "DEUS DAO",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220424",
+"name": "Wiener DOGE",
+"type": "flashloan"
+},
+{
+"date": "20220423",
+"name": "Akutar NFT",
+"type": "denial of service"
+},
+{
+"date": "20220421",
+"name": "Zeed Finance",
+"type": ""
+},
+{
+"date": "20220416",
+"name": "BeanstalkFarms",
+"type": "dao  flashloan"
+},
+{
+"date": "20220415",
+"name": "Rikkei Finance",
+"type": "access control  price oracle manipulation"
+},
+{
+"date": "20220412",
+"name": "ElephantMoney",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220411",
+"name": "Creat Future",
+"type": ""
+},
+{
+"date": "20220409",
+"name": "GYMNetwork",
+"type": "flashloan  token migrate flaw"
+},
+{
+"date": "20220329",
+"name": "Ronin Network",
+"type": "bridge"
+},
+{
+"date": "20220329",
+"name": "Redacted Cartel",
+"type": "custom approval logic"
+},
+{
+"date": "20220327",
+"name": "Revest Finance",
+"type": "reentrancy"
+},
+{
+"date": "20220326",
+"name": "Auctus",
+"type": ""
+},
+{
+"date": "20220322",
+"name": "CompoundTUSDSweepTokenBypass",
+"type": ""
+},
+{
+"date": "20220321",
+"name": "OneRing Finance",
+"type": "flashloan  price oracle manipulation"
+},
+{
+"date": "20220320",
+"name": "LI.FI",
+"type": "bridges"
+},
+{
+"date": "20220320",
+"name": "Umbrella Network",
+"type": "underflow"
+},
+{
+"date": "20220315",
+"name": "Agave Finance",
+"type": "erc667 reentrancy"
+},
+{
+"date": "20220315",
+"name": "Hundred Finance",
+"type": "erc667 reentrancy"
+},
+{
+"date": "20220313",
+"name": "Paraluni",
+"type": "flashloan  reentrancy"
+},
+{
+"date": "20220309",
+"name": "Fantasm Finance",
+"type": "business logic in mint"
+},
+{
+"date": "20220305",
+"name": "Bacon Protocol",
+"type": "reentrancy"
+},
+{
+"date": "20220303",
+"name": "TreasureDAO",
+"type": "zero fee"
+},
+{
+"date": "20220214",
+"name": "BuildFinance - DAO",
+"type": "dao"
+},
+{
+"date": "20220208",
+"name": "Sandbox LAND",
+"type": "access control"
+},
+{
+"date": "20220205",
+"name": "Meter",
+"type": "bridge"
+},
+{
+"date": "20220204",
+"name": "TecraSpace",
+"type": "any token is destroyed"
+},
+{
+"date": "20220128",
+"name": "Qubit Finance",
+"type": "bridge address0safetransferfrom does not revert"
+},
+{
+"date": "20220118",
+"name": "Multichain (Anyswap)",
+"type": "insufficient token validation"
+},
+{
+"date": "20211221",
+"name": "Visor Finance",
+"type": "reentrancy"
+},
+{
+"date": "20211218",
+"name": "Grim Finance",
+"type": "flashloan  reentrancy"
+},
+{
+"date": "20211214",
+"name": "Nerve Bridge",
+"type": "swap metapool attack"
+},
+{
+"date": "20211130",
+"name": "MonoX Finance",
+"type": "price manipulation"
+},
+{
+"date": "20211123",
+"name": "Ploutoz Finance",
+"type": "flash loan"
+},
+{
+"date": "20211027",
+"name": "Cream Finance",
+"type": "price manipulation"
+},
+{
+"date": "20211015",
+"name": "Indexed Finance",
+"type": "price manipulation"
+},
+{
+"date": "20210916",
+"name": "SushiSwap Miso",
+"type": ""
+},
+{
+"date": "20210915",
+"name": "Nimbus Platform",
+"type": ""
+},
+{
+"date": "20210915",
+"name": "NowSwap Platform",
+"type": ""
+},
+{
+"date": "20210912",
+"name": "ZABU Finance",
+"type": "deflationary token uncompatible"
+},
+{
+"date": "20210903",
+"name": "DAO Maker",
+"type": "bad access controal"
+},
+{
+"date": "20210830",
+"name": "Cream Finance",
+"type": "flashloan attack  reentrancy"
+},
+{
+"date": "20210817",
+"name": "XSURGE",
+"type": "flashloan attack  reentrancy"
+},
+{
+"date": "20210811",
+"name": "Poly Network",
+"type": "bridge getting around modifier through cross chain message"
+},
+{
+"date": "20210804",
+"name": "WaultFinance",
+"type": "flashloan price manipulation"
+},
+{
+"date": "20210804",
+"name": "Popsicle",
+"type": "repeated reward claim   logic flaw"
+},
+{
+"date": "20210728",
+"name": "Levyathan Finance",
+"type": "i lost keys and minting ii vulnerable emergencywithdraw"
+},
+{
+"date": "20210710",
+"name": "Chainswap",
+"type": "bridge logic flaw"
+},
+{
+"date": "20210702",
+"name": "Chainswap",
+"type": "bridge logic flaw"
+},
+{
+"date": "20210628",
+"name": "SafeDollar",
+"type": "deflationary token uncompatible"
+},
+{
+"date": "20210625",
+"name": "xWin Finance",
+"type": "subscription incentive mechanism"
+},
+{
+"date": "20210622",
+"name": "Eleven Finance",
+"type": "doesnt burn shares"
+},
+{
+"date": "20210607",
+"name": "88mph NFT",
+"type": "access control"
+},
+{
+"date": "20210603",
+"name": "PancakeHunny",
+"type": "incorrect calculation"
+},
+{
+"date": "20210527",
+"name": "JulSwap",
+"type": "flash loan"
+},
+{
+"date": "20210527",
+"name": "BurgerSwap",
+"type": "mathematical flaw  reentrancy"
+},
+{
+"date": "20210519",
+"name": "PancakeBunny",
+"type": "price oracle manipulation"
+},
+{
+"date": "20210516",
+"name": "bEarn",
+"type": "logic flaw"
+},
+{
+"date": "20210508",
+"name": "Rari Capital",
+"type": "cross contract reentrancy"
+},
+{
+"date": "20210508",
+"name": "Value Defi",
+"type": "cross contract reentrancy"
+},
+{
+"date": "20210502",
+"name": "Spartan",
+"type": "logic flaw"
+},
+{
+"date": "20210428",
+"name": "Uranium",
+"type": "miscalculation"
+},
+{
+"date": "20210308",
+"name": "DODO",
+"type": "flashloan attack"
+},
+{
+"date": "20210305",
+"name": "Paid Network",
+"type": "private key compromised"
+},
+{
+"date": "20210204",
+"name": "Yearn YDai",
+"type": "slippage proection absent"
+},
+{
+"date": "20210125",
+"name": "Sushi Badger Digg",
+"type": "sandwich attack"
+},
+{
+"date": "20201229",
+"name": "Cover Protocol",
+"type": ""
+},
+{
+"date": "20201121",
+"name": "Pickle Finance",
+"type": ""
+},
+{
+"date": "20201026",
+"name": "Harvest Finance",
+"type": "flashloan attack"
+},
+{
+"date": "20200912",
+"name": "bzx",
+"type": "incorrect transfer"
+},
+{
+"date": "20200804",
+"name": "Opyn Protocol",
+"type": "msgvalue in loop"
+},
+{
+"date": "20200628",
+"name": "Balancer Protocol",
+"type": "token incompatible"
+},
+{
+"date": "20200618",
+"name": "Bancor Protocol",
+"type": "access control"
+},
+{
+"date": "20200419",
+"name": "LendfMe",
+"type": "erc777 reentrancy"
+},
+{
+"date": "20200418",
+"name": "UniSwapV1",
+"type": "erc777 reentrancy"
+},
+{
+"date": "20181007",
+"name": "SpankChain",
+"type": "reentrancy"
+},
+{
+"date": "20180424",
+"name": "SmartMesh",
+"type": "overflow"
+},
+{
+"date": "20180422",
+"name": "Beauty Chain",
+"type": "integer overflow"
+},
+{
+"date": "20171106",
+"name": "Parity - 'Accidentally Killed It'",
+"type": "accidentally killed it"
+},
+{
+"date": "20170719",
+"name": "Parity Multisig",
+"type": "delegatecall to unprotected initwallet"
+}
+]
