@@ -11,3 +11,8 @@ export EMIT_SAFE_ANCHORS=0 AST_OK_COL=1
 export RULES_V10=1 RULES_V11=1
 export CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0
 export RULES_PRUNE_V1=1   # GAS_GFB off: 1 TP / 993 FP over three benchmarks, below random on Salzano; see ROOTCAUSE_LEDGER G10
+# G85: AccessControl across functions and contracts (ctx_interproc_acc + G83's ctx_dataflow_acc) as ANCHORS ONLY (tier C,
+# label_emit.ANCHOR_ONLY). Real-exploit reach at the exploited entry function, dfhl_mech_v1 AccessControl 7 -> 9 of 11
+# through the production pipeline, no other anchor lost; new anchors on non-gold functions per 1k functions: cve 0.5,
+# Salzano 0.9, DAppSCAN 0.7 (hold half 23 -> 10 after the dev-half fixes), SmartBugs 10.4 (11 of 1,062). ROOTCAUSE_LEDGER G85.
+export RULES_ACC_INTERPROC=1

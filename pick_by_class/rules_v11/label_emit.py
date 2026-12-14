@@ -53,6 +53,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # repo root: label_unified_v9
 from label_policy import family, WITHDRAWN            # one definition of a mechanism family
+# G85: the data-flow AccessControl family (G83 intra-procedural, G84 across functions and contracts) is ANCHORS ONLY -
+# candidates for the model (tier C). G84 measured no out-of-sample label gain, so these pids never vote: without this a
+# DF_* anchor beside ACC_OWN made a second family and lifted a tier-B label to tier A.
+ANCHOR_ONLY = {'DF_UNAUTH_MINT', 'DF_GUARDVAR_WRITE', 'DF_UNVALIDATED_CALLBACK', 'DF_UNAUTH_PAYOUT', 'DF_THIRDPARTY_SPEND',
+               'DF_UNTRUSTED_CREDIT'}
 
 # Per class: how many distinct mechanism families must fire for a label to be emitted.
 # 1 == OR, the current behaviour. Only the two corpus-invariant wins are raised.
@@ -180,7 +185,7 @@ def label_one(fired, func_text=None, file_ctx=None):
     for s in fired:
         cls, _, pid = s.partition('/')
         base = pid.split('@')[0]
-        if not cls or pid in WITHDRAWN or base in NO_VOTE.get(cls, ()):
+        if not cls or pid in WITHDRAWN or base in NO_VOTE.get(cls, ()) or base in ANCHOR_ONLY:
             continue
         if base in CONTEXT_VOTE.get(cls, ()) and not unguarded(func_text, file_ctx):
             continue

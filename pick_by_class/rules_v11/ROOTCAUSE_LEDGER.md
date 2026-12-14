@@ -4735,3 +4735,52 @@ Conclusion: across functions and contracts the analysis now REACHES real DeFi Ac
 DF_GUARDVAR_WRITE is precise on the primary benchmarks (~.5) but only re-finds golds the labels already have. Not added
 to labels (no out-of-sample gold to gain, FPs to pay). Its place is the ANCHOR layer (candidates for the model), where
 reach on real exploits is the measure - that needs the analyzer to run per project, not per function; not wired yet.
+
+## G85 (2026-12-14) - the analysis across functions and contracts in the ANCHOR layer
+
+`acc_interproc_anchor.py` builds, per analysed file, the project the analyzer cannot see: the file's own (cleaned) text
+plus every file it imports, followed through relative paths, the nearest node_modules / lib, and the flattened names
+verified sources are saved under (`@openzeppelin/contracts/x/Y.sol` -> `_openzeppelin_contracts_x_Y.sol`; without it
+Shezmu's inherited `_mint` was not found). It answers, per function, the defects of G84 (DF_UNAUTH_MINT,
+DF_GUARDVAR_WRITE, DF_UNVALIDATED_CALLBACK) and G83 (DF_UNAUTH_PAYOUT, DF_THIRDPARTY_SPEND, DF_UNTRUSTED_CREDIT), each on
+the line of the statement that makes it (events now carry the statement offset; an effect in an internal callee is
+anchored at the call site). `vulnerability_analyzer._detect_acc_interproc` (RULES_ACC_INTERPROC, now in env_prod.sh)
+emits them as tier-C WeakAccessMod anchors, LAST, so that `_dedupe_vulns` keeps any other rule's anchor on the same
+line; `ext_measure` takes ANCHOR_ORIGIN_ROOT because it hands the analyzer a temporary copy with no neighbours.
+
+Two regressions caught before shipping:
+  * appended before the line rules, the DF anchors displaced ACC_OWN / ACC_MINT / ACC_V10_ACVAR on the same line (dedupe
+    keeps the first) - label rules key on the pid, so Shezmu / NGFS / ROI labels would have changed. Moved last.
+  * label_one counts families: ACC_OWN + DF_GUARDVAR_WRITE made a tier-A AccessControl label out of a tier-B one.
+    label_emit.ANCHOR_ONLY: the six DF pids never vote. Labels are identical with the flag on or off.
+
+FPs read (cve all 8 non-mint; DAppSCAN dev half, 35 of 58 - the hold half was not read) and fixed at their cause:
+  `require(isOwner())` (callee returns the sender check), `AbstractToken.transfer(..)` (a base's code, like super),
+  `isVersioned(msg.sender)` / `auth(ROLE)` -> `require(acl.has(role, msg.sender))` (a call handed msg.sender that IS the
+  condition checks the caller; value moves excluded), `ecrecover(hash, ..) == msg.sender` (`hash` is data, not a guard
+  variable: guard operands no longer descend into call arguments), what is taken from `from` and credited to `from`,
+  `_amount.mul(price)` (a library call on a uint parameter is not a call into a caller-supplied contract - the single
+  largest DF_UNTRUSTED_CREDIT cause), OpenZeppelin `initializer` / `reinitializer` / `onlyInitializing` modifiers (13 of
+  35), minting against `balanceOf(address(this))` (tokens already received), a body ending in an unconditional revert
+  (1inch simulateCalls), and - the one that is about contracts - a public `mint` in a base reaching `_mint`, which the
+  DEPLOYED child overrides `internal override onlyOwner` (Akt.io): functions are now analysed in the context of the
+  project's LEAF contracts (what gets deployed), with calls resolved as the EVM resolves them in that instance and
+  `super` resolved after the defining contract; a callee behind a guard modifier guards the call.
+  Refuted and narrowed: "a function whose condition reads a variable it writes runs once, so it is an initializer"
+  exempted NGFS's `delegateCallReserves` (`!uniswapV2Dele`; `_uniswapV2Proxy = sender`) - the real exploit, lost 9 -> 8.
+  A one-shot is now an initializer only when NAMED one or when the caller PAYS for the role; a free one-shot that hands
+  the role to the first caller is the backdoor (positive case added).
+Cases: ctx_interproc_acc 5/5 + 13 negatives clean (one per cause, re-written shapes, verified to fire on the G84 code)
++ the free one-shot positive; ctx_dataflow_acc 15/15.
+
+Measured (anchor_interproc_measure.py, function level; "new" = a function with no AccessControl anchor that now has one):
+  dfhl_mech_v1 AccessControl, anchor at the exploited entry function: production pipeline 7 -> 9 of 11 (+Templedao
+    DF_UNAUTH_MINT/DF_UNTRUSTED_CREDIT, +Pledge DF_UNAUTH_PAYOUT); 0 anchors of any class lost; other-mechanism
+    incidents gaining an AccessControl anchor: 1 (CallToUnknown). Missed: Leetswap (`_`-named public function),
+    EFLeverVault (defect in receiveFlashLoan, entry point `withdraw`).
+  AC-gold functions with an AC anchor: SmartBugs 18 -> 19, Salzano 63 -> 65, cve 122 -> 122, DAppSCAN 35 -> 35
+  new anchors on non-gold functions, per 1k functions: cve 13 (0.5; all DF_UNAUTH_MINT, G84 read 4 real: unguarded
+    mintToken, misnamed constructors), Salzano 38 (0.9), DAppSCAN 17 (0.7; dev 35 -> 7, hold 23 -> 10 unread),
+    SmartBugs 11 (10.4; DF_UNAUTH_PAYOUT, numbers only)
+Shipped as anchors (env_prod.sh RULES_ACC_INTERPROC=1): the yardstick of this layer is reach on real exploits, which
+rises by 2 of 11 at a cost of under one candidate function per thousand on three of four benchmarks. Not labels (G84).

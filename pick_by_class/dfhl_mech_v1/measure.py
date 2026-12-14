@@ -17,7 +17,7 @@ spans = collections.defaultdict(list)
 for l in gzip.open(IO + '/dfhl_tag/ext_lf_spec.jsonl.gz', 'rt'):
     r = json.loads(l); spans[r['partition']].append(r)
 finds = {}
-for l in open(IO + '/dfhl_mech_findings.jsonl'):
+for l in open(os.environ.get('DFHL_FINDINGS', IO + '/dfhl_mech_findings.jsonl')):
     o = json.loads(l); finds[o['path']] = o['findings']
 files = {}
 def labels_for(row):

@@ -200,6 +200,66 @@ def _is_sender_compare(n):
     return any(_is_sender(m) for m in _walk(n))
 
 
+INIT_MODS = re.compile(r'^(?:initializer|reinitializer|onlyInitializing|initializerOnly|notInitialized|whenNotInitialized|'
+                       r'uninitialized|onlyUninitialized|initOnce|onlyOnce)$')     # G85: OpenZeppelin's vocabulary and kin
+_NOT_ROLE = VALUE_MEMBERS | {'approve', 'safeApprove', 'mint', 'burn', 'transferAndCall', 'deposit', 'withdraw'}
+
+
+def _cond_calls(c, depth=0):
+    """the calls that ARE a boolean condition: `f(..)`, `!f(..)`, `f(..) && g(..)` - not numeric comparisons."""
+    if depth > 8 or not isinstance(c, dict):
+        return
+    t = get_type(c)
+    if t == 'FunctionCall':
+        yield c
+    elif t == 'UnaryOperation' and get_attr(c, 'operator') == '!':
+        for ch in get_children(c):
+            yield from _cond_calls(ch, depth + 1)
+    elif t == 'BinaryOperation' and get_attr(c, 'operator') in ('&&', '||'):
+        for ch in get_children(c):
+            yield from _cond_calls(ch, depth + 1)
+
+
+def _sender_role_check(node):
+    """G85 (Lido `auth(ROLE)`: `require(ACL.has(role, msg.sender))`): a condition that IS a call handed msg.sender -
+    a role / whitelist lookup - checks the caller. Value moves (`require(token.transferFrom(msg.sender, ..))`) are not."""
+    for m in _walk(node):
+        conds = []
+        if get_type(m) == 'FunctionCall':
+            e = _expr_of_call(m)
+            if get_type(e) == 'Identifier' and _name(e) in ('require', 'assert') and _args_of_call(m):
+                conds.append(_args_of_call(m)[0])
+        elif get_type(m) == 'IfStatement':
+            c = m.get('condition') if not is_old_format(m) else (get_children(m)[0] if get_children(m) else None)
+            if c is not None:
+                conds.append(c)
+        for c in conds:
+            for call in _cond_calls(c):
+                e = _expr_of_call(call)
+                nm = _name(e) if get_type(e) == 'Identifier' else _member(e) if get_type(e) == 'MemberAccess' else ''
+                if nm in _NOT_ROLE or nm in ('require', 'assert'):
+                    continue
+                if any(_is_sender(x) for a in _args_of_call(call) for x in _walk(a)):
+                    return True
+    return False
+
+
+def _always_reverts(body):
+    """G85 (1inch `simulateCalls`): a body whose last statement is an unconditional revert / throw changes nothing."""
+    st = (body.get('statements') or []) if not is_old_format(body) else get_children(body)
+    if not st:
+        return False
+    last = st[-1]
+    t = get_type(last)
+    if t in ('RevertStatement', 'Throw'):
+        return True
+    if t == 'ExpressionStatement':
+        x = last.get('expression') if not is_old_format(last) else (get_children(last)[0] if get_children(last) else None)
+        if get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'Identifier' and _name(_expr_of_call(x)) == 'revert':
+            return True
+    return False
+
+
 def _sender_guarding(body):
     """the subtree checks the sender: a sender (in)equality, a role / owner check call, or a signature / proof."""
     for m in _walk(body):
@@ -210,16 +270,29 @@ def _sender_guarding(body):
             nm = _name(e) if get_type(e) == 'Identifier' else _member(e) if get_type(e) == 'MemberAccess' else ''
             if GUARD_CALLS.match(nm or '') or nm in SIG_CALLS:
                 return True
-    return False
+    return _sender_role_check(body)
 
 
-def analyse_file(ast, source_bytes):
-    """-> {function start line (1-based): set of defect ids} for every reachable function in the AST."""
+class _PosEvents(list):
+    """G85: events that remember the offset of the statement being visited when each was appended (cur[0])."""
+    def __init__(self):
+        super().__init__()
+        self.pos, self.cur = [], [0]
+
+    def append(self, e):
+        super().append(e)
+        self.pos.append(self.cur[0])
+
+
+def analyse_file(ast, source_bytes, at_out=None):
+    """-> {function start line (1-based): set of defect ids} for every reachable function in the AST.
+    at_out (G85, anchor layer): filled with {function start line: {defect: line of the statement that makes it}}."""
     if not isinstance(ast, dict):
         return {}
     def line_of(off):
         return source_bytes.count(b'\n', 0, max(0, off)) + 1
     contracts = [n for n in _walk(ast) if get_type(n) == 'ContractDefinition']
+    cnames = frozenset(_name(c) for c in contracts)
     out = {}
     for c in contracts:
         cname = _name(c)
@@ -243,25 +316,32 @@ def analyse_file(ast, source_bytes):
                 continue
             if info['name'] and info['name'] == cname:
                 continue                                         # 0.4 named constructor
-            if re.match(r'^initiali[sz]e', info['name'] or ''):
+            if re.match(r'^initiali[sz]e', info['name'] or '') or any(INIT_MODS.match(m or '') for m, _a in info['mods']):
+                continue
+            if _always_reverts(info['body']):
                 continue
             if info['vis'] in ('internal', 'private') or info['mut'] in ('view', 'pure', 'constant'):
                 continue
-            defects = analyse_function(info, guard_mods, state_vars)
+            at = {}
+            defects = analyse_function(info, guard_mods, state_vars, at, cnames)
             if defects:
                 out[line_of(_src_start(fn))] = defects
+                if at_out is not None:
+                    at_out[line_of(_src_start(fn))] = {k: line_of(v) for k, v in at.items()}
     return out
 
 
-def analyse_function(info, guard_mods, state_vars):
+def analyse_function(info, guard_mods, state_vars, at=None, contract_names=()):
     params = {p: t for p, t in info['params'] if p}
     guarded = any(m in guard_mods or re.match(r'^only[A-Z_]', m or '') for m, _a in info['mods']) or _sender_guarding(info['body'])
+    # G85 (Loopring transferToken `isVersioned(msg.sender)`): a modifier handed msg.sender is a check on the caller
+    guarded = guarded or any(any(_is_sender(x) for a in args for x in _walk(a)) for _m, args in info['mods'])
     validated = set()
     for m, args in info['mods']:                              # a parameter passed to a modifier is checked by it
         for a in args:
             validated |= _refs(a) & set(params)
     taint = {p: {'PARAM:' + p} for p in params}
-    events = []
+    events = _PosEvents()
 
     def tset(n):
         s = set()
@@ -355,6 +435,7 @@ def analyse_function(info, guard_mods, state_vars):
             lhs = n.get('leftHandSide') if not is_old_format(n) else get_children(n)[0]
             rhs = n.get('rightHandSide') if not is_old_format(n) else get_children(n)[1]
             visit(rhs, depth + 1)
+            events.cur[0] = _src_start(n)
             op = get_attr(n, 'operator', '=')
             base, key = _index_base_and_key(lhs)
             if base is not None:
@@ -380,6 +461,7 @@ def analyse_function(info, guard_mods, state_vars):
         if t == 'FunctionCall':
             for c in get_children(n):
                 visit(c, depth + 1)
+            events.cur[0] = _src_start(n)
             e = _expr_of_call(n)
             args = _args_of_call(n)
             fname = _name(e) if get_type(e) == 'Identifier' else ''
@@ -403,10 +485,14 @@ def analyse_function(info, guard_mods, state_vars):
                 events.append(('auth', set()))
             # call into a caller-supplied contract
             sb = _strip_cast(base)
-            if get_type(sb) == 'Identifier' and _name(sb) in params and mem not in ('transfer', 'send', 'call', 'sendValue'):
+            # G85 (Aqar `_amount.mul(price)`): a library call on a uint parameter is arithmetic, not a call into a contract
+            if get_type(sb) == 'Identifier' and _name(sb) in params and mem not in ('transfer', 'send', 'call', 'sendValue') \
+                    and not re.match(r'^(?:u?int\d*|bool|bytes\d*|string|uint256\[\]|string memory)$', (params.get(_name(sb)) or '').strip()):
                 events.append(('untrusted_call', {_name(sb)}))
             if get_type(base) == 'Identifier' and _name(base) in ('super', 'this'):
                 return                                     # G83 fix 1: an inherited call moves the user ledger, not contract funds
+            if get_type(base) == 'Identifier' and _name(base) in contract_names:
+                return                                     # G85: `AbstractToken.transfer(..)` runs the base's code, like super
             if mem in VALUE_MEMBERS or SWAP.match(mem or ''):
                 rec, owner = None, 'contract'
                 if mem in ('transferFrom', 'safeTransferFrom'):
@@ -450,14 +536,22 @@ def analyse_function(info, guard_mods, state_vars):
             if (chosen or 'SENDER' in rec) and not (debit_keys & (rec | {'SENDER'})) and not (chosen & validated) \
                     and not entitled and not (chosen and chosen <= ent_params):
                 defects.add('DF_UNAUTH_PAYOUT')
+                if at is not None:
+                    at.setdefault('DF_UNAUTH_PAYOUT', events.pos[i])
         if k == 'move' and v['owner'].startswith('third:') and not authed:
             frm = set(v['owner'][6:].split(','))
             checked = any(k2 == 'cond' and (v2 & frm) and ('#SENDER' in v2 or v2 & {'SENDER'}) for k2, v2 in events[:i]) or bool(frm & validated)
+            # G85 (TestIco buyWithTokensBy): what is taken from `from` is credited to `from` - the owner is paid, not robbed
+            checked = checked or any(k2 == 'credit' and ({'PARAM:' + f for f in frm} & v2) for k2, v2 in events)
             if not checked:
                 defects.add('DF_THIRDPARTY_SPEND')
+                if at is not None:
+                    at.setdefault('DF_THIRDPARTY_SPEND', events.pos[i])
         if k == 'untrusted_call' and not (v & validated) and not authed:
             later = events[i + 1:]
             if any(k2 == 'credit' and 'SENDER' in v2 and not any(('KEY:' + u) in v2 for u in v) for k2, v2 in later) or \
                any(k2 == 'move' and v2['owner'] == 'contract' and 'SENDER' in v2['rec'] for k2, v2 in later):
                 defects.add('DF_UNTRUSTED_CREDIT')
+                if at is not None:
+                    at.setdefault('DF_UNTRUSTED_CREDIT', events.pos[i])
     return defects

@@ -8,8 +8,10 @@ X._init(ROOT, clean=False)
 IO = '/tmp/claude-0/s/831440846204/scratchpad/io'; SRC = '/home/user/dfhl_sources_px/'
 rows = [json.loads(l) for l in gzip.open(IO + '/dfhl_tag/ext_lf_spec.jsonl.gz', 'rt')]
 files = sorted({r['path'] for r in rows})
-out = open(IO + '/dfhl_mech_findings.jsonl', 'a')
-done = {json.loads(l)['path'] for l in open(IO + '/dfhl_mech_findings.jsonl')} if os.path.getsize(IO + '/dfhl_mech_findings.jsonl') else set()
+OUTF = os.environ.get('DFHL_FINDINGS', IO + '/dfhl_mech_findings.jsonl')   # G85: a second run with another flag set
+open(OUTF, 'a').close()
+out = open(OUTF, 'a')
+done = {json.loads(l)['path'] for l in open(OUTF)} if os.path.getsize(OUTF) else set()
 for i, p in enumerate(files):
     if p in done: continue
     o = X.job((p, open(SRC + p, encoding='utf-8', errors='surrogateescape').read()))

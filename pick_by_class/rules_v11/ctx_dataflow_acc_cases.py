@@ -23,10 +23,17 @@ contract V {
   function pullOwn(uint amount) external { token.transferFrom(msg.sender, address(this), amount); stakes[msg.sender] += amount; }
   function pullApproved(address from, uint amount) external { require(stakes[from] >= amount); require(isPool[msg.sender]); token.transferFrom(from, address(this), amount); }
   function _transferFees(address tok, uint256 amount) public { IERC20(tok).transfer(owner, amount); }
-}'''
+  // G85 negatives (re-written shapes of cve_neg_sources FPs)
+  function transfer(address to, uint v) public returns (bool) { return V0.transfer(to, v); }
+  function buyWith(address user, address tok) public { uint n = IERC20(tok).allowance(user, address(this)); IERC20(tok).transferFrom(user, address(this), n); stakes[user] += n; }
+  modifier versioned(address a) { require(isPool[a]); _; }
+  function moveFor(address tok, address from, address to, uint v) public versioned(msg.sender) { IERC20(tok).transferFrom(from, to, v); }
+}
+contract V0 { mapping(address=>uint) bal; function transfer(address to, uint v) public returns (bool) { bal[msg.sender] -= v; bal[to] += v; return true; } }'''
 want = {'swapTokenU': {'DF_UNAUTH_PAYOUT'}, 'payout': {'DF_UNAUTH_PAYOUT'}, 'withdraw': set(), 'adminPay': set(), 'buy': set(),
         'migrateStake': {'DF_UNTRUSTED_CREDIT'}, 'depositPool': set(), 'depositChecked': set(), 'transferFee': {'DF_THIRDPARTY_SPEND'},
-        'pullOwn': set(), 'pullApproved': {'DF_THIRDPARTY_SPEND'}, '_transferFees': set()}
+        'pullOwn': set(), 'pullApproved': {'DF_THIRDPARTY_SPEND'}, '_transferFees': set(),
+        'transfer': set(), 'buyWith': set(), 'moveFor': set()}
 ast, ver = get_ast(SRC, 'v.sol')
 res = analyse_file(ast, SRC.encode())
 lines = SRC.split('\n')

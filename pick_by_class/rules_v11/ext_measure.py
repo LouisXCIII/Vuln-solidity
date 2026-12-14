@@ -464,7 +464,11 @@ def job(item):
         from vulnerability_analyzer import UltimateVulnerabilityAnalyzer
         signal.alarm(150)
         try:
-            vr = UltimateVulnerabilityAnalyzer(f.name).analyze_functions() or {}
+            _an = UltimateVulnerabilityAnalyzer(f.name)
+            _org = os.path.join(os.environ.get('ANCHOR_ORIGIN_ROOT', ''), path)
+            if os.environ.get('ANCHOR_ORIGIN_ROOT') and os.path.isfile(_org):
+                _an.origin_path = _org      # G85: the temp copy has no neighbours; imports resolve from the real file
+            vr = _an.analyze_functions() or {}
         finally:
             signal.alarm(0)
     except TO:
