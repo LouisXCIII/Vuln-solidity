@@ -112,3 +112,116 @@ def exploitable_ops_v3(func_text, fctx):
                 continue
         n += 1
     return n
+
+
+
+# ---- G77: polarity-aware conditions, index identifiers, constant functions -----------------------------------
+# Read on 22 cve negative-file FPs of v3: (1) 0.4 early-exit checks `if (balanceOf[msg.sender] < _value) throw;`
+# protect exactly like require(balanceOf[msg.sender] >= _value) but were not seen; (2) in `balances[_to] += _value`
+# the parameter `_to` is only an INDEX - the caller does not control the value of balances[_to]; (3) 0.4 `constant`
+# functions write no state. An upper bound must keep its DIRECTION: require(_value > 0) bounds nothing (the
+# batchTransfer CVE has exactly that), while `if (_value > cap) throw;` does.
+EXIT_IF = re.compile(r'\bif\s*\(')
+
+
+def conditions_pol(rest, pos):
+    """-> [(normalized condition, +1|-1)] before pos. require/assert/while and a plain if hold (+1); an `if` whose
+    body is only throw / revert(...) / return holds NEGATED (-1). bool locals and aliases as in v3."""
+    out = []
+    for m in COND.finditer(rest[:pos]):
+        d, i = 1, m.end()
+        while i < len(rest) and d:
+            d += {'(': 1, ')': -1}.get(rest[i], 0); i += 1
+        c = NORM(rest[m.end():i - 1])
+        pol = 1
+        if rest[m.start():m.start() + 2] == 'if':
+            tail = rest[i:i + 60].lstrip()
+            if re.match(r'(?:\{\s*)?(?:throw|revert\s*\(|return\b)', tail):
+                pol = -1
+        out.append((c, pol))
+    out += [(NORM(m.group(2)), 1) for m in BOOLDEF.finditer(rest[:pos]) if re.search(r'[<>]=?|==', m.group(2))]
+    for m in ALIAS.finditer(rest[:pos]):
+        al, orig = NORM(m.group(1)), NORM(m.group(2))
+        out += [(re.sub(r'(?<![\w.])' + re.escape(al) + r'(?![\w\[])', orig, c), pl) for c, pl in out if al in c]
+    return out
+
+
+def _side(v):
+    return r'(?:^|[(&|!,])' + re.escape(v) + r'(?:$|[)&|,])'
+
+
+def upper_bounded(v, conds):
+    e = re.escape(v)
+    hold = [r'(?:^|[(&|!,])' + e + r'(?:<=|<)(?![<=])', r'(?:>=|>)' + e + r'(?:$|[)&|,])']
+    neg = [r'(?:^|[(&|!,])' + e + r'(?:>=|>)(?![>=])', r'(?:<=|<)' + e + r'(?:$|[)&|,])']
+    for c, pol in conds:
+        for rx in (hold if pol > 0 else neg):
+            m = re.search(rx, c)
+            if not m: continue
+            other = c[m.end():] if c[m.start():].lstrip('(&|!,').startswith(NORM(v)) else c[:m.start()]
+            if re.fullmatch(r'[(&|!,]*0+[)&|,]*', other.split('&&')[0].split('||')[0] or 'x'):
+                continue                                     # a bound by zero bounds nothing
+            return True
+    return False
+
+
+def sub_protected(a, b, conds):
+    a, b = NORM(a), NORM(b)
+    for c, pol in conds:
+        if pol > 0 and any(x in c for x in (a + '>=' + b, a + '>' + b, b + '<=' + a, b + '<' + a)): return True
+        if pol < 0 and any(x in c for x in (a + '<' + b, a + '<=' + b, b + '>' + a, b + '>=' + a)): return True
+    return False
+
+
+def ctl_ids(expr, u):
+    """identifiers of expr that the caller controls - NOT those only used as an index (balances[_to])."""
+    return set(IDS.findall(re.sub(r'\[[^\]]*\]', '', expr or ''))) & u
+
+
+def exploitable_ops_v4(func_text, fctx):
+    decl, rest = split_decl(func_text)
+    if re.search(r'\b(internal|private|pure|view|constant)\b', decl):
+        return 0
+    fn = re.search(r'\bfunction\s+(\w+)', decl)
+    if re.match(r'\s*constructor\b', decl) or (fn and fn.group(1) in fctx.contracts) or \
+            re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl):
+        return 0
+    u = set(params(decl))
+    for _ in range(2):
+        for mm in re.finditer(r'\b[A-Za-z_]\w*(?:\s+(?:memory|storage))?\s+([a-z_]\w*)\s*=\s*([^;]+);', rest):
+            if ctl_ids(mm.group(2), u):
+                u.add(mm.group(1))
+    n = 0
+    for m in ARITH.finditer(rest):
+        a, op, b = (m.group(1), m.group(2), m.group(3)) if m.group(2) else (m.group(4), m.group(5), m.group(6))
+        conds = conditions_pol(rest, m.start())
+        if op == '-':
+            cb = ctl_ids(b, u)
+            if not cb or upper_bounded(NORM(b), conds) or sub_protected(a, b, conds):
+                continue
+        elif op == '*':
+            # G77: a bound on one factor does not bound a product - `amount * sellPrice` with amount <= balance still
+            # overflows when the other factor (an owner-set price) is large; that is the sell() CVE, 27 cve golds.
+            # Safe only if the OTHER factor is a constant expression, or the product is checked (c / a == b).
+            ca, cb = ctl_ids(a, u), ctl_ids(b, u)
+            if not (ca or cb) or protected(op, a, b, [c for c, _ in conds]):
+                continue
+            other = b if ca and not cb else a if cb and not ca else None
+            if other is not None and _constant_expr(other, fctx):
+                free = {v for v in (ca | cb) if not upper_bounded(v, conds)}
+                if not free:
+                    continue
+        else:
+            free = {v for v in (ctl_ids(a, u) | ctl_ids(b, u)) if not upper_bounded(v, conds)}
+            if not free or protected(op, a, b, [c for c, _ in conds]):
+                continue
+        n += 1
+    return n
+
+
+def _constant_expr(x, fctx):
+    x = NORM(x)
+    if re.fullmatch(r'\(?\d+(?:e\d+)?\)?(?:ether|finney|szabo|wei|gwei)?', x): return True
+    if re.fullmatch(r'\(?\d+\*\*\(?[\w.()]+\)?\)?', x): return True       # 10**decimals
+    base = re.split(r'[.\[(]', x)[0]
+    return base in getattr(fctx, 'const', set()) or bool(re.fullmatch(r'[A-Z][A-Z0-9_]+', base))

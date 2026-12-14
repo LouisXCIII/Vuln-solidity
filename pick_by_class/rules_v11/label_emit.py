@@ -114,8 +114,8 @@ def context_ok(cls, func_text, file_ctx):
         _CTX[0] = file_ctx
         return lowval_user(func_text, file_ctx, need_write=True)
     if cls == 'IntegerOU':
-        from ctx_integer import exploitable_ops_v3
-        return exploitable_ops_v3(func_text, file_ctx) > 0
+        from ctx_integer import exploitable_ops_v4          # G77
+        return exploitable_ops_v4(func_text, file_ctx) > 0
     return True
 
 

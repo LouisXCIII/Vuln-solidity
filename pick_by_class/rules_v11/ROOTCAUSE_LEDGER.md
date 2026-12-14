@@ -4529,3 +4529,27 @@ The two trainable sources that ARE here were used: T2-CVE (cve_sources) and T1-E
   modern DeFi reentrancy that G75 found the context gate misses. For REACH on real exploits the tool is the
   better signal; for PRECISION on the curated mechanism benchmark the context tier is (SmartBugs .80 vs
   rules AND Slither >=2 tools .80 at lower recall, G60). Consistent with G75: context grades, it does not filter.
+
+## G77 (2026-12-14) - IntegerOU tier A v4: early-exit checks, index-only parameters, constant functions, products
+
+Read 22 of the 331 cve negative-file FPs of v3 (each with the flagged operation and the conditions before it).
+Three errors of mine: (1) 0.4 early-exit checks `if (balanceOf[msg.sender] < _value) throw;` protect exactly like
+require(... >= _value) and were not seen (burn / burnFrom / destroyOldCoins); (2) in `balances[_to] += _value` the
+parameter `_to` is only an INDEX - the caller does not control the value of balances[_to] (transfer /
+transferFrom); (3) 0.4 `constant` functions write no state (getTokensForEther, getTransactionIds).
+`ctx_integer.exploitable_ops_v4`: conditions carry a POLARITY (require/assert/plain if = holds; `if (...) throw |
+revert | return` = negated) and an upper bound keeps its direction - require(_value > 0) bounds nothing, which is
+exactly batchTransfer's CVE; identifiers inside [ ] do not make an operand caller-controlled; `constant` excluded.
+First measurement lost 27 cve golds; all 27 were the same CVE, `sell(amount)` with `msg.sender.send(amount *
+sellPrice)`: a bound on one factor does not bound a product (sellPrice is owner-set). Fixed: a product with a
+caller-controlled factor is safe only if the other factor is a constant expression (literal, 10**decimals, a
+constant / UPPER_CASE name) or the product is checked (c / a == b).
+label_emit IntegerOU[A], v3 -> v4:
+               prec            rec             F1
+  cve          .570 -> .682    .965 -> .967    .716 -> .800     (lcb .649)
+  SmartBugs    .465 -> .655    .952 -> .905    .625 -> .760
+  dfhl         exploited functions kept 13 -> 15 of 28 (tier A only grades, G75)
+  Salzano      .474 -> .281    .431 -> .092    (secondary; counted: all 384 lost golds are operations bounded or
+                                                checked before use - mostly ERC20 transfer with a balance check -
+                                                which Salzano's lint labels positive)
+  DAppSCAN     .090 -> .117    .110 -> .098
