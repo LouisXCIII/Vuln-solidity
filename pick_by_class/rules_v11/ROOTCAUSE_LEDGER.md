@@ -4666,3 +4666,41 @@ Refining them would cut FPs but has no out-of-sample gold to gain (0 on cve and 
 to the eight cases that suggested them is exactly what the dev/hold protocol exists to refuse.
 The DeFi benchmark keeps its use: it found the G81 gap, and G81's definition-based fix did generalise (SmartBugs F1
 .308 -> .553); these do not.
+
+## G83 (2026-12-14) - AccessControl by data flow on the solc AST: built, improved by reading, not yet a label
+
+Asked for after G82: decide WHOSE funds move, to WHOM, and whether the caller-supplied address was VALIDATED, which
+text cannot. Two pieces:
+- `ctx_ast.py`: a solc AST for any file WITHOUT compiling (multi-file DeFi sources do not compile here: imports).
+  `--stop-after parsing` for >= 0.8; 0.6 / 0.7 through the newest 0.8 parser with the version pragma blanked (some of
+  those binaries lack the flag, and the pragma is enforced even when only parsing); < 0.6 with --ast-json and import
+  lines blanked. Coverage on 40-file samples: dfhl 40, SmartBugs 40, cve 36, DAppSCAN 22.
+- `ctx_dataflow_acc.py`: per reachable, state-changing, non-constructor function, an order-preserving forward taint
+  pass over the AST (both formats, through solidity_cfg_dfg_builder's accessors; a legacy-AST name bug of mine found
+  and fixed on the first 0.4 test): sources PARAM / SENDER / VALUE; events: conditions (with storage-lookup
+  validation), modifier arguments, value moves (recipient, funds owner), payments, debits, entitlements, untrusted
+  calls, credits. Detectors DF_UNAUTH_PAYOUT, DF_UNTRUSTED_CREDIT, DF_THIRDPARTY_SPEND (definitions in the module).
+  12/12 cases (0.8 AST) plus a 0.4 AST check.
+Three rounds of reading FPs, each fix a missing piece of the data-flow model, not a threshold:
+  1 `super.transfer/transferFrom` is an inherited call moving the user ledger; a hash-preimage check authorises; an
+    internal `_transfer(msg.sender, ...)` debits the caller; a sender-keyed lookup in a condition is an entitlement;
+    a credit keyed by the untrusted address itself (tokens[token][msg.sender]) is that token's own namespace
+  2 PoWH dividend accounting (`payouts[msg.sender] += ...` before `to.transfer(balance)`), a recipient-keyed
+    entitlement (`require(shares[_recipient] > 0)`), an ownership call (`require(_owns(msg.sender, id))`), msg.sender
+    as the `from` argument of the move
+Firings beyond the current AccessControl labels (new golds / new FPs), text rules G82 -> data flow after the fixes:
+  cve        0 / 80   ->  0 / 32
+  SmartBugs  0 / 12   ->  2 / 12
+  Salzano    1 / 275  ->  4 / 68
+  DAppSCAN   4 / 146  ->  2 / 123
+  DeFi bench AccessControl incidents reached 4 of 11 (Templedao, SwarmMarkets, YodlRouter, Pledge)
+Better than the text rules on every out-of-sample benchmark, but precision when it fires is still .25 / .088 /
+.035 / 0 (SmartBugs / Salzano / DAppSCAN / cve): NOT shipped as labels. What remains, read: unguarded airdrops and
+token retrievals (real AccessControl bugs the cve gold files elsewhere or not at all), arbitrary-`from`
+transferFrom in vesting / lock contracts (Slither's arbitrary-send-erc20 shape - mechanism-true, not in the gold),
+faucets by design, and DAppSCAN exchanges / vaults depositing arbitrary tokens (DF_UNTRUSTED_CREDIT 42). cve's
+AccessControl gold is a different mechanism family (allowance-less transferFrom, signature proxies), so 0 there is
+expected rather than diagnostic.
+Kept as a module (and the parse-only AST as infrastructure) for the next step: an interprocedural pass (the EFLever
+callback, ROI's missing onlyOwner on an inherited Ownable, Shezmu's token mint in another contract are outside one
+function's body).
