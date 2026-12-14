@@ -4591,3 +4591,20 @@ label_emit UnusedReturn, full -> tier A:
 Both benchmarks whose gold is SWC-104 move the same way - the first context tier that also raises Salzano.
 Rejected: BadRandomness AND the function pays out or writes state (the random value decides something):
 SmartBugs .444 -> .421, R .706 -> .471.
+
+## G80 (2026-12-14) - what is left on the primary benchmarks, counted
+
+1. cve IntegerOU tier A, 260 FPs after v4: 85 are functions whose cve gold is AccessControl (the inverted-check
+   transferFrom / transferProxy underflows read in G71 - real underflows filed under the other class), 135 are
+   GUARDED functions in negative files (preallocate 60, issue 11, mint 5, mintToken 3, ...), 40 unguarded in
+   negative files. cve's IntegerOU gold itself is mostly guarded (the 2018 onlyOwner mintToken CVEs, G71), so
+   guarded negatives cannot be separated from guarded golds by code. "Function is vulnerable" precision, counting
+   the 85: (558 + 85) / 818 = .79. What remains is which template someone filed a CVE for.
+2. SmartBugs (numbers only), by the category directory of the FP's file: BadRandomness 17 FPs - 4 in a
+   bad_randomness file next to a gold (sibling functions; SmartBugs labels one mechanism per contract), 11 in
+   files of other categories; DoS 47 FPs across other categories with only 6 DoS golds in the benchmark - too few
+   for any DoS tier to be measured with a useful bound.
+3. Third, readable check of the tiers: DAppSCAN scoped to audits that report the class (G58, leave-one-out):
+   IntegerOU full P .151 R .64 -> tier A P .262 R .11 (same direction as cve / SmartBugs); Reentrancy,
+   UnusedReturn and AccessControl tier A barely fire there (1 / 2 / 8): modern DeFi code has almost no value
+   `.call` and no discarded low-level call, so those tiers have nothing to grade on that corpus.
