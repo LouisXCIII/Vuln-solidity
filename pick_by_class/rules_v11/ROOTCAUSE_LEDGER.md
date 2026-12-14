@@ -4646,3 +4646,23 @@ with NO access check (anyone mints - cve files them under IntegerOU only), ERC20
 Rubixi shape); ~3-4 are real FPs (two onlyOwner mintToken, HCHToken minting only to owner, x32323 unclear). The cve
 F1 dip is unlabeled real bugs, so the change is kept. Tier A (FAMILY-2) is unchanged.
 (b) is new vocabulary for rules, not done here.
+
+## G82 (2026-12-14) - the four AccessControl shapes from the DeFi benchmark: written, measured, NOT kept
+
+`acc_v13.py` (10/10 cases, flag RULES_ACC_V13, not wired into the analyzer): ACC_V13_UNDERSCORE_PUBLIC (an `_x`
+function left public / default-public, effectful), ACC_V13_GUARDVAR_SETTER (unguarded setter of a variable a sender
+check uses), ACC_V13_PAYOUT_TO_ARG (unguarded payout / router swap of the contract's funds to a parameter recipient,
+no ledger debit), ACC_V13_CREDIT_FROM_ARG_CALL (call into a caller-supplied contract, then credit msg.sender).
+`ext_tools/acc_v13_measure.py`:
+  in sample   DeFi mechanism benchmark: 8 of 11 AccessControl incidents reached (ROI, Templedao, Leetswap,
+              SwarmMarkets, DN404, NGFS, YodlRouter, Pledge) - the cases that prompted the rules
+  out of sample, AccessControl golds added beyond the current labels / new FPs:
+              cve 0 / +80 (PAYOUT_TO_ARG alone 0 of 69), SmartBugs 0 / +12, Salzano 1 / +275, DAppSCAN 4 / +146
+Read the FPs: PAYOUT_TO_ARG fires on `super.transfer(_to, _value)` token overrides and router swaps - the CALLER's
+funds going where the caller says - and on Merkle-proof claims; CREDIT_FROM_ARG_CALL on functions whose contract
+parameter is whitelisted (isUsedToken(token), registered pools). The four shapes are everyday safe code; whether they
+are a defect depends on whose funds move and whether the address is validated, which the text does not carry.
+Refining them would cut FPs but has no out-of-sample gold to gain (0 on cve and SmartBugs). Not kept: four rules fit
+to the eight cases that suggested them is exactly what the dev/hold protocol exists to refuse.
+The DeFi benchmark keeps its use: it found the G81 gap, and G81's definition-based fix did generalise (SmartBugs F1
+.308 -> .553); these do not.
