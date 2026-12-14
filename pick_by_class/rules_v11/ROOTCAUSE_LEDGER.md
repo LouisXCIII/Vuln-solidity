@@ -4608,3 +4608,41 @@ SmartBugs .444 -> .421, R .706 -> .471.
    IntegerOU full P .151 R .64 -> tier A P .262 R .11 (same direction as cve / SmartBugs); Reentrancy,
    UnusedReturn and AccessControl tier A barely fire there (1 / 2 / 8): modern DeFi code has almost no value
    `.call` and no discarded low-level call, so those tiers have nothing to grade on that corpus.
+
+## G81 (2026-12-14) - a mechanism-labelled DeFi exploit benchmark, and what it exposed in AccessControl
+
+pick_by_class/dfhl_mech_v1/ (README there): the 63 pre-2025 DeFiHackLabs incidents whose exploited entry functions
+are located in verified source, each labelled with the attack mechanism by reading the PoC (attacker code; 21 from
+the PoC author's own words, 42 from what the PoC does; 11 Unclear, 1 Excluded). Assistant-read, not human-verified.
+The production pipeline was run on the 70 victim files (run_rules.py) and label_emit scored per incident (measure.py):
+               n   full recall   tier-A recall
+  AccessControl 11   2 (.18)       2 (.18)
+  Reentrancy     7   4 (.57)       0            (G75: modern reentrancy is not the value-call shape)
+  CallToUnknown  5   2 (.40)       2
+  IntegerOU      2   2             2
+  Timestamp      1   1             1
+  OtherLogic 25 exploited functions (price manipulation / business logic) carry Reentrancy 16, IntegerOU 12,
+  Timestamp 12, UnusedReturn 11 labels - wrong-class labels on exploited code (or co-present mechanisms).
+AccessControl was the gap no earlier benchmark showed. Read every missed function:
+  (a) a mechanism-specific rule fired ALONE and FAMILY-2 dropped it - ROI transferOwnership with no onlyOwner
+      (ACC_OWN), Shezmu `mint(address,uint) public { _mint(...) }` (ACC_MINT), Moonhacker executeOperation callback
+      (ACC_V10_CALLBACK);
+  (b) no rule: Leetswap `_transferFeesSupportingTaxTokens(...) public` (underscore name, internal intent, public),
+      NGFS setProxySync (an unguarded setter of the address a sender check uses - G72's shape), Pledge swapTokenU
+      (contract funds to a caller-chosen target), Templedao migrateStake (calls a caller-supplied contract, then
+      credits the caller);
+  (c) the gold function is the entry point, not the defect (EFLeverVault: the callback; SwarmMarkets: another
+      contract's mint).
+Fix for (a), declared from acc_v2.DESC (each names one unprotected privileged action), added to MECHANISM_SOLO as
+tier B: ACC_OWN, ACC_MINT, ACC_SD, ACC_DLG, ACC_UPG, ACC_MODNOP, ACC_MODINV, ACC_INITLIB, ACC_V10_CALLBACK
+(flag LABEL_ACC_SOLO_V2, default on). AccessControl full labels, before -> after:
+  SmartBugs   P .333 -> .500   R .286 -> .619   F1 .308 -> .553      (out of sample)
+  cve         P .727 -> .685   R .824 -> .846   F1 .772 -> .757      (out of sample; read below)
+  Salzano     F1 .269 -> .281          DAppSCAN F1 .132 -> .108
+  DeFi bench  recall .18 -> .45        (in sample: the benchmark prompted the change)
+The 11 new cve non-gold labels, read: 5 are `mintToken(...) public { balanceOf[target] += ...; totalSupply += ...}`
+with NO access check (anyone mints - cve files them under IntegerOU only), ERC20Token.changeOwner (`require(state
+== true); owner = _addr;` - anyone), KAI `function EGC() { owner = msg.sender; ... }` (a misnamed constructor, the
+Rubixi shape); ~3-4 are real FPs (two onlyOwner mintToken, HCHToken minting only to owner, x32323 unclear). The cve
+F1 dip is unlabeled real bugs, so the change is kept. Tier A (FAMILY-2) is unchanged.
+(b) is new vocabulary for rules, not done here.

@@ -1,0 +1,874 @@
+[
+ {
+  "victim": "0x55f93985431fc9304077687a35a1ba103dc1e081",
+  "date": "2018-04",
+  "poc": "SmartMesh_exp.sol",
+  "entry_functions": [
+   "transferProxy"
+  ],
+  "mechanism": "IntegerOU",
+  "cl10": "IntegerOU",
+  "label_source": "poc-code",
+  "evidence": "transferProxy(_value=0x8fff.., _fee=0x7000..01): value + fee wraps 2^256",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xf91546835f756da0c10cfa0cda95b15577b84aa7",
+  "date": "2018-10",
+  "poc": "SpankChain_exp.sol",
+  "entry_functions": [
+   "LCOpenTimeout"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-code",
+  "evidence": "helper token transfer() calls back into the channel (count < limit) during LCOpenTimeout",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xb390b07fcf76678089cb12d8e615d5fe494b01fb",
+  "date": "2021-05",
+  "poc": "bEarn_exp.sol",
+  "entry_functions": [
+   "deposit",
+   "emergencyWithdraw"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "deposit + emergencyWithdraw looped 10x under a flash loan returns more than deposited",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xae461ca67b15dc8dc81ce7615e0320da1a9ab8d5",
+  "date": "2022-08",
+  "poc": "Circle_exp1.sol",
+  "entry_functions": [
+   "burn"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "Maker CDP manipulation via borrowed authority; mechanism not shown in the PoC",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x27539b1dee647b38e1b987c41c5336b1a8dce663",
+  "date": "2022-09",
+  "poc": "BXH_exp.sol",
+  "entry_functions": [
+   "deposit"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "flash swap moves the BXH pair price before deposit",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xe48b75dc1b131fd3a8364b0580f76efd04cf6e9c",
+  "date": "2022-09",
+  "poc": "ROI_exp.sol",
+  "entry_functions": [
+   "approve",
+   "balanceOf",
+   "excludeFromReward",
+   "includeInReward",
+   "setBuyFee",
+   "setLiquidityFeePercent",
+   "setSellFee",
+   "setTaxFeePercent",
+   "transfer",
+   "transferOwnership"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-comment",
+  "evidence": "transferOwnership(address(this)) // Broken Access Control",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x007fe7c498a2cf30971ad8f2cbc36bd14ac51156",
+  "date": "2022-10",
+  "poc": "OlympusDao_exp.sol",
+  "entry_functions": [
+   "redeem"
+  ],
+  "mechanism": "CallToUnknown",
+  "cl10": "CallToUnknown",
+  "label_source": "poc-code",
+  "evidence": "redeem(fakeToken, ...) - attacker-deployed token passed in and called by the victim",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x5c9f1a9ced41ccc5dcecda5afc317b72f1e49636",
+  "date": "2022-10",
+  "poc": "BabySwap_exp.sol",
+  "entry_functions": [
+   "takerWithdraw"
+  ],
+  "mechanism": "CallToUnknown",
+  "cl10": "CallToUnknown",
+  "label_source": "poc-code",
+  "evidence": "attacker-deployed FakeFactory passed to takerWithdraw path",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xd2869042e12a3506100af1d192b5b04d65137941",
+  "date": "2022-10",
+  "poc": "Templedao_exp.sol",
+  "entry_functions": [
+   "migrateStake",
+   "withdrawAll"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-comment",
+  "evidence": "Root cause: Insufficient access control of the migrateStake() function",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xe39fd820b58f83205db1d9225f28105971c3d309",
+  "date": "2022-10",
+  "poc": "EFLeverVault_exp.sol",
+  "entry_functions": [
+   "withdraw"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "attacker starts Balancer flashLoan with the VAULT as recipient: callback does not check the initiator",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xf2919d1d80aff2940274014bef534f7791906ff2",
+  "date": "2022-12",
+  "poc": "JAY_exp.sol",
+  "entry_functions": [
+   "balanceOf",
+   "sell"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "PoC names reentrancy (JAY)",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x8f55d884cad66b79e1a131f6bcb0e66f4fd84d5b",
+  "date": "2023-02",
+  "poc": "BonqDAO_exp.sol",
+  "entry_functions": [
+   "depositStake",
+   "getStakeAmount",
+   "submitValue"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "attacker submitValue()s the Tellor oracle price used by BonqDAO",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x274b3e185c9c8f4ddef79cb9a8dc0d94f73a7675",
+  "date": "2023-05",
+  "poc": "SELLC_exp.sol",
+  "entry_functions": [
+   "addLiquidity",
+   "sell"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "swaps and addLiquidity; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x765b8d7cd8ff304f796f4b6fb1bcf78698333f6d",
+  "date": "2023-05",
+  "poc": "ERC20TokenBank_exp.sol",
+  "entry_functions": [
+   "doExchange"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "Curve swap moves the rate, doExchange at it, swap back",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x9d6d817ea5d4a69ff4c4509bea8f9b2534cec108",
+  "date": "2023-05",
+  "poc": "Bitpaidio_exp.sol",
+  "entry_functions": [
+   "Lock_Token",
+   "withdraw"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "Lock_Token(0) early, then lock flash-loaned amount and withdraw at once",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xeaf83465025b4bf9020fdf9ea5fb6e71dc8a0779",
+  "date": "2023-05",
+  "poc": "SELLC02_exp.sol",
+  "entry_functions": [
+   "claim",
+   "stake"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "referral stake factory of fake accounts",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x84be9475051a08ee5364fba44de7fe83a5ecc4f1",
+  "date": "2023-06",
+  "poc": "SELLC03_exp.sol",
+  "entry_functions": [
+   "sendMiner"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "flash loan + swap moves SELLC price before sendMiner",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x9f72dc67cec672bb99e3d02cbea0a21536a2b657",
+  "date": "2023-06",
+  "poc": "Sturdy_exp.sol",
+  "entry_functions": [
+   "borrow",
+   "getUserAccountData",
+   "liquidationCall",
+   "setUserUseReserveAsCollateral"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "read-only reentrancy: B-stETH-STABLE price manipulated mid-call (PoC names reentrancy)",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xaf274e912243b19b882f02d731dacd7cd13072d0",
+  "date": "2023-06",
+  "poc": "CompounderFinance_exp.sol",
+  "entry_functions": [
+   "deposit"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "Curve exchanges skew yToken prices before deposit",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xb3a636ac4c271e6cd962cad98eae9cf71f5a49c8",
+  "date": "2023-06",
+  "poc": "DDCoin_exp.sol",
+  "entry_functions": [
+   "listItem",
+   "sellItem"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "Bypassing order limit",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x369cbc5c6f139b1132d3b91b87241b37fc5b971f",
+  "date": "2023-07",
+  "poc": "Conic02_exp.sol",
+  "entry_functions": [
+   "deposit",
+   "withdraw"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "imbalances crvUSD pools around Conic deposit/withdraw",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x6b869795937dd2b6f4e03d5a0ffd07a8ad8c095b",
+  "date": "2023-07",
+  "poc": "GYMNET_exp.sol",
+  "entry_functions": [
+   "swapExactTokensForTokensSupportingFeeOnTransferTokens"
+  ],
+  "mechanism": "CallToUnknown",
+  "cl10": "CallToUnknown",
+  "label_source": "poc-comment",
+  "evidence": "attacker deploys fakeUSDT, forcing victim's gym to exchange fakeUSDT",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xb8dc09eec82cab2e86c7edc8dd5882dd92d22411",
+  "date": "2023-07",
+  "poc": "NewFi_exp.sol",
+  "entry_functions": [
+   "Invest"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "chained flash loans then Invest; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xbb787d6243a8d450659e09ea6fd82f1c859691e9",
+  "date": "2023-07",
+  "poc": "Conic_exp.sol",
+  "entry_functions": [
+   "deposit",
+   "handleDepeggedCurvePool",
+   "withdraw"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "PoC names reentrancy (Conic ETH pool)",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xd990094a611c3de34664dd3664ebf979a1230fc1",
+  "date": "2023-07",
+  "poc": "Palmswap_exp.sol",
+  "entry_functions": [
+   "purchasePlp",
+   "unstakeAndRedeemPlp"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "flash loan + purchasePlp / unstakeAndRedeemPlp; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xdbf1c56b2ad121fe705f9b68225378aa6784f3e5",
+  "date": "2023-07",
+  "poc": "MintoFinance_exp.sol",
+  "entry_functions": [
+   "buyTokens"
+  ],
+  "mechanism": "CallToUnknown",
+  "cl10": "CallToUnknown",
+  "label_source": "poc-code",
+  "evidence": "paymentToken = address(this): the attacker contract is the payment token",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xdca503449899d5649d32175a255a8835a03e4006",
+  "date": "2023-07",
+  "poc": "BNO_exp.sol",
+  "entry_functions": [
+   "emergencyWithdraw"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "Emergency withdraw is made without withdrawing the staked NFTs",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x94dac4a3ce998143aa119c05460731da80ad90cf",
+  "date": "2023-08",
+  "poc": "Leetswap_exp.sol",
+  "entry_functions": [
+   "_transferFeesSupportingTaxTokens",
+   "sync"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "calls Pair._transferFeesSupportingTaxTokens(...) directly - an internal-intent function left public",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xd3c41c85be295607e8ea5c58487ec5894300ee67",
+  "date": "2023-09",
+  "poc": "uniclyNFT_exp.sol",
+  "entry_functions": [
+   "balanceOf",
+   "deposit",
+   "setApprovalForAll",
+   "withdraw"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "Reentrancy here. Inflate the attacker balance of PointFarm",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xfadda925e10d07430f5d7461689fd90d3d81bb48",
+  "date": "2023-09",
+  "poc": "XSDWETHpool_exp.sol",
+  "entry_functions": [
+   "swapXSDForETH"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "flash loans then swapXSDForETH; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x84524baa1951247b3a2617a843e6ece915bb9674",
+  "date": "2023-10",
+  "poc": "WiseLending_exp.sol",
+  "entry_functions": [
+   "borrowExactAmount",
+   "depositExactAmount",
+   "getPseudoTotalPool",
+   "getTotalDepositShares",
+   "withdrawExactAmount"
+  ],
+  "mechanism": "Precision",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "PoC names precision",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xae60ac8e69414c2dc362d0e6a03af643d1d85b92",
+  "date": "2023-10",
+  "poc": "DePayRouter_exp.sol",
+  "entry_functions": [
+   "route"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "route() under a flash swap; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x26fe408bbd7a490feb056da8e2d1e007938e5685",
+  "date": "2023-11",
+  "poc": "CAROLProtocol_exp.sol",
+  "entry_functions": [
+   "userBalance"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "swapExactTokensForETH calls receive() (reentrancy); exploiter manipulates 'ethReserved'",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x33adbf5f1ec364a4ea3a5ca8f310b597b8afdee3",
+  "date": "2023-11",
+  "poc": "SwampFinance_exp.sol",
+  "entry_functions": [
+   "deposit",
+   "withdraw"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "flash loan around deposit/withdraw; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x9ab6b21cdf116f611110b048987e58894786c244",
+  "date": "2023-11",
+  "poc": "Raft_exp.sol",
+  "entry_functions": [
+   "liquidate",
+   "managePosition"
+  ],
+  "mechanism": "Precision",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "PoC names precision / rounding",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xd672b766d66662f5c6fd798a999e1193a7945451",
+  "date": "2023-11",
+  "poc": "WECO_exp.sol",
+  "entry_functions": [
+   "deposit"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "repeated deposit drains staking via a reward accounting error",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xc310e760778ecbca4c65b6c559874757a4c4ece0",
+  "date": "2023-12",
+  "poc": "NFTTrader_exp.sol",
+  "entry_functions": [
+   "editCounterPart"
+  ],
+  "mechanism": "Reentrancy",
+  "cl10": "Reentrancy",
+  "label_source": "poc-comment",
+  "evidence": "Flawed function. Lack of reentrancy protection",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a",
+  "date": "2024-01",
+  "poc": "OrbitChain_exp.sol",
+  "entry_functions": [
+   "withdraw"
+  ],
+  "mechanism": "Excluded",
+  "cl10": null,
+  "label_source": "poc-comment",
+  "evidence": "fake signatures: a compromised multisig key, not a code defect",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x1f1ca4e8236cd13032653391db7e9544a6ad123e",
+  "date": "2024-01",
+  "poc": "Gamma_exp.sol",
+  "entry_functions": [
+   "deposit"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "pool swap with a price limit skews the pool before deposit",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x2b9dc65253c035eb21778cb3898eab5a0ada0cce",
+  "date": "2024-02",
+  "poc": "SwarmMarkets_exp.sol",
+  "entry_functions": [
+   "unwrap"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "anyone mints XTOKEN then unwraps real DAI/USDC",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x2c7112245fc4af701ebf90399264a7e89205dad4",
+  "date": "2024-02",
+  "poc": "DN404_exp.sol",
+  "entry_functions": [
+   "init",
+   "withdraw"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "attacker calls init(...) then withdraw(...): unprotected initializer",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x50ce56a3239671ab62f185704caedf626352741e",
+  "date": "2024-02",
+  "poc": "CompoundUni_exp.sol",
+  "entry_functions": [
+   "getUnderlyingPrice"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "Vulnerable: Compound protocol's price feeder",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x732276168b421d4792e743711e1a48172ea574a2",
+  "date": "2024-02",
+  "poc": "Miner_exp.sol",
+  "entry_functions": [
+   "swap"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "self transfer then a pool swap; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x17bd2e09fa4585c15749f40bb32a6e3db58522ba",
+  "date": "2024-03",
+  "poc": "ETHFIN_exp.sol",
+  "entry_functions": [
+   "doBuyback",
+   "transfer"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "dust transfers inflate the holder count to trigger doBuyback",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x8584ddbd1e28bca4bc6fb96bafe39f850301940e",
+  "date": "2024-03",
+  "poc": "Juice_exp.sol",
+  "entry_functions": [
+   "harvest",
+   "stake"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "stake with a huge lock period then harvest a block later",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xeff23b4be1091b53205e35f3afcd9c7182bf3062",
+  "date": "2024-03",
+  "poc": "Woofi_exp.sol",
+  "entry_functions": [
+   "poolSize",
+   "swap"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "PoC names price manipulation (and overflow, logic)",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x80a0d7a6fd2a22982ce282933b384568e5c852bf",
+  "date": "2024-04",
+  "poc": "ChaingeFinance_exp.sol",
+  "entry_functions": [
+   "swap"
+  ],
+  "mechanism": "CallToUnknown",
+  "cl10": "CallToUnknown",
+  "label_source": "poc-code",
+  "evidence": "swap() called over 12 tokens to drain approvals (arbitrary call) - moderate evidence",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xa608985f5b40cdf6862bec775207f84280a91e3a",
+  "date": "2024-04",
+  "poc": "NGFS_exp.sol",
+  "entry_functions": [
+   "approve",
+   "balanceOf",
+   "delegateCallReserves",
+   "reserveMultiSync",
+   "setProxySync"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "anyone calls delegateCallReserves / setProxySync / reserveMultiSync",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xbc452fdc8f851d7c5b72e1fe74dfb63bb793d511",
+  "date": "2024-04",
+  "poc": "HedgeyFinance_exp.sol",
+  "entry_functions": [
+   "cancelCampaign",
+   "createLockedCampaign"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "cancelCampaign leaves the approval granted at createLockedCampaign; transferFrom drains",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xe8a290c6fc6fa6c0b79c9cfae1878d195aeb59af",
+  "date": "2024-04",
+  "poc": "FIL314_exp.sol",
+  "entry_functions": [
+   "getAmountOut",
+   "hourBurn",
+   "transfer"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "hourBurn() callable 6000 times in a row",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x71e3056aa4985de9f5441f079e6c74454a3c95f0",
+  "date": "2024-05",
+  "poc": "RedKeysCoin_exp.sol",
+  "entry_functions": [
+   "playGame"
+  ],
+  "mechanism": "BadRandomness",
+  "cl10": "Timestamp",
+  "label_source": "poc-comment",
+  "evidence": "random number generator with same logic of target contract",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xb7d0a1adafa3e9e8d8e244c20b6277bee17a09b6",
+  "date": "2024-06",
+  "poc": "SteamSwap_exp.sol",
+  "entry_functions": [
+   "sell",
+   "updateAllowance"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "sync + flash loan skews the pool before sell",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x02e7b8511831b1b02d9018215a0f8f500ea5c6b3",
+  "date": "2024-08",
+  "poc": "AAVE_Repay_Adapter.sol",
+  "entry_functions": [
+   "swapAndRepay"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "swapAndRepay with crafted swap data; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x09a80172ed7335660327cd664876b5df6fe06108",
+  "date": "2024-08",
+  "poc": "OMPxContract_exp.sol",
+  "entry_functions": [
+   "buyBack"
+  ],
+  "mechanism": "PriceManipulation",
+  "cl10": "OtherLogic",
+  "label_source": "poc-comment",
+  "evidence": "PoC names price",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xe3a0bc3483ae5a04db7ef2954315133a6f7d228e",
+  "date": "2024-08",
+  "poc": "YodlRouter_exp.sol",
+  "entry_functions": [
+   "transferFee"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "transferFee(from = a victim wallet with an approval) - no check that the caller is from",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x564d4126af2b195ffaa7fb470ed658b1d9d07a54",
+  "date": "2024-09",
+  "poc": "Bankroll_exp.sol",
+  "entry_functions": [
+   "buyFor",
+   "dividendsOf",
+   "myTokens",
+   "sell",
+   "withdraw"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "buyFor(address(bankRoll), ...) 2810x inflates dividends",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x641249db01d5c9a04d1a223765ffd15f95167924",
+  "date": "2024-09",
+  "poc": "Shezmu_exp.sol",
+  "entry_functions": [
+   "approve",
+   "mint"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-comment",
+  "evidence": "Root cause: the collateral token mint() lacks access control",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xf2c8e860ca12cde3f3195423ecf54427a4f30916",
+  "date": "2024-09",
+  "poc": "OTSeaStaking_exp.sol",
+  "entry_functions": [
+   "claim",
+   "withdraw"
+  ],
+  "mechanism": "BusinessLogic",
+  "cl10": "OtherLogic",
+  "label_source": "poc-code",
+  "evidence": "claim with crafted duplicate indexes",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x326fb70ef9e70f8f4c38cfbfaf39f960a5c252fa",
+  "date": "2024-11",
+  "poc": "Matez_exp.sol",
+  "entry_functions": [
+   "claim"
+  ],
+  "mechanism": "IntegerOU",
+  "cl10": "IntegerOU",
+  "label_source": "poc-comment",
+  "evidence": "integer truncation: 2^128 truncated to 0 on a cast",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x061944c0f3c2d7dabafb50813efb05c4e0c952e1",
+  "date": "2024-12",
+  "poc": "Pledge_exp.sol",
+  "entry_functions": [
+   "swapTokenU"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-code",
+  "evidence": "anyone calls swapTokenU(all, address(this))",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x6a0b87d6b74f7d5c92722f6a11714dbeda9f3895",
+  "date": "2024-12",
+  "poc": "CloberDEX_exp.sol",
+  "entry_functions": [
+   "burn"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "flash loan around rebalancer burn; mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0x968e1c984a431f3d0299563f15d48c395f70f719",
+  "date": "2024-12",
+  "poc": "BTC24H_exp.sol",
+  "entry_functions": [
+   "claim"
+  ],
+  "mechanism": "Unclear",
+  "cl10": null,
+  "label_source": "poc-code",
+  "evidence": "attack contract claim(); mechanism not shown",
+  "labeller": "assistant (read the PoC), not human-verified"
+ },
+ {
+  "victim": "0xd9b45e2c389b6ad55dd3631abc1de6f2d2229847",
+  "date": "2024-12",
+  "poc": "Moonhacker_exp.sol",
+  "entry_functions": [
+   "executeOperation"
+  ],
+  "mechanism": "AccessControl",
+  "cl10": "AccessControl",
+  "label_source": "poc-comment",
+  "evidence": "calls the executeOperation callback directly: Cheat moonhacker to pass the check",
+  "labeller": "assistant (read the PoC), not human-verified"
+ }
+]

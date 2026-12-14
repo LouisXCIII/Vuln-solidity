@@ -97,6 +97,15 @@ NO_VOTE = {}
 # replacing the policy, because SmartBugs moved by one FP (tx.origin) - see ROOTCAUSE_LEDGER G78.
 MECHANISM_SOLO = {'AccessControl': {'ACC_V12_VERIFY_REVERSED', 'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_FREE_CREDIT',
                                     'ACC_V12_NAMED_CONSTRUCTOR', 'ACC_V11_TXORIGIN', 'ACC_V12_ECRECOVER_ZERO'}}
+# G81. Added by definition (acc_v2.DESC: each names one unprotected privileged action): unprotected owner/role write,
+# unprotected mint, unprotected selfdestruct / delegatecall / upgrade, a no-op or inverted modifier, an initializer of a
+# never-initialized library, and an unvalidated cross-contract callback (flash-loan / receive hooks). Prompted by the
+# DeFi mechanism benchmark (dfhl_mech_v1: ROI transferOwnership, Shezmu mint, Moonhacker executeOperation fired one of
+# these alone and got no label); checked out of sample on cve and SmartBugs (ROOTCAUSE_LEDGER G81).
+MECHANISM_SOLO_V2 = {'ACC_OWN', 'ACC_MINT', 'ACC_SD', 'ACC_DLG', 'ACC_UPG', 'ACC_MODNOP', 'ACC_MODINV', 'ACC_INITLIB',
+                     'ACC_V10_CALLBACK'}
+if os.environ.get('LABEL_ACC_SOLO_V2', '1') == '1':
+    MECHANISM_SOLO['AccessControl'] = MECHANISM_SOLO['AccessControl'] | MECHANISM_SOLO_V2
 
 # G67. Classes whose label also needs CONTEXT from the source, beyond which rules fired. Reentrancy, by the
 # project's definition ("a .call carrying value, followed by a state write"), is labelled only when a
