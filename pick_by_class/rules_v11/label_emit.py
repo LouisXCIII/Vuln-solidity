@@ -103,7 +103,11 @@ MECHANISM_SOLO = {'AccessControl': {'ACC_V12_VERIFY_REVERSED', 'ACC_V12_SPEND_NO
 # value-carrying low-level call goes to a USER-chosen callee and state is written after it. Measured on the
 # firings: Salzano P .038 -> .649 (R .82 -> .42), SmartBugs .207 -> .800 (R .97 -> .90). Without the source the
 # context cannot be checked and no Reentrancy label is emitted.
-NEEDS_CONTEXT = {'Reentrancy', 'IntegerOU'}
+NEEDS_CONTEXT = {'Reentrancy', 'IntegerOU', 'UnusedReturn'}
+# G79. UnusedReturn tier A: a low-level .call / .send / .delegatecall whose result is DISCARDED (a statement of
+# its own - not inside require/if/return, not assigned). A failed low-level call does not revert, so the contract
+# carries on as if it paid. ERC20 transfers with an ignored bool stay tier B (G57/G58: mechanism-true, but whether
+# the token can return false is not in the text).
 # G75. The context gates GRADE a label, they no longer remove it. Measured on the T1-EXPLOIT tier (DeFiHackLabs
 # < 2025): on the 15 entry functions of the 7 real reentrancy exploits the Reentrancy gate kept 0 (modern DeFi
 # reentrancy is read-only, cross-function or token-hook, not `.call.value` then a write), and the IntegerOU gate
@@ -115,6 +119,10 @@ TIERED = True
 # non-constructor function (ctx_integer.py). label_emit legacy -> new in ROOTCAUSE_LEDGER G71.
 
 
+_LOWSTMT = re.compile(r'(?:^|[;{}]\s*)(?!require|assert|if|return)[^;{}=]*?\.\s*(?:call|send|delegatecall)\s*'
+                      r'(?:\{[^}]*\}|\.\s*value\s*\([^)]*\)|\.\s*gas\s*\([^)]*\))*\s*\(', re.M)
+
+
 def context_ok(cls, func_text, file_ctx):
     """G67 context gate for a class in NEEDS_CONTEXT. False when the source is not available."""
     if func_text is None or file_ctx is None:
@@ -123,6 +131,9 @@ def context_ok(cls, func_text, file_ctx):
         from ctx_provenance import lowval_user, _CTX
         _CTX[0] = file_ctx
         return lowval_user(func_text, file_ctx, need_write=True)
+    if cls == 'UnusedReturn':
+        from acc_v11 import split_decl
+        return bool(_LOWSTMT.search(split_decl(func_text)[1]))
     if cls == 'IntegerOU':
         from ctx_integer import exploitable_ops_v4          # G77
         return exploitable_ops_v4(func_text, file_ctx) > 0

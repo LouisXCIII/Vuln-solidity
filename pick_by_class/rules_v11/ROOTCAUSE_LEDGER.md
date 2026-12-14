@@ -4576,3 +4576,18 @@ label_emit AccessControl (POLICY still FAMILY-2; mechanism-solo rules add tier-B
   Salzano      P .248 R .295 F1 .269           P .324 R .250 F1 .282
   DAppSCAN     P .152 R .117 F1 .132           P .077 R .033 F1 .047
 Tier B rather than a new policy because SmartBugs moved the wrong way by one firing (YARDSTICK rule 1).
+
+## G79 (2026-12-14) - UnusedReturn tier A: a discarded low-level call; BadRandomness payout gate rejected
+
+Declared before measuring, from SWC-104: tier A = a low-level .call / .send / .delegatecall whose result is a
+statement of its own (not in require/assert/if/return, not assigned) - a failed low-level call does not revert,
+so execution continues as if it paid. Discarded ERC20 bools stay tier B (mechanism-true by G57, token-dependent).
+label_emit UnusedReturn, full -> tier A:
+               full (OR)                    tier A
+  SmartBugs    P .779 R 1.00 F1 .876        P .851 R .940 F1 .894
+  Salzano      P .348 R .947 F1 .509        P .774 R .921 F1 .841   (lcb .733)
+  DAppSCAN     P .071 R .679                P .103 R .028           (its gold is mostly ERC20 transfers, G58)
+  cve          no UnusedReturn gold; 345 -> 25 labels in tier A
+Both benchmarks whose gold is SWC-104 move the same way - the first context tier that also raises Salzano.
+Rejected: BadRandomness AND the function pays out or writes state (the random value decides something):
+SmartBugs .444 -> .421, R .706 -> .471.
