@@ -25,3 +25,16 @@ Gains and why (each step read on readable cases before the next):
 
 Not reachable by rules, measured: Salzano / DAppSCAN golds that label lint or auditor notions (G58, G65, G66,
 G69, G73, G74); CVE-filing status of admin-only overflows (G74); token-callback reentrancy (G67).
+
+## Update 2026-12-14 - label_emit as shipped (G75-G79)
+
+Labels are emitted whenever a class's policy is met; context GRADES them (tier A = context holds). Primary
+benchmarks per YARDSTICK_2026-12-11.md. P / R / F1 from `label_emit --report --src-root`.
+
+| class | tier A requires | SmartBugs tier A | cve tier A | full labels (A+B) |
+|---|---|---|---|---|
+| UnusedReturn | a discarded low-level call | .851 / .940 / .894 | - | SB .779 / 1.00; Salzano A .774 / .921 / .841 |
+| Reentrancy | value .call to a USER callee, state write after | .800 / .903 / .848 | - | SB .207 / .968 (modern DeFi reentrancy lives in B, G75) |
+| IntegerOU | caller-controlled, unbounded, unchecked raw op (v4) | .655 / .905 / .760 | .682 / .967 / .800 | cve .228 / .998 |
+| AccessControl | FAMILY-2 | .353 / .286 / .316 | .752 / .647 / .696 | cve .727 / .824 / .772 (mechanism-solo rules, G78) |
+| Timestamp | - (mechanism tag) | BadRandomness .370 / .909 / .526 | - | one class SB .200 / .882 |
