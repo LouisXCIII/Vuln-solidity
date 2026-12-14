@@ -4784,3 +4784,52 @@ Measured (anchor_interproc_measure.py, function level; "new" = a function with n
     SmartBugs 11 (10.4; DF_UNAUTH_PAYOUT, numbers only)
 Shipped as anchors (env_prod.sh RULES_ACC_INTERPROC=1): the yardstick of this layer is reach on real exploits, which
 rises by 2 of 11 at a cost of under one candidate function per thousand on three of four benchmarks. Not labels (G84).
+
+## G86 (2026-12-14) - CallToUnknown by data flow: the arbitrary call, and the mechanism moved to its class
+
+Where the label layer stands, read before choosing: cve CallToUnknown labels P .105 R .222, but its function-level gold
+is ONE contract (ATN, 9 functions) - not a benchmark to tune on (as G1x already said). Reading it still found a miss
+below the rules: ATN's real defect, `transferFrom(.., string _custom_fallback)` ->
+`receiver.call.value(0)(bytes4(keccak256(_custom_fallback)), ..)`, had no CallToUnknown anchor - CTU_007 needs
+`.call(` (the 0.4 `.call.value(x)(..)` spelling escapes it) and CTU_008 needs the parameter itself as the callee (here
+it goes through a local `receiver`). On dfhl_mech_v1, ChaingeFinance (2024) is the same mechanism in 0.8:
+`swap(.., address target, .., bytes callData)` -> `target.functionCall(callData)`, target checked only != this / 0.
+
+DF_ARBITRARY_CALL (ctx_interproc_acc), declared before measuring, vocabulary from Slither (controlled-delegatecall,
+arbitrary-send), sec-bit A16 custom-call-abuse and Atzei et al.'s "call to the unknown": an unguarded reachable
+function makes a low-level call in any spelling (call, .call.value()(), .call{value:}, delegatecall, Address.functionCall*
+as library or `using for`, through internal helpers by summary) whose CALLEE comes from a caller-chosen parameter
+(through locals and casts) and is not whitelisted against state (`allowed[t]`, `t == stored`, a one-argument lookup
+that reads state - not isContract(t), not a hook receiving t among others), AND whose SELECTOR / calldata the caller also
+chooses (the 0.4 first argument, the encoder's first argument, or a bare bytes value) or which is a delegatecall.
+approveAndCall (fixed receiveApproval selector), multicall on address(this), encodeWithSelector(FIXED, ..) do not fire.
+Cases ctx_arbcall_cases.py: 5/5 positives (ATN through super, ATN-ish, a forwarding helper, Chainge, delegatecall),
+5 negatives clean.
+
+DF_UNTRUSTED_CREDIT (G83) moves from AccessControl to CallToUnknown: "a caller-supplied contract called by the victim,
+whose answer the victim then trusts" is dfhl_mech_v1's definition of CallToUnknown (OlympusDao: redeem(fakeToken) burns
+on the fake token and pays `token_.underlying()`), not a missing caller check. acc_interproc_anchor.VULN_TYPE maps
+both pids to the CallToUnknown anchor type; label_emit.ANCHOR_ONLY gains DF_ARBITRARY_CALL.
+
+Fixes found by reading (cve and DAppSCAN dev; DAppSCAN hold not read):
+  * below every G83/G84 detector: a sender comparison that only CHOOSES A PATH guards nothing - DSToken's
+    `if (src != msg.sender) { _approvals[src][msg.sender] -= wad; }` reached through `require(super.transferFrom(..))`
+    marked ATN's custom-fallback transferFrom as guarded. Now an `if` whose condition compares the sender with != only
+    and whose branches do not stop the call is not a guard (require / `if (..) throw` / `if (msg.sender == owner) {..}`
+    still are). Effect on AccessControl anchors: Salzano +2 new on non-gold functions, others unchanged.
+  * a credit that lands in the untrusted token's OWN namespace is harmless (depositing a fake token credits only the
+    fake token): keys now follow internal helpers (`balanceAdd(token, msg.sender, v)`) and storage pointers
+    (`TokenInfo storage t = tokenInfo[erc20]; t.balances[msg.sender]`), and paying out the untrusted token itself
+    (`erc20.safeTransfer(msg.sender, ..)`) is not trusting it - OlympusDao still fires (it pays a different token).
+  * `_amount.mul(price)` style library calls on uint parameters were already excluded (G85).
+
+Measured (anchor_interproc_measure.py; production pipeline for dfhl):
+  dfhl_mech_v1 CallToUnknown, anchor at the exploited entry function: 2 -> 3 of 5 (+OlympusDao; Chainge's existing
+    CTU_002 now joined by DF_ARBITRARY_CALL on the call line). Missed: BabySwap (defect in the router that accepts a fake
+    factory, entry is takerWithdraw), GYMNET (caller token persisted into a state set, used elsewhere), MintoFinance.
+  dfhl_mech_v1 AccessControl: 7 -> 9 of 11 (unchanged by the move); 0 anchors of any class lost.
+  cve CallToUnknown: anchor recall 2 -> 3 of 9 (ATN's defect function); DF fires on 1 function, the gold one.
+  new CallToUnknown anchors on non-gold functions per 1k: cve 0, Salzano 8 (0.2, numbers only), DAppSCAN 6 (0.3: dev
+    Kashi liquidate (open liquidation with a caller swapper; unclear), PoolTogether LootBox executeCalls (anyone may make
+    the box call anything - plausibly real); hold 4, Tempus, unread), SmartBugs 0.
+Shipped with the G85 family (RULES_ACC_INTERPROC, anchors only).

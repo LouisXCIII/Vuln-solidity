@@ -29,11 +29,16 @@ contract V {
   modifier versioned(address a) { require(isPool[a]); _; }
   function moveFor(address tok, address from, address to, uint v) public versioned(msg.sender) { IERC20(tok).transferFrom(from, to, v); }
 }
+contract Ex { struct Info { mapping(address=>uint) bal; uint total; } mapping(address=>Info) info; mapping(address=>mapping(address=>uint)) balanceOf;
+  function _add(address t, address u, uint v) internal { balanceOf[t][u] += v; }
+  function depositToken(address tok, uint v) external { IERC20(tok).transferFrom(msg.sender, address(this), v); _add(tok, msg.sender, v); }
+  function depositInfo(IERC20 tok, uint v) external { Info storage i = info[address(tok)]; tok.transferFrom(msg.sender, address(this), v); i.bal[msg.sender] += v; }
+}
 contract V0 { mapping(address=>uint) bal; function transfer(address to, uint v) public returns (bool) { bal[msg.sender] -= v; bal[to] += v; return true; } }'''
 want = {'swapTokenU': {'DF_UNAUTH_PAYOUT'}, 'payout': {'DF_UNAUTH_PAYOUT'}, 'withdraw': set(), 'adminPay': set(), 'buy': set(),
         'migrateStake': {'DF_UNTRUSTED_CREDIT'}, 'depositPool': set(), 'depositChecked': set(), 'transferFee': {'DF_THIRDPARTY_SPEND'},
         'pullOwn': set(), 'pullApproved': {'DF_THIRDPARTY_SPEND'}, '_transferFees': set(),
-        'transfer': set(), 'buyWith': set(), 'moveFor': set()}
+        'transfer': set(), 'buyWith': set(), 'moveFor': set(), 'depositToken': set(), 'depositInfo': set()}
 ast, ver = get_ast(SRC, 'v.sol')
 res = analyse_file(ast, SRC.encode())
 lines = SRC.split('\n')

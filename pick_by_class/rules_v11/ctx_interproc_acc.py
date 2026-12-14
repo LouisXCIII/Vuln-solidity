@@ -34,7 +34,7 @@ from ctx_ast import get_ast                                                   # 
 from ctx_dataflow_acc import (_name, _member, _expr_of_call, _args_of_call, _base_of_member, _src_start, _walk,  # noqa: E402
                               _is_sender, _is_value, _strip_cast, _refs, _index_base_and_key, _function_info,
                               _is_sender_compare, get_type, get_attr, get_children, is_old_format, SIG_CALLS, GUARD_CALLS,
-                              VALUE_MEMBERS, SWAP, INIT_MODS, _sender_role_check, _always_reverts)
+                              VALUE_MEMBERS, SWAP, INIT_MODS, _sender_role_check, _always_reverts, if_parts, _exits)
 
 SUPPLY = re.compile(r'^_?(?:total_?[Ss]upply|totalSupply_|supply|_supply|totalTokens)$')
 CALLBACK = re.compile(r'^(?:executeOperation|receiveFlashLoan|onFlashLoan|\w*[Ff]lash\w*[Cc]all\w*|uniswapV[23]\w*Call\w*|'
@@ -78,6 +78,57 @@ def _operands(n, depth=0):
         return
     for ch in get_children(n):
         yield from _operands(ch, depth + 1)
+
+
+_LL_MEMBERS = ('call', 'delegatecall', 'callcode')
+_LL_LIB = ('functionCall', 'functionCallWithValue', 'functionDelegateCall')
+
+
+def _lowlevel(n):
+    """G86: a low-level call in any spelling -> (kind, target node, [calldata nodes]) or None.
+    x.call(d)  x.call.value(v)(d)  x.call.gas(g).value(v)(d)  x.call{value: v}(d)  x.delegatecall(d)
+    x.functionCall(d, ..)  Address.functionCall(x, d, ..)  (OpenZeppelin Address, as a library or `using for`)."""
+    e = _expr_of_call(n)
+    args = _args_of_call(n)
+    for _ in range(4):
+        if get_type(e) == 'FunctionCall' and get_type(_expr_of_call(e)) == 'MemberAccess' and _member(_expr_of_call(e)) in ('value', 'gas'):
+            e = _base_of_member(_expr_of_call(e))
+        elif get_type(e) == 'FunctionCallOptions':
+            e = e.get('expression')
+        else:
+            break
+    if get_type(e) != 'MemberAccess':
+        return None
+    mem, base = _member(e), _base_of_member(e)
+    if mem in _LL_MEMBERS:
+        return ('delegatecall' if mem != 'call' else 'call'), base, list(args)
+    if mem in _LL_LIB:
+        kind = 'delegatecall' if mem == 'functionDelegateCall' else 'call'
+        if get_type(base) == 'Identifier' and _name(base) == 'Address':
+            return (kind, args[0], list(args[1:2])) if len(args) >= 2 else None
+        return (kind, base, list(args[:1])) if args else None
+    return None
+
+
+def _selector_nodes(data):
+    """the part of the calldata that chooses WHICH function runs: in the 0.4 form call(bytes4(..), a, b) the first
+    argument; in abi.encodeWithSelector / WithSignature / encodePacked(sel, ..) the first argument of the encoder;
+    abi.encode(..) carries no selector; a bare bytes value is the whole calldata."""
+    if not data:
+        return []
+    if len(data) > 1:
+        return [data[0]]
+    d = data[0]
+    if get_type(d) == 'FunctionCall' and get_type(_expr_of_call(d)) == 'MemberAccess' and \
+            get_type(_base_of_member(_expr_of_call(d))) == 'Identifier' and _name(_base_of_member(_expr_of_call(d))) == 'abi':
+        m = _member(_expr_of_call(d))
+        a = _args_of_call(d)
+        if m == 'encode':
+            return []
+        if m == 'encodeCall':
+            return a[:1]
+        return a[:1]
+    return [d]
 
 
 class _PosList(list):
@@ -224,14 +275,44 @@ class Project:
                     s |= taint.get(r, set())
             return s
 
-        def cond(c):
+        def cond(c, branch_only=False):
             scmp = set()
             for x in _walk(c):
                 if _is_sender_compare(x):
                     scmp |= _refs(x) - {'#SENDER', 'msg'}
             # G84: identifiers that are only compared with msg.sender are a lender check, not a state flag
             here[0] = _src_start(c)
-            ev.append(('cond', _refs(c), tset(c), scmp))
+            # G86: identifiers this condition checks AGAINST STATE the way a whitelist does - `allowed[x]`, `x == stored`,
+            # `isAllowed(x)` with x its only argument - not a hook that merely receives x among others
+            wl = set()
+            for x in _walk(c):
+                tx = get_type(x)
+                if tx == 'IndexAccess':
+                    b, k = _index_base_and_key(x)
+                    if get_type(k) == 'Identifier' and (_refs(x) - {_name(k)}) & sv:
+                        wl.add(_name(k))
+                elif tx == 'BinaryOperation' and get_attr(x, 'operator') == '==':
+                    ch = get_children(x)
+                    for a, b2 in ((ch[0], ch[-1]), (ch[-1], ch[0])) if len(ch) >= 2 else ():
+                        if get_type(_strip_cast(a)) == 'Identifier' and (_refs(b2) & sv):
+                            wl.add(_name(_strip_cast(a)))
+                elif tx == 'FunctionCall':
+                    a = _args_of_call(x)
+                    if len(a) == 1 and get_type(_strip_cast(a[0])) == 'Identifier':
+                        fe = _expr_of_call(x)
+                        if get_type(fe) == 'MemberAccess':
+                            looks_up = bool(_refs(_base_of_member(fe)) & sv)          # registry.isAllowed(x)
+                        elif get_type(fe) == 'Identifier':
+                            _c2, f2 = self.find_function(cname, _name(fe))           # an internal lookup that reads state
+                            b2 = _function_info(f2)['body'] if f2 is not None else None
+                            looks_up = b2 is not None and bool(_refs(b2) & self.state_vars(cname))
+                        else:
+                            looks_up = False
+                        if looks_up:                                                   # not isContract(x): no state
+                            wl.add(_name(_strip_cast(a[0])))
+            ev.append(('cond', _refs(c), tset(c), scmp, frozenset(wl)))
+            if branch_only:
+                return                     # G86: `if (src != msg.sender) { .. }` chooses a path, it restricts no caller
             if scmp or any(_is_sender_compare(x) for x in _walk(c)):
                 guarded[0] = True
             elif self._checks_sender(cname, c, 1):
@@ -267,15 +348,19 @@ class Project:
                     ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] in ('payment', 'auth', 'entitled'):
                     ev.append(e)
+                elif e[0] == 'arbcall':                         # G86: a helper that calls its parameter (GMT _forward)
+                    ev.append(('arbcall', e[1], sub(e[2]), sub(e[3]), e[4]))
 
         def visit(n, d=0):
             if d > 150 or not isinstance(n, dict):
                 return
             t = get_type(n)
             if t == 'IfStatement':
-                c = n.get('condition') if not is_old_format(n) else (get_children(n)[0] if get_children(n) else None)
+                c, tb, fb = if_parts(n)
                 if c is not None:
-                    cond(c)
+                    cmps = [x for x in _walk(c) if _is_sender_compare(x)]
+                    cond(c, branch_only=bool(cmps) and not _exits(tb) and not _exits(fb)
+                         and all(get_attr(x, 'operator') == '!=' for x in cmps))
                 for ch in get_children(n):
                     if ch is not c:
                         visit(ch, d + 1)
@@ -323,6 +408,13 @@ class Project:
                 for ch in get_children(n):
                     visit(ch, d + 1)
                 here[0] = _src_start(n)
+                ll = _lowlevel(n)
+                if ll is not None:
+                    kind, tgt, data = ll
+                    sel = set()
+                    for x in _selector_nodes(data):
+                        sel |= tset(x)
+                    ev.append(('arbcall', kind, tset(_strip_cast(tgt)), sel, frozenset(_refs(_strip_cast(tgt)))))
                 e = _expr_of_call(n)
                 args = _args_of_call(n)
                 fname = _name(e) if get_type(e) == 'Identifier' else ''
@@ -451,6 +543,19 @@ class Project:
             if not guarded and not initializer and any(e[0] == 'gwrite_t' and e[1] in gvars and chosen(e[2]) for e in ev):
                 d.add('DF_GUARDVAR_WRITE')
                 at['DF_GUARDVAR_WRITE'] = first(lambda e: e[0] == 'gwrite_t' and e[1] in gvars and chosen(e[2]))
+            # G86 DF_ARBITRARY_CALL (CallToUnknown): the caller chooses the callee of a low-level call and either the function
+            # it runs (selector / calldata) or that it runs as delegatecall, and nothing checks the callee against state
+            params_set = {'PARAM:' + p for p in params}
+            def validated(tgt, names):
+                ps = {x[6:] for x in tgt if x.startswith('PARAM:')} | set(names)
+                return any(e[0] == 'cond' and len(e) > 4 and (e[4] & ps) for e in ev)
+            if not guarded:
+                for i, e in enumerate(ev):
+                    if e[0] == 'arbcall' and (e[2] & params_set) and not validated(e[2], e[4]) and \
+                            (e[1] == 'delegatecall' or (e[3] & params_set)):
+                        d.add('DF_ARBITRARY_CALL')
+                        at.setdefault('DF_ARBITRARY_CALL', line_of(pos[i]))
+                        break
             if CALLBACK.match(info['name'] or ''):
                 acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
                 init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]

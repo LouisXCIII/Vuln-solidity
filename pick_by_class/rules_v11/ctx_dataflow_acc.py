@@ -260,10 +260,51 @@ def _always_reverts(body):
     return False
 
 
+def _exits(stmt, depth=0):
+    """the statement stops the call: revert / throw / return, or a block that starts with one."""
+    if depth > 4 or not isinstance(stmt, dict):
+        return False
+    t = get_type(stmt)
+    if t in ('Throw', 'RevertStatement', 'Return'):
+        return True
+    if t == 'Block':
+        st = (stmt.get('statements') or []) if not is_old_format(stmt) else get_children(stmt)
+        return bool(st) and _exits(st[0], depth + 1)
+    if t == 'ExpressionStatement':
+        x = stmt.get('expression') if not is_old_format(stmt) else (get_children(stmt)[0] if get_children(stmt) else None)
+        return get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'Identifier' and _name(_expr_of_call(x)) == 'revert'
+    return False
+
+
+def if_parts(n):
+    if not is_old_format(n):
+        return n.get('condition'), n.get('trueBody'), n.get('falseBody')
+    ch = get_children(n)
+    return (ch[0] if ch else None), (ch[1] if len(ch) > 1 else None), (ch[2] if len(ch) > 2 else None)
+
+
+def branch_only_compares(node):
+    """G86 (ATN / DSToken `if (src != msg.sender) { allowance -= wad; }`): ids of the sender comparisons that only CHOOSE a
+    path - the condition of an `if` whose branch does not stop the call, compared with != - and so restrict no caller.
+    `if (msg.sender != owner) throw;`, `require(msg.sender == owner)` and `if (msg.sender == owner) { .. }` still guard."""
+    out = set()
+    for m in _walk(node):
+        if get_type(m) != 'IfStatement':
+            continue
+        c, tb, fb = if_parts(m)
+        if c is None or _exits(tb) or _exits(fb):
+            continue
+        cmps = [x for x in _walk(c) if _is_sender_compare(x)]
+        if cmps and all(get_attr(x, 'operator') == '!=' for x in cmps):
+            out |= {id(x) for x in cmps}
+    return out
+
+
 def _sender_guarding(body):
     """the subtree checks the sender: a sender (in)equality, a role / owner check call, or a signature / proof."""
+    branch = branch_only_compares(body)
     for m in _walk(body):
-        if _is_sender_compare(m):
+        if _is_sender_compare(m) and id(m) not in branch:
             return True
         if get_type(m) == 'FunctionCall':
             e = _expr_of_call(m)
@@ -452,7 +493,10 @@ def analyse_function(info, guard_mods, state_vars, at=None, contract_names=()):
                         _bb, kk = _index_base_and_key(x)
                         keys_all |= _refs(kk) if kk is not None else set()
                         x = x.get('baseExpression') if not is_old_format(x) else get_children(x)[0]
-                    events.append(('credit', kt | {'KEY:' + r for r in keys_all}))
+                    # G86 (FeeCollector `TokenInfo storage t = tokenInfo[erc20]; t.balances[msg.sender] = ..`): a slot reached
+                    # through a storage pointer keyed by a parameter is keyed by that parameter too
+                    via = {'KEY:' + x[6:] for x in taint.get(base, ()) if x.startswith('PARAM:')} if base else set()
+                    events.append(('credit', kt | {'KEY:' + r for r in keys_all} | via))
             elif get_type(lhs) == 'MemberAccess' and 'SENDER_SLOT' in tset(_base_of_member(lhs) or {}):
                 events.append(('entitled', set()))         # entry.claimed = ... through `Entry storage entry = entries[msg.sender]`
             elif get_type(lhs) == 'Identifier':
@@ -474,7 +518,10 @@ def analyse_function(info, guard_mods, state_vars, at=None, contract_names=()):
                 if args and _is_sender(args[0]) and re.match(r'^_?(?:transfer|burn|spend|debit|withdraw|sub)\w*$', fname, re.I):
                     events.append(('debit', {'SENDER'}))          # G83 fix 3: _transfer(msg.sender, this, x) debits the caller
                 elif any(_is_sender(a) for a in args):
-                    events.append(('credit', {'SENDER'}))         # internal helper handed msg.sender (_applyStake(msg.sender, x))
+                    # internal helper handed msg.sender (_applyStake(msg.sender, x)); G86 (Exchange `balanceAdd(token, msg.sender,
+                    # amount)`): the helper's other address arguments key the slot it credits
+                    events.append(('credit', {'SENDER'} | {'KEY:' + r for a in args if not _is_sender(a) for r in _refs(a)
+                                                           if r in params}))
             if get_type(e) == 'FunctionCallOptions' or (not is_old_format(n) and get_type(e) == 'FunctionCallOptions'):
                 e = e.get('expression')
             if get_type(e) != 'MemberAccess':
@@ -517,7 +564,9 @@ def analyse_function(info, guard_mods, state_vars, at=None, contract_names=()):
                 if owner == 'contract' and any(_is_sender(a) for a in args if a is not rec):
                     owner = 'caller'                       # G83b: layer.transfer(_to, msg.sender, id) moves the caller's asset
                 if rec is not None:
-                    events.append(('move', dict(owner=owner, rec=tset(_strip_cast(rec)) | ({'SENDER'} if _is_sender(_strip_cast(rec)) else set()))))
+                    _sbm = _strip_cast(base)
+                    events.append(('move', dict(owner=owner, rec=tset(_strip_cast(rec)) | ({'SENDER'} if _is_sender(_strip_cast(rec)) else set()),
+                                                via=_name(_sbm) if get_type(_sbm) == 'Identifier' else None)))
             return
         for c in get_children(n):
             visit(c, depth + 1)
@@ -550,7 +599,9 @@ def analyse_function(info, guard_mods, state_vars, at=None, contract_names=()):
         if k == 'untrusted_call' and not (v & validated) and not authed:
             later = events[i + 1:]
             if any(k2 == 'credit' and 'SENDER' in v2 and not any(('KEY:' + u) in v2 for u in v) for k2, v2 in later) or \
-               any(k2 == 'move' and v2['owner'] == 'contract' and 'SENDER' in v2['rec'] for k2, v2 in later):
+               any(k2 == 'move' and v2['owner'] == 'contract' and 'SENDER' in v2['rec'] and v2.get('via') not in v for k2, v2 in later):
+                # G86 (FeeCollector claimCurrentEpoch): paying out the untrusted token ITSELF pays in that token - harmless;
+                # OlympusDao pays out `token_.underlying()`, a real token the fake one names
                 defects.add('DF_UNTRUSTED_CREDIT')
                 if at is not None:
                     at.setdefault('DF_UNTRUSTED_CREDIT', events.pos[i])

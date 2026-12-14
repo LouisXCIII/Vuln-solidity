@@ -57,7 +57,7 @@ from label_policy import family, WITHDRAWN            # one definition of a mech
 # candidates for the model (tier C). G84 measured no out-of-sample label gain, so these pids never vote: without this a
 # DF_* anchor beside ACC_OWN made a second family and lifted a tier-B label to tier A.
 ANCHOR_ONLY = {'DF_UNAUTH_MINT', 'DF_GUARDVAR_WRITE', 'DF_UNVALIDATED_CALLBACK', 'DF_UNAUTH_PAYOUT', 'DF_THIRDPARTY_SPEND',
-               'DF_UNTRUSTED_CREDIT'}
+               'DF_UNTRUSTED_CREDIT', 'DF_ARBITRARY_CALL'}
 
 # Per class: how many distinct mechanism families must fire for a label to be emitted.
 # 1 == OR, the current behaviour. Only the two corpus-invariant wins are raised.

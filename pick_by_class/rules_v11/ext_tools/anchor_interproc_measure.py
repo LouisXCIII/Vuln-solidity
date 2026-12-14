@@ -19,8 +19,21 @@ SETS = {'smartbugs': ('v22_smartbugs', '/home/user/smartbugs/smartbugs-curated/'
         'dfhl': ('dfhl_tag', '/home/user/dfhl_sources_px/')}
 
 
+from acc_interproc_anchor import vuln_type
+CLS = {'WeakAccessMod': 'AccessControl', 'CallToUnknown': 'CallToUnknown'}
+CLASSES = ('AccessControl', 'CallToUnknown')
+
+
+def fired_cls(r, c):
+    return any(f.split('/')[0] == c for f in r.get('fired') or [])
+
+
+def df_cls(r, c):
+    return [p for p in r['df'] if CLS[vuln_type(p)] == c]
+
+
 def ac_fired(r):
-    return any(f.split('/')[0] == 'AccessControl' for f in r.get('fired') or [])
+    return fired_cls(r, 'AccessControl')
 
 
 def run(name):
@@ -46,20 +59,21 @@ def main():
     for name in sys.argv[1:] or SETS:
         rows = run(name)
         out[name] = [dict(path=r['path'], span=r['span'], fn=r['fn'], partition=r.get('partition'), gold=r.get('gold'),
-                          ac=ac_fired(r), df=r['df']) for r in rows if r['df'] or 'AccessControl' in (r.get('gold') or [])]
+                          ac=ac_fired(r), ctu=fired_cls(r, 'CallToUnknown'), df=r['df'])
+                     for r in rows if r['df'] or set(CLASSES) & set(r.get('gold') or [])]
         if name == 'dfhl':
             continue
-        n = len(rows); g = [r for r in rows if 'AccessControl' in (r.get('gold') or [])]
-        before = sum(ac_fired(r) for r in g); after = sum(ac_fired(r) or bool(r['df']) for r in g)
-        new = [r for r in rows if r['df'] and not ac_fired(r)]
-        ntp = sum('AccessControl' in (r.get('gold') or []) for r in new)
-        fired = [r for r in rows if r['df']]
-        ftp = sum('AccessControl' in (r.get('gold') or []) for r in fired)
-        print('   functions %d, AC gold %d | AC anchor recall %d -> %d | DF fires on %d functions (%d AC gold) | newly anchored %d: '
-              'gold %d, not gold %d (%.1f per 1k functions)' % (n, len(g), before, after, len(fired), ftp, len(new), ntp, len(new) - ntp,
-                                                                1000.0 * (len(new) - ntp) / max(1, n)))
-        by = collections.Counter(pid for r in new for pid in r['df'])
-        print('   newly anchored by pid:', dict(by))
+        n = len(rows)
+        for c in CLASSES:
+            g = [r for r in rows if c in (r.get('gold') or [])]
+            before = sum(fired_cls(r, c) for r in g); after = sum(fired_cls(r, c) or bool(df_cls(r, c)) for r in g)
+            fired = [r for r in rows if df_cls(r, c)]
+            new = [r for r in fired if not fired_cls(r, c)]
+            ntp = sum(c in (r.get('gold') or []) for r in new)
+            print('   %-13s functions %d, gold %d | anchor recall %d -> %d | DF fires on %d (%d gold) | newly anchored %d: gold %d, '
+                  'not gold %d (%.1f per 1k)' % (c, n, len(g), before, after, len(fired), sum(c in (r.get('gold') or []) for r in fired),
+                                                 len(new), ntp, len(new) - ntp, 1000.0 * (len(new) - ntp) / max(1, n)))
+            print('      newly anchored by pid:', dict(collections.Counter(p for r in new for p in df_cls(r, c))))
     json.dump(out, open(IO + '/g85_rows_%s.json' % '_'.join(sys.argv[1:] or ['all']), 'w'))
     if 'dfhl' in out or not sys.argv[1:]:
         bench = json.load(open('/home/user/Vuln-solidity/pick_by_class/dfhl_mech_v1/dfhl_mech_v1.json'))
@@ -67,16 +81,17 @@ def main():
         for l in gzip.open(IO + '/dfhl_tag/ext_lf_spec.jsonl.gz', 'rt'):
             r = json.loads(l); rows[r['partition']].append(r)
         df = {(r['path'], tuple(r['span'])): r['df'] for r in out.get('dfhl', [])}
-        b = a = n = 0
-        for inc in bench:
-            if inc['cl10'] != 'AccessControl':
-                continue
-            rs = rows.get(inc['victim'], [])
-            hb = any(ac_fired(r) for r in rs); ha = hb or any(df.get((r['path'], tuple(r['span']))) for r in rs)
-            n += 1; b += hb; a += ha
-            print('   DeFi AC %-24s before %-5s after %-5s %s' % (inc['poc'][:24], hb, ha,
-                  sorted({x for r in rs for x in df.get((r['path'], tuple(r['span'])), [])})))
-        print('DeFi AccessControl incidents with an AC anchor at the exploited entry function: %d -> %d of %d' % (b, a, n))
+        for c in CLASSES:
+            b = a = n = 0
+            for inc in bench:
+                if inc['cl10'] != c:
+                    continue
+                rs = rows.get(inc['victim'], [])
+                dfp = sorted({x for r in rs for x in df.get((r['path'], tuple(r['span'])), []) if CLS[vuln_type(x)] == c})
+                hb = any(fired_cls(r, c) for r in rs); ha = hb or bool(dfp)
+                n += 1; b += hb; a += ha
+                print('   DeFi %-13s %-24s before %-5s after %-5s %s' % (c, inc['poc'][:24], hb, ha, dfp))
+            print('DeFi %s incidents with a %s anchor at the exploited entry function (stale ext_lf_spec baseline): %d -> %d of %d' % (c, c, b, a, n))
 
 
 if __name__ == '__main__':
