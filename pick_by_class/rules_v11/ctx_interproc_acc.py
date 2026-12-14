@@ -1,0 +1,386 @@
+r"""ctx_interproc_acc.py - G84. AccessControl across functions and contracts.
+
+G83's data-flow pass sees one function body. The DeFi incidents it still missed are outside that body: an Ownable
+hierarchy whose guard variable is written by an unguarded override (ROI), a public mint that reaches `_mint` in an
+inherited ERC20 (Shezmu), a flash-loan callback that never checks who started the loan (EFLeverVault, Moonhacker), a
+setter of the address another contract's modifier compares the sender with (NGFS). This module:
+
+  Project    parses every file of a project (a victim's verified sources, an audit directory, or one file) with the
+             parse-only AST (ctx_ast), indexes contracts, and linearises inheritance (both AST formats)
+  summaries  for every internal function reached, the same event visitor runs with the formal parameters as sources
+             ARG:i; at a call site `f(...)` / `super.f(...)` resolved in the hierarchy the summary is applied with the
+             actual arguments' taints (memoised, depth <= 4)
+  guards     a modifier guards if its body - or an internal function it calls - compares msg.sender; guard VARIABLES are
+             the state variables compared with msg.sender anywhere in the hierarchy (a getter `owner()` resolves to the
+             state variable it returns)
+
+Detectors, per reachable (public / external / pre-0.5 default) state-changing function that is not a constructor:
+  DF_UNAUTH_MINT          unguarded, no payment, raises a supply variable (totalSupply / _totalSupply / supply) - directly
+                          or through an internal callee such as an inherited `_mint` - for an account the caller chooses
+  DF_GUARDVAR_WRITE       unguarded and not an initializer-once, assigns (directly or through a callee) a guard variable of
+                          the hierarchy from a caller-chosen value (a parameter or msg.sender)
+  DF_UNVALIDATED_CALLBACK a flash-loan / swap callback (executeOperation, receiveFlashLoan, onFlashLoan, *Callback, *Call)
+                          that moves funds or writes state, and checks neither that it started the loan (initiator ==
+                          address(this)) nor a state flag set when it did
+  DF_UNAUTH_PAYOUT        G83's definition, now also through internal callees (a helper that pays its parameter)
+"""
+import os
+import re
+import sys
+from functools import lru_cache
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ctx_ast import get_ast                                                   # noqa: E402
+from ctx_dataflow_acc import (_name, _member, _expr_of_call, _args_of_call, _base_of_member, _src_start, _walk,  # noqa: E402
+                              _is_sender, _is_value, _strip_cast, _refs, _index_base_and_key, _function_info,
+                              _is_sender_compare, get_type, get_attr, get_children, is_old_format, SIG_CALLS, GUARD_CALLS,
+                              VALUE_MEMBERS, SWAP)
+
+SUPPLY = re.compile(r'^_?(?:total_?[Ss]upply|totalSupply_|supply|_supply|totalTokens)$')
+CALLBACK = re.compile(r'^(?:executeOperation|receiveFlashLoan|onFlashLoan|\w*[Ff]lash\w*[Cc]all\w*|uniswapV[23]\w*Call\w*|'
+                      r'pancake\w*Call\w*|\w+SwapCallback|DPPFlashLoanCall|DVMFlashLoanCall|hook\w*|onERC\d+Received)$')
+BUILTIN = {'require', 'assert', 'revert', 'keccak256', 'sha256', 'sha3', 'ripemd160', 'ecrecover', 'abi', 'payable', 'address',
+           'uint256', 'uint', 'int', 'bytes', 'string', 'bool', 'type', 'selfdestruct', 'suicide', 'blockhash', 'gasleft', 'new'}
+
+
+def _nodes(c):
+    return get_children(c) if is_old_format(c) else (c.get('nodes') or [])
+
+
+def _bases(c):
+    out = []
+    if is_old_format(c):
+        for ch in get_children(c):
+            if get_type(ch) == 'InheritanceSpecifier':
+                cc = get_children(ch)
+                if cc:
+                    out.append(_name(cc[0]))
+    else:
+        for b in c.get('baseContracts') or []:
+            bn = b.get('baseName') or {}
+            out.append(bn.get('name') or bn.get('namePath') or '')
+    return [b.split('.')[-1] for b in out if b]
+
+
+class Project:
+    def __init__(self, files):
+        """files: list of (path, text)."""
+        self.contracts = {}                 # name -> dict(node, path, src)
+        self.file_ok = {}
+        for path, text in files:
+            ast, _v = get_ast(text, path)
+            self.file_ok[path] = bool(ast)
+            if not ast:
+                continue
+            b = text.encode('utf-8', 'surrogateescape')
+            for c in _walk(ast):
+                if get_type(c) == 'ContractDefinition':
+                    self.contracts.setdefault(_name(c), dict(node=c, path=path, src=b, bases=_bases(c)))
+        self._summ = {}
+
+    # -------------------------------------------------------------- hierarchy
+    @lru_cache(maxsize=None)
+    def linear(self, cname):
+        out, seen = [], set()
+        def dfs(n, d):
+            if n in seen or d > 12 or n not in self.contracts:
+                return
+            seen.add(n); out.append(n)
+            for b in reversed(self.contracts[n]['bases']):
+                dfs(b, d + 1)
+        dfs(cname, 0)
+        return tuple(out)
+
+    def members(self, cname, kind):
+        for cn in self.linear(cname):
+            for m in _nodes(self.contracts[cn]['node']):
+                if get_type(m) == kind:
+                    yield cn, m
+
+    def find_function(self, cname, fname, skip_first=False):
+        for i, cn in enumerate(self.linear(cname)):
+            if skip_first and i == 0:
+                continue
+            for m in _nodes(self.contracts[cn]['node']):
+                if get_type(m) == 'FunctionDefinition' and _function_info(m)['name'] == fname and _function_info(m)['body'] is not None:
+                    return cn, m
+        return None, None
+
+    @lru_cache(maxsize=None)
+    def state_vars(self, cname):
+        return frozenset(_name(m) for _cn, m in self.members(cname, 'VariableDeclaration'))
+
+    @lru_cache(maxsize=None)
+    def getter_var(self, cname, fname):
+        """owner() -> _owner when the function only returns a state variable."""
+        cn, fn = self.find_function(cname, fname)
+        if fn is None:
+            return None
+        rets = [r for r in _walk(_function_info(fn)['body']) if get_type(r) == 'Return']
+        ids = set().union(*[_refs(r) for r in rets]) if rets else set()
+        sv = ids & self.state_vars(cname)
+        return next(iter(sv)) if len(sv) == 1 else None
+
+    @lru_cache(maxsize=None)
+    def guard_vars(self, cname):
+        """state variables compared with msg.sender anywhere in the hierarchy."""
+        out = set()
+        sv = self.state_vars(cname)
+        for _cn, m in list(self.members(cname, 'ModifierDefinition')) + list(self.members(cname, 'FunctionDefinition')):
+            for x in _walk(m):
+                if _is_sender_compare(x):
+                    for y in _walk(x):
+                        if get_type(y) == 'Identifier' and _name(y) in sv:
+                            out.add(_name(y))
+                        if get_type(y) == 'FunctionCall' and get_type(_expr_of_call(y)) == 'Identifier':
+                            g = self.getter_var(cname, _name(_expr_of_call(y)))
+                            if g:
+                                out.add(g)
+        return frozenset(out)
+
+    @lru_cache(maxsize=None)
+    def guard_mods(self, cname):
+        out = set()
+        for _cn, m in self.members(cname, 'ModifierDefinition'):
+            if self._checks_sender(cname, m, 0):
+                out.add(_name(m))
+        return frozenset(out)
+
+    def _checks_sender(self, cname, node, depth):
+        for x in _walk(node):
+            if _is_sender_compare(x):
+                return True
+            if get_type(x) == 'FunctionCall':
+                e = _expr_of_call(x)
+                nm = _name(e) if get_type(e) == 'Identifier' else _member(e) if get_type(e) == 'MemberAccess' else ''
+                if GUARD_CALLS.match(nm or '') or nm in SIG_CALLS:
+                    return True
+                if depth < 3 and get_type(e) == 'Identifier' and nm not in BUILTIN:
+                    _c, fn = self.find_function(cname, nm)
+                    if fn is not None and self._checks_sender(cname, _function_info(fn)['body'], depth + 1):
+                        return True
+        return False
+
+    # -------------------------------------------------------------- the event visitor (shared by summaries)
+    def events(self, cname, info, sources, depth=0):
+        """sources: {param name: taint set}. Returns (events, guarded_inside)."""
+        sv = self.state_vars(cname)
+        taint = {k: set(v) for k, v in sources.items()}
+        ev = []
+        guarded = [False]
+
+        def tset(n):
+            s = set()
+            for r in _refs(n):
+                if r == '#SENDER':
+                    s.add('SENDER')
+                elif r == '#VALUE':
+                    s.add('VALUE')
+                else:
+                    s |= taint.get(r, set())
+            return s
+
+        def cond(c):
+            scmp = set()
+            for x in _walk(c):
+                if _is_sender_compare(x):
+                    scmp |= _refs(x) - {'#SENDER', 'msg'}
+            # G84: identifiers that are only compared with msg.sender are a lender check, not a state flag
+            ev.append(('cond', _refs(c), tset(c), scmp))
+            if scmp or any(_is_sender_compare(x) for x in _walk(c)):
+                guarded[0] = True
+
+        def apply_summary(cn, fn, args):
+            fi = _function_info(fn)
+            key = (cn, fi['name'])
+            if key not in self._summ:
+                self._summ[key] = None                            # recursion guard
+                srcs = {p: {'ARG:%d' % i} for i, (p, _t) in enumerate(fi['params']) if p}
+                self._summ[key] = self.events(cn, fi, srcs, depth + 1) if depth < 4 else ([], False)
+            s = self._summ[key]
+            if not s:
+                return
+            sevs, sguard = s
+            if sguard:
+                guarded[0] = True
+            amap = {'ARG:%d' % i: tset(a) for i, a in enumerate(args)}
+            def sub(t):
+                out = set()
+                for x in t:
+                    out |= amap.get(x, {x}) if x.startswith('ARG:') else {x}
+                return out
+            for e in sevs:
+                if e[0] in ('move',):
+                    ev.append(('move', e[1], sub(e[2])))
+                elif e[0] in ('mint', 'gwrite_t', 'credit', 'debit'):
+                    ev.append((e[0], e[1], sub(e[2])))
+                elif e[0] in ('payment', 'auth', 'entitled'):
+                    ev.append(e)
+
+        def visit(n, d=0):
+            if d > 150 or not isinstance(n, dict):
+                return
+            t = get_type(n)
+            if t == 'IfStatement':
+                c = n.get('condition') if not is_old_format(n) else (get_children(n)[0] if get_children(n) else None)
+                if c is not None:
+                    cond(c)
+                for ch in get_children(n):
+                    if ch is not c:
+                        visit(ch, d + 1)
+                return
+            if t == 'VariableDeclarationStatement':
+                if not is_old_format(n):
+                    decls, init = n.get('declarations') or [], n.get('initialValue')
+                else:
+                    ch = get_children(n)
+                    decls, init = ([x for x in ch if get_type(x) == 'VariableDeclaration'],
+                                   ch[-1] if ch and get_type(ch[-1]) != 'VariableDeclaration' else None)
+                if init is not None:
+                    visit(init, d + 1)
+                    s = tset(init)
+                    for dd in decls:
+                        if isinstance(dd, dict) and _name(dd):
+                            taint[_name(dd)] = set(s)
+                return
+            if t == 'Assignment':
+                lhs = n.get('leftHandSide') if not is_old_format(n) else get_children(n)[0]
+                rhs = n.get('rightHandSide') if not is_old_format(n) else get_children(n)[1]
+                visit(rhs, d + 1)
+                op = get_attr(n, 'operator', '=')
+                base, key = _index_base_and_key(lhs)
+                if base is not None:
+                    kt = tset(key) if key is not None else set()
+                    if 'SENDER' in kt:
+                        ev.append(('entitled',))
+                    zero = get_type(rhs) == 'Literal' and str(get_attr(rhs, 'value')) in ('0', 'false')
+                    ev.append(('debit' if (op == '-=' or zero) else 'credit', base, kt))
+                elif get_type(lhs) == 'Identifier':
+                    nm = _name(lhs)
+                    if nm in sv:
+                        # G84 fix: `totalSupply = totalSupply.sub(v)` (burn) is not a mint - only += or a sum on the right
+                        up = op == '+=' or (op == '=' and (any(get_type(x) == 'BinaryOperation' and get_attr(x, 'operator') == '+' for x in _walk(rhs))
+                                                          or any(get_type(x) == 'MemberAccess' and _member(x) in ('add', 'plus', 'safeAdd') for x in _walk(rhs))
+                                                          or any(get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'Identifier' and _name(_expr_of_call(x)) in ('safeAdd', 'add') for x in _walk(rhs))))
+                        if SUPPLY.match(nm) and up:
+                            ev.append(('supply_up', nm, tset(rhs)))
+                        ev.append(('gwrite_t', nm, tset(rhs)))
+                    taint[nm] = tset(rhs) | (taint.get(nm, set()) if op != '=' else set())
+                return
+            if t == 'FunctionCall':
+                for ch in get_children(n):
+                    visit(ch, d + 1)
+                e = _expr_of_call(n)
+                args = _args_of_call(n)
+                fname = _name(e) if get_type(e) == 'Identifier' else ''
+                if fname in ('require', 'assert') and args:
+                    cond(args[0]); return
+                if fname in SIG_CALLS:
+                    ev.append(('auth',))
+                if fname and fname not in BUILTIN and not fname[:1].isupper():
+                    cn, fn = self.find_function(cname, fname)
+                    if fn is not None:
+                        apply_summary(cn, fn, args)
+                    return
+                if get_type(e) == 'FunctionCallOptions':
+                    e = e.get('expression')
+                if get_type(e) != 'MemberAccess':
+                    return
+                mem, base = _member(e), _base_of_member(e)
+                if mem in SIG_CALLS:
+                    ev.append(('auth',))
+                if get_type(base) == 'Identifier' and _name(base) == 'super':
+                    cn, fn = self.find_function(cname, mem, skip_first=True)
+                    if fn is not None:
+                        apply_summary(cn, fn, args)
+                    return
+                if get_type(base) == 'Identifier' and _name(base) == 'this':
+                    return
+                if not (get_type(base) == 'Identifier' and _name(base) in ('abi', 'msg', 'block', 'tx', 'Math', 'SafeMath', 'SafeERC20', 'Address')):
+                    ev.append(('xcall', mem, set()))          # G84 fix: any external call (Moonhacker's mToken.mint / redeem)
+                if mem in VALUE_MEMBERS or SWAP.match(mem or ''):
+                    rec, owner = None, 'contract'
+                    if mem in ('transferFrom', 'safeTransferFrom'):
+                        ft = tset(args[0]) if args else set()
+                        rec = args[1] if len(args) > 1 else None
+                        owner = 'caller' if 'SENDER' in ft else ('third' if any(x.startswith(('PARAM:', 'ARG:')) for x in ft) else 'contract')
+                        if owner == 'caller':
+                            ev.append(('payment',))
+                    elif mem in ('transfer', 'safeTransfer') and len(args) >= 2:
+                        rec = args[0]
+                    elif mem in ('transfer', 'send', 'sendValue') and len(args) == 1:
+                        rec = base
+                    elif mem == 'call':
+                        rec = base
+                    elif SWAP.match(mem or ''):
+                        rec = next((a for a in args if tset(a) & {'SENDER'} or any(x.startswith(('PARAM:', 'ARG:')) for x in tset(a))), None)
+                    if owner == 'contract' and any(_is_sender(a) for a in args if a is not rec):
+                        owner = 'caller'
+                    if rec is not None:
+                        r = _strip_cast(rec)
+                        ev.append(('move', owner, tset(r) | ({'SENDER'} if _is_sender(r) else set())))
+                return
+            for ch in get_children(n):
+                visit(ch, d + 1)
+
+        visit(info['body'])
+        # a supply increase is a mint; its account is the key of the balance credited in the same body
+        if any(e[0] == 'supply_up' for e in ev):
+            accts = set().union(*[e[2] for e in ev if e[0] == 'credit']) if any(e[0] == 'credit' for e in ev) else set()
+            ev.append(('mint', 'supply', accts))
+        if '#VALUE' in _refs(info['body']):
+            ev.append(('payment',))
+        return ev, guarded[0]
+
+    # -------------------------------------------------------------- per function verdict
+    def analyse_contract(self, cname):
+        """-> {(path, line): set(defects)} for the functions DEFINED in this contract (inherited ones are reported where
+        they are defined, in the context of each concrete child that inherits them)."""
+        c = self.contracts[cname]
+        out = {}
+        gmods = self.guard_mods(cname)
+        gvars = self.guard_vars(cname)
+        for fn in _nodes(c['node']):
+            if get_type(fn) != 'FunctionDefinition':
+                continue
+            info = _function_info(fn)
+            if info['body'] is None or info['kind'] == 'constructor' or (info['name'] and info['name'] == cname):
+                continue
+            if info['vis'] in ('internal', 'private') or info['mut'] in ('view', 'pure', 'constant'):
+                continue
+            params = [p for p, _t in info['params'] if p]
+            srcs = {p: {'PARAM:' + p} for p in params}
+            ev, inner_guard = self.events(cname, info, srcs)
+            mod_guard = any(m in gmods or re.match(r'^only[A-Z_]', m or '') for m, _a in info['mods'])
+            guarded = mod_guard or inner_guard or any(e[0] == 'auth' for e in ev)
+            paid = any(e[0] == 'payment' for e in ev)
+            chosen = lambda t: bool({x for x in t if x.startswith('PARAM:')}) or 'SENDER' in t
+            initializer = bool(re.match(r'^(?:initiali[sz]e|init)\w*$', info['name'] or '')) and \
+                any(e[0] == 'cond' and (e[1] & self.state_vars(cname)) for e in ev)
+            d = set()
+            if not guarded and not paid and any(e[0] == 'mint' and chosen(e[2]) for e in ev):
+                d.add('DF_UNAUTH_MINT')
+            if not guarded and not initializer and any(e[0] == 'gwrite_t' and e[1] in gvars and chosen(e[2]) for e in ev):
+                d.add('DF_GUARDVAR_WRITE')
+            if CALLBACK.match(info['name'] or ''):
+                acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
+                init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]
+                checks_init = any(e[0] == 'cond' and (set(init_param) & e[1]) for e in ev)
+                checks_flag = any(e[0] == 'cond' and ((e[1] - e[3]) & self.state_vars(cname)) for e in ev)
+                if acts and not checks_init and not checks_flag:
+                    d.add('DF_UNVALIDATED_CALLBACK')
+            # DF_UNAUTH_PAYOUT stays G83's intra-procedural detector (ctx_dataflow_acc): its exemptions were refined
+            # over three rounds of reading FPs and are not re-implemented here.
+            if d:
+                out[(c['path'], c['src'].count(b'\n', 0, max(0, _src_start(fn))) + 1)] = d
+        return out
+
+    def analyse(self):
+        out = {}
+        for cname, c in self.contracts.items():
+            kind = (c['node'].get('contractKind') if not is_old_format(c['node']) else (c['node'].get('attributes') or {}).get('contractKind')) or 'contract'
+            if kind in ('interface', 'library'):
+                continue
+            for k, v in self.analyse_contract(cname).items():
+                out.setdefault(k, set()).update(v)
+        return out

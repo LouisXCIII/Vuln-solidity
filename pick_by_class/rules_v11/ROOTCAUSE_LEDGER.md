@@ -4704,3 +4704,34 @@ expected rather than diagnostic.
 Kept as a module (and the parse-only AST as infrastructure) for the next step: an interprocedural pass (the EFLever
 callback, ROI's missing onlyOwner on an inherited Ownable, Shezmu's token mint in another contract are outside one
 function's body).
+
+## G84 (2026-12-14) - AccessControl across functions and contracts
+
+`ctx_interproc_acc.py` (5/5 positive and 6 negative cases across an Ownable / ERC20 hierarchy): a Project parses every
+file of a project (a victim's verified sources, a DAppSCAN repository, or one file) with the parse-only AST, indexes
+contracts, linearises inheritance (both AST formats), and runs one event visitor for public functions and internal
+callees alike - a callee's summary (formal parameters as ARG:i) is applied at `f(...)` / `super.f(...)` with the actual
+arguments' taints. Guard variables are state variables compared with msg.sender anywhere in the hierarchy (a getter
+`owner()` resolves to `_owner`). Detectors: DF_UNAUTH_MINT, DF_GUARDVAR_WRITE, DF_UNVALIDATED_CALLBACK (definitions in
+the module); DF_UNAUTH_PAYOUT stays G83's. Fixes found by reading before the final numbers: a lender address compared
+with msg.sender is not a "started the loan" flag (the lender is exactly who the attacker makes call the victim);
+`totalSupply = totalSupply.sub(v)` (burn) is not a mint; a callback's effect includes any external call (Moonhacker
+drives mToken.mint / redeem from attacker-supplied params).
+DeFi mechanism benchmark, AccessControl incidents reached at the exploited entry function: G83 4 -> 9 of 11 (ROI,
+DN404, NGFS by DF_GUARDVAR_WRITE through the inherited Ownable / another function's sender check; Shezmu by
+DF_UNAUTH_MINT through the inherited _mint; Moonhacker by DF_UNVALIDATED_CALLBACK); EFLeverVault's defect, its
+receiveFlashLoan, is flagged too, but the benchmark's gold is the entry point `withdraw` (README caveat c) - 10 of 11
+counting it. Only Leetswap (an `_`-named function left public) is missed.
+Out of sample (new interprocedural detectors; P when firing, AccessControl golds added beyond the current labels):
+  DF_GUARDVAR_WRITE   SmartBugs .500 (6/12), cve .471 (8/17), Salzano .113, DAppSCAN 0/27   - adds 0 golds
+  DF_UNAUTH_MINT      cve 0/17, Salzano 0/13, DAppSCAN 0/15                                - adds 0 golds
+  DF_UNVALIDATED_CALLBACK  Salzano 0/3, DAppSCAN 0/4
+Read the 14 non-AccessControl cve DF_UNAUTH_MINT firings: 4 are real (Code47 / MessageToken `mintToken` with no access
+check - cve files them under IntegerOU; WanToken `function MintableToken()` and COSHATokenSGD `function TokenERC20(...)`
+- misnamed constructors anyone can call), ~10 are FPs (token migration / conversion against an old balance,
+proof-of-work rewards, and transfer / transferFrom where the minted account is attributed too coarsely - the account
+is any balance credited in the same body).
+Conclusion: across functions and contracts the analysis now REACHES real DeFi AccessControl exploits (9-10 of 11), and
+DF_GUARDVAR_WRITE is precise on the primary benchmarks (~.5) but only re-finds golds the labels already have. Not added
+to labels (no out-of-sample gold to gain, FPs to pay). Its place is the ANCHOR layer (candidates for the model), where
+reach on real exploits is the measure - that needs the analyzer to run per project, not per function; not wired yet.
