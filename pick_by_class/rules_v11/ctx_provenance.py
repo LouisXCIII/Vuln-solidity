@@ -208,3 +208,20 @@ def access_checked(func_text, fctx):
     if re.match(r'\s*constructor\b', decl) or re.search(r'\binitiali[sz]e\w*\b|\binitializer\b', decl):
         return True
     return bool(GUARD_MOD.search(decl) or GUARD_BODY.search(rest) or _uses_guard_mod(decl, fctx))
+
+
+
+def ecrecover_zero_exploitable(func_text):
+    """G78: an unchecked ecrecover() == 0 is exploitable only when the recovered address is compared with a
+    CALLER-SUPPLIED address and state keyed by that address is then changed - the transferProxy/approveProxy CVEs:
+    `if (_from != ecrecover(h, v, r, s)) revert(); ... balances[_from] -= ...` lets _from = address(0) with a junk
+    signature spend what address(0) holds. A view/constant function, or a comparison with stored data, loses nothing."""
+    decl, rest = split_decl(func_text)
+    if re.search(r'\b(view|pure|constant)\b', decl):
+        return False
+    ps = params(decl)
+    for m in re.finditer(r'([A-Za-z_]\w*)(?:\s*\[[^\]]*\])?\s*(?:==|!=)\s*ecrecover\s*\(|ecrecover\s*\([^;]*?\)\s*(?:==|!=)\s*([A-Za-z_]\w*)', rest):
+        v = m.group(1) or m.group(2)
+        if v in ps and re.search(r'\b\w+\s*\[\s*' + re.escape(v) + r'\s*\](?:\s*\[[^\]]*\])*\s*(?:-=|\+=|=(?!=))', rest):
+            return True
+    return False

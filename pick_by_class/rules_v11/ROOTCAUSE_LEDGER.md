@@ -4553,3 +4553,26 @@ label_emit IntegerOU[A], v3 -> v4:
                                                 checked before use - mostly ERC20 transfer with a balance check -
                                                 which Salzano's lint labels positive)
   DAppSCAN     .090 -> .117    .110 -> .098
+
+## G78 (2026-12-14) - AccessControl: single-mechanism rules as tier B; the ecrecover() == 0 context
+
+Read the 48 cve AccessControl golds FAMILY-2 misses: 14 have no rule at all - mostly golds placed on bodiless
+interface declarations (`function transferFrom(...) public returns (bool);`), unreachable by any rule; 34 have
+exactly one family, and those rules each name one exploitable mechanism (reversed check, spend without allowance,
+credit for nothing, misnamed 0.4 constructor, tx.origin auth, unchecked ecrecover). FAMILY-2 exists because the
+BROAD structural rules (funds move, a setter) are noisy; asking a second family of a mechanism-specific rule is
+the wrong test. The set was declared from the rules' definitions before measuring.
+As declared, ACC_V12_ECRECOVER_ZERO fired 20/80 on cve, 0/8 Salzano, 0/6 DAppSCAN. Read, not dropped: every
+cve TP is `if (_from != ecrecover(h, v, r, s)) revert(); ... balances[_from] -= ...` with `_from` a PARAMETER -
+_from = address(0) plus a junk signature spends what address(0) holds (the transferProxy / approveProxy CVEs);
+the FPs are `constant` functions (EtherDelta-family availableVolume) and comparisons whose address has nothing
+to lose (ShortOrder order fills). `ctx_provenance.ecrecover_zero_exploitable`: not view/constant, compared with
+a parameter, and state keyed by that parameter written. cve: kept 20 of 28 firings with all 20 golds, dropped 52
+with 0 golds; Salzano dropped 6 of 8, DAppSCAN 5 of 6; no gold lost on any benchmark.
+label_emit AccessControl (POLICY still FAMILY-2; mechanism-solo rules add tier-B labels):
+               full labels (A+B)              tier A (= before)
+  cve          P .727 R .824 F1 .772           P .752 R .647 F1 .696
+  SmartBugs    P .333 R .286 F1 .308           P .353 R .286 F1 .316   (+1 FP: tx.origin)
+  Salzano      P .248 R .295 F1 .269           P .324 R .250 F1 .282
+  DAppSCAN     P .152 R .117 F1 .132           P .077 R .033 F1 .047
+Tier B rather than a new policy because SmartBugs moved the wrong way by one firing (YARDSTICK rule 1).

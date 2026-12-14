@@ -88,6 +88,16 @@ DEFAULT_MIN_FAMILIES = 1
 CONTEXT_VOTE = {}
 NO_VOTE = {}
 
+# G78. Rules that each describe ONE exploitable mechanism by themselves - declared from their definitions, before
+# measuring: a reversed signature/balance check, spending a third party's funds without an allowance, crediting the
+# caller for nothing, a misnamed (0.4) constructor, tx.origin authorization, and an unchecked ecrecover() == 0 where
+# the recovered address is a caller-supplied one whose ledger is then changed (ctx_provenance.ecrecover_zero_
+# exploitable; on cve it kept 20 of 28 firings with all 20 golds, and it dropped 6 of 8 Salzano and 5 of 6 DAppSCAN
+# firings with no gold lost anywhere). Alone they do not meet FAMILY-2; they add a tier-'B' label instead of
+# replacing the policy, because SmartBugs moved by one FP (tx.origin) - see ROOTCAUSE_LEDGER G78.
+MECHANISM_SOLO = {'AccessControl': {'ACC_V12_VERIFY_REVERSED', 'ACC_V12_SPEND_NO_ALLOW', 'ACC_V12_FREE_CREDIT',
+                                    'ACC_V12_NAMED_CONSTRUCTOR', 'ACC_V11_TXORIGIN', 'ACC_V12_ECRECOVER_ZERO'}}
+
 # G67. Classes whose label also needs CONTEXT from the source, beyond which rules fired. Reentrancy, by the
 # project's definition ("a .call carrying value, followed by a state write"), is labelled only when a
 # value-carrying low-level call goes to a USER-chosen callee and state is written after it. Measured on the
@@ -160,6 +170,16 @@ def label_one(fired, func_text=None, file_ctx=None):
     out = {}
     for cls, (fams, pids) in byc.items():
         need = POLICY.get(cls, DEFAULT_MIN_FAMILIES)
+        if len(fams) < need and TIERED:
+            solo = {p.split('@')[0] for p in pids} & MECHANISM_SOLO.get(cls, set())
+            if 'ACC_V12_ECRECOVER_ZERO' in solo:
+                from ctx_provenance import ecrecover_zero_exploitable
+                if func_text is None or not ecrecover_zero_exploitable(func_text):
+                    solo.discard('ACC_V12_ECRECOVER_ZERO')
+            if solo:
+                out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams), tier='B',
+                                mechanism_solo=sorted(solo))
+            continue
         if len(fams) >= need:
             tier = 'A'
             if cls in NEEDS_CONTEXT and not context_ok(cls, func_text, file_ctx):
@@ -192,7 +212,7 @@ def main():
 
     import gzip
     if a.legacy:
-        NO_VOTE.clear(); NEEDS_CONTEXT.clear(); CONTEXT_VOTE.clear()
+        NO_VOTE.clear(); NEEDS_CONTEXT.clear(); CONTEXT_VOTE.clear(); MECHANISM_SOLO.clear()
     rows = [json.loads(l) for l in gzip.open(a.lf, 'rt')]
     st = collections.defaultdict(collections.Counter)
     fo = open(a.out, 'w') if a.out else None
@@ -204,7 +224,7 @@ def main():
         if o.get('excluded'):
             continue
         ft = fc = None
-        if a.src_root and any(f.partition('/')[0] in NEEDS_CONTEXT | {'Timestamp'} or f.partition('/')[2].split('@')[0] in CONTEXT_VOTE.get(f.partition('/')[0], ()) for f in o['fired']):
+        if a.src_root and any(f.partition('/')[0] in NEEDS_CONTEXT | {'Timestamp', 'AccessControl'} or f.partition('/')[2].split('@')[0] in CONTEXT_VOTE.get(f.partition('/')[0], ()) for f in o['fired']):
             p = o['path']
             if p not in files:
                 try:
@@ -225,7 +245,7 @@ def main():
             k = ('tp' if cls in lab and cls in gold else
                  'fp' if cls in lab else 'fn')
             st[cls][k] += 1
-            if cls in NEEDS_CONTEXT:                       # the tier-A subset, scored on its own
+            if cls in NEEDS_CONTEXT or cls in MECHANISM_SOLO:   # the tier-A subset, scored on its own
                 inA = cls in lab and lab[cls].get('tier') == 'A'
                 st[cls + '[A]']['tp' if inA and cls in gold else 'fp' if inA else 'fn' if cls in gold else 'tn'] += 1
         mg = mech_gold(o['path']) if 'Timestamp' in gold else None
