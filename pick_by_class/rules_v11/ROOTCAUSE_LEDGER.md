@@ -5017,3 +5017,23 @@ Two detectors, declared before measuring:
                     assigns from a parameter. 3 / 31 vs 16 / 203 (lift 1.2), +466 Salzano / +51 cve anchors. REMOVED.
 Cases ctx_g94_cases.py (LendfMe shape + 2 negatives). Reentrancy family over systems: 10 -> 14 / 31 (.45) vs control .16
 (lift 2.8); read-only group 3 / 6.
+
+## G95-G96 (2026-12-15) - unlocked flash loans; storage pointers were invisible
+
+Per-incident system reading after G94: DF_ERC777_SENDER's 5 systems were CloberDEX, SpankChain, Peapods, Barley, NBLGAME -
+NOT the ERC777 incidents themselves (LendfMe, N00d, Cream): part of its lift was coincidence. PoC authors' own comments:
+Peapods / Barley re-enter bond() from flash()'s callback; NFTTrader / Game hand control to a STORED counterpart / bidder
+(the stored-callee idea was refuted in G94); SumerMoney / Omni / SMOOFS sit behind proxies or in contracts not held.
+G95 DF_FLASH_UNLOCKED (Reentrancy): an unlocked function calls a flash / swap callback (callback, onFlashLoan,
+executeOperation, receiveFlashLoan, uniswapV2Call, pancakeCall, uniswapV3FlashCallback) on a caller-chosen receiver while
+another unlocked public function prices / mints against address(this)'s balance. Systems: 2 / 31 (Peapods, Barley),
+0 / 203 control. The callback selectors were first added to the shared hook vocabulary and made DF_STALE_EXPOSED fire on
+every UniswapV2Pair.swap (locked, uniswapV2Call to `to`, reserves public): control 13 -> 85 / 203 - kept to FLASH_SEL,
+used by DF_FLASH_UNLOCKED only.
+G96 (below every detector): LendfMe's supply writes through `Balance storage balance = supplyBalances[u][a];
+balance.principal = ..` - a storage-POINTER local; writes and reads through it produced no event. Aliases are now tracked
+(declaration with storage location `storage` whose initialiser names a state variable): reads are `sread` of the target,
+member / index writes are keyed credits of it. Effect: DF_ERC777_SENDER 5 -> 7 / 31 (lift 3.0 -> 3.8); DF_STALE_EXPOSED
+control 13 -> 19 (lift 3.5 -> 2.4) - it now also sees pointer writes in other systems. Reentrancy family over systems
+14 -> 16 / 31 (.52) vs control .19, lift 2.8. Dev sets and entry-level reach unchanged. Cases ctx_g94_cases.py 3/3
+(incl. the pointer shape) + 4 negatives.

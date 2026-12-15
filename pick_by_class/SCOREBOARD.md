@@ -64,8 +64,9 @@ detector; control = share of the 203 OtherLogic (price / business-logic) inciden
 | DF_THIRDPARTY_SPEND / DF_UNAUTH_MINT / DF_GUARDVAR_WRITE | AccessControl | .08-.27 | .03-.12 | 2.2-2.6 |
 | DF_REENTRANT_HOOK | Reentrancy | 3/31 .10 | .04 | 2.2 |
 | DF_READONLY_PRICE (G93) | Reentrancy, read-only | 2/6 read-only incidents | 1/203 | ~68 |
-| DF_ERC777_SENDER (G94) | Reentrancy | 5/31 .16 | .05 | 3.0 |
-| Reentrancy, any detector | Reentrancy | **14/31 .45** [G94; 10 at G93] | .16 | 2.8 |
+| DF_ERC777_SENDER (G94; G96 pointers) | Reentrancy | 7/31 .23 | .06 | 3.8 |
+| DF_FLASH_UNLOCKED (G95) | Reentrancy | 2/31 .06 (Peapods, Barley) | 0/203 | - |
+| Reentrancy, any detector | Reentrancy | **16/31 .52** [G96; 14 at G94, 10 at G93] | .19 | 2.8 |
 | DF_UNAUTH_PAYOUT | AccessControl | 3/26 .12 | .22 | 0.5 (kept: entry-level reach veto) |
 | DF_REENTRANT_TOKEN | Reentrancy | 2/31 .06 | .16 | 0.4 (removed) |
 

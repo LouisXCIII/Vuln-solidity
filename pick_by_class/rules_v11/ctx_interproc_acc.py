@@ -154,7 +154,12 @@ def _src_text(c, node):
 
 # G88 hook vocabulary (ERC721 / ERC1155 / ERC777 / OpenZeppelin Address, TransferHelper): calls that hand control to a
 # receiver. HOOK_SEL is the callback itself; HOOK_ENTRY the transfer that triggers it, with the receiver's argument index.
-HOOK_SEL = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived', 'tokensReceived', 'tokensToSend'}
+HOOK_SEL = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived', 'tokensReceived', 'tokensToSend',
+            # G95: flash-loan / swap callbacks invoked on the borrower (Peapods / Barley flash -> callback)
+            'callback', 'onFlashLoan', 'executeOperation', 'receiveFlashLoan', 'uniswapV2Call', 'pancakeCall', 'uniswapV3FlashCallback'}
+FLASH_SEL = {'callback', 'onFlashLoan', 'executeOperation', 'receiveFlashLoan', 'uniswapV2Call', 'pancakeCall', 'uniswapV3FlashCallback'}
+# G95b: FLASH_SEL feeds DF_FLASH_UNLOCKED only - in DF_STALE_EXPOSED every UniswapV2Pair.swap (locked, uniswapV2Call to `to`,
+# reserves written after and public through getReserves) fired: control 13 -> 85 / 203
 HOOK_ENTRY = {'_safeMint': 0, 'safeMint': 0, '_safeTransfer': 1, 'safeTransferFrom': 1, '_safeTransferFrom': 1,
               'safeBatchTransferFrom': 1, '_safeBatchTransferFrom': 1, '_mintBatch': 0, 'operatorSend': 1,
               'transferAndCall': 0}                                            # G89b: ERC667 onTokenTransfer
@@ -343,6 +348,7 @@ class Project:
         taint = {k: set(v) for k, v in sources.items()}
         ev = _PosList()
         here = ev.here
+        alias = {}          # G96: storage-pointer locals -> the state variable they point into
         guarded = [False]
 
         def tset(n):
@@ -457,9 +463,9 @@ class Project:
             if d > 150 or not isinstance(n, dict):
                 return
             t = get_type(n)
-            if t == 'Identifier' and _name(n) in sv:
+            if t == 'Identifier' and (_name(n) in sv or _name(n) in alias):
                 here[0] = _src_start(n)
-                ev.append(('sread', _name(n)))      # G90: a state read, in order (through summaries too)
+                ev.append(('sread', alias.get(_name(n), _name(n))))      # G90: a state read, in order; G96: through a pointer
                 return
             if t == 'IfStatement':
                 c, tb, fb = if_parts(n)
@@ -485,6 +491,11 @@ class Project:
                     for dd in decls:
                         if isinstance(dd, dict) and _name(dd):
                             taint[_name(dd)] = set(s)
+                            loc = dd.get('storageLocation') if not is_old_format(dd) else (dd.get('attributes') or {}).get('storageLocation')
+                            if loc == 'storage' and len(decls) == 1:
+                                f0 = _field(init)
+                                if f0 and (f0[0] in sv or f0[0] in alias):
+                                    alias[_name(dd)] = alias.get(f0[0], f0[0])   # G96: `Balance storage b = supplyBalances[u][a]`
                 return
             if t == 'Assignment':
                 lhs = n.get('leftHandSide') if not is_old_format(n) else get_children(n)[0]
@@ -493,6 +504,8 @@ class Project:
                 here[0] = _src_start(n)
                 op = get_attr(n, 'operator', '=')
                 base, key = _index_base_and_key(lhs)
+                if base is not None and base in alias:
+                    base = alias[base]                                    # G96: `p.arr[i] = x` through a storage pointer
                 if base is not None:
                     kt = tset(key) if key is not None else set()
                     if 'SENDER' in kt:
@@ -517,7 +530,9 @@ class Project:
                     r = lhs
                     while get_type(r) == 'MemberAccess':
                         r = _base_of_member(r)
-                    if get_type(r) == 'Identifier' and _name(r) in sv:
+                    if get_type(r) == 'Identifier' and _name(r) in alias:
+                        ev.append(('credit', alias[_name(r)], tset(rhs)))    # G96: `b.principal = x` writes supplyBalances
+                    elif get_type(r) == 'Identifier' and _name(r) in sv:
                         ev.append(('gwrite_t', _name(r), tset(rhs)))
                     elif get_type(r) == 'IndexAccess':
                         # G90: `accountBorrows[borrower].principal = ..` - a member of a ledger slot: a keyed write (credit),
@@ -769,7 +784,7 @@ class Project:
             locked = any(LOCK_MOD.match(m or '') for m, _a in info['mods']) or any(e[0] == 'lock' for e in ev)   # G90: a callee's lock too
             if not guarded and not locked:
                 for i, e in enumerate(ev):
-                    if e[0] == 'hook' and ('SENDER' in e[2] or (e[2] & params_set)):
+                    if e[0] == 'hook' and e[1] not in FLASH_SEL and ('SENDER' in e[2] or (e[2] & params_set)):
                         # G88b: the state written AFTER the hook must have been READ before it - the re-entrant call acts on
                         # that stale value (Securify's read-before / write-after); IzubrToken zeroes the caller's slot first and
                         # only updates totalSupply after: re-entry gains nothing
@@ -813,12 +828,20 @@ class Project:
                         wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
                         if wa & rb:
                             d.add(pid); at.setdefault(pid, line_of(pos[i])); break
+            # G95 DF_FLASH_UNLOCKED: an unlocked function calls a flash / swap callback on a caller-chosen receiver while another
+            # unlocked public function of the hierarchy accounts against address(this)'s balance (Peapods / Barley: bond()
+            # inside flash()'s callback mints against a balance that is lent out)
+            if not guarded and not locked:
+                for i, e in enumerate(ev):
+                    if e[0] == 'hook' and e[1] in FLASH_SEL \
+                            and ('SENDER' in e[2] or (e[2] & params_set)) and (self.balance_accounting_unlocked(cname) - {info['name']}):
+                        d.add('DF_FLASH_UNLOCKED'); at.setdefault('DF_FLASH_UNLOCKED', line_of(pos[i])); break
             # G90 DF_STALE_EXPOSED: the function IS locked, hands control to the caller (strong hook or an ERC20 transfer),
             # then writes state it read before - and that state is readable from outside the lock (public variable, a view,
             # an unlocked function): another market / the comptroller / a read-only caller acts on the stale value
             if not guarded and locked:
                 for i, e in enumerate(ev):
-                    if e[0] in ('hook', 'hook_tok') and ('SENDER' in e[2] or (e[2] & params_set)):
+                    if e[0] in ('hook', 'hook_tok') and not (e[0] == 'hook' and e[1] in FLASH_SEL) and ('SENDER' in e[2] or (e[2] & params_set)):
                         rb = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < pos[i]}
                         rb |= {x[1] for x in ev[:i] if x[0] == 'sread'}
                         wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
@@ -956,6 +979,23 @@ class Project:
                     out[(c['path'], lo(_src_start(fn)))] = lo(_src_start(x))
                     break
         return out
+
+    @lru_cache(maxsize=None)
+    def balance_accounting_unlocked(self, cname):
+        """G95: public state-changing functions WITHOUT a lock that price / mint against address(this)'s balance."""
+        out = set()
+        for _cn, fn in self.members(cname, 'FunctionDefinition'):
+            fi = _function_info(fn)
+            if fi['body'] is None or fi['vis'] in ('internal', 'private') or fi['mut'] in ('view', 'pure', 'constant'):
+                continue
+            if any(LOCK_MOD.match(m or '') for m, _a in fi['mods']):
+                continue
+            for x in _walk(fi['body']):
+                if get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'MemberAccess' and _member(_expr_of_call(x)) == 'balanceOf':
+                    a = _args_of_call(x)
+                    if a and (_name(_strip_cast(a[0])) == 'this' or (get_type(a[0]) == 'Identifier' and _name(a[0]) == 'this')):
+                        out.add(fi['name']); break
+        return frozenset(out)
 
     def analyse(self):
         """G85: in the context of the project's LEAF contracts - those no other contract of the project inherits, i.e.
