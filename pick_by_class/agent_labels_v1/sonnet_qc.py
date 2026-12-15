@@ -12,11 +12,12 @@ sys.path.insert(0, D + '/pick_by_class/mutation_v1')
 import validity_kit as V
 
 OUT = os.path.join(HERE, 'out'); RK = os.path.join(D, 'pick_by_class/mutation_v1/out/ratekits')
+KEYF, POOLF = 'KEY_agent_labels_v1.tsv', 'pool_items.jsonl.gz'
 
 
 def build():
-    key = [l.split('\t') for l in open(os.path.join(OUT, 'KEY_agent_labels_v1.tsv')).read().split('\n')[1:] if l]
-    code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, 'pool_items.jsonl.gz'), 'rt'))}
+    key = [l.split('\t') for l in open(os.path.join(OUT, KEYF)).read().split('\n')[1:] if l]
+    code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, POOLF), 'rt'))}
     seen, items = set(), collections.defaultdict(list)
     for k in key:
         if k[3].startswith('qc_') and (k[1], k[2]) not in seen:
@@ -52,5 +53,6 @@ def score():
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--score', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--score', action='store_true'); ap.add_argument('--wave', default='1'); a = ap.parse_args()
+    if a.wave == '2': OUT = os.path.join(HERE, 'out', 'wave2'); KEYF, POOLF = 'KEY_agent_labels_w2.tsv', 'pool_items_w2.jsonl.gz'
     score() if a.score else build()

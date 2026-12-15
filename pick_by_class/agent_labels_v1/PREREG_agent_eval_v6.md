@@ -41,3 +41,9 @@ and several rows per family), 2000 resamples, seed 20261215. The item-level boot
 User decision (agent labels A11): the approve race counts as TOD. By §1 the TOD model of v6 is therefore the def_plus_TOD_APPROVE
 4-seed ensemble (TOD + TOD_APPROVE training labels), and S1 of the TOD kit is drawn by its score. IntegerOU stays without
 RECIPIENT_ADD / PPS (still undecided); Timestamp unchanged.
+
+## Addendum A4 (2026-12-15, kit built, BEFORE rating)
+Ensembles (ensemble_v6.py 73366cf + MODEL_ARM 6648916): TOD = TOD+approve arm (481 training rows, 291 VULN), IntegerOU primary
+(782 / 63), Timestamp primary (424 / 60); each 4 seeds. Kit pick_by_class/human_gold_v6: 450 items = per class S1 40 + S2 + S3 60 +
+15 QC. TOD pool 1485; IntegerOU pool 721 (S2 = all 25 rule hits left); Timestamp pool 655 (S2 40 of 114). Inverse-probability
+weights are in the KEY (S1 1.0; S2 = pool/sample; S3 = pool/sample). DEFINITIONS sections IntegerOU, UnusedReturn, Timestamp, TOD.
