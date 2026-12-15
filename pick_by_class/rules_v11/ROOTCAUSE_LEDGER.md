@@ -4858,3 +4858,12 @@ Cases ctx_g87_cases.py 2/2 + 9 negatives; all earlier case files unchanged.
 Result: dfhl_mech_v2 AccessControl anchor reach 7 -> 9 of 13 (in-sample: both found by reading those incidents);
 new non-gold anchors vs G86: cve 13 -> 13, SmartBugs 11 -> 11, Salzano 42 -> 43, DAppSCAN 14 -> 19; production run on v2
 loses 0 anchors. Still missed: PLN (approve/transferFrom), ETHFIN (public buyback), Leetswap, XaveFinance (governance).
+
+## G87 note (2026-12-15) - DAppSCAN overlaps a protected set; deciding benchmark changed
+
+LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md (from the local sessions) says sealed_test_v2 = 85 DAppSCAN + 22 ACV projects is
+PROTECTED and that SmartBugs / Salzano / cve_v1 are in-sample dev sets. The sealed_test_v2 file list
+(external_benchmarks/_runs/sealtest/...) is not on this machine, so the overlap with the DAppSCAN files this session
+measured (944) and read (G83-G87 "dev half" FPs, ~100 functions) cannot be checked here. From now on DAppSCAN is not used;
+the overlap check belongs to the dataset machine. Deciding benchmark: dfhl_mech_v2. Their model result (C-view v2: AUC 0.27
+on GATE98, inverted) and its cause (training positives mostly not the named mechanism) are recorded there, not here.

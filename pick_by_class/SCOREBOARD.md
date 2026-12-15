@@ -1,6 +1,11 @@
 # SCOREBOARD - one fixed table, updated every research round
 
-Same benchmarks, same classes, production flags (rules_v11/env_prod.sh). A round that does not move this table did
+Same benchmarks, same classes, production flags (rules_v11/env_prod.sh).
+
+**Deciding benchmark from 2026-12-15: dfhl_mech_v2** (LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md section 5): SmartBugs, Salzano
+and cve_v1 were used to develop the rules and label "can wrap" / taxonomy notions - dev only. **DAppSCAN is suspended**: the
+protected sealed_test_v2 holds 85 DAppSCAN projects and its list is not on this machine, so the DAppSCAN numbers of G83-G87
+(and the DAppSCAN functions read for them) may have touched it - to be checked on the dataset machine. A round that does not move this table did
 not improve the system, whatever else it did. Model rows stay empty until a trained model is scored here.
 
 ## Label layer, F1 (P / R) - label_emit --report
