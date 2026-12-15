@@ -44,3 +44,15 @@ stratum, per-batch QC agreement.
 UniXcoder per class on AGENT_LABEL positives vs AGENT_LABEL negatives, family-disjoint evaluation on the agreed natural agent gold
 (480 hold + 714 + v2_66 + v3 + v4; QC items removed), comparators as mutation v3 (RULE-ANY, RULE-BEST, DIFF-ONLY / RULE-LABEL),
 paired bootstrap, ≥ 3 seeds, worst-seed decision. PROTECTED sets only at the end, once, under a separate prereg.
+
+## Addendum A1 (2026-12-15, after the pool was built, BEFORE any rating)
+- build_pool.py at a9409f1, --target 1000 --max-files 8000 (smartscan), 12 analyzer processes; 723 evaluation families excluded.
+  Smartscan skips: duplicate/trainset-identical functions 36605, injected-snippet files 2096, near-gold 456, sealed 8.
+- Pools (the B rule-hit supply ran out for three classes, and B rule-silent stays capped at 20% of B, so they are below target):
+  IntegerOU 1000 (A: class pos 68, rule hit 70, silent 34; B: rule hit 662 of 1156, site-silent 166) — 8 batches;
+  TOD 648 (A: pos 76, hit 29, silent 26; B: hit 343 = all, silent 174) — 5 batches;
+  Timestamp 503 (A: pos 91, neg_fix 107, hit 36, silent 58; B: hit 69 = all, silent 142) — 4 batches;
+  UnusedReturn 551 (A: pos 1, hit 33, silent 8; B: hit 317 = all, silent 192) — 5 batches.
+  QC pools (480 dev agreed, ≤ 6000 chars): IntegerOU 55, TOD 47, Timestamp 59, UnusedReturn 54 items, cycled 15 per batch.
+- 22 batches = 2702 pool items + 330 QC slots; 44 rater calls for two raters. Folders out/batches/<cls>_<nn>/ (no KEY);
+  KEY out/KEY_agent_labels_v1.tsv; codes out/pool_items.jsonl.gz.
