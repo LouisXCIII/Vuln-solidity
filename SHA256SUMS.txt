@@ -111,8 +111,11 @@ d7047545b8fb3913  ./pick_by_class/human_gold_v1/DEFINITIONS.md
 7e1a6b4f0a86ff5c  ./pick_by_class/human_gold_v1/score_gold.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 ead34fe1d0302fb9  ./pick_by_class/mutation_v1/PREREG_mutation_v1.md
+2b1bc109fdd9ae53  ./pick_by_class/mutation_v1/PREREG_mutation_v2.md
 d645ed3cb2dbb7da  ./pick_by_class/mutation_v1/mutate_v1.py
+55a8be5295c572c7  ./pick_by_class/mutation_v1/mutate_v2.py
 3e6bac63be29771d  ./pick_by_class/mutation_v1/train_eval_v1.py
+a4edcb7eb91f3631  ./pick_by_class/mutation_v1/train_eval_v2.py
 d77525a1419f8c30  ./pick_by_class/mutation_v1/validity_kit.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
