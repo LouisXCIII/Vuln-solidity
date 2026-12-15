@@ -38,7 +38,8 @@ rows = [r for r in rows if r['split'] in ('train', 'val') and r.get('slice_text'
 TS_UNITS = os.environ.get('TRAINSET_UNITS')   # pick_by_class/slices_v2/units.jsonl.gz (trainset_v1_final labels; human/sourced)
 if TS_UNITS:
     EXC = {l.split('\t')[0] for l in open('pick_by_class/exclusions_v1_1.tsv') if l.strip()}
-    MUSTX = {l.split('\t')[0] for l in open('pick_by_class/formal_check_v1/trainset_MUST_EXCLUDE_v1.tsv') if l.strip()}
+    sys.path.insert(0, '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset/pick_by_class/unified_v1'); import features as _FE
+    MUSTX = _FE.excluded_ids()   # 2026-12-15 shared protected-set loader (fails loudly; incl. DHL>=2025)
     for _xp in filter(None, os.environ.get('EXTRA_EXCLUDE', '').split(',')):   # e.g. pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv
         MUSTX |= {l.split('\t')[0] for l in open(_xp) if l.strip()}
     nts = 0

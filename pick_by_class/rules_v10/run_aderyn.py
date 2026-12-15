@@ -60,9 +60,8 @@ if __name__ == '__main__':
     # files must compile alone: no imports, or imports fully inlined by project_context_v10 (same flattening as measure_rules.py)
     import project_context_v10 as PC
     X = set()
-    for p_ in ('pick_by_class/formal_check_v1/trainset_MUST_EXCLUDE_v1.tsv', 'pick_by_class/exclusions_v1_1.tsv',
-               'pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv', 'pick_by_class/expand_v1/exclusions_tokid_v1.tsv'):
-        X |= {l.split('\t')[0] for l in open(p_) if l.strip()}
+    sys.path.insert(0, '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset/pick_by_class/unified_v1'); import features as _FE
+    X |= _FE.excluded_ids()   # 2026-12-15 shared protected-set loader (fails loudly; incl. DHL>=2025)
     rows = [r for r in map(json.loads, gzip.open('pick_by_class/expand_v1/trainset_v1.jsonl.gz', 'rt')) if r['id'] not in X]
     U2R = collections.defaultdict(set)
     for l in gzip.open('pick_by_class/expand_v1/slices/units.jsonl.gz', 'rt'):

@@ -31,9 +31,8 @@ def work(item):
 def slim(us): return [dict(anchor_mode=u['anchor_mode'], anchor_line=u.get('anchor_line'), slice_text=u['slice_text'], slice_lines=u['slice_lines']) for u in us]
 if __name__ == '__main__':
     X = set()
-    for p in ('pick_by_class/formal_check_v1/trainset_MUST_EXCLUDE_v1.tsv', 'pick_by_class/exclusions_v1_1.tsv',
-              'pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv', 'pick_by_class/expand_v1/exclusions_tokid_v1.tsv'):
-        X |= {l.split('\t')[0] for l in open(p) if l.strip()}
+    sys.path.insert(0, '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset/pick_by_class/unified_v1'); import features as _FE
+    X |= _FE.excluded_ids()   # 2026-12-15 shared protected-set loader (fails loudly; incl. DHL>=2025)
     T = {}
     for l in gzip.open('pick_by_class/slices_v1/_work/files.jsonl.gz', 'rt'): r = json.loads(l); T[r['sha']] = r['text']
     F = collections.defaultdict(list)

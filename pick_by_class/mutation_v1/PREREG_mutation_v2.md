@@ -96,4 +96,4 @@ the operating threshold must be set on gold, not on mutants. IntegerOU: gate fai
   (trainset_MUST_EXCLUDE_dhl2025_v1.tsv, md5 57fef1ef; 7 rows) — all 7 were already absent from the v10_pc15 feature table (other
   exclusion lists), so no trained or evaluated result changes; sealed_hashes_v2.txt added to the mutation sealed list (fails loudly if
   empty); train_eval_v2 / prevalence_v2 drop mutants byte-identical (whitespace/comment-normalised) to any eval-gold item: 1 of 1386
-  (mu2_pk1_002551_UR3 == gold pk1_010725). The A3 numbers are kept as reported; the A4 seeds run on the cleaned set decides.
+  (1 mutant == 1 eval-gold item; ids in the local KEY). The A3 numbers are kept as reported; the A4 seeds run on the cleaned set decides.
