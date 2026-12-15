@@ -29,3 +29,17 @@ analysed). A failing one is reported with its gold precision; no rescue edit.
 186 items: AGREE3_REEN dev 28 (the whole unseen pool) + hold 20; AGREE2X_REEN dev 50 of 90 + hold 20 of 65; decoys 68 (37%): 34
 label-stratified Reentrancy + 34 TOD. Power: AGREE3 dev 28/28 → one-sided LCB 0.912 (pass), 27/28 → fail: no dev SAFE allowed.
 AGREE2X dev 50/50 → 0.949, 49/50 → 0.918, 48/50 → 0.888 (fail).
+
+## Addendum A1 (2026-12-13) — result on the 186-item AGENT-RATED GOLD (two isolated subagents, Opus 5.5 / Fable 5.1, KEY-free copies)
+- Reentrancy items: AC1 0.977, kappa 0.831, agreement 0.979, 6 UNSURE, gold 143. TOD decoy block: AC1 0.855.
+- Context check: Reentrancy decoys VULN 2/32 (0.062) < AGREE3 dev 2/25 (0.08), so the condition holds formally; both rates are near zero.
+- **AGREE3_REEN: dev 2/25 (LCB 0.027), hold 0/20 → FAILS. AGREE2X_REEN: dev 4/48, hold 0/18 → FAILS.** No rescue edit.
+- The cloud finding (SmartBugs, agreement P 0.871) does NOT transfer to this corpus. The tools agree on the same surface shape (external
+  call followed by a state write) and none asks who controls the callee.
+- Rater reasons on the agreed-SAFE AGREE3 items: the callee is a fixed or trusted contract (protocol token, admin-set vault, factory, own
+  clone, whitelisted target) in ~30 of 41; nonReentrant or checks-effects-interactions in ~5; re-entry gains nothing (stateless adapter,
+  own position only) in ~5. Both VULN items: the caller receives control (mint hook / ETH refund to msg.sender) BEFORE a flag or
+  timestamp that blocks repetition is written.
+- Design input for a later prereg (these items are spent): restrict Reentrancy to callee provenance USER (ctx_provenance recv_class,
+  msg.sender / parameter / user-writable storage, including token hooks to msg.sender), a state write after the call that guards
+  repetition, and no effective lock.
