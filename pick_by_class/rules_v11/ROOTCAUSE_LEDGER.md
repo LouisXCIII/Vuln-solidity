@@ -4989,3 +4989,13 @@ Conic, Sturdy, Sentiment, dForce, MidasCapital, Market - most of them lack a hea
 separate group): 2 / 6 read-only systems, 1 / 203 OtherLogic control systems, 0 / 31 ordinary Reentrancy systems - a
 specific detector for its own mechanism. With DF_REENTRANT_TOKEN removed (G92) the Reentrancy family's lift over the
 control rose from 1.3 to 2.8 (control 51 -> 23 systems).
+
+## G93 note (2026-12-15) - the four read-only misses are missing oracle source, not detector misses
+
+Read per incident (system contracts at the PoC's rare addresses, Sourcify): Sturdy and Sentiment - the oracle code reading
+Balancer getPoolTokens / getRate is present and DF_READONLY_PRICE fires; Conic (3 of 5 addresses without source), dForce
+(the wstETH-CRV oracle address has no source), MidasCapital (6 of 8 without source, only Comptroller / Delegator held),
+Market (5 of 8 without source) - the contract that reads the Curve / Balancer view is not available, so no detector can
+see it. On every system where the oracle code is available: 2 / 2. Etherscan is not reachable from this environment;
+completing these systems belongs to the dataset machine. `get_dy` (present in Conic's code) was not added to the view
+vocabulary: every router quotes with it, and it would trade the control group's 1 / 203 for noise.
