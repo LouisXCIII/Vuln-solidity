@@ -83,6 +83,7 @@ e612c626bfc4b59d  ./model_rope_commuting.py
 d409c40d3a3699b6  ./optimal_slicing_integration.py
 9799f0728dabcc87  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
+67462d22f6068a7b  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
 66e1b6b4b12f91ff  ./pick_by_class/build_pick_v1.py
