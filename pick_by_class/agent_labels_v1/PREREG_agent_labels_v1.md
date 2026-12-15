@@ -232,3 +232,11 @@ beyond the targeted one), UnusedReturn 300 (143+37/60/60), Timestamp 300 (13+167
 (c) Protocol note: the Opus TOD rater briefly wrote a temporary file to /tmp/x1 (outside its folder) and deleted it; it reports no
     reads outside its folder.
 (d) Scoring: score_batches.py gets --wave 3 (out/wave3/, KEY_agent_labels_w3.tsv, pool_items_w3.jsonl.gz), same gates.
+
+## Addendum A17 (2026-12-16, before wave-3 labels are used; raised by the formal peer)
+- Wave-3 TOD tie-breaks: all 11 Sonnet VULN verdicts assume that a swap / addLiquidity helper NOT shown in the item uses a zero
+  minOut (7 at low confidence) — a verdict on unseen code, which the protocol requires to be UNSURE. These items are set to
+  unlabelled (how = unlabelled_assumption); they form no training label. TOD wave-3 VULN without them: 30 agreed (rule-hit 16,
+  targeted 13, uniform 1), exactly the A16 floor.
+- Future TOD kits include the body of same-contract helpers the function calls (bounds often live there), not only callers.
+- Other wave-3 tie-breaks merge normally (AC 2 VULN / 6 SAFE / 1 UNSURE, DoS 1 / 3, IntegerOU 0 / 1, UR 0 / 1).

@@ -119,6 +119,8 @@ def main():
                     cnt = collections.Counter(x for x in v + [a3[i]] if x in ('VULN', 'SAFE'))
                     top = cnt.most_common(1)[0] if cnt else (None, 0)
                     lab = top[0] if top[1] >= 2 else None; how = 'third_rater' if lab else 'unlabelled'
+                    if OUT.endswith('wave3') and c == 'TOD' and how == 'third_rater':   # A17: assumption-based TOD tie-breaks
+                        lab, how = None, 'unlabelled_assumption'
                 else:
                     tie[c].append(i); lab = None; how = 'pending_tiebreak'
             else:
