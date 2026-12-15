@@ -1,0 +1,46 @@
+# PREREG agent labels v1 — training labels from blind agent raters at scale (written 2026-12-15, BEFORE any pool item is rated)
+
+Status: frozen before the pool is sampled and before any rating; changes only by dated addendum. Decision: the user, in this session
+(2026-12-15, verbatim "2 có cho agent gán nhãn") and in the formal peer's session, allows agent raters to produce TRAINING labels at
+scale. Every label produced here has provenance AGENT_LABEL and every result that uses one says so. This supersedes the earlier
+"no LLM labels" rule for training labels only; evaluation stays on the existing agreed agent gold.
+Also recorded (user, same message, "1 có"): the sealed_test_v2 sources were removed on purpose (sealing); function-level checks
+against it need a seal-side check by the owner.
+
+## 1. Classes and waves
+Wave 1: IntegerOU, TOD, Timestamp, UnusedReturn (QC items exist in agent_gold_v1_480 dev). Wave 2 (Reentrancy, AccessControl, DoS)
+needs its own QC source and is added by addendum before it is built.
+
+## 2. Pool per class (target ~1000 items)
+A. Trainset rows (expand_v1 trainset_v1) outside features.excluded_ids() (PROTECTED/MUST/DHL/exclusions), outside every gold and
+   mutation/prevalence kit, code ≤ 6000 chars, features ok, and whose FAMILY has no row in any evaluation kit (train/eval
+   family-disjoint): (a) rows labelled with the class (positives and neg_fix), (b) other rows where a v10 rule of the class fires,
+   (c) rule-silent OtherLogic, uniform, 20% of (a)+(b)+(c).
+B. Fill to the target from external_benchmarks/smartscan (etherscan code; mutation v2/v3 exclusions: injected-snippet files,
+   sealed_test_v1/contest_v1/v2 hash matches, functions identical to a trainset row, near-duplicates (token 5-gram Jaccard ≥ 0.7) of
+   any evaluation gold item, duplicates; ≤ 6000 chars). (a) functions where a v10 rule of the class fires in the span (RULES_V10=1),
+   (b) functions with a class site (UnusedReturn: transfer/transferFrom/send/call; IntegerOU: arithmetic on a parameter;
+   Timestamp: now/block.timestamp; TOD: swap/deposit/mint/redeem/approve/bid/claim/price) and no class rule, 20% of B. A smartscan
+   file is its own family; ≤ 3 functions per file per class.
+Item = (function, class). The same function may appear under several classes, never twice under one class.
+
+## 3. Batches and raters
+Batches of 150 = 135 pool items + 15 QC items; per class, pool order seed-shuffled (20261215); per rater, item order shuffled
+(md5 of seed + item). Item format exactly as the gold kits (function code with hint comments blanked, class name, file pragma);
+DEFINITIONS.md of the gold kits (asserted to contain the class section). Folders hold no KEY; the KEY (item, row_id, class,
+stratum, family, split, batch) is local and gitignored. Two isolated raters per batch (Opus 5.5, Fable 5.1), run by the formal peer.
+
+## 4. QC
+QC items = agreed items of the class from agent_gold_v1_480, dev split only, cycled across batches. Per batch QC agreement = share
+of QC items on which a rater's VULN/SAFE equals the gold label (UNSURE counts as wrong). A batch with either rater's QC agreement
+< 0.85 is re-rated once by fresh raters. QC items are excluded from every evaluation reported with AGENT_LABEL training.
+
+## 5. Acceptance
+Label = both raters agree (VULN or SAFE). Disagreement or any UNSURE → a third rater (Sonnet 5.5) once; majority of the three
+VULN/SAFE answers wins; otherwise unlabelled. Report per class: n, agreed, third-rater resolved, unlabelled, AC1, VULN rate by
+stratum, per-batch QC agreement.
+
+## 6. Use (a later addendum freezes the training recipe before any model is trained)
+UniXcoder per class on AGENT_LABEL positives vs AGENT_LABEL negatives, family-disjoint evaluation on the agreed natural agent gold
+(480 hold + 714 + v2_66 + v3 + v4; QC items removed), comparators as mutation v3 (RULE-ANY, RULE-BEST, DIFF-ONLY / RULE-LABEL),
+paired bootstrap, ≥ 3 seeds, worst-seed decision. PROTECTED sets only at the end, once, under a separate prereg.
