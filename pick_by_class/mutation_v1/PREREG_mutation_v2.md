@@ -106,3 +106,16 @@ the operating threshold must be set on gold, not on mutants. IntegerOU: gate fai
 - Prevalence kit (out/prevalence_UnusedReturn, local): the A4 corpus has only 472 rows after every exclusion (gold, all kits, EXCL,
   arm-M training rows, ≤ 6000 chars, call site), and RET_V11 fires on only 6 of them, so the kit is top-60 non-RET + all 6 RET + 40
   rule-silent decoys = 106 items (score cut 0.983 non-RET). Rated by the peer's two blind raters.
+
+## Addendum A7 (2026-12-15) — realistic-prevalence kit result (A4 §2; items/definitions verified identical to what raters saw)
+- 106 items, AC1 0.929, agreement 0.962. Agreed VULN [Wilson 95%]:
+  top-60 by arm-M score where RET_V11 does NOT fire: 55/60 = 0.917 [0.819, 0.964]; all 6 RET_V11 firings: 6/6;
+  40 rule-silent decoys: 3/40 = 0.075 [0.026, 0.199].
+- A4 criterion (non-RET top-60 lower bound 0.819 > decoy rate 0.075) → **MET**: the arm-M ranking surfaces real unchecked-return
+  bugs the label-grade rule misses, at ~0.92 precision in its top 60 of this corpus.
+- Sensitivity (raters applied the reverting-token clause literally; counting those 6 items SAFE): non-RET top-60 50/60 = 0.833
+  [0.720, 0.907]; RET 5/6.
+- Where those 60 come from: 55 have another (anchor-tier, not label-grade) UnusedReturn v10 rule firing, 5 have no UnusedReturn rule
+  (4 VULN); 49/60 are cgt (pre-0.8 `send`/`call` without a check). So the gain is mostly better precision among anchor-rule
+  candidates plus a few rule-silent finds, on old-style code. Combined with A6 (not seed-robust on gold AP), the arm is reported as
+  "useful as a ranker over anchor candidates, AP gain not seed-robust", not as a replacement for RET_V11.
