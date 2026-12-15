@@ -39,7 +39,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20241223",
@@ -213,7 +214,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20241203",
@@ -237,7 +239,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20241123",
@@ -269,7 +272,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20241121",
@@ -549,7 +553,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240905",
@@ -582,7 +587,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240905",
@@ -672,7 +678,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240816",
@@ -729,7 +736,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240813",
@@ -877,7 +885,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240606",
@@ -943,7 +952,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240527",
@@ -1066,7 +1076,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240510",
@@ -1207,7 +1218,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240424",
@@ -1330,7 +1342,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240412",
@@ -1378,7 +1391,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240311",
@@ -1615,7 +1629,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20240216",
@@ -1795,7 +1810,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": true
  },
  {
   "date": "20240112",
@@ -2035,7 +2051,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20231211",
@@ -2176,7 +2193,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20231122",
@@ -2753,7 +2771,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230924",
@@ -2809,7 +2828,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230911",
@@ -3116,7 +3136,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230801",
@@ -3149,7 +3170,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230722",
@@ -3197,7 +3219,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230721",
@@ -3617,7 +3640,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20230617",
@@ -3937,7 +3961,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221027",
@@ -4037,7 +4062,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221017",
@@ -4061,7 +4087,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221014",
@@ -4160,7 +4187,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221010",
@@ -4217,7 +4245,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221006",
@@ -4265,7 +4294,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20221001",
@@ -4568,7 +4598,8 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  },
  {
   "date": "20180424",
@@ -4592,6 +4623,7 @@
    }
   ],
   "label_source": "dfhl-readme-type",
-  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
  }
 ]

@@ -1,0 +1,4886 @@
+[
+ {
+  "date": "20240926",
+  "name": "OnyxDAO",
+  "type": "fake market",
+  "cl10": "OtherLogic",
+  "poc": "2024-09/OnyxDAO_exp.sol",
+  "chain": 1,
+  "victim": "0x2ccb7d00a9e10d0c3408b5eefb67011abfacb075",
+  "entry_functions": [
+   "borrow",
+   "liquidateBorrow",
+   "redeem",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "1_0x2ccb7d00a9e10d0c3408b5eefb67011abfacb075/contracts/OEther.sol",
+    "span": [
+     74,
+     76
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0x2ccb7d00a9e10d0c3408b5eefb67011abfacb075/contracts/OEther.sol",
+    "span": [
+     104,
+     107
+    ],
+    "fn": "liquidateBorrow"
+   },
+   {
+    "path": "1_0x2ccb7d00a9e10d0c3408b5eefb67011abfacb075/contracts/OEther.sol",
+    "span": [
+     55,
+     57
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "1_0x2ccb7d00a9e10d0c3408b5eefb67011abfacb075/contracts/OEther.sol",
+    "span": [
+     65,
+     67
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240923",
+  "name": "Bankroll_Network",
+  "type": "incorrect input validation",
+  "cl10": "OtherLogic",
+  "poc": "2024-09/Bankroll_exp.sol",
+  "chain": 56,
+  "victim": "0x564d4126af2b195ffaa7fb470ed658b1d9d07a54",
+  "entry_functions": [
+   "buyFor",
+   "sell"
+  ],
+  "spans": [
+   {
+    "path": "56_0x564d4126af2b195ffaa7fb470ed658b1d9d07a54/BankrollNetworkStack.sol",
+    "span": [
+     200,
+     216
+    ],
+    "fn": "buyFor"
+   },
+   {
+    "path": "56_0x564d4126af2b195ffaa7fb470ed658b1d9d07a54/BankrollNetworkStack.sol",
+    "span": [
+     294,
+     322
+    ],
+    "fn": "sell"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240913",
+  "name": "OTSeaStaking",
+  "type": "logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-09/OTSeaStaking_exp.sol",
+  "chain": 1,
+  "victim": "0x34bccf4af03870265fe99cec262524f343cca7ff",
+  "entry_functions": [
+   "claim",
+   "distribute"
+  ],
+  "spans": [
+   {
+    "path": "1_0x34bccf4af03870265fe99cec262524f343cca7ff/contracts/token/OTSeaStaking.sol",
+    "span": [
+     186,
+     191
+    ],
+    "fn": "claim"
+   },
+   {
+    "path": "1_0x34bccf4af03870265fe99cec262524f343cca7ff/contracts/token/OTSeaRevenueDistributor.sol",
+    "span": [
+     79,
+     93
+    ],
+    "fn": "distribute"
+   },
+   {
+    "path": "1_0x34bccf4af03870265fe99cec262524f343cca7ff/contracts/token/OTSeaStaking.sol",
+    "span": [
+     133,
+     139
+    ],
+    "fn": "distribute"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240903",
+  "name": "Penpiexyz_io",
+  "type": "reentrancy and reward manipulation",
+  "cl10": "Reentrancy",
+  "poc": "2024-09/Penpiexyzio_exp.sol",
+  "chain": 1,
+  "victim": "0x35a338522a435d46f77be32c70e215b813d0e3ac",
+  "entry_functions": [
+   "createYieldContract",
+   "mintPY"
+  ],
+  "spans": [
+   {
+    "path": "1_0x35a338522a435d46f77be32c70e215b813d0e3ac/contracts/pendle/contracts/core/YieldContracts/PendleYieldContractFactory.sol",
+    "span": [
+     104,
+     161
+    ],
+    "fn": "createYieldContract"
+   },
+   {
+    "path": "1_0x35a338522a435d46f77be32c70e215b813d0e3ac/contracts/pendle/contracts/core/YieldContracts/PendleYieldToken.sol",
+    "span": [
+     88,
+     100
+    ],
+    "fn": "mintPY"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240816",
+  "name": "Zenterest",
+  "type": "price out of date",
+  "cl10": "OtherLogic",
+  "poc": "2024-08/Zenterest_exp.sol",
+  "chain": 1,
+  "victim": "0xe3334e66634acf17b2b97ab560ec92d6861b25fa",
+  "entry_functions": [
+   "accrueInterest",
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe3334e66634acf17b2b97ab560ec92d6861b25fa/contracts/CToken.sol",
+    "span": [
+     384,
+     462
+    ],
+    "fn": "accrueInterest"
+   },
+   {
+    "path": "1_0xe3334e66634acf17b2b97ab560ec92d6861b25fa/contracts/CErc20.sol",
+    "span": [
+     74,
+     76
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240806",
+  "name": "Novax",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2024-08/NovaXM2E_exp.sol",
+  "chain": 56,
+  "victim": "0x55c9eebd368873494c7d06a4900e8f5674b11bd2",
+  "entry_functions": [
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0x55c9eebd368873494c7d06a4900e8f5674b11bd2/contracts/token_stake/TokenStake.sol",
+    "span": [
+     410,
+     444
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240712",
+  "name": "DoughFina",
+  "type": "incorrect input validation",
+  "cl10": "OtherLogic",
+  "poc": "2024-07/DoughFina_exp.sol",
+  "chain": 1,
+  "victim": "0x9f54e8eaa9658316bb8006e03fff1cb191aafbe6",
+  "entry_functions": [
+   "flashloanReq"
+  ],
+  "spans": [
+   {
+    "path": "1_0x9f54e8eaa9658316bb8006e03fff1cb191aafbe6/contracts/connectors/ConnectorDeleverageParaswap.sol",
+    "span": [
+     111,
+     114
+    ],
+    "fn": "flashloanReq"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240711",
+  "name": "SBT",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-07/SBT_exp.sol",
+  "chain": 56,
+  "victim": "0x2b45dd1d909c01aad96fa6b67108d691b432f351",
+  "entry_functions": [
+   "Buy_SBT",
+   "Loan_Get",
+   "_Start"
+  ],
+  "spans": [
+   {
+    "path": "56_0x2b45dd1d909c01aad96fa6b67108d691b432f351/Smart_Bank.sol",
+    "span": [
+     86,
+     86
+    ],
+    "fn": "Buy_SBT"
+   },
+   {
+    "path": "56_0x2b45dd1d909c01aad96fa6b67108d691b432f351/Smart_Bank.sol",
+    "span": [
+     95,
+     116
+    ],
+    "fn": "Loan_Get"
+   },
+   {
+    "path": "56_0x2b45dd1d909c01aad96fa6b67108d691b432f351/Smart_Bank.sol",
+    "span": [
+     279,
+     279
+    ],
+    "fn": "_Start"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240705",
+  "name": "DeFiPlaza",
+  "type": "loss of precision",
+  "cl10": "OtherLogic",
+  "poc": "2024-07/DeFiPlaza_exp.sol",
+  "chain": 1,
+  "victim": "0xe68c1d72340aeefe5be76eda63ae2f4bc7514110",
+  "entry_functions": [
+   "addMultiple"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe68c1d72340aeefe5be76eda63ae2f4bc7514110/Users/jasper/Documents/GitHub/DEX/contracts/DeFiPlaza.sol",
+    "span": [
+     235,
+     290
+    ],
+    "fn": "addMultiple"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240628",
+  "name": "Will",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-06/Will_exp.sol",
+  "chain": 56,
+  "victim": "0x566777ed780dbbe17c130ae97b9fbc0a3ab829df",
+  "entry_functions": [
+   "placeSellOrder",
+   "settleExpiredPositions",
+   "updateExpiredOrders"
+  ],
+  "spans": [
+   {
+    "path": "56_0x566777ed780dbbe17c130ae97b9fbc0a3ab829df/trading.sol",
+    "span": [
+     265,
+     321
+    ],
+    "fn": "placeSellOrder"
+   },
+   {
+    "path": "56_0x566777ed780dbbe17c130ae97b9fbc0a3ab829df/trading.sol",
+    "span": [
+     529,
+     552
+    ],
+    "fn": "settleExpiredPositions"
+   },
+   {
+    "path": "56_0x566777ed780dbbe17c130ae97b9fbc0a3ab829df/trading.sol",
+    "span": [
+     506,
+     526
+    ],
+    "fn": "updateExpiredOrders"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240618",
+  "name": "INcufi",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-06/INcufi_exp.sol",
+  "chain": 56,
+  "victim": "0x80df77b2ae5828ff499a735ee823d6cd7cf95f5a",
+  "entry_functions": [
+   "STAKE",
+   "register",
+   "swapCommision",
+   "withdral"
+  ],
+  "spans": [
+   {
+    "path": "56_0x80df77b2ae5828ff499a735ee823d6cd7cf95f5a/INcufi.sol",
+    "span": [
+     201,
+     222
+    ],
+    "fn": "STAKE"
+   },
+   {
+    "path": "56_0x80df77b2ae5828ff499a735ee823d6cd7cf95f5a/INcufi.sol",
+    "span": [
+     192,
+     200
+    ],
+    "fn": "register"
+   },
+   {
+    "path": "56_0x80df77b2ae5828ff499a735ee823d6cd7cf95f5a/INcufi.sol",
+    "span": [
+     388,
+     395
+    ],
+    "fn": "swapCommision"
+   },
+   {
+    "path": "56_0x80df77b2ae5828ff499a735ee823d6cd7cf95f5a/INcufi.sol",
+    "span": [
+     229,
+     240
+    ],
+    "fn": "withdral"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240616",
+  "name": "WIFCOIN_ETH",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-06/WIFCOIN_ETH_exp.sol",
+  "chain": 1,
+  "victim": "0xa1ce40702e15d0417a6c74d0bab96772f36f4e99",
+  "entry_functions": [
+   "claimEarned",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "1_0xa1ce40702e15d0417a6c74d0bab96772f36f4e99/contracts/WIFStaking.sol",
+    "span": [
+     999,
+     1031
+    ],
+    "fn": "claimEarned"
+   },
+   {
+    "path": "1_0xa1ce40702e15d0417a6c74d0bab96772f36f4e99/contracts/WIFStaking.sol",
+    "span": [
+     884,
+     911
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240611",
+  "name": "JokInTheBox",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-06/JokInTheBox_exp.sol",
+  "chain": 1,
+  "victim": "0xa6447f6156effd23ec3b57d5edd978349e4e192d",
+  "entry_functions": [
+   "stake",
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "1_0xa6447f6156effd23ec3b57d5edd978349e4e192d/JokInTheBoxStaking (1).sol",
+    "span": [
+     343,
+     360
+    ],
+    "fn": "stake"
+   },
+   {
+    "path": "1_0xa6447f6156effd23ec3b57d5edd978349e4e192d/JokInTheBoxStaking (1).sol",
+    "span": [
+     417,
+     433
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240606",
+  "name": "MineSTM",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-06/MineSTM_exp.sol",
+  "chain": 56,
+  "victim": "0xb7d0a1adafa3e9e8d8e244c20b6277bee17a09b6",
+  "entry_functions": [
+   "sell",
+   "updateAllowance"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb7d0a1adafa3e9e8d8e244c20b6277bee17a09b6/MineSTM.sol",
+    "span": [
+     633,
+     638
+    ],
+    "fn": "sell"
+   },
+   {
+    "path": "56_0xb7d0a1adafa3e9e8d8e244c20b6277bee17a09b6/MineSTM.sol",
+    "span": [
+     389,
+     393
+    ],
+    "fn": "updateAllowance"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240529",
+  "name": "SCROLL",
+  "type": "integer underflow",
+  "cl10": "IntegerOU",
+  "poc": "2024-05/SCROLL_exp.sol",
+  "chain": 1,
+  "victim": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+  "entry_functions": [
+   "execute"
+  ],
+  "spans": [
+   {
+    "path": "1_0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad/contracts/UniversalRouter.sol",
+    "span": [
+     20,
+     26
+    ],
+    "fn": "execute"
+   },
+   {
+    "path": "1_0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad/contracts/UniversalRouter.sol",
+    "span": [
+     29,
+     51
+    ],
+    "fn": "execute"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240522",
+  "name": "Burner",
+  "type": "sandwich ack",
+  "cl10": "TOD",
+  "poc": "2024-05/Burner_exp.sol",
+  "chain": 1,
+  "victim": "0x4d4d05e1205e3a412ae1469c99e0d954113aa76f",
+  "entry_functions": [
+   "convertAndBurn"
+  ],
+  "spans": [
+   {
+    "path": "1_0x4d4d05e1205e3a412ae1469c99e0d954113aa76f/Burner.sol",
+    "span": [
+     1333,
+     1338
+    ],
+    "fn": "convertAndBurn"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240514",
+  "name": "Sonne Finance",
+  "type": "precision loss",
+  "cl10": "OtherLogic",
+  "poc": "2024-05/Sonne_exp.sol",
+  "chain": 10,
+  "victim": "0xe3b81318b1b6776f0877c3770afddff97b9f5fe5",
+  "entry_functions": [
+   "borrow",
+   "liquidateBorrow",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "10_0xe3b81318b1b6776f0877c3770afddff97b9f5fe5/contracts/CErc20.sol",
+    "span": [
+     81,
+     84
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "10_0xe3b81318b1b6776f0877c3770afddff97b9f5fe5/contracts/CErc20.sol",
+    "span": [
+     115,
+     118
+    ],
+    "fn": "liquidateBorrow"
+   },
+   {
+    "path": "10_0xe3b81318b1b6776f0877c3770afddff97b9f5fe5/contracts/CErc20.sol",
+    "span": [
+     71,
+     74
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240424",
+  "name": "YIEDL",
+  "type": "input validation",
+  "cl10": "OtherLogic",
+  "poc": "2024-04/YIEDL_exp.sol",
+  "chain": 56,
+  "victim": "0x4edda16ab4f4cc46b160abc42763ba63885862a4",
+  "entry_functions": [
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "56_0x4edda16ab4f4cc46b160abc42763ba63885862a4/SpotVault.sol",
+    "span": [
+     296,
+     376
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240412",
+  "name": "SumerMoney",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2024-04/SumerMoney_exp.sol",
+  "chain": 8453,
+  "victim": "0x549d0cdc753601fbe29f9de186868429a8558e07",
+  "entry_functions": [
+   "claim"
+  ],
+  "spans": [
+   {
+    "path": "8453_0x549d0cdc753601fbe29f9de186868429a8558e07/contracts/Timelock.sol",
+    "span": [
+     136,
+     149
+    ],
+    "fn": "claim"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240408",
+  "name": "SQUID",
+  "type": "sandwich attack",
+  "cl10": "TOD",
+  "poc": "2024-04/SQUID_exp.sol",
+  "chain": 56,
+  "victim": "0xd309f0fd5c3b90ecfb7024ede7d329d9582492c5",
+  "entry_functions": [
+   "sellSwappedTokens",
+   "swapTokens"
+  ],
+  "spans": [
+   {
+    "path": "56_0xd309f0fd5c3b90ecfb7024ede7d329d9582492c5/contracts/SquidV1toSquidV2TokenSwap.sol",
+    "span": [
+     152,
+     200
+    ],
+    "fn": "sellSwappedTokens"
+   },
+   {
+    "path": "56_0xd309f0fd5c3b90ecfb7024ede7d329d9582492c5/contracts/SquidV1toSquidV2TokenSwap.sol",
+    "span": [
+     121,
+     150
+    ],
+    "fn": "swapTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240329",
+  "name": "PrismaFi",
+  "type": "insufficient validation",
+  "cl10": "OtherLogic",
+  "poc": "2024-03/Prisma_exp.sol",
+  "chain": 1,
+  "victim": "0x72c590349535ad52e6953744cb2a36b409542719",
+  "entry_functions": [
+   "closeTrove",
+   "openTrove",
+   "setDelegateApproval"
+  ],
+  "spans": [
+   {
+    "path": "1_0x72c590349535ad52e6953744cb2a36b409542719/BorrowerOperations.sol",
+    "span": [
+     408,
+     431
+    ],
+    "fn": "closeTrove"
+   },
+   {
+    "path": "1_0x72c590349535ad52e6953744cb2a36b409542719/BorrowerOperations.sol",
+    "span": [
+     185,
+     254
+    ],
+    "fn": "openTrove"
+   },
+   {
+    "path": "1_0x72c590349535ad52e6953744cb2a36b409542719/DelegatedOps.sol",
+    "span": [
+     27,
+     29
+    ],
+    "fn": "setDelegateApproval"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240325",
+  "name": "ZongZi",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2024-03/ZongZi_exp.sol",
+  "chain": 56,
+  "victim": "0xb7a254237e05ccca0a756f75fb78ab2df222911b",
+  "entry_functions": [
+   "burnToHolder",
+   "receiveRewards"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb7a254237e05ccca0a756f75fb78ab2df222911b/ZZF.sol",
+    "span": [
+     1331,
+     1351
+    ],
+    "fn": "burnToHolder"
+   },
+   {
+    "path": "56_0xb7a254237e05ccca0a756f75fb78ab2df222911b/ZZF.sol",
+    "span": [
+     1311,
+     1323
+    ],
+    "fn": "receiveRewards"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240324",
+  "name": "ARK",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-03/ARK_exp.sol",
+  "chain": 56,
+  "victim": "0xde698b5bbb4a12ddf2261bbdf8e034af34399999",
+  "entry_functions": [
+   "autoBurnLiquidityPairTokens"
+  ],
+  "spans": [
+   {
+    "path": "56_0xde698b5bbb4a12ddf2261bbdf8e034af34399999/AbsToken.sol",
+    "span": [
+     776,
+     786
+    ],
+    "fn": "autoBurnLiquidityPairTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240323",
+  "name": "CGT",
+  "type": "incorrect access control",
+  "cl10": "AccessControl",
+  "poc": "2024-03/CGT_exp.sol",
+  "chain": 1,
+  "victim": "0x00c83aecc790e8a4453e5dd3b0b4b3680501a7a7",
+  "entry_functions": [
+   "lock"
+  ],
+  "spans": [
+   {
+    "path": "1_0x00c83aecc790e8a4453e5dd3b0b4b3680501a7a7/TokenLaunchLocker.sol",
+    "span": [
+     72,
+     76
+    ],
+    "fn": "lock"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240320",
+  "name": "Paraswap",
+  "type": "incorrect access control",
+  "cl10": "AccessControl",
+  "poc": "2024-03/Paraswap_exp.sol",
+  "chain": 1,
+  "victim": "0x00000000fdac7708d0d360bddc1bc7d097f47439",
+  "entry_functions": [
+   "uniswapV3SwapCallback"
+  ],
+  "spans": [
+   {
+    "path": "1_0x00000000fdac7708d0d360bddc1bc7d097f47439/src/util/UniswapV3Utils.sol",
+    "span": [
+     66,
+     230
+    ],
+    "fn": "uniswapV3SwapCallback"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240314",
+  "name": "MO",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2024-03/MO_exp.sol",
+  "chain": 10,
+  "victim": "0xae7b6514af26bcb2332fea53b8dd57bc13a7838e",
+  "entry_functions": [
+   "borrow",
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "10_0xae7b6514af26bcb2332fea53b8dd57bc13a7838e/contracts/Loan.sol",
+    "span": [
+     293,
+     342
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "10_0xae7b6514af26bcb2332fea53b8dd57bc13a7838e/contracts/Loan.sol",
+    "span": [
+     344,
+     363
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240228",
+  "name": "SMOOFSStaking",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2024-02/SMOOFSStaking_exp.sol",
+  "chain": 137,
+  "victim": "0x551ec76c9fbb4f705f6b0114d1b79bb154747d38",
+  "entry_functions": [
+   "safeTransferFrom"
+  ],
+  "spans": [
+   {
+    "path": "137_0x551ec76c9fbb4f705f6b0114d1b79bb154747d38/@openzeppelin/contracts/token/ERC721/ERC721.sol",
+    "span": [
+     164,
+     170
+    ],
+    "fn": "safeTransferFrom"
+   },
+   {
+    "path": "137_0x551ec76c9fbb4f705f6b0114d1b79bb154747d38/@openzeppelin/contracts/token/ERC721/ERC721.sol",
+    "span": [
+     175,
+     183
+    ],
+    "fn": "safeTransferFrom"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240223",
+  "name": "CompoundUni",
+  "type": "oracle bad price",
+  "cl10": "OtherLogic",
+  "poc": "2024-02/CompoundUni_exp.sol",
+  "chain": 1,
+  "victim": "0x39aa39c021dfbae8fac545936693ac917d5e7563",
+  "entry_functions": [
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "1_0x39aa39c021dfbae8fac545936693ac917d5e7563/CErc20.sol",
+    "span": [
+     2449,
+     2451
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240211",
+  "name": "Game",
+  "type": "reentrancy  business logic flaw",
+  "cl10": "Reentrancy",
+  "poc": "2024-02/Game_exp.sol",
+  "chain": 1,
+  "victim": "0x52d69c67536f55efefe02941868e5e762538dbd6",
+  "entry_functions": [
+   "makeBid"
+  ],
+  "spans": [
+   {
+    "path": "1_0x52d69c67536f55efefe02941868e5e762538dbd6/contracts/game/Game.sol",
+    "span": [
+     232,
+     242
+    ],
+    "fn": "makeBid"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240205",
+  "name": "BurnsDefi",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2024-02/BurnsDefi_exp.sol",
+  "chain": 56,
+  "victim": "0x4fb9657ac5d311dd54b37a75cfb873b127eb21fd",
+  "entry_functions": [
+   "burnToHolder",
+   "receiveRewards"
+  ],
+  "spans": [
+   {
+    "path": "56_0x4fb9657ac5d311dd54b37a75cfb873b127eb21fd/contracts/burnsBuild.sol",
+    "span": [
+     649,
+     678
+    ],
+    "fn": "burnToHolder"
+   },
+   {
+    "path": "56_0x4fb9657ac5d311dd54b37a75cfb873b127eb21fd/contracts/burnsBuild.sol",
+    "span": [
+     619,
+     639
+    ],
+    "fn": "receiveRewards"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240202",
+  "name": "ADC",
+  "type": "incorrect access control",
+  "cl10": "AccessControl",
+  "poc": "2024-02/ADC_exp.sol",
+  "chain": 1,
+  "victim": "0xde46fcf6ab7559e4355b8ee3d7fba0f2730cddd8",
+  "entry_functions": [
+   "calcStepIncome",
+   "joinGame"
+  ],
+  "spans": [
+   {
+    "path": "1_0xde46fcf6ab7559e4355b8ee3d7fba0f2730cddd8/MainPool.sol",
+    "span": [
+     855,
+     880
+    ],
+    "fn": "calcStepIncome"
+   },
+   {
+    "path": "1_0xde46fcf6ab7559e4355b8ee3d7fba0f2730cddd8/MainPool.sol",
+    "span": [
+     186,
+     241
+    ],
+    "fn": "joinGame"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240129",
+  "name": "PeapodsFinance",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2024-01/PeapodsFinance_exp.sol",
+  "chain": 1,
+  "victim": "0xdbb20a979a92cccce15229e41c9b082d5b5d7e31",
+  "entry_functions": [
+   "bond",
+   "debond"
+  ],
+  "spans": [
+   {
+    "path": "1_0xdbb20a979a92cccce15229e41c9b082d5b5d7e31/contracts/WeightedIndex.sol",
+    "span": [
+     114,
+     139
+    ],
+    "fn": "bond"
+   },
+   {
+    "path": "1_0xdbb20a979a92cccce15229e41c9b082d5b5d7e31/contracts/WeightedIndex.sol",
+    "span": [
+     141,
+     167
+    ],
+    "fn": "debond"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240128",
+  "name": "BarleyFinance",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2024-01/BarleyFinance_exp.sol",
+  "chain": 1,
+  "victim": "0x04c80bb477890f3021f03b068238836ee20aa0b8",
+  "entry_functions": [
+   "bond",
+   "debond"
+  ],
+  "spans": [
+   {
+    "path": "1_0x04c80bb477890f3021f03b068238836ee20aa0b8/contracts/WeightedIndex.sol",
+    "span": [
+     118,
+     143
+    ],
+    "fn": "bond"
+   },
+   {
+    "path": "1_0x04c80bb477890f3021f03b068238836ee20aa0b8/contracts/WeightedIndex.sol",
+    "span": [
+     145,
+     171
+    ],
+    "fn": "debond"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240127",
+  "name": "CitadelFinance",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2024-01/CitadelFinance_exp.sol",
+  "chain": 42161,
+  "victim": "0x34b666992fcce34669940ab6b017fe11e5750799",
+  "entry_functions": [
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "42161_0x34b666992fcce34669940ab6b017fe11e5750799/contracts/CITRedeem.sol",
+    "span": [
+     85,
+     145
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20240125",
+  "name": "NBLGAME",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2024-01/NBLGAME_exp.sol",
+  "chain": 10,
+  "victim": "0x5499178919c79086fd580d6c5f332a4253244d91",
+  "entry_functions": [
+   "depositNbl",
+   "depositNft",
+   "unlockSlot",
+   "withdrawNft"
+  ],
+  "spans": [
+   {
+    "path": "10_0x5499178919c79086fd580d6c5f332a4253244d91/NblNftStake.sol",
+    "span": [
+     1947,
+     1968
+    ],
+    "fn": "depositNbl"
+   },
+   {
+    "path": "10_0x5499178919c79086fd580d6c5f332a4253244d91/NblNftStake.sol",
+    "span": [
+     1863,
+     1879
+    ],
+    "fn": "depositNft"
+   },
+   {
+    "path": "10_0x5499178919c79086fd580d6c5f332a4253244d91/NblNftStake.sol",
+    "span": [
+     1829,
+     1843
+    ],
+    "fn": "unlockSlot"
+   },
+   {
+    "path": "10_0x5499178919c79086fd580d6c5f332a4253244d91/NblNftStake.sol",
+    "span": [
+     1903,
+     1932
+    ],
+    "fn": "withdrawNft"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20240117",
+  "name": "BmiZapper",
+  "type": "arbitrary external call vulnerability",
+  "cl10": "CallToUnknown",
+  "poc": "2024-01/Bmizapper_exp.sol",
+  "chain": 1,
+  "victim": "0x4622aff8e521a444c9301da0efd05f6b482221b8",
+  "entry_functions": [
+   "zapToBMI"
+  ],
+  "spans": [
+   {
+    "path": "1_0x4622aff8e521a444c9301da0efd05f6b482221b8/BMIZapper.sol",
+    "span": [
+     240,
+     348
+    ],
+    "fn": "zapToBMI"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20231220",
+  "name": "TransitFinance",
+  "type": "lack of validation pool",
+  "cl10": "OtherLogic",
+  "poc": "2023-12/TransitFinance_exp.sol",
+  "chain": 56,
+  "victim": "0x00000047bb99ea4d791bb749d970de71ee0b1a34",
+  "entry_functions": [
+   "exactInputV3Swap"
+  ],
+  "spans": [
+   {
+    "path": "56_0x00000047bb99ea4d791bb749d970de71ee0b1a34/UniswapV3Router.sol",
+    "span": [
+     62,
+     64
+    ],
+    "fn": "exactInputV3Swap"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231205",
+  "name": "BEARNDAO",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-12/BEARNDAO_exp.sol",
+  "chain": 56,
+  "victim": "0x21125d94cfe886e7179c8d2fe8c1ea8d57c73e0e",
+  "entry_functions": [
+   "convertDustToEarned"
+  ],
+  "spans": [
+   {
+    "path": "56_0x21125d94cfe886e7179c8d2fe8c1ea8d57c73e0e/BvaultsStrategy.sol",
+    "span": [
+     1260,
+     1273
+    ],
+    "fn": "convertDustToEarned"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231129",
+  "name": "AIS",
+  "type": "access control",
+  "cl10": "AccessControl",
+  "poc": "2023-11/AIS_exp.sol",
+  "chain": 56,
+  "victim": "0x6844ef18012a383c14e9a76a93602616ee9d6132",
+  "entry_functions": [
+   "harvestMarket",
+   "setSwapPairs"
+  ],
+  "spans": [
+   {
+    "path": "56_0x6844ef18012a383c14e9a76a93602616ee9d6132/AISPACE.sol",
+    "span": [
+     968,
+     972
+    ],
+    "fn": "harvestMarket"
+   },
+   {
+    "path": "56_0x6844ef18012a383c14e9a76a93602616ee9d6132/AISPACE.sol",
+    "span": [
+     949,
+     951
+    ],
+    "fn": "setSwapPairs"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20231128",
+  "name": "FiberRouter",
+  "type": "input validation",
+  "cl10": "OtherLogic",
+  "poc": "2023-11/FiberRouter_exp.sol",
+  "chain": 56,
+  "victim": "0x4826e896e39dc96a8504588d21e9d44750435e2d",
+  "entry_functions": [
+   "swapAndCrossOneInch"
+  ],
+  "spans": [
+   {
+    "path": "56_0x4826e896e39dc96a8504588d21e9d44750435e2d/FiberRouter.sol",
+    "span": [
+     2338,
+     2377
+    ],
+    "fn": "swapAndCrossOneInch"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231106",
+  "name": "TheStandard_io",
+  "type": "lack of slippage protection",
+  "cl10": "OtherLogic",
+  "poc": "2023-11/TheStandard_io_exp.sol",
+  "chain": 42161,
+  "victim": "0x1f721e2e82f6676fce4ea07a5958cf098d339e18",
+  "entry_functions": [
+   "exactInputSingle",
+   "exactOutputSingle"
+  ],
+  "spans": [
+   {
+    "path": "42161_0x1f721e2e82f6676fce4ea07a5958cf098d339e18/contracts/SwapRouter.sol",
+    "span": [
+     114,
+     128
+    ],
+    "fn": "exactInputSingle"
+   },
+   {
+    "path": "42161_0x1f721e2e82f6676fce4ea07a5958cf098d339e18/contracts/SwapRouter.sol",
+    "span": [
+     231,
+     248
+    ],
+    "fn": "exactOutputSingle"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231102",
+  "name": "3913Token",
+  "type": "deflationary token attack",
+  "cl10": "OtherLogic",
+  "poc": "2023-11/3913_exp.sol",
+  "chain": 56,
+  "victim": "0xd74f28c6e0e2c09881ef2d9445f158833c174775",
+  "entry_functions": [
+   "burnPairs"
+  ],
+  "spans": [
+   {
+    "path": "56_0xd74f28c6e0e2c09881ef2d9445f158833c174775/T3913.sol",
+    "span": [
+     853,
+     891
+    ],
+    "fn": "burnPairs"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231101",
+  "name": "OnyxProtocol",
+  "type": "precission loss vulnerability",
+  "cl10": "OtherLogic",
+  "poc": "2023-11/OnyxProtocol_exp.sol",
+  "chain": 1,
+  "victim": "0x5fdbcd61bc9bd4b6d3fd1f49a5d253165ea11750",
+  "entry_functions": [
+   "borrow",
+   "liquidateBorrow",
+   "redeem",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "1_0x5fdbcd61bc9bd4b6d3fd1f49a5d253165ea11750/contracts/OErc20Delegator.sol",
+    "span": [
+     118,
+     121
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0x5fdbcd61bc9bd4b6d3fd1f49a5d253165ea11750/contracts/OErc20Delegator.sol",
+    "span": [
+     152,
+     155
+    ],
+    "fn": "liquidateBorrow"
+   },
+   {
+    "path": "1_0x5fdbcd61bc9bd4b6d3fd1f49a5d253165ea11750/contracts/OErc20Delegator.sol",
+    "span": [
+     97,
+     100
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "1_0x5fdbcd61bc9bd4b6d3fd1f49a5d253165ea11750/contracts/OErc20Delegator.sol",
+    "span": [
+     108,
+     111
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231022",
+  "name": "OpenLeverage",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-10/OpenLeverage_exp.sol",
+  "chain": 56,
+  "victim": "0x7bacb1c805cbbf7c4f74556a4b34fde7793d0887",
+  "entry_functions": [
+   "setImplementation"
+  ],
+  "spans": [
+   {
+    "path": "56_0x7bacb1c805cbbf7c4f74556a4b34fde7793d0887/contracts/RewardVaultDelegator.sol",
+    "span": [
+     31,
+     35
+    ],
+    "fn": "setImplementation"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20231019",
+  "name": "kTAF",
+  "type": "compoundv2 inflation attack",
+  "cl10": "OtherLogic",
+  "poc": "2023-10/kTAF_exp.sol",
+  "chain": 1,
+  "victim": "0xf5140fc35c6f94d02d7466f793feb0216082d7e5",
+  "entry_functions": [
+   "borrow",
+   "liquidateBorrow",
+   "redeem",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "1_0xf5140fc35c6f94d02d7466f793feb0216082d7e5/CErc20Immutable.sol",
+    "span": [
+     2600,
+     2602
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0xf5140fc35c6f94d02d7466f793feb0216082d7e5/CErc20Immutable.sol",
+    "span": [
+     2633,
+     2636
+    ],
+    "fn": "liquidateBorrow"
+   },
+   {
+    "path": "1_0xf5140fc35c6f94d02d7466f793feb0216082d7e5/CErc20Immutable.sol",
+    "span": [
+     2581,
+     2583
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "1_0xf5140fc35c6f94d02d7466f793feb0216082d7e5/CErc20Immutable.sol",
+    "span": [
+     2591,
+     2593
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230905",
+  "name": "QuantumWN",
+  "type": "rebasing logic issue",
+  "cl10": "OtherLogic",
+  "poc": "2023-09/QuantumWN_exp.sol",
+  "chain": 1,
+  "victim": "0x69422c7f237d70fcd55c218568a67d00dc4ea068",
+  "entry_functions": [
+   "stake",
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "1_0x69422c7f237d70fcd55c218568a67d00dc4ea068/contracts/Staking.sol",
+    "span": [
+     63,
+     67
+    ],
+    "fn": "stake"
+   },
+   {
+    "path": "1_0x69422c7f237d70fcd55c218568a67d00dc4ea068/contracts/Staking.sol",
+    "span": [
+     72,
+     80
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230905",
+  "name": "JumpFarm",
+  "type": "rebasing logic issue",
+  "cl10": "OtherLogic",
+  "poc": "2023-09/JumpFarm_exp.sol",
+  "chain": 1,
+  "victim": "0x05999eb831ae28ca920ce645a5164fbdb1d74fe9",
+  "entry_functions": [
+   "stake",
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "1_0x05999eb831ae28ca920ce645a5164fbdb1d74fe9/contracts/Staking.sol",
+    "span": [
+     332,
+     336
+    ],
+    "fn": "stake"
+   },
+   {
+    "path": "1_0x05999eb831ae28ca920ce645a5164fbdb1d74fe9/contracts/Staking.sol",
+    "span": [
+     341,
+     349
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230905",
+  "name": "HeavensGate",
+  "type": "rebasing logic issue",
+  "cl10": "OtherLogic",
+  "poc": "2023-09/HeavensGate_exp.sol",
+  "chain": 1,
+  "victim": "0x8ebd6c7d2b79ca4dc5fbdec239a8bb0f214212b8",
+  "entry_functions": [
+   "stake",
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "1_0x8ebd6c7d2b79ca4dc5fbdec239a8bb0f214212b8/contracts/Staking.sol",
+    "span": [
+     57,
+     61
+    ],
+    "fn": "stake"
+   },
+   {
+    "path": "1_0x8ebd6c7d2b79ca4dc5fbdec239a8bb0f214212b8/contracts/Staking.sol",
+    "span": [
+     68,
+     73
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230905",
+  "name": "FloorDAO",
+  "type": "rebasing logic issue",
+  "cl10": "OtherLogic",
+  "poc": "2023-09/FloorDAO_exp.sol",
+  "chain": 1,
+  "victim": "0x759c6de5bca9ade8a1a2719a31553c4b7de02539",
+  "entry_functions": [
+   "stake",
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "1_0x759c6de5bca9ade8a1a2719a31553c4b7de02539/contracts/Staking.sol",
+    "span": [
+     88,
+     115
+    ],
+    "fn": "stake"
+   },
+   {
+    "path": "1_0x759c6de5bca9ade8a1a2719a31553c4b7de02539/contracts/Staking.sol",
+    "span": [
+     170,
+     191
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230801",
+  "name": "NeutraFinance",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-08/NeutraFinance_exp.sol",
+  "chain": 42161,
+  "victim": "0xdbd3d6040f87a9f822839cb31195ad25c2d0d54d",
+  "entry_functions": [
+   "convert"
+  ],
+  "spans": [
+   {
+    "path": "42161_0xdbd3d6040f87a9f822839cb31195ad25c2d0d54d/contracts/Convert.sol",
+    "span": [
+     27,
+     34
+    ],
+    "fn": "convert"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230715",
+  "name": "USDTStakingContract28",
+  "type": "lack of access control",
+  "cl10": "AccessControl",
+  "poc": "2023-07/USDTStakingContract28_exp.sol",
+  "chain": 1,
+  "victim": "0x800cfd4a2ba8ce93ea2cc814fce26c3635169017",
+  "entry_functions": [
+   "tokenAllowAll"
+  ],
+  "spans": [
+   {
+    "path": "1_0x800cfd4a2ba8ce93ea2cc814fce26c3635169017/BUSD staking.sol",
+    "span": [
+     149,
+     155
+    ],
+    "fn": "tokenAllowAll"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230707",
+  "name": "LUSD",
+  "type": "price manipulation attack",
+  "cl10": "OtherLogic",
+  "poc": "2023-07/LUSD_exp.sol",
+  "chain": 56,
+  "victim": "0xdec12a1dcbc1f741ccd02dfd862ab226f6383003",
+  "entry_functions": [
+   "supply"
+  ],
+  "spans": [
+   {
+    "path": "56_0xdec12a1dcbc1f741ccd02dfd862ab226f6383003/contracts/pool/Loan.sol",
+    "span": [
+     126,
+     168
+    ],
+    "fn": "supply"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230621",
+  "name": "BUNN",
+  "type": "reflection tokens",
+  "cl10": "OtherLogic",
+  "poc": "2023-06/BUNN_exp.sol",
+  "chain": 56,
+  "victim": "0xc54aaecf5fa1b6c007d019a9d14dfb4a77cc3039",
+  "entry_functions": [
+   "deliver"
+  ],
+  "spans": [
+   {
+    "path": "56_0xc54aaecf5fa1b6c007d019a9d14dfb4a77cc3039/BunnyProtocol.sol",
+    "span": [
+     550,
+     557
+    ],
+    "fn": "deliver"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230606",
+  "name": "VINU",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-06/VINU_exp.sol",
+  "chain": 1,
+  "victim": "0xf7ef0d57277ad6c2babf87ab64ba61abdd2590d2",
+  "entry_functions": [
+   "addLiquidityETH"
+  ],
+  "spans": [
+   {
+    "path": "1_0xf7ef0d57277ad6c2babf87ab64ba61abdd2590d2/VINU.sol",
+    "span": [
+     552,
+     562
+    ],
+    "fn": "addLiquidityETH"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230601",
+  "name": "Cellframenet",
+  "type": "calculation issues during liquidity migration",
+  "cl10": "OtherLogic",
+  "poc": "2023-06/Cellframe_exp.sol",
+  "chain": 56,
+  "victim": "0xb4e47c13db187d54839cd1e08422af57e5348fc1",
+  "entry_functions": [
+   "migrate"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb4e47c13db187d54839cd1e08422af57e5348fc1/LpMigration.sol",
+    "span": [
+     80,
+     111
+    ],
+    "fn": "migrate"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230529",
+  "name": "Jimbo",
+  "type": "protocol specific price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/Jimbo_exp.sol",
+  "chain": 42161,
+  "victim": "0x271944d9d8ca831f7c0dbcb20c4ee482376d6de7",
+  "entry_functions": [
+   "reset",
+   "shift",
+   "swapExactTokensForNATIVE",
+   "swapNATIVEForExactTokens"
+  ],
+  "spans": [
+   {
+    "path": "42161_0x271944d9d8ca831f7c0dbcb20c4ee482376d6de7/src/JimboController.sol",
+    "span": [
+     373,
+     401
+    ],
+    "fn": "reset"
+   },
+   {
+    "path": "42161_0x271944d9d8ca831f7c0dbcb20c4ee482376d6de7/src/JimboController.sol",
+    "span": [
+     308,
+     364
+    ],
+    "fn": "shift"
+   },
+   {
+    "path": "42161_0x271944d9d8ca831f7c0dbcb20c4ee482376d6de7/lib/joe-v2/src/LBRouter.sol",
+    "span": [
+     412,
+     433
+    ],
+    "fn": "swapExactTokensForNATIVE"
+   },
+   {
+    "path": "42161_0x271944d9d8ca831f7c0dbcb20c4ee482376d6de7/lib/joe-v2/src/LBRouter.sol",
+    "span": [
+     538,
+     560
+    ],
+    "fn": "swapNATIVEForExactTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230529",
+  "name": "FAPEN",
+  "type": "wrong balance check",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/FAPEN_exp.sol",
+  "chain": 56,
+  "victim": "0xf3f1abae8bfeca054b330c379794a7bf84988228",
+  "entry_functions": [
+   "unstake"
+  ],
+  "spans": [
+   {
+    "path": "56_0xf3f1abae8bfeca054b330c379794a7bf84988228/FatherPepeInu.sol",
+    "span": [
+     106,
+     111
+    ],
+    "fn": "unstake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230524",
+  "name": "LocalTrade",
+  "type": "improper access control of close source contract",
+  "cl10": "AccessControl",
+  "poc": "2023-05/LocalTrader_exp.sol",
+  "chain": 56,
+  "victim": "0xce3e12bd77dd54e20a18cb1b94667f3e697bea06",
+  "entry_functions": [
+   "buyTokens"
+  ],
+  "spans": [
+   {
+    "path": "56_0xce3e12bd77dd54e20a18cb1b94667f3e697bea06/LCTExchange.sol",
+    "span": [
+     308,
+     332
+    ],
+    "fn": "buyTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230514",
+  "name": "SellToken03",
+  "type": "unchecked user input",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/SellToken_exp.sol",
+  "chain": 56,
+  "victim": "0x57db19127617b77c8abd9420b5a35502b59870d6",
+  "entry_functions": [
+   "ShortStart",
+   "setTokenPrice"
+  ],
+  "spans": [
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     477,
+     518
+    ],
+    "fn": "ShortStart"
+   },
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     471,
+     476
+    ],
+    "fn": "setTokenPrice"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230513",
+  "name": "SellToken02",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/SellToken_exp.sol",
+  "chain": 56,
+  "victim": "0x57db19127617b77c8abd9420b5a35502b59870d6",
+  "entry_functions": [
+   "ShortStart",
+   "setTokenPrice"
+  ],
+  "spans": [
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     477,
+     518
+    ],
+    "fn": "ShortStart"
+   },
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     471,
+     476
+    ],
+    "fn": "setTokenPrice"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230511",
+  "name": "SellToken01",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/SellToken_exp.sol",
+  "chain": 56,
+  "victim": "0x57db19127617b77c8abd9420b5a35502b59870d6",
+  "entry_functions": [
+   "ShortStart",
+   "setTokenPrice"
+  ],
+  "spans": [
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     477,
+     518
+    ],
+    "fn": "ShortStart"
+   },
+   {
+    "path": "56_0x57db19127617b77c8abd9420b5a35502b59870d6/SellToken.sol",
+    "span": [
+     471,
+     476
+    ],
+    "fn": "setTokenPrice"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230510",
+  "name": "SNK",
+  "type": "reward calculation error",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/SNK_exp.sol",
+  "chain": 56,
+  "victim": "0xa3f5ea945c4970f48e322f1e70f4cc08e70039ee",
+  "entry_functions": [
+   "bindParent",
+   "exit",
+   "getReward",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0xa3f5ea945c4970f48e322f1e70f4cc08e70039ee/SNKMiner.sol",
+    "span": [
+     797,
+     802
+    ],
+    "fn": "bindParent"
+   },
+   {
+    "path": "56_0xa3f5ea945c4970f48e322f1e70f4cc08e70039ee/SNKMiner.sol",
+    "span": [
+     526,
+     578
+    ],
+    "fn": "exit"
+   },
+   {
+    "path": "56_0xa3f5ea945c4970f48e322f1e70f4cc08e70039ee/SNKMiner.sol",
+    "span": [
+     502,
+     513
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0xa3f5ea945c4970f48e322f1e70f4cc08e70039ee/SNKMiner.sol",
+    "span": [
+     459,
+     500
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230509",
+  "name": "HODL",
+  "type": "reflection token",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/HODLCapital_exp.sol",
+  "chain": 1,
+  "victim": "0xeda47e13fd1192e32226753dc2261c4a14908fb7",
+  "entry_functions": [
+   "deliver"
+  ],
+  "spans": [
+   {
+    "path": "1_0xeda47e13fd1192e32226753dc2261c4a14908fb7/HODLCapital.sol",
+    "span": [
+     1038,
+     1048
+    ],
+    "fn": "deliver"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230503",
+  "name": "NeverFall",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-05/NeverFall_exp.sol",
+  "chain": 56,
+  "victim": "0x5abde8b434133c98c36f4b21476791d95d888bf5",
+  "entry_functions": [
+   "buy",
+   "sell"
+  ],
+  "spans": [
+   {
+    "path": "56_0x5abde8b434133c98c36f4b21476791d95d888bf5/NeverFallToken.sol",
+    "span": [
+     1115,
+     1133
+    ],
+    "fn": "buy"
+   },
+   {
+    "path": "56_0x5abde8b434133c98c36f4b21476791d95d888bf5/NeverFallToken.sol",
+    "span": [
+     1138,
+     1155
+    ],
+    "fn": "sell"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230427",
+  "name": "SiloFinance",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-04/silo_finance_exp.sol",
+  "chain": 1,
+  "victim": "0xcb3b879ab11f825885d5add8bf3672596d35197c",
+  "entry_functions": [
+   "accrueInterest",
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "1_0xcb3b879ab11f825885d5add8bf3672596d35197c/contracts/Silo.sol",
+    "span": [
+     145,
+     147
+    ],
+    "fn": "accrueInterest"
+   },
+   {
+    "path": "1_0xcb3b879ab11f825885d5add8bf3672596d35197c/contracts/Silo.sol",
+    "span": [
+     72,
+     74
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230424",
+  "name": "Axioma",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-04/Axioma_exp.sol",
+  "chain": 56,
+  "victim": "0x2c25aee99ed08a61e7407a5674bc2d1a72b5d8e3",
+  "entry_functions": [
+   "buyToken"
+  ],
+  "spans": [
+   {
+    "path": "56_0x2c25aee99ed08a61e7407a5674bc2d1a72b5d8e3/AxiomaPresale.sol",
+    "span": [
+     402,
+     418
+    ],
+    "fn": "buyToken"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230419",
+  "name": "OLIFE",
+  "type": "reflection token",
+  "cl10": "OtherLogic",
+  "poc": "2023-04/OLIFE_exp.sol",
+  "chain": 56,
+  "victim": "0xb5a0ce3acd6ec557d39afdcbc93b07a1e1a9e3fa",
+  "entry_functions": [
+   "deliver"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb5a0ce3acd6ec557d39afdcbc93b07a1e1a9e3fa/OceanLife.sol",
+    "span": [
+     306,
+     313
+    ],
+    "fn": "deliver"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230415",
+  "name": "HundredFinance",
+  "type": "donate inflation exchangerate  rounding error",
+  "cl10": "OtherLogic",
+  "poc": "2023-04/HundredFinance_2_exp.sol",
+  "chain": 10,
+  "victim": "0x35594e4992dfefcb0c20ec487d7af22a30bdec60",
+  "entry_functions": [
+   "borrow",
+   "liquidateBorrow",
+   "redeem",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "10_0x35594e4992dfefcb0c20ec487d7af22a30bdec60/contracts/protocol/token/CErc20Delegator.sol",
+    "span": [
+     113,
+     116
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "10_0x35594e4992dfefcb0c20ec487d7af22a30bdec60/contracts/protocol/token/CErc20Delegator.sol",
+    "span": [
+     147,
+     150
+    ],
+    "fn": "liquidateBorrow"
+   },
+   {
+    "path": "10_0x35594e4992dfefcb0c20ec487d7af22a30bdec60/contracts/protocol/token/CErc20Delegator.sol",
+    "span": [
+     92,
+     95
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "10_0x35594e4992dfefcb0c20ec487d7af22a30bdec60/contracts/protocol/token/CErc20Delegator.sol",
+    "span": [
+     103,
+     106
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230411",
+  "name": "Paribus",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2023-04/Paribus_exp.sol",
+  "chain": 42161,
+  "victim": "0xd3e323a672f6568390f29f083259debb44c41f41",
+  "entry_functions": [
+   "borrow",
+   "enterMarkets",
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/PToken/PErc20/PErc20.sol",
+    "span": [
+     76,
+     78
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/PToken/PEther/PEther.sol",
+    "span": [
+     48,
+     50
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/Comptroller/ComptrollerNoNFTPart2.sol",
+    "span": [
+     20,
+     30
+    ],
+    "fn": "enterMarkets"
+   },
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/PToken/PErc20/PErc20.sol",
+    "span": [
+     57,
+     59
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/PToken/PEther/PEther.sol",
+    "span": [
+     29,
+     31
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "42161_0xd3e323a672f6568390f29f083259debb44c41f41/contracts/PNFTToken/PNFTToken.sol",
+    "span": [
+     575,
+     577
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230315",
+  "name": "Poolz",
+  "type": "poolz   integer overflow",
+  "cl10": "IntegerOU",
+  "poc": "2023-03/poolz_exp.sol",
+  "chain": 56,
+  "victim": "0x8bfaa473a899439d8e07bf86a8c6ce5de42fe54b",
+  "entry_functions": [
+   "CreateMassPools",
+   "WithdrawToken"
+  ],
+  "spans": [
+   {
+    "path": "56_0x8bfaa473a899439d8e07bf86a8c6ce5de42fe54b/LockedDeal.sol",
+    "span": [
+     1149,
+     1164
+    ],
+    "fn": "CreateMassPools"
+   },
+   {
+    "path": "56_0x8bfaa473a899439d8e07bf86a8c6ce5de42fe54b/LockedDeal.sol",
+    "span": [
+     1247,
+     1263
+    ],
+    "fn": "WithdrawToken"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230222",
+  "name": "DYNA",
+  "type": "dyna   business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2023-02/DYNA_exp.sol",
+  "chain": 56,
+  "victim": "0xa7b5eabc3ee82c585f5f4ccc26b81c3bd62ff3a9",
+  "entry_functions": [
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "56_0xa7b5eabc3ee82c585f5f4ccc26b81c3bd62ff3a9/contracts/staking/StakingDYNA.sol",
+    "span": [
+     100,
+     125
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230207",
+  "name": "CowSwap",
+  "type": "cowswap   arbitrary external call vulnerability",
+  "cl10": "CallToUnknown",
+  "poc": "2023-02/CowSwap_exp.sol",
+  "chain": 1,
+  "victim": "0xcd07a7695e3372acd2b2077557de93e667b92bd8",
+  "entry_functions": [
+   "envelope"
+  ],
+  "spans": [
+   {
+    "path": "1_0xcd07a7695e3372acd2b2077557de93e667b92bd8/contracts/SwapGuard.sol",
+    "span": [
+     31,
+     70
+    ],
+    "fn": "envelope"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230206",
+  "name": "FDP Token",
+  "type": "fdp   reflection token",
+  "cl10": "OtherLogic",
+  "poc": "2023-02/FDP_exp.sol",
+  "chain": 56,
+  "victim": "0x1954b6bd198c29c3ecf2d6f6bc70a4d41ea1cc07",
+  "entry_functions": [
+   "deliver"
+  ],
+  "spans": [
+   {
+    "path": "56_0x1954b6bd198c29c3ecf2d6f6bc70a4d41ea1cc07/FIREDRAKE.sol",
+    "span": [
+     571,
+     578
+    ],
+    "fn": "deliver"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230203",
+  "name": "Orion Protocol",
+  "type": "orion protocol   reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2023-02/Orion_exp.sol",
+  "chain": 1,
+  "victim": "0x5fa0060fcfea35b31f7a5f6025f0ff399b98edf1",
+  "entry_functions": [
+   "createPair"
+  ],
+  "spans": [
+   {
+    "path": "1_0x5fa0060fcfea35b31f7a5f6025f0ff399b98edf1/Users/koloale/orion-projects/orion-exchange_dev/contracts/utils/orionpool/core/OrionPoolV2Factory.sol",
+    "span": [
+     32,
+     48
+    ],
+    "fn": "createPair"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20230202",
+  "name": "BonqDAO",
+  "type": "bonqdao   price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2023-02/BonqDAO_exp.sol",
+  "chain": 137,
+  "victim": "0x8f55d884cad66b79e1a131f6bcb0e66f4fd84d5b",
+  "entry_functions": [
+   "depositStake",
+   "submitValue"
+  ],
+  "spans": [
+   {
+    "path": "137_0x8f55d884cad66b79e1a131f6bcb0e66f4fd84d5b/tellorflex/contracts/TellorFlex.sol",
+    "span": [
+     151,
+     196
+    ],
+    "fn": "depositStake"
+   },
+   {
+    "path": "137_0x8f55d884cad66b79e1a131f6bcb0e66f4fd84d5b/tellorflex/contracts/TellorFlex.sol",
+    "span": [
+     282,
+     345
+    ],
+    "fn": "submitValue"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20230111",
+  "name": "UFDao",
+  "type": "ufdao   incorrect parameter setting",
+  "cl10": "OtherLogic",
+  "poc": "2023-01/UFDao_exp.sol",
+  "chain": 56,
+  "victim": "0xca49ecf7e7bb9bbc9d1d295384663f6ba5c0e366",
+  "entry_functions": [
+   "buyPublicOffer"
+  ],
+  "spans": [
+   {
+    "path": "56_0xca49ecf7e7bb9bbc9d1d295384663f6ba5c0e366/contracts/core/Shop.sol",
+    "span": [
+     138,
+     165
+    ],
+    "fn": "buyPublicOffer"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221225",
+  "name": "Rubic",
+  "type": "rubic   arbitrary external call vulnerability",
+  "cl10": "CallToUnknown",
+  "poc": "2022-12/Rubic_exp.sol",
+  "chain": 1,
+  "victim": "0x3335a88bb18fd3b6824b59af62b50ce494143333",
+  "entry_functions": [
+   "routerCallNative"
+  ],
+  "spans": [
+   {
+    "path": "1_0x3335a88bb18fd3b6824b59af62b50ce494143333/contracts/RubicProxy.sol",
+    "span": [
+     96,
+     118
+    ],
+    "fn": "routerCallNative"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221214",
+  "name": "Nmbplatform",
+  "type": "nmbplatform   flashloan price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-12/Nmbplatform_exp.sol",
+  "chain": 56,
+  "victim": "0x3aa2b9de4ce397d93e11699c3f07b769b210bbd5",
+  "entry_functions": [
+   "getReward",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0x3aa2b9de4ce397d93e11699c3f07b769b210bbd5/contracts/contracts_BSC/Staking/StakingRewardsFixedAPY.sol",
+    "span": [
+     177,
+     186
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0x3aa2b9de4ce397d93e11699c3f07b769b210bbd5/contracts/contracts_BSC/Staking/StakingRewardsFixedAPY.sol",
+    "span": [
+     131,
+     134
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221210",
+  "name": "TIFIToken",
+  "type": "tifitoken   flashloan price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-12/TIFI_exp.sol",
+  "chain": 56,
+  "victim": "0x8a6f7834a9d60090668f5db33fec353a7fb4704b",
+  "entry_functions": [
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "56_0x8a6f7834a9d60090668f5db33fec353a7fb4704b/LendingPool.sol",
+    "span": [
+     1888,
+     1917
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221207",
+  "name": "AES",
+  "type": "aes deflationary token   business logic flaw  flashloan price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-12/AES_exp.sol",
+  "chain": 56,
+  "victim": "0xddc0cff76bcc0ee14c3e73af630c029fe020f907",
+  "entry_functions": [
+   "distributeFee"
+  ],
+  "spans": [
+   {
+    "path": "56_0xddc0cff76bcc0ee14c3e73af630c029fe020f907/AEST.sol",
+    "span": [
+     1358,
+     1366
+    ],
+    "fn": "distributeFee"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221202",
+  "name": "OverNight",
+  "type": "overnight   flashloan attack",
+  "cl10": "OtherLogic",
+  "poc": "2022-12/Overnight_exp.sol",
+  "chain": 43114,
+  "victim": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+  "entry_functions": [
+   "borrow",
+   "redeem",
+   "redeemUnderlying",
+   "repayBorrow"
+  ],
+  "spans": [
+   {
+    "path": "43114_0xb715808a78f6041e46d61cb123c9b4a27056ae9c/QiErc20Delegator.sol",
+    "span": [
+     624,
+     627
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "43114_0xb715808a78f6041e46d61cb123c9b4a27056ae9c/QiErc20Delegator.sol",
+    "span": [
+     603,
+     606
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "43114_0xb715808a78f6041e46d61cb123c9b4a27056ae9c/QiErc20Delegator.sol",
+    "span": [
+     614,
+     617
+    ],
+    "fn": "redeemUnderlying"
+   },
+   {
+    "path": "43114_0xb715808a78f6041e46d61cb123c9b4a27056ae9c/QiErc20Delegator.sol",
+    "span": [
+     634,
+     637
+    ],
+    "fn": "repayBorrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221129",
+  "name": "MBC & ZZSH",
+  "type": "mbc  zzsh   business logic flaw  access control",
+  "cl10": "AccessControl",
+  "poc": "2022-11/MBC_ZZSH_exp.sol",
+  "chain": 56,
+  "victim": "0x4e87880a72f6896e7e0a635a5838ffc89b13bd17",
+  "entry_functions": [
+   "swapAndLiquifyStepv1"
+  ],
+  "spans": [
+   {
+    "path": "56_0x4e87880a72f6896e7e0a635a5838ffc89b13bd17/MBC.sol",
+    "span": [
+     1259,
+     1263
+    ],
+    "fn": "swapAndLiquifyStepv1"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221123",
+  "name": "NUM",
+  "type": "num   protocol token incompatible",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/NUM_exp.sol",
+  "chain": 1,
+  "victim": "0x765277eebeca2e31912c9946eae1021199b39c61",
+  "entry_functions": [
+   "anySwapOutUnderlyingWithPermit"
+  ],
+  "spans": [
+   {
+    "path": "1_0x765277eebeca2e31912c9946eae1021199b39c61/AnyswapV4Router.sol",
+    "span": [
+     257,
+     273
+    ],
+    "fn": "anySwapOutUnderlyingWithPermit"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221122",
+  "name": "AUR",
+  "type": "aur   lack of permission check",
+  "cl10": "AccessControl",
+  "poc": "2022-11/AUR_exp.sol",
+  "chain": 56,
+  "victim": "0x70678291bddfd95498d1214be368e19e882f7614",
+  "entry_functions": [
+   "changeNodePrice",
+   "changeRewardPerNode",
+   "claimNodeReward",
+   "createNode"
+  ],
+  "spans": [
+   {
+    "path": "56_0x70678291bddfd95498d1214be368e19e882f7614/AurumNodePool.sol",
+    "span": [
+     570,
+     572
+    ],
+    "fn": "changeNodePrice"
+   },
+   {
+    "path": "56_0x70678291bddfd95498d1214be368e19e882f7614/AurumNodePool.sol",
+    "span": [
+     574,
+     576
+    ],
+    "fn": "changeRewardPerNode"
+   },
+   {
+    "path": "56_0x70678291bddfd95498d1214be368e19e882f7614/AurumNodePool.sol",
+    "span": [
+     504,
+     517
+    ],
+    "fn": "claimNodeReward"
+   },
+   {
+    "path": "56_0x70678291bddfd95498d1214be368e19e882f7614/AurumNodePool.sol",
+    "span": [
+     444,
+     466
+    ],
+    "fn": "createNode"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221121",
+  "name": "SDAO",
+  "type": "sdao   business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/SDAO_exp.sol",
+  "chain": 56,
+  "victim": "0x6666625ab26131b490e7015333f97306f05bf816",
+  "entry_functions": [
+   "getReward",
+   "stakeLP",
+   "withdrawTeam"
+  ],
+  "spans": [
+   {
+    "path": "56_0x6666625ab26131b490e7015333f97306f05bf816/sDAO.sol",
+    "span": [
+     247,
+     255
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0x6666625ab26131b490e7015333f97306f05bf816/sDAO.sol",
+    "span": [
+     269,
+     273
+    ],
+    "fn": "stakeLP"
+   },
+   {
+    "path": "56_0x6666625ab26131b490e7015333f97306f05bf816/sDAO.sol",
+    "span": [
+     116,
+     119
+    ],
+    "fn": "withdrawTeam"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221118",
+  "name": "Polynomial",
+  "type": "polynomial   no input validation",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/Polynomial_exp.sol",
+  "chain": 10,
+  "victim": "0xdeeb242e045e5827edf526399bd13e7ffeba4281",
+  "entry_functions": [
+   "swapAndDeposit"
+  ],
+  "spans": [
+   {
+    "path": "10_0xdeeb242e045e5827edf526399bd13e7ffeba4281/PolynomialZap.sol",
+    "span": [
+     378,
+     403
+    ],
+    "fn": "swapAndDeposit"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221117",
+  "name": "UEarnPool",
+  "type": "uearnpool   flashloan attack",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/UEarnPool_exp.sol",
+  "chain": 56,
+  "victim": "0x02d841b976298dcd37ed6cc59f75d9dd39a3690c",
+  "entry_functions": [
+   "bindInvitor",
+   "claimTeamReward",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0x02d841b976298dcd37ed6cc59f75d9dd39a3690c/UEarnPool.sol",
+    "span": [
+     142,
+     162
+    ],
+    "fn": "bindInvitor"
+   },
+   {
+    "path": "56_0x02d841b976298dcd37ed6cc59f75d9dd39a3690c/UEarnPool.sol",
+    "span": [
+     386,
+     411
+    ],
+    "fn": "claimTeamReward"
+   },
+   {
+    "path": "56_0x02d841b976298dcd37ed6cc59f75d9dd39a3690c/UEarnPool.sol",
+    "span": [
+     164,
+     191
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221116",
+  "name": "SheepFarm",
+  "type": "sheepfarm   no input validation",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/SheepFarm_exp.sol",
+  "chain": 56,
+  "victim": "0x4726010da871f4b57b5031e3ea48bde961f122aa",
+  "entry_functions": [
+   "addGems",
+   "register",
+   "sellVillage",
+   "upgradeVillage",
+   "withdrawMoney"
+  ],
+  "spans": [
+   {
+    "path": "56_0x4726010da871f4b57b5031e3ea48bde961f122aa/SheepFarm.sol",
+    "span": [
+     124,
+     152
+    ],
+    "fn": "addGems"
+   },
+   {
+    "path": "56_0x4726010da871f4b57b5031e3ea48bde961f122aa/SheepFarm.sol",
+    "span": [
+     107,
+     122
+    ],
+    "fn": "register"
+   },
+   {
+    "path": "56_0x4726010da871f4b57b5031e3ea48bde961f122aa/SheepFarm.sol",
+    "span": [
+     221,
+     239
+    ],
+    "fn": "sellVillage"
+   },
+   {
+    "path": "56_0x4726010da871f4b57b5031e3ea48bde961f122aa/SheepFarm.sol",
+    "span": [
+     178,
+     195
+    ],
+    "fn": "upgradeVillage"
+   },
+   {
+    "path": "56_0x4726010da871f4b57b5031e3ea48bde961f122aa/SheepFarm.sol",
+    "span": [
+     241,
+     254
+    ],
+    "fn": "withdrawMoney"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221109",
+  "name": "brahTOPG",
+  "type": "arbitrary external call vulnerability",
+  "cl10": "CallToUnknown",
+  "poc": "2022-11/BrahTOPG_exp.sol",
+  "chain": 1,
+  "victim": "0xd248b30a3207a766d318c7a87f5cf334a439446d",
+  "entry_functions": [
+   "zapIn"
+  ],
+  "spans": [
+   {
+    "path": "1_0xd248b30a3207a766d318c7a87f5cf334a439446d/src/Zapper.sol",
+    "span": [
+     46,
+     70
+    ],
+    "fn": "zapIn"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221108",
+  "name": "Kashi",
+  "type": "price caching design defect",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/Kashi_exp.sol",
+  "chain": 1,
+  "victim": "0x4a9cb5d0b755275fd188f87c0a8df531b0c7c7d2",
+  "entry_functions": [
+   "addCollateral",
+   "borrow",
+   "liquidate",
+   "updateExchangeRate"
+  ],
+  "spans": [
+   {
+    "path": "1_0x4a9cb5d0b755275fd188f87c0a8df531b0c7c7d2/CauldronMediumRiskV1.sol",
+    "span": [
+     1094,
+     1104
+    ],
+    "fn": "addCollateral"
+   },
+   {
+    "path": "1_0x4a9cb5d0b755275fd188f87c0a8df531b0c7c7d2/CauldronMediumRiskV1.sol",
+    "span": [
+     1139,
+     1142
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0x4a9cb5d0b755275fd188f87c0a8df531b0c7c7d2/CauldronMediumRiskV1.sol",
+    "span": [
+     1339,
+     1397
+    ],
+    "fn": "liquidate"
+   },
+   {
+    "path": "1_0x4a9cb5d0b755275fd188f87c0a8df531b0c7c7d2/CauldronMediumRiskV1.sol",
+    "span": [
+     1057,
+     1067
+    ],
+    "fn": "updateExchangeRate"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221107",
+  "name": "MooCAKECTX",
+  "type": "flashloan attack",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/MooCAKECTX_exp.sol",
+  "chain": 56,
+  "victim": "0x86ac3974e2bd0d60825230fa6f355ff11409df5c",
+  "entry_functions": [
+   "borrow",
+   "redeemUnderlying",
+   "repayBorrow"
+  ],
+  "spans": [
+   {
+    "path": "56_0x86ac3974e2bd0d60825230fa6f355ff11409df5c/VBep20Delegator.sol",
+    "span": [
+     124,
+     127
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "56_0x86ac3974e2bd0d60825230fa6f355ff11409df5c/VBep20Delegator.sol",
+    "span": [
+     114,
+     117
+    ],
+    "fn": "redeemUnderlying"
+   },
+   {
+    "path": "56_0x86ac3974e2bd0d60825230fa6f355ff11409df5c/VBep20Delegator.sol",
+    "span": [
+     134,
+     137
+    ],
+    "fn": "repayBorrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221105",
+  "name": "BDEX",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2022-11/BDEX_exp.sol",
+  "chain": 56,
+  "victim": "0xb2b1dc3204ee8899d6575f419e72b53e370f6b20",
+  "entry_functions": [
+   "convertDustToEarned"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb2b1dc3204ee8899d6575f419e72b53e370f6b20/BvaultsStrategy.sol",
+    "span": [
+     1077,
+     1093
+    ],
+    "fn": "convertDustToEarned"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221027",
+  "name": "VTF",
+  "type": "incorrect reward calculation",
+  "cl10": "OtherLogic",
+  "poc": "2022-10/VTF_exp.sol",
+  "chain": 56,
+  "victim": "0xc6548caf18e20f88cc437a52b6d388b0d54d830d",
+  "entry_functions": [
+   "updateUserBalance"
+  ],
+  "spans": [
+   {
+    "path": "56_0xc6548caf18e20f88cc437a52b6d388b0d54d830d/VTF.sol",
+    "span": [
+     1115,
+     1130
+    ],
+    "fn": "updateUserBalance"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221026",
+  "name": "N00d Token",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2022-10/N00d_exp.sol",
+  "chain": 1,
+  "victim": "0x3561081260186e69369e6c32f280836554292e08",
+  "entry_functions": [
+   "enter",
+   "leave"
+  ],
+  "spans": [
+   {
+    "path": "1_0x3561081260186e69369e6c32f280836554292e08/SushiBar.sol",
+    "span": [
+     746,
+     756
+    ],
+    "fn": "enter"
+   },
+   {
+    "path": "1_0x3561081260186e69369e6c32f280836554292e08/SushiBar.sol",
+    "span": [
+     759,
+     764
+    ],
+    "fn": "leave"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221025",
+  "name": "ULME",
+  "type": "access control",
+  "cl10": "AccessControl",
+  "poc": "2022-10/ULME_exp.sol",
+  "chain": 56,
+  "victim": "0xae975a25646e6eb859615d0a147b909c13d31fed",
+  "entry_functions": [
+   "buyMiner"
+  ],
+  "spans": [
+   {
+    "path": "56_0xae975a25646e6eb859615d0a147b909c13d31fed/UniverseGoldMountain.sol",
+    "span": [
+     977,
+     990
+    ],
+    "fn": "buyMiner"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221024",
+  "name": "MulticallWithoutCheck",
+  "type": "arbitrary external call vulnerability",
+  "cl10": "CallToUnknown",
+  "poc": "2022-10/MulticallWithoutCheck_exp.sol",
+  "chain": 137,
+  "victim": "0x940ce652a51ebadb5df09d605dbeda95fdcf697b",
+  "entry_functions": [
+   "multicallWithoutCheck"
+  ],
+  "spans": [
+   {
+    "path": "137_0x940ce652a51ebadb5df09d605dbeda95fdcf697b/contracts/Multicall.sol",
+    "span": [
+     34,
+     39
+    ],
+    "fn": "multicallWithoutCheck"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20221021",
+  "name": "OlympusDAO",
+  "type": "no input validation",
+  "cl10": "OtherLogic",
+  "poc": "2022-10/OlympusDao_exp.sol",
+  "chain": 1,
+  "victim": "0x007fe7c498a2cf30971ad8f2cbc36bd14ac51156",
+  "entry_functions": [
+   "redeem"
+  ],
+  "spans": [
+   {
+    "path": "1_0x007fe7c498a2cf30971ad8f2cbc36bd14ac51156/src/BondFixedExpiryTeller.sol",
+    "span": [
+     137,
+     142
+    ],
+    "fn": "redeem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20221014",
+  "name": "INUKO Token",
+  "type": "flashloan price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-10/INUKO_exp.sol",
+  "chain": 56,
+  "victim": "0xf508fcd89b8bd15579dc79a6827cb4686a3592c8",
+  "entry_functions": [
+   "borrow",
+   "redeemUnderlying",
+   "repayBorrow"
+  ],
+  "spans": [
+   {
+    "path": "56_0xf508fcd89b8bd15579dc79a6827cb4686a3592c8/VBep20Delegator.sol",
+    "span": [
+     113,
+     116
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "56_0xf508fcd89b8bd15579dc79a6827cb4686a3592c8/VBep20Delegator.sol",
+    "span": [
+     103,
+     106
+    ],
+    "fn": "redeemUnderlying"
+   },
+   {
+    "path": "56_0xf508fcd89b8bd15579dc79a6827cb4686a3592c8/VBep20Delegator.sol",
+    "span": [
+     123,
+     126
+    ],
+    "fn": "repayBorrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220909",
+  "name": "DPC",
+  "type": "incorrect reward calculation",
+  "cl10": "OtherLogic",
+  "poc": "2022-09/DPC_exp.sol",
+  "chain": 56,
+  "victim": "0xb75ca3c3e99747d0e2f6e75a9fbd17f5ac03cebe",
+  "entry_functions": [
+   "claimDpcAirdrop",
+   "claimStakeLp",
+   "stakeLp",
+   "tokenAirdrop"
+  ],
+  "spans": [
+   {
+    "path": "56_0xb75ca3c3e99747d0e2f6e75a9fbd17f5ac03cebe/DPC.sol",
+    "span": [
+     1281,
+     1295
+    ],
+    "fn": "claimDpcAirdrop"
+   },
+   {
+    "path": "56_0xb75ca3c3e99747d0e2f6e75a9fbd17f5ac03cebe/DPC.sol",
+    "span": [
+     1228,
+     1243
+    ],
+    "fn": "claimStakeLp"
+   },
+   {
+    "path": "56_0xb75ca3c3e99747d0e2f6e75a9fbd17f5ac03cebe/DPC.sol",
+    "span": [
+     1206,
+     1226
+    ],
+    "fn": "stakeLp"
+   },
+   {
+    "path": "56_0xb75ca3c3e99747d0e2f6e75a9fbd17f5ac03cebe/DPC.sol",
+    "span": [
+     1072,
+     1128
+    ],
+    "fn": "tokenAirdrop"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220908",
+  "name": "YYDS",
+  "type": "pair manipulate",
+  "cl10": "OtherLogic",
+  "poc": "2022-09/Yyds_exp.sol",
+  "chain": 56,
+  "victim": "0x970a76aea6a0d531096b566340c0de9b027dd39d",
+  "entry_functions": [
+   "withdrawReturnAmountByConsumer",
+   "withdrawReturnAmountByMerchant",
+   "withdrawReturnAmountByReferral"
+  ],
+  "spans": [
+   {
+    "path": "56_0x970a76aea6a0d531096b566340c0de9b027dd39d/consumptionReturnPool.sol",
+    "span": [
+     1115,
+     1147
+    ],
+    "fn": "withdrawReturnAmountByConsumer"
+   },
+   {
+    "path": "56_0x970a76aea6a0d531096b566340c0de9b027dd39d/consumptionReturnPool.sol",
+    "span": [
+     1185,
+     1218
+    ],
+    "fn": "withdrawReturnAmountByMerchant"
+   },
+   {
+    "path": "56_0x970a76aea6a0d531096b566340c0de9b027dd39d/consumptionReturnPool.sol",
+    "span": [
+     1149,
+     1184
+    ],
+    "fn": "withdrawReturnAmountByReferral"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220906",
+  "name": "NXUSD",
+  "type": "flashloan price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-09/NXUSD_exp.sol",
+  "chain": 43114,
+  "victim": "0xe767c6c3bf42f550a5a258a379713322b6c4c060",
+  "entry_functions": [
+   "cook",
+   "updateExchangeRate"
+  ],
+  "spans": [
+   {
+    "path": "43114_0xe767c6c3bf42f550a5a258a379713322b6c4c060/CauldronV2.sol",
+    "span": [
+     1126,
+     1190
+    ],
+    "fn": "cook"
+   },
+   {
+    "path": "43114_0xe767c6c3bf42f550a5a258a379713322b6c4c060/CauldronV2.sol",
+    "span": [
+     913,
+     923
+    ],
+    "fn": "updateExchangeRate"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220902",
+  "name": "Bad Guys by RPF",
+  "type": "business logic flaw  missing check for number of nft to mint",
+  "cl10": "AccessControl",
+  "poc": "2022-09/BadGuysbyRPF_exp.sol",
+  "chain": 1,
+  "victim": "0xb84cbaf116eb90fd445dd5aeadfab3e807d2cbac",
+  "entry_functions": [
+   "WhiteListMint",
+   "flipPauseMinting"
+  ],
+  "spans": [
+   {
+    "path": "1_0xb84cbaf116eb90fd445dd5aeadfab3e807d2cbac/Bad_Guys_by_RPF.sol",
+    "span": [
+     1186,
+     1205
+    ],
+    "fn": "WhiteListMint"
+   },
+   {
+    "path": "1_0xb84cbaf116eb90fd445dd5aeadfab3e807d2cbac/Bad_Guys_by_RPF.sol",
+    "span": [
+     1147,
+     1149
+    ],
+    "fn": "flipPauseMinting"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220828",
+  "name": "DDC",
+  "type": "",
+  "cl10": "OtherLogic",
+  "poc": "2022-08/DDC_exp.sol",
+  "chain": 56,
+  "victim": "0x443195aa3a4357242a7427fc8ce5f20c1e71fcb1",
+  "entry_functions": [
+   "handleDeductFee"
+  ],
+  "spans": [
+   {
+    "path": "56_0x443195aa3a4357242a7427fc8ce5f20c1e71fcb1/contracts/banana/BananaSwapToken.sol",
+    "span": [
+     228,
+     230
+    ],
+    "fn": "handleDeductFee"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220807",
+  "name": "EGD Finance",
+  "type": "flashloans  price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-08/EGD_Finance_exp.sol",
+  "chain": 56,
+  "victim": "0x93c175439726797dcee24d08e4ac9164e88e7aee",
+  "entry_functions": [
+   "bond",
+   "claimAllReward",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0x93c175439726797dcee24d08e4ac9164e88e7aee/contracts/contrtact/EGD_Defi.sol",
+    "span": [
+     155,
+     161
+    ],
+    "fn": "bond"
+   },
+   {
+    "path": "56_0x93c175439726797dcee24d08e4ac9164e88e7aee/contracts/contrtact/EGD_Defi.sol",
+    "span": [
+     240,
+     270
+    ],
+    "fn": "claimAllReward"
+   },
+   {
+    "path": "56_0x93c175439726797dcee24d08e4ac9164e88e7aee/contracts/contrtact/EGD_Defi.sol",
+    "span": [
+     163,
+     189
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220804",
+  "name": "EtnProduct",
+  "type": "business logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2022-08/EtnProduct_exp.sol",
+  "chain": 56,
+  "victim": "0xbcef2955c8955342e9cc92a090bdaecff8c562f8",
+  "entry_functions": [
+   "invite"
+  ],
+  "spans": [
+   {
+    "path": "56_0xbcef2955c8955342e9cc92a090bdaecff8c562f8/EtnShop.sol",
+    "span": [
+     128,
+     132
+    ],
+    "fn": "invite"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220710",
+  "name": "Omni NFT",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2022-07/Omni_exp.sol",
+  "chain": 1,
+  "victim": "0x8a90cab2b38dba80c64b7734e58ee1db38b8992e",
+  "entry_functions": [
+   "safeTransferFrom",
+   "setApprovalForAll"
+  ],
+  "spans": [
+   {
+    "path": "1_0x8a90cab2b38dba80c64b7734e58ee1db38b8992e/@openzeppelin/contracts/token/ERC721/ERC721.sol",
+    "span": [
+     166,
+     172
+    ],
+    "fn": "safeTransferFrom"
+   },
+   {
+    "path": "1_0x8a90cab2b38dba80c64b7734e58ee1db38b8992e/@openzeppelin/contracts/token/ERC721/ERC721.sol",
+    "span": [
+     177,
+     185
+    ],
+    "fn": "safeTransferFrom"
+   },
+   {
+    "path": "1_0x8a90cab2b38dba80c64b7734e58ee1db38b8992e/@openzeppelin/contracts/token/ERC721/ERC721.sol",
+    "span": [
+     135,
+     140
+    ],
+    "fn": "setApprovalForAll"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220706",
+  "name": "FlippazOne NFT",
+  "type": "accesscontrol",
+  "cl10": "OtherLogic",
+  "poc": "2022-07/FlippazOne_exp.sol",
+  "chain": 1,
+  "victim": "0xe85a08cf316f695ebe7c13736c8cc38a7cc3e944",
+  "entry_functions": [
+   "bid",
+   "ownerWithdrawAllTo"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe85a08cf316f695ebe7c13736c8cc38a7cc3e944/FlippazOne.sol",
+    "span": [
+     1248,
+     1267
+    ],
+    "fn": "bid"
+   },
+   {
+    "path": "1_0xe85a08cf316f695ebe7c13736c8cc38a7cc3e944/FlippazOne.sol",
+    "span": [
+     1359,
+     1362
+    ],
+    "fn": "ownerWithdrawAllTo"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220701",
+  "name": "Quixotic - Optimism NFT Marketplace",
+  "type": "optimism nft marketplace",
+  "cl10": "OtherLogic",
+  "poc": "2022-07/Quixotic_exp.sol",
+  "chain": 10,
+  "victim": "0x065e8a87b8f11aed6facf9447abe5e8c5d7502b6",
+  "entry_functions": [
+   "fillSellOrder"
+  ],
+  "spans": [
+   {
+    "path": "10_0x065e8a87b8f11aed6facf9447abe5e8c5d7502b6/ExchangeV4.sol",
+    "span": [
+     1626,
+     1675
+    ],
+    "fn": "fillSellOrder"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220616",
+  "name": "InverseFinance",
+  "type": "flashloan  price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-06/InverseFinance_exp.sol",
+  "chain": 1,
+  "victim": "0x1429a930ec3bcf5aa32ef298ccc5ab09836ef587",
+  "entry_functions": [
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "1_0x1429a930ec3bcf5aa32ef298ccc5ab09836ef587/CErc20ImmutableYearn.sol",
+    "span": [
+     3396,
+     3398
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220608",
+  "name": "Optimism - Wintermute",
+  "type": "wintermute",
+  "cl10": "OtherLogic",
+  "poc": "2022-06/Optimism_exp.sol",
+  "chain": 10,
+  "victim": "0x76e2cfc1f5fa8f6a5b3fc4c8f4788f0116861f9b",
+  "entry_functions": [
+   "createProxy"
+  ],
+  "spans": [
+   {
+    "path": "10_0x76e2cfc1f5fa8f6a5b3fc4c8f4788f0116861f9b/ProxyFactory.sol",
+    "span": [
+     67,
+     78
+    ],
+    "fn": "createProxy"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220606",
+  "name": "Discover",
+  "type": "flashloan  price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-06/Discover_exp.sol",
+  "chain": 56,
+  "victim": "0xe732a7bd6706cbd6834b300d7c56a8d2096723a7",
+  "entry_functions": [
+   "pledgein"
+  ],
+  "spans": [
+   {
+    "path": "56_0xe732a7bd6706cbd6834b300d7c56a8d2096723a7/ETHpledge.sol",
+    "span": [
+     245,
+     291
+    ],
+    "fn": "pledgein"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220508",
+  "name": "Fortress Loans",
+  "type": "malicious proposal  price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-05/FortressLoans_exp.sol",
+  "chain": 56,
+  "victim": "0xe79ecdb7fedd413e697f083982bac29e93d86b2e",
+  "entry_functions": [
+   "castVote",
+   "execute",
+   "propose",
+   "queue"
+  ],
+  "spans": [
+   {
+    "path": "56_0xe79ecdb7fedd413e697f083982bac29e93d86b2e/GovernorAlpha.sol",
+    "span": [
+     250,
+     252
+    ],
+    "fn": "castVote"
+   },
+   {
+    "path": "56_0xe79ecdb7fedd413e697f083982bac29e93d86b2e/GovernorAlpha.sol",
+    "span": [
+     194,
+     202
+    ],
+    "fn": "execute"
+   },
+   {
+    "path": "56_0xe79ecdb7fedd413e697f083982bac29e93d86b2e/GovernorAlpha.sol",
+    "span": [
+     138,
+     176
+    ],
+    "fn": "propose"
+   },
+   {
+    "path": "56_0xe79ecdb7fedd413e697f083982bac29e93d86b2e/GovernorAlpha.sol",
+    "span": [
+     178,
+     187
+    ],
+    "fn": "queue"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220430",
+  "name": "Rari Capital/Fei Protocol",
+  "type": "flashloan attack  reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2022-04/Rari_exp.sol",
+  "chain": 1,
+  "victim": "0x26267e41ceca7c8e0f143554af707336f27fa051",
+  "entry_functions": [
+   "accrueInterest",
+   "borrow",
+   "enterMarkets",
+   "exitMarket",
+   "redeemUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CToken.sol",
+    "span": [
+     411,
+     432
+    ],
+    "fn": "accrueInterest"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CDaiDelegate.sol",
+    "span": [
+     100,
+     106
+    ],
+    "fn": "accrueInterest"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CErc20.sol",
+    "span": [
+     79,
+     81
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CEther.sol",
+    "span": [
+     67,
+     69
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/ComptrollerG1.sol",
+    "span": [
+     130,
+     170
+    ],
+    "fn": "enterMarkets"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/Comptroller.sol",
+    "span": [
+     113,
+     124
+    ],
+    "fn": "enterMarkets"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/ComptrollerG1.sol",
+    "span": [
+     179,
+     229
+    ],
+    "fn": "exitMarket"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/Comptroller.sol",
+    "span": [
+     172,
+     231
+    ],
+    "fn": "exitMarket"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CErc20.sol",
+    "span": [
+     70,
+     72
+    ],
+    "fn": "redeemUnderlying"
+   },
+   {
+    "path": "1_0x26267e41ceca7c8e0f143554af707336f27fa051/CEther.sol",
+    "span": [
+     58,
+     60
+    ],
+    "fn": "redeemUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220428",
+  "name": "DEUS DAO",
+  "type": "flashloan  price oracle manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2022-04/deus_exp.sol",
+  "chain": 250,
+  "victim": "0xa38cd27185a464914d3046f0ab9d43356b34829d",
+  "entry_functions": [
+   "swapExactTokensForTokensSimple"
+  ],
+  "spans": [
+   {
+    "path": "250_0xa38cd27185a464914d3046f0ab9d43356b34829d/BaseV1Router01.sol",
+    "span": [
+     377,
+     396
+    ],
+    "fn": "swapExactTokensForTokensSimple"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220423",
+  "name": "Akutar NFT",
+  "type": "denial of service",
+  "cl10": "DoS",
+  "poc": "2022-04/AkutarNFT_exp.sol",
+  "chain": 1,
+  "victim": "0xf42c318dbfbaab0eee040279c6a2588fa01a961d",
+  "entry_functions": [
+   "bid",
+   "claimProjectFunds",
+   "processRefunds"
+  ],
+  "spans": [
+   {
+    "path": "1_0xf42c318dbfbaab0eee040279c6a2588fa01a961d/AkuAuction.sol",
+    "span": [
+     493,
+     495
+    ],
+    "fn": "bid"
+   },
+   {
+    "path": "1_0xf42c318dbfbaab0eee040279c6a2588fa01a961d/AkuAuction.sol",
+    "span": [
+     614,
+     621
+    ],
+    "fn": "claimProjectFunds"
+   },
+   {
+    "path": "1_0xf42c318dbfbaab0eee040279c6a2588fa01a961d/AkuAuction.sol",
+    "span": [
+     581,
+     612
+    ],
+    "fn": "processRefunds"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220415",
+  "name": "Rikkei Finance",
+  "type": "access control  price oracle manipulation",
+  "cl10": "AccessControl",
+  "poc": "2022-04/Rikkei_exp.sol",
+  "chain": 56,
+  "victim": "0xd55f01b4b51b7f48912cd8ca3cdd8070a1a9dba5",
+  "entry_functions": [
+   "borrow",
+   "setOracleData"
+  ],
+  "spans": [
+   {
+    "path": "56_0xd55f01b4b51b7f48912cd8ca3cdd8070a1a9dba5/contracts/RBep20.sol",
+    "span": [
+     74,
+     76
+    ],
+    "fn": "borrow"
+   },
+   {
+    "path": "56_0xd55f01b4b51b7f48912cd8ca3cdd8070a1a9dba5/contracts/SimplePriceOracle.sol",
+    "span": [
+     29,
+     31
+    ],
+    "fn": "setOracleData"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220329",
+  "name": "Redacted Cartel",
+  "type": "custom approval logic",
+  "cl10": "OtherLogic",
+  "poc": "2022-03/RedactedCartel_exp.sol",
+  "chain": 1,
+  "victim": "0x186e55c0bebd2f69348d94c4a27556d93c5bd36c",
+  "entry_functions": [
+   "unFreezeToken"
+  ],
+  "spans": [
+   {
+    "path": "1_0x186e55c0bebd2f69348d94c4a27556d93c5bd36c/contracts/WXBTRFLY.sol",
+    "span": [
+     810,
+     812
+    ],
+    "fn": "unFreezeToken"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220327",
+  "name": "Revest Finance",
+  "type": "reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2022-03/Revest_exp.sol",
+  "chain": 1,
+  "victim": "0x2320a28f52334d62622cc2eafa15de55f9987ed9",
+  "entry_functions": [
+   "depositAdditionalToFNFT",
+   "mintAddressLock",
+   "withdrawFNFT"
+  ],
+  "spans": [
+   {
+    "path": "1_0x2320a28f52334d62622cc2eafa15de55f9987ed9/contracts/Revest.sol",
+    "span": [
+     235,
+     297
+    ],
+    "fn": "depositAdditionalToFNFT"
+   },
+   {
+    "path": "1_0x2320a28f52334d62622cc2eafa15de55f9987ed9/contracts/Revest.sol",
+    "span": [
+     115,
+     142
+    ],
+    "fn": "mintAddressLock"
+   },
+   {
+    "path": "1_0x2320a28f52334d62622cc2eafa15de55f9987ed9/contracts/Revest.sol",
+    "span": [
+     144,
+     163
+    ],
+    "fn": "withdrawFNFT"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220326",
+  "name": "Auctus",
+  "type": "",
+  "cl10": "OtherLogic",
+  "poc": "2022-03/Auctus_exp.sol",
+  "chain": 1,
+  "victim": "0xe7597f774fd0a15a617894dc39d45a28b97afa4f",
+  "entry_functions": [
+   "write"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe7597f774fd0a15a617894dc39d45a28b97afa4f/ACOWriter.sol",
+    "span": [
+     101,
+     125
+    ],
+    "fn": "write"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220320",
+  "name": "LI.FI",
+  "type": "bridges",
+  "cl10": "OtherLogic",
+  "poc": "2022-03/LiFi_exp.sol",
+  "chain": 1,
+  "victim": "0x5a9fd7c39a6c488e715437d7b1f3c823d5596ed1",
+  "entry_functions": [
+   "swapAndStartBridgeTokensViaCBridge"
+  ],
+  "spans": [
+   {
+    "path": "1_0x5a9fd7c39a6c488e715437d7b1f3c823d5596ed1/src/Facets/CBridgeFacet.sol",
+    "span": [
+     68,
+     99
+    ],
+    "fn": "swapAndStartBridgeTokensViaCBridge"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220315",
+  "name": "Hundred Finance",
+  "type": "erc667 reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2022-03/HundredFinance_exp.sol",
+  "chain": 100,
+  "victim": "0x8e15a22853a0a60a0fbb0d875055a8e66cff0235",
+  "entry_functions": [
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "100_0x8e15a22853a0a60a0fbb0d875055a8e66cff0235/CErc20Delegator.sol",
+    "span": [
+     604,
+     607
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": true
+ },
+ {
+  "date": "20220303",
+  "name": "TreasureDAO",
+  "type": "zero fee",
+  "cl10": "OtherLogic",
+  "poc": "2022-03/TreasureDAO_exp.sol",
+  "chain": 42161,
+  "victim": "0x812cda2181ed7c45a35a691e0c85e231d218e273",
+  "entry_functions": [
+   "buyItem"
+  ],
+  "spans": [
+   {
+    "path": "42161_0x812cda2181ed7c45a35a691e0c85e231d218e273/contracts/TreasureMarketplaceBuyer.sol",
+    "span": [
+     26,
+     48
+    ],
+    "fn": "buyItem"
+   },
+   {
+    "path": "42161_0x812cda2181ed7c45a35a691e0c85e231d218e273/contracts/TreasureMarketplace.sol",
+    "span": [
+     226,
+     266
+    ],
+    "fn": "buyItem"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220214",
+  "name": "BuildFinance - DAO",
+  "type": "dao",
+  "cl10": "OtherLogic",
+  "poc": "2022-02/BuildF_exp.sol",
+  "chain": 1,
+  "victim": "0x5a6ebeb61a80b2a2a5e0b4d893d731358d888583",
+  "entry_functions": [
+   "execute",
+   "propose",
+   "vote"
+  ],
+  "spans": [
+   {
+    "path": "1_0x5a6ebeb61a80b2a2a5e0b4d893d731358d888583/Governance.sol",
+    "span": [
+     254,
+     270
+    ],
+    "fn": "execute"
+   },
+   {
+    "path": "1_0x5a6ebeb61a80b2a2a5e0b4d893d731358d888583/Governance.sol",
+    "span": [
+     272,
+     294
+    ],
+    "fn": "propose"
+   },
+   {
+    "path": "1_0x5a6ebeb61a80b2a2a5e0b4d893d731358d888583/Governance.sol",
+    "span": [
+     296,
+     314
+    ],
+    "fn": "vote"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20220208",
+  "name": "Sandbox LAND",
+  "type": "access control",
+  "cl10": "AccessControl",
+  "poc": "2022-02/Sandbox_exp.sol",
+  "chain": 1,
+  "victim": "0x50f5474724e0ee42d9a4e711ccfb275809fd6d4a",
+  "entry_functions": [
+   "_burn"
+  ],
+  "spans": [
+   {
+    "path": "1_0x50f5474724e0ee42d9a4e711ccfb275809fd6d4a/src/Land/erc721/ERC721BaseToken.sol",
+    "span": [
+     355,
+     360
+    ],
+    "fn": "_burn"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20220204",
+  "name": "TecraSpace",
+  "type": "any token is destroyed",
+  "cl10": "OtherLogic",
+  "poc": "2022-02/TecraSpace_exp.sol",
+  "chain": 1,
+  "victim": "0xe38b72d6595fd3885d1d2f770aa23e94757f91a1",
+  "entry_functions": [
+   "burnFrom"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe38b72d6595fd3885d1d2f770aa23e94757f91a1/TcrToken.sol",
+    "span": [
+     154,
+     159
+    ],
+    "fn": "burnFrom"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20211015",
+  "name": "Indexed Finance",
+  "type": "price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2021-10/IndexedFinance_exp.sol",
+  "chain": 1,
+  "victim": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+  "entry_functions": [
+   "push"
+  ],
+  "spans": [
+   {
+    "path": "1_0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2/DSToken.sol",
+    "span": [
+     437,
+     439
+    ],
+    "fn": "push"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210912",
+  "name": "ZABU Finance",
+  "type": "deflationary token uncompatible",
+  "cl10": "OtherLogic",
+  "poc": "2021-09/ZABU_exp.sol",
+  "chain": 43114,
+  "victim": "0xe54ca86531e17ef3616d22ca28b0d458b6c89106",
+  "entry_functions": [
+   "swapTokensForExactTokens"
+  ],
+  "spans": [
+   {
+    "path": "43114_0xe54ca86531e17ef3616d22ca28b0d458b6c89106/PangolinRouter.sol",
+    "span": [
+     2174,
+     2187
+    ],
+    "fn": "swapTokensForExactTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210830",
+  "name": "Cream Finance",
+  "type": "flashloan attack  reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2021-08/Cream_exp.sol",
+  "chain": 1,
+  "victim": "0xd06527d5e56a3495252a528c4987003b712860ee",
+  "entry_functions": [
+   "accrueInterest",
+   "borrow"
+  ],
+  "spans": [
+   {
+    "path": "1_0xd06527d5e56a3495252a528c4987003b712860ee/contracts/CToken.sol",
+    "span": [
+     384,
+     462
+    ],
+    "fn": "accrueInterest"
+   },
+   {
+    "path": "1_0xd06527d5e56a3495252a528c4987003b712860ee/contracts/CEther.sol",
+    "span": [
+     74,
+     76
+    ],
+    "fn": "borrow"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20210817",
+  "name": "XSURGE",
+  "type": "flashloan attack  reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2021-08/XSURGE_exp.sol",
+  "chain": 56,
+  "victim": "0xe1e1aa58983f6b8ee8e4ecd206cea6578f036c21",
+  "entry_functions": [
+   "sell"
+  ],
+  "spans": [
+   {
+    "path": "56_0xe1e1aa58983f6b8ee8e4ecd206cea6578f036c21/SurgeToken.sol",
+    "span": [
+     577,
+     602
+    ],
+    "fn": "sell"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20210804",
+  "name": "WaultFinance",
+  "type": "flashloan price manipulation",
+  "cl10": "OtherLogic",
+  "poc": "2021-08/WaultFinance_exp.sol",
+  "chain": 56,
+  "victim": "0xa79fe386b88fbee6e492eeb76ec48517d1ec759a",
+  "entry_functions": [
+   "redeem",
+   "stake"
+  ],
+  "spans": [
+   {
+    "path": "56_0xa79fe386b88fbee6e492eeb76ec48517d1ec759a/WUSDMaster.sol",
+    "span": [
+     716,
+     726
+    ],
+    "fn": "redeem"
+   },
+   {
+    "path": "56_0xa79fe386b88fbee6e492eeb76ec48517d1ec759a/WUSDMaster.sol",
+    "span": [
+     694,
+     714
+    ],
+    "fn": "stake"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210728",
+  "name": "Levyathan Finance",
+  "type": "i lost keys and minting ii vulnerable emergencywithdraw",
+  "cl10": "OtherLogic",
+  "poc": "2021-07/Levyathan_exp.sol",
+  "chain": 56,
+  "victim": "0xa3fdf7f376f4bfd38d7c4a5cf8aab4de68792fd4",
+  "entry_functions": [
+   "emergencyWithdraw",
+   "leaveStaking",
+   "recoverLevOwnership"
+  ],
+  "spans": [
+   {
+    "path": "56_0xa3fdf7f376f4bfd38d7c4a5cf8aab4de68792fd4/contracts/staking/MasterChef.sol",
+    "span": [
+     297,
+     308
+    ],
+    "fn": "emergencyWithdraw"
+   },
+   {
+    "path": "56_0xa3fdf7f376f4bfd38d7c4a5cf8aab4de68792fd4/contracts/staking/MasterChef.sol",
+    "span": [
+     280,
+     294
+    ],
+    "fn": "leaveStaking"
+   },
+   {
+    "path": "56_0xa3fdf7f376f4bfd38d7c4a5cf8aab4de68792fd4/contracts/staking/MasterChef.sol",
+    "span": [
+     344,
+     346
+    ],
+    "fn": "recoverLevOwnership"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210628",
+  "name": "SafeDollar",
+  "type": "deflationary token uncompatible",
+  "cl10": "OtherLogic",
+  "poc": "2021-06/SafeDollar_exp.sol",
+  "chain": 137,
+  "victim": "0xe5c67ba380fb2f70a47b489e94bced486bb8fb74",
+  "entry_functions": [
+   "swapTokensForExactTokens"
+  ],
+  "spans": [
+   {
+    "path": "137_0xe5c67ba380fb2f70a47b489e94bced486bb8fb74/PolydexRouter.sol",
+    "span": [
+     618,
+     631
+    ],
+    "fn": "swapTokensForExactTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210625",
+  "name": "xWin Finance",
+  "type": "subscription incentive mechanism",
+  "cl10": "OtherLogic",
+  "poc": "2021-06/xWin_exp.sol",
+  "chain": 56,
+  "victim": "0x1bf7fe7568211ecff68b6bc7ccad31ecd8fe8092",
+  "entry_functions": [
+   "Redeem",
+   "Subscribe",
+   "WithdrawReward"
+  ],
+  "spans": [
+   {
+    "path": "56_0x1bf7fe7568211ecff68b6bc7ccad31ecd8fe8092/xWinDefi.sol",
+    "span": [
+     1071,
+     1080
+    ],
+    "fn": "Redeem"
+   },
+   {
+    "path": "56_0x1bf7fe7568211ecff68b6bc7ccad31ecd8fe8092/xWinDefi.sol",
+    "span": [
+     1050,
+     1068
+    ],
+    "fn": "Subscribe"
+   },
+   {
+    "path": "56_0x1bf7fe7568211ecff68b6bc7ccad31ecd8fe8092/xWinDefi.sol",
+    "span": [
+     1261,
+     1274
+    ],
+    "fn": "WithdrawReward"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210622",
+  "name": "Eleven Finance",
+  "type": "doesnt burn shares",
+  "cl10": "OtherLogic",
+  "poc": "2021-06/Eleven_exp.sol",
+  "chain": 56,
+  "victim": "0x27dd6e51bf715cfc0e2fe96af26fc9ded89e4be8",
+  "entry_functions": [
+   "depositAll",
+   "emergencyBurn",
+   "withdrawAll"
+  ],
+  "spans": [
+   {
+    "path": "56_0x27dd6e51bf715cfc0e2fe96af26fc9ded89e4be8/ElevenNeverSellVault.sol",
+    "span": [
+     1055,
+     1057
+    ],
+    "fn": "depositAll"
+   },
+   {
+    "path": "56_0x27dd6e51bf715cfc0e2fe96af26fc9ded89e4be8/ElevenNeverSellVault.sol",
+    "span": [
+     1127,
+     1133
+    ],
+    "fn": "emergencyBurn"
+   },
+   {
+    "path": "56_0x27dd6e51bf715cfc0e2fe96af26fc9ded89e4be8/ElevenNeverSellVault.sol",
+    "span": [
+     1104,
+     1106
+    ],
+    "fn": "withdrawAll"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210603",
+  "name": "PancakeHunny",
+  "type": "incorrect calculation",
+  "cl10": "OtherLogic",
+  "poc": "2021-06/PancakeHunny_exp.sol",
+  "chain": 56,
+  "victim": "0x109ea28dbdea5e6ec126fbc8c33845dfe812a300",
+  "entry_functions": [
+   "getReward"
+  ],
+  "spans": [
+   {
+    "path": "56_0x109ea28dbdea5e6ec126fbc8c33845dfe812a300/HunnyMinter.sol",
+    "span": [
+     3835,
+     3843
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0x109ea28dbdea5e6ec126fbc8c33845dfe812a300/HunnyMinter.sol",
+    "span": [
+     4184,
+     4186
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0x109ea28dbdea5e6ec126fbc8c33845dfe812a300/HunnyMinter.sol",
+    "span": [
+     4396,
+     4398
+    ],
+    "fn": "getReward"
+   },
+   {
+    "path": "56_0x109ea28dbdea5e6ec126fbc8c33845dfe812a300/HunnyMinter.sol",
+    "span": [
+     4634,
+     4650
+    ],
+    "fn": "getReward"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210527",
+  "name": "BurgerSwap",
+  "type": "mathematical flaw  reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2021-05/BurgerSwap_exp.sol",
+  "chain": 56,
+  "victim": "0xbf6527834dbb89cdc97a79fcd62e6c08b19f8ec0",
+  "entry_functions": [
+   "swapTokensForExactTokens"
+  ],
+  "spans": [
+   {
+    "path": "56_0xbf6527834dbb89cdc97a79fcd62e6c08b19f8ec0/DemaxPlatform.sol",
+    "span": [
+     891,
+     912
+    ],
+    "fn": "swapTokensForExactTokens"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20210508",
+  "name": "Rari Capital",
+  "type": "cross contract reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2021-05/RariCapital_exp.sol",
+  "chain": 1,
+  "victim": "0x67b66c99d3eb37fa76aa3ed1ff33e8e39f0b9c7a",
+  "entry_functions": [
+   "work"
+  ],
+  "spans": [
+   {
+    "path": "1_0x67b66c99d3eb37fa76aa3ed1ff33e8e39f0b9c7a/Bank.sol",
+    "span": [
+     784,
+     824
+    ],
+    "fn": "work"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20210502",
+  "name": "Spartan",
+  "type": "logic flaw",
+  "cl10": "OtherLogic",
+  "poc": "2021-05/Spartan_exp.sol",
+  "chain": 56,
+  "victim": "0x3de669c4f1f167a8afbc9993e4753b84b576426f",
+  "entry_functions": [
+   "swapTo"
+  ],
+  "spans": [
+   {
+    "path": "56_0x3de669c4f1f167a8afbc9993e4753b84b576426f/Pool.sol",
+    "span": [
+     252,
+     267
+    ],
+    "fn": "swapTo"
+   },
+   {
+    "path": "56_0x3de669c4f1f167a8afbc9993e4753b84b576426f/Pool.sol",
+    "span": [
+     541,
+     560
+    ],
+    "fn": "swapTo"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210204",
+  "name": "Yearn YDai",
+  "type": "slippage proection absent",
+  "cl10": "OtherLogic",
+  "poc": "2021-02/Yearn_ydai_exp.sol",
+  "chain": 1,
+  "victim": "0xacd43e627e64355f1861cec6d3a6688b31a6f952",
+  "entry_functions": [
+   "earn",
+   "withdrawAll"
+  ],
+  "spans": [
+   {
+    "path": "1_0xacd43e627e64355f1861cec6d3a6688b31a6f952/yVault.sol",
+    "span": [
+     316,
+     320
+    ],
+    "fn": "earn"
+   },
+   {
+    "path": "1_0xacd43e627e64355f1861cec6d3a6688b31a6f952/yVault.sol",
+    "span": [
+     341,
+     343
+    ],
+    "fn": "withdrawAll"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20210125",
+  "name": "Sushi Badger Digg",
+  "type": "sandwich attack",
+  "cl10": "TOD",
+  "poc": "2021-01/Sushi_Badger_Digg_exp.sol",
+  "chain": 1,
+  "victim": "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac",
+  "entry_functions": [
+   "createPair"
+  ],
+  "spans": [
+   {
+    "path": "1_0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac/browser/SushiSwapFactory.sol",
+    "span": [
+     458,
+     473
+    ],
+    "fn": "createPair"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20201229",
+  "name": "Cover Protocol",
+  "type": "",
+  "cl10": "OtherLogic",
+  "poc": "2020-12/Cover_exp.sol",
+  "chain": 1,
+  "victim": "0xe0b94a7bb45dd905c79bb1992c9879f40f1caed5",
+  "entry_functions": [
+   "claimRewards"
+  ],
+  "spans": [
+   {
+    "path": "1_0xe0b94a7bb45dd905c79bb1992c9879f40f1caed5/contracts/Blacksmith.sol",
+    "span": [
+     95,
+     107
+    ],
+    "fn": "claimRewards"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20201121",
+  "name": "Pickle Finance",
+  "type": "",
+  "cl10": "OtherLogic",
+  "poc": "2020-11/Pickle_exp.sol",
+  "chain": 1,
+  "victim": "0x6847259b2b3a4c17e7c43c54409810af48ba5210",
+  "entry_functions": [
+   "swapExactJarForJar"
+  ],
+  "spans": [
+   {
+    "path": "1_0x6847259b2b3a4c17e7c43c54409810af48ba5210/src/controller-v4.sol",
+    "span": [
+     249,
+     334
+    ],
+    "fn": "swapExactJarForJar"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20200804",
+  "name": "Opyn Protocol",
+  "type": "msgvalue in loop",
+  "cl10": "OtherLogic",
+  "poc": "2020-08/Opyn_exp.sol",
+  "chain": 1,
+  "victim": "0x951d51baefb72319d9fbe941e1615938d89abfe2",
+  "entry_functions": [
+   "addERC20CollateralOption",
+   "exercise",
+   "removeUnderlying"
+  ],
+  "spans": [
+   {
+    "path": "1_0x951d51baefb72319d9fbe941e1615938d89abfe2/oToken.sol",
+    "span": [
+     2253,
+     2260
+    ],
+    "fn": "addERC20CollateralOption"
+   },
+   {
+    "path": "1_0x951d51baefb72319d9fbe941e1615938d89abfe2/oToken.sol",
+    "span": [
+     1491,
+     1516
+    ],
+    "fn": "exercise"
+   },
+   {
+    "path": "1_0x951d51baefb72319d9fbe941e1615938d89abfe2/oToken.sol",
+    "span": [
+     1521,
+     1533
+    ],
+    "fn": "removeUnderlying"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX"
+ },
+ {
+  "date": "20200618",
+  "name": "Bancor Protocol",
+  "type": "access control",
+  "cl10": "AccessControl",
+  "poc": "2020-06/Bancor_exp.sol",
+  "chain": 1,
+  "victim": "0x5f58058c0ec971492166763c8c22632b583f667f",
+  "entry_functions": [
+   "safeTransferFrom"
+  ],
+  "spans": [
+   {
+    "path": "1_0x5f58058c0ec971492166763c8c22632b583f667f/BancorNetwork.sol",
+    "span": [
+     547,
+     549
+    ],
+    "fn": "safeTransferFrom"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ },
+ {
+  "date": "20200419",
+  "name": "LendfMe",
+  "type": "erc777 reentrancy",
+  "cl10": "Reentrancy",
+  "poc": "2020-04/LendfMe_exp.sol",
+  "chain": 1,
+  "victim": "0x0eee3e3828a45f7601d5f54bf49bb01d1a9df5ea",
+  "entry_functions": [
+   "supply"
+  ],
+  "spans": [
+   {
+    "path": "1_0x0eee3e3828a45f7601d5f54bf49bb01d1a9df5ea/MoneyMarket.sol",
+    "span": [
+     1504,
+     1601
+    ],
+    "fn": "supply"
+   }
+  ],
+  "label_source": "dfhl-readme-type",
+  "victim_source": "poc-address-inferred",
+  "labeller": "DeFiHackLabs maintainers (type); map build_pick_v1.DHL_RX",
+  "proxy_stub": false
+ }
+]

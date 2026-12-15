@@ -10,7 +10,7 @@ import collections, json, os, sys
 ROOT = '/home/user/Vuln-solidity'
 sys.path.insert(0, ROOT); sys.path.insert(0, ROOT + '/pick_by_class/rules_v11')
 SRC = '/home/user/dfhl_sources_sfy/'
-BENCH = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/dfhl_mech_v2.json'))
+BENCH = json.load(open(os.environ.get('DFHL_BENCH', os.path.dirname(os.path.abspath(__file__)) + '/dfhl_mech_v2.json')))
 
 
 def run(outf):
@@ -57,6 +57,14 @@ def score(outf):
             for x in {x.split('/')[0] for x in fired} - {c}:
                 other[c][x] += 1
         anc[c] += a_hit; lab[c] += l_hit
+    # G89: the maintainers' own type text for a mechanism CL10's map does not name (sandwich / slippage / front-run)
+    import re as _re
+    tod = [inc for inc in BENCH if _re.search(r'slippage|sandwich|front.?run|\bmev\b', inc['type']) and all(s['path'] in F for s in inc['spans'])]
+    th = sum(any(f.get('cls') == 'TOD' and s['span'][0] <= f['line'] <= s['span'][1] for s in inc['spans'] for f in F[s['path']]['findings']) for inc in tod)
+    dh = sum(any((f.get('pid') or '') == 'DF_SANDWICHABLE_SWAP' and s['span'][0] <= f['line'] <= s['span'][1] for s in inc['spans'] for f in F[s['path']]['findings']) for inc in tod)
+    print('type slippage/sandwich/front-run: %d incidents, TOD anchor on the exploited function %d (DF_SANDWICHABLE_SWAP %d)' % (len(tod), th, dh))
+    allsw = sum(1 for inc in BENCH if all(s['path'] in F for s in inc['spans']) and any((f.get('pid') or '') == 'DF_SANDWICHABLE_SWAP' and s['span'][0] <= f['line'] <= s['span'][1] for s in inc['spans'] for f in F[s['path']]['findings']))
+    print('DF_SANDWICHABLE_SWAP on exploited functions of any incident: %d' % allsw)
     print('%-14s %4s %14s %14s %8s  %s' % ('mechanism', 'n', 'anchor reach', 'label reach', 'no AST', 'other classes on the exploited functions'))
     for c in sorted(n, key=lambda k: -n[k]):
         print('%-14s %4d %8d (%.2f) %8d (%.2f) %8d  %s' % (c, n[c], anc[c], anc[c] / n[c], lab[c], lab[c] / n[c], failed[c],

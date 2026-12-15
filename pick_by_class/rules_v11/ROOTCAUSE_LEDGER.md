@@ -4890,3 +4890,28 @@ anchors (the old rules already anchor these functions). Label: Reentrancy tier A
 F1 SmartBugs .848 -> .866, Salzano .471 -> .490 - both up. dfhl_mech_v2 Reentrancy reach 7 / 12 unchanged; its misses
 are read-only (Conic), cross-contract through a controller (EarningFram) or defects in another contract (Predy, unicly).
 The hook tier alone is the Reentrancy candidate to send to the local agent-gold gate.
+
+## G89 (2026-12-15) - a second real-exploit benchmark, and what it says; TOD by provenance; 0.5 projects were invisible
+
+dfhl_mech_v2b (dfhl_mech_v2/build_v2b.py): the 2016-2024 README incidents whose PoC has no `Vulnerable Contract` header;
+victim inferred from the PoC code. Validated BEFORE use against v2's header victims: "most PoC-called functions" agreed
+45 / 120 (refuted - flash pools and pairs win it); rare addresses (<= 2 of 596 PoCs) and no pair / flash / router
+vocabulary: 61 same / 19 different / 54 none, precision .76, on CL10 mechanisms 22 / 23. 145 incidents (Reentrancy 19,
+AccessControl 13, CallToUnknown 5, TOD 3, IntegerOU 2, DoS 1, OtherLogic 102).
+Out-of-sample verdict on the data-flow family: AccessControl anchors v2b 7 -> 7 of 13 with RULES_ACC_INTERPROC on
+(v2: 3 -> 9, but those incidents were read while building G85-G87). Reentrancy v2b 5 / 19 either way.
+Read the v2b Reentrancy misses: Compound forks (Cream, Rari/Fei, Paribus, Hundred) - their 0.5 multi-file sources did
+not even PARSE: ctx_ast ran `solc --ast-json` with the imports blanked, and 0.5 resolves names there. Fixed (fallback:
+newest 0.8 parser, parse-only, pragma blanked, `function (` -> `fallback (`, same length). With the code visible, the
+borrow paths carry `nonReentrant`: those exploits are CROSS-CONTRACT (another market or the Comptroller re-entered while
+each market holds its own lock) - a different mechanism than any single-contract detector here; recorded as a limit.
+Hundred's entry function is a proxy stub (CErc20Delegator; Sourcify does not resolve that custom proxy and RPC hosts are
+not reachable) - 1 of 49 CL10 incidents, flagged proxy_stub in the benchmark files.
+DF_REENTRANT_TOKEN (ERC20 transfer to the caller / a chosen receiver, stale state written after; kept apart from the hook
+tier) and ERC667 transferAndCall / ERC777 send(to, amount, data) added to the hook vocabulary: no real-exploit gain;
+SmartBugs 0, Salzano +2 / cve +1 new anchors.
+DF_SANDWICHABLE_SWAP (TOD; local recommendation "price / amount from manipulable on-chain state, untrusted caller"):
+an unguarded router swap / liquidity call whose minimum is literal 0 or computed from a same-transaction quote
+(getAmountsOut, getReserves, quote, slot0 ...), not from the caller. Cases ctx_tod_cases.py 5/5 + 2 negatives. Fires 0
+times on SmartBugs / cve / Salzano (no DeFi routers there - zero cost, zero evidence); on incidents the maintainers typed
+slippage / sandwich / front-run: v2 3 of 5, v2b 0 of 5. Anchor only.

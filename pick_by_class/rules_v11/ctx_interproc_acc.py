@@ -156,9 +156,38 @@ def _src_text(c, node):
 # receiver. HOOK_SEL is the callback itself; HOOK_ENTRY the transfer that triggers it, with the receiver's argument index.
 HOOK_SEL = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived', 'tokensReceived', 'tokensToSend'}
 HOOK_ENTRY = {'_safeMint': 0, 'safeMint': 0, '_safeTransfer': 1, 'safeTransferFrom': 1, '_safeTransferFrom': 1,
-              'safeBatchTransferFrom': 1, '_safeBatchTransferFrom': 1, '_mintBatch': 0, 'operatorSend': 1}
+              'safeBatchTransferFrom': 1, '_safeBatchTransferFrom': 1, '_mintBatch': 0, 'operatorSend': 1,
+              'transferAndCall': 0}                                            # G89b: ERC667 onTokenTransfer
 ETH_SEND = {'sendValue': 0, 'safeTransferETH': 0, '_safeTransferETH': 0, 'transferETH': 0, 'safeTransferNative': 0}
 LOCK_MOD = re.compile(r'(?i)^(?:nonReentrant\w*|noReentran\w*|lock\w*|mutex|reentrancyGuard|guarded|nonreentrant|whenNotLocked)$')
+
+
+# G89 router vocabulary: the argument positions of the minimum-out / minimum-amount guards (Uniswap V2 router, V3 router
+# params structs by field name). QUOTE: on-chain price reads in the same transaction.
+MIN_ARGS = {'swapExactTokensForTokens': (1,), 'swapExactTokensForETH': (1,), 'swapExactETHForTokens': (0,),
+            'swapExactTokensForTokensSupportingFeeOnTransferTokens': (1,), 'swapExactTokensForETHSupportingFeeOnTransferTokens': (1,),
+            'swapExactETHForTokensSupportingFeeOnTransferTokens': (0,), 'addLiquidity': (4, 5), 'addLiquidityETH': (2, 3),
+            'removeLiquidity': (3, 4), 'removeLiquidityETH': (2, 3), 'removeLiquidityETHSupportingFeeOnTransferTokens': (2, 3)}
+V3_MIN_FIELDS = {'amountOutMinimum', 'amount0Min', 'amount1Min'}
+QUOTE = {'getAmountsOut', 'getAmountOut', 'getAmountsIn', 'quote', 'getReserves', 'quoteExactInput', 'quoteExactInputSingle',
+         'slot0', 'getPrice', 'consult'}
+
+
+def _min_guards(n):
+    """-> the min-out argument nodes of a router call, or None when the call is not one."""
+    e = _expr_of_call(n)
+    if get_type(e) == 'FunctionCallOptions':
+        e = e.get('expression')
+    if get_type(e) != 'MemberAccess':
+        return None
+    mem, args = _member(e), _args_of_call(n)
+    if mem in MIN_ARGS:
+        return [args[i] for i in MIN_ARGS[mem] if i < len(args)]
+    if mem.startswith('exact') and args:
+        a = args[0]
+        if get_type(a) == 'FunctionCall' and not is_old_format(a) and a.get('names'):
+            return [v for k, v in zip(a.get('names') or [], a.get('arguments') or []) if k in V3_MIN_FIELDS]
+    return None
 
 
 class _PosList(list):
@@ -303,6 +332,10 @@ class Project:
                     s.add('VALUE')
                 else:
                     s |= taint.get(r, set())
+            # G89: a value computed from an on-chain quote in this transaction (what a sandwich moves)
+            if any(get_type(x) == 'FunctionCall' and (_member(_expr_of_call(x)) if get_type(_expr_of_call(x)) == 'MemberAccess'
+                                                      else _name(_expr_of_call(x))) in QUOTE for x in _walk(n)):
+                s.add('QUOTE')
             return s
 
         def cond(c, branch_only=False):
@@ -380,8 +413,10 @@ class Project:
                     ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] in ('payment', 'auth', 'entitled'):
                     ev.append(e)
-                elif e[0] == 'hook':                            # G88: a helper that pays / mints to its parameter
-                    ev.append(('hook', e[1], sub(e[2])))
+                elif e[0] == 'swap_unprot':                     # G89: a helper that swaps unprotected
+                    ev.append(e)
+                elif e[0] in ('hook', 'hook_tok'):              # G88: a helper that pays / mints to its parameter
+                    ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] == 'arbcall':                         # G86: a helper that calls its parameter (GMT _forward)
                     ev.append(('arbcall', e[1], sub(e[2]), sub(e[3]), e[4]))
 
@@ -452,6 +487,14 @@ class Project:
                 for ch in get_children(n):
                     visit(ch, d + 1)
                 here[0] = _src_start(n)
+                mg = _min_guards(n)
+                if mg:
+                    # G89: a router swap / liquidity call; unprotected when a minimum is literally 0 or comes from an
+                    # on-chain quote of this same transaction and not from the caller
+                    weak = [x for x in mg if (get_type(x) == 'Literal' and str(get_attr(x, 'value')) == '0') or
+                            ('QUOTE' in tset(x) and not any(t.startswith(('PARAM:', 'ARG:')) for t in tset(x)))]
+                    if weak:
+                        ev.append(('swap_unprot', _member(_expr_of_call(n)) if get_type(_expr_of_call(n)) == 'MemberAccess' else 'exact'))
                 ll = _lowlevel(n)
                 if ll is not None:
                     kind, tgt, data = ll
@@ -507,6 +550,13 @@ class Project:
                     ev.append(('hook', mem, _bt))
                 elif mem in HOOK_ENTRY and len(args) > HOOK_ENTRY[mem]:
                     ev.append(('hook', mem, tset(args[HOOK_ENTRY[mem]]) | ({'SENDER'} if _is_sender(args[HOOK_ENTRY[mem]]) else set())))
+                elif mem == 'send' and len(args) == 3:            # G89b: ERC777 send(to, amount, data) -> tokensReceived
+                    ev.append(('hook', 'erc777.send', tset(args[0]) | ({'SENDER'} if _is_sender(args[0]) else set())))
+                elif mem in ('transfer', 'safeTransfer') and len(args) == 2 or mem in ('transferFrom', 'safeTransferFrom') and len(args) == 3:
+                    # G89b: an ERC20 transfer to a receiver - control reaches it only if the token has hooks (ERC777 / 667 /
+                    # AMP behind an ERC20 face: the Compound-fork borrow exploits). Kept apart from the strong hooks.
+                    rcv = args[0] if len(args) == 2 else args[1]
+                    ev.append(('hook_tok', mem, tset(rcv) | ({'SENDER'} if _is_sender(rcv) else set())))
                 elif mem in ETH_SEND and args:
                     tgt = args[0] if (get_type(base) == 'Identifier' and _name(base) in ('TransferHelper', 'Address', 'SafeTransferLib')) or mem != 'sendValue' else base
                     ev.append(('hook', mem, tset(tgt) | ({'SENDER'} if _is_sender(tgt) else set())))
@@ -643,6 +693,12 @@ class Project:
                                   ((e[2] & params_set) - {tag} or 'SENDER' in e[2])), None)
                     if handed and not tied and out_i is not None:
                         d.add('DF_ACT_FOR_PARAM'); at.setdefault('DF_ACT_FOR_PARAM', line_of(pos[out_i])); break
+            # G89 DF_SANDWICHABLE_SWAP (TOD): an untrusted caller can trigger a swap / liquidity move whose minimum is 0 or
+            # computed from a same-transaction on-chain quote - a sandwich sets the price around it
+            if not guarded:
+                for i, e in enumerate(ev):
+                    if e[0] == 'swap_unprot':
+                        d.add('DF_SANDWICHABLE_SWAP'); at.setdefault('DF_SANDWICHABLE_SWAP', line_of(pos[i])); break
             # G88 DF_REENTRANT_HOOK (Reentrancy): control handed to the caller or a caller-chosen receiver (ETH with gas, an
             # ERC721 / ERC1155 / ERC777 receiver hook), then state written, no lock, callable by an untrusted caller
             locked = any(LOCK_MOD.match(m or '') for m, _a in info['mods'])
@@ -664,6 +720,16 @@ class Project:
                         written_after = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
                         if written_after & read_before:
                             d.add('DF_REENTRANT_HOOK'); at.setdefault('DF_REENTRANT_HOOK', line_of(pos[i])); break
+            # G89b DF_REENTRANT_TOKEN: as DF_REENTRANT_HOOK, the control transfer being an ERC20 transfer to the caller /
+            # a caller-chosen receiver (reentrant only through a hook-bearing token) - measured apart
+            if not guarded and not locked and 'DF_REENTRANT_HOOK' not in d:
+                for i, e in enumerate(ev):
+                    if e[0] == 'hook_tok' and ('SENDER' in e[2] or (e[2] & params_set)):
+                        end = pos[i]
+                        rb = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < end}
+                        wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
+                        if wa & rb:
+                            d.add('DF_REENTRANT_TOKEN'); at.setdefault('DF_REENTRANT_TOKEN', line_of(pos[i])); break
             if CALLBACK.match(info['name'] or ''):
                 acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
                 init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]

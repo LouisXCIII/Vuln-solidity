@@ -49,7 +49,19 @@ def get_ast(text, path_hint='x.sol', timeout=60):
             return (_run([n08, '--stop-after', 'parsing', '--ast-compact-json', p], d, timeout) if n08 else None), ver
         stripped = re.sub(r'(?m)^\s*import\s[^;]*;', lambda m: ' ' * len(m.group(0)), text)
         open(p, 'w', encoding='utf-8', errors='surrogateescape').write(stripped)
-        return _run([solc, '--ast-json', p], d, timeout), ver
+        ast = _run([solc, '--ast-json', p], d, timeout)
+        if ast:
+            return ast, ver
+        # G89c: a 0.5 file that uses names from its imports fails `--ast-json` (it resolves names), which made every
+        # multi-file 0.5 project (the Compound forks) invisible. Parse it with the newest 0.8 parser, parse-only: pragma
+        # blanked, the unnamed fallback `function (` renamed `fallback (` - both the same length, offsets and lines kept.
+        n08 = _newest_08()
+        if n08 and _vt(ver) >= (0, 5, 0):
+            t2 = re.sub(r'pragma\s+solidity[^;]*;', lambda m: ' ' * len(m.group(0)), text)
+            t2 = re.sub(r'\bfunction(\s*\()', r'fallback\1', t2)
+            open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t2)
+            return _run([n08, '--stop-after', 'parsing', '--ast-compact-json', p], d, timeout), ver
+        return None, ver
     except Exception:
         return None, None
     finally:

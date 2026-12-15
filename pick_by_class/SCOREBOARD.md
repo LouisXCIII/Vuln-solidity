@@ -34,6 +34,22 @@ not improve the system, whatever else it did. Model rows stay empty until a trai
 | dfhl_mech_v1 (assistant-read, 63) | AccessControl (11) | 9 [7 off] | 5 |
 | | CallToUnknown (5) | 3 [2 off] | 2 |
 
+## Real exploits v2 + v2b (G89) - anchor at the exploited entry function, production pipeline, flag off -> on
+
+dfhl_mech_v2b: 145 more incidents (victim INFERRED from PoC code; inference checked on v2's header victims: 22 / 23 on
+CL10 mechanisms, .76 overall). v2 incidents were read while building the detectors (in-sample); v2b were not (out of sample).
+
+| mechanism | v2 (in-sample) | v2b (out of sample) | v2 + v2b |
+|---|---|---|---|
+| AccessControl | 3 -> 9 / 13 | **7 -> 7 / 13** | 10 -> 16 / 26 |
+| Reentrancy | 7 -> 7 / 12 | 5 -> 5 / 19 | 12 -> 12 / 31 |
+| CallToUnknown | 5 -> 5 / 6 | 4 -> 4 / 5 | 9 -> 9 / 11 |
+| TOD (+ maintainers' type slippage / sandwich) | type 4 / 5 (DF_SANDWICHABLE_SWAP 3) | 2 -> 2 / 3; type 2 / 5 (DF 0) | |
+
+The data-flow family's AccessControl gain does NOT replicate out of sample (0 of 6 v2b misses). Reentrancy out of sample is
+.26: the misses are cross-contract (Compound forks re-entered through another market while each market holds its own
+lock), read-only, or in a contract the benchmark does not hold.
+
 ## Model (tier 3)
 
 | benchmark | metric | value |

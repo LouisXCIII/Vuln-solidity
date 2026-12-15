@@ -20,8 +20,8 @@ SETS = {'smartbugs': ('v22_smartbugs', '/home/user/smartbugs/smartbugs-curated/'
 
 
 from acc_interproc_anchor import vuln_type
-CLS = {'WeakAccessMod': 'AccessControl', 'CallToUnknown': 'CallToUnknown', 'Reentrancy': 'Reentrancy'}
-CLASSES = ('AccessControl', 'CallToUnknown', 'Reentrancy')
+CLS = {'WeakAccessMod': 'AccessControl', 'CallToUnknown': 'CallToUnknown', 'Reentrancy': 'Reentrancy', 'TransactionOrderDependence': 'TOD'}
+CLASSES = ('AccessControl', 'CallToUnknown', 'Reentrancy', 'TOD')
 
 
 def fired_cls(r, c):

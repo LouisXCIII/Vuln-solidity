@@ -29,15 +29,22 @@ contract Old { mapping(address=>uint) userBalance;
   function withdrawBack() public { uint v = userBalance[msg.sender]; userBalance[msg.sender] = 0; require(msg.sender.call.value(v)()); totalSupply -= v; }
   function withdrawOk() public { uint a = userBalance[msg.sender]; userBalance[msg.sender] = 0; if (!(msg.sender.call.value(a)())) { throw; } }
 }'''
-want = {('A', 'withdraw'), ('A', 'mintOne'), ('B', 'claim'), ('C', 'withdrawBalance')}
+D = '''pragma solidity ^0.8.0;
+interface IERC20 { function transfer(address, uint) external returns (bool); }
+contract CToken { IERC20 underlying; mapping(address=>uint) accountBorrows; uint totalBorrows;
+  function doTransferOut(address to, uint a) internal { underlying.transfer(to, a); }
+  function borrow(uint a) external { uint prior = accountBorrows[msg.sender]; doTransferOut(msg.sender, a); accountBorrows[msg.sender] = prior + a; totalBorrows += a; }
+  function borrowFixed(uint a) external { uint prior = accountBorrows[msg.sender]; accountBorrows[msg.sender] = prior + a; totalBorrows += a; doTransferOut(msg.sender, a); }
+}'''
+want = {('A', 'withdraw'), ('A', 'mintOne'), ('B', 'claim'), ('C', 'withdrawBalance'), ('D', 'borrow')}
 got = set()
-for tag, src in (('A', A), ('B', B), ('C', C)):
+for tag, src in (('A', A), ('B', B), ('C', C), ('D', D)):
     P = Project([(tag, src)]); assert P.contracts, tag + ' does not parse'
     L = src.split('\n')
     for (p, ln), d in P.analyse().items():
-        if 'DF_REENTRANT_HOOK' in d:
+        if d & {'DF_REENTRANT_HOOK', 'DF_REENTRANT_TOKEN'}:
             got.add((tag, re.search(r'function\s+(\w+)', L[ln - 1]).group(1)))
 for b in sorted((want - got) | (got - want)):
     print('FAIL', b, 'missing' if b in want else 'unwanted')
-print('%d/%d positives, %d unwanted  (negatives: withdrawLocked, withdrawCEI, sweep onlyOwner, withdraw2300, mintTreasury, withdrawOk 0.4 CEI, withdrawBack aggregate-only after)'
+print('%d/%d positives, %d unwanted  (negatives: withdrawLocked, withdrawCEI, sweep onlyOwner, withdraw2300, mintTreasury, withdrawOk 0.4 CEI, withdrawBack aggregate-only after, borrowFixed CEI)'
       % (len(want & got), len(want), len(got - want)))
