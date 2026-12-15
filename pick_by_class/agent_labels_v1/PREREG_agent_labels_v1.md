@@ -177,3 +177,17 @@ seen: A8's verdicts are not re-scored; the TOD+approve A8 numbers stay secondary
 - CallToUnknown: an item with any UNSURE answer stays unlabelled (no tie-break: the third rater lacks the same callers); later CTU
   kits include the external callers of internal/private helpers.
 - Wave-2 scoring: score_batches.py --wave 2 (out/wave2/); batches without QC pass when inter-rater AC1 ≥ 0.60 (A9).
+
+## Addendum A13 (2026-12-15) — wave-2 final labels (AGENT_LABEL; scorer --wave 2 at d78ff61)
+- Sonnet QC (A5 gate ≥ 0.85): Reentrancy 42/45 (0.933), AccessControl 37/40 (0.925) → pass. DoS / CTU have no QC: their tie-break
+  votes rest on the batch AC1 gate only (A9). Every wave-2 batch passed (QC 0.93–1.0; AC1 0.94–1.0).
+- Labels VULN / SAFE / unlabelled (third-rater share of VULN):
+  Reentrancy 18 / 365 / 4 (9 of 18 VULN decided by Sonnet) — by tag: caller_control_before_update 6/13, trusted_callee 4/146, other
+  8/204; AccessControl 68 / 199 / 2 (5 by Sonnet) + held AccessControl_NAMED_CTOR 2 / 28 — by tag: unguarded_mint_burn 15/44,
+  unguarded_owner_write 13/26, initializer 7/0, tx_origin_auth 5/6, other 28/110; DoS 88 / 491 / 3 (7 by Sonnet) — push_payment_loop
+  78/188, external_call_revert 4/210, unbounded_loop_gas 4/24; CallToUnknown 15 / 122 / 14 (14 UNSURE unlabelled, A12) —
+  arbitrary_target 13/60, delegatecall_param 2/21.
+- Open definition questions for the user: unguarded initialize() on clone/upgradeable code (7 VULN here); CEI on an admin-configured
+  generic ERC20 that could be a hook token (~16 Reentrancy items, rated SAFE now).
+- Protocol note: the Sonnet tie-break rater once ran `ls ..` in the CTU folder (listing of the parent scratchpad, names only); the
+  permission classifier denied it, it was not retried, and no file outside its folder was read.
