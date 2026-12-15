@@ -110,6 +110,10 @@ d7047545b8fb3913  ./pick_by_class/human_gold_v1/DEFINITIONS.md
 2f4dd78d6c739aff  ./pick_by_class/human_gold_v1/build_kit.py
 7e1a6b4f0a86ff5c  ./pick_by_class/human_gold_v1/score_gold.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
+ead34fe1d0302fb9  ./pick_by_class/mutation_v1/PREREG_mutation_v1.md
+d645ed3cb2dbb7da  ./pick_by_class/mutation_v1/mutate_v1.py
+3e6bac63be29771d  ./pick_by_class/mutation_v1/train_eval_v1.py
+4f1d468f882c149e  ./pick_by_class/mutation_v1/validity_kit.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
