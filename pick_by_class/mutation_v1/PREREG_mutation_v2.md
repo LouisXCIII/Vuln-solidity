@@ -85,3 +85,15 @@ the operating threshold must be set on gold, not on mutants. IntegerOU: gate fai
    uniform from corpus rows where no UnusedReturn rule fires, shuffled, same item format and DEFINITIONS. Rated by the peer's two blind
    raters. Reported: agreed-VULN precision of each top-60 list (Wilson CI), decoy VULN rate, AC1. The model "finds bugs the rule
    misses" iff the non-RET_V11 top-60 agreed-VULN precision has a 95% lower bound above the decoy VULN rate.
+
+## Addendum A5 (2026-12-15, before re-running A4) — protected-set gap found by the formal peer
+- The A4 run was stopped before it finished; nothing from it was read.
+- sealed_test_v2 sources are absent on disk (src*/ dirs empty since 2026-11-23, lvnhuong-owned), so function-level checks against
+  it compared with an empty set; DHL>=2025 was read empty by formal_check_v1. Peer check (formal_check_mutation_v2, 0090dcf):
+  mutation v2 hosts vs sealed_hashes_v2 / DHL>=2025 / pairs_v3 val-test-sealed / GATE98 t2 → 0 hits. function_key kind not checked
+  (needs a lvnhuong-owned vocab file).
+- Fixes now in code: features.excluded_ids() (shared, raises on a missing/empty list) with the DHL TSV
+  (trainset_MUST_EXCLUDE_dhl2025_v1.tsv, md5 57fef1ef; 7 rows) — all 7 were already absent from the v10_pc15 feature table (other
+  exclusion lists), so no trained or evaluated result changes; sealed_hashes_v2.txt added to the mutation sealed list (fails loudly if
+  empty); train_eval_v2 / prevalence_v2 drop mutants byte-identical (whitespace/comment-normalised) to any eval-gold item: 1 of 1386
+  (mu2_pk1_002551_UR3 == gold pk1_010725). The A3 numbers are kept as reported; the A4 seeds run on the cleaned set decides.

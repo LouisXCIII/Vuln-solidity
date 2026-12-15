@@ -12,6 +12,7 @@ from sklearn.metrics import average_precision_score
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import mutate_v1 as M
 import train_eval_v1 as E
+import mutate_v2 as M2
 
 SEED = 20261215
 
@@ -60,6 +61,7 @@ def main():
     raw, feats, gold, X, U2R, R2F, T = M.load('v10_pc15'); cmap = M.TL.rule_class_map('v10_pc15')
     G, kit_of = E.gold_items(c); G = {r: y for r, y in G.items() if r in raw and raw[r].get('code')}; gfam = {raw[r]['family'] for r in G}
     mut = [x for x in map(json.loads, gzip.open(os.path.join(HERE, 'out', 'mutants_v2.jsonl.gz'), 'rt')) if x['cls'] == c]
+    mut = [x for x in mut if M2.wsnorm(x['code']) not in {M2.wsnorm(raw[r]['code']) for cc in ('UnusedReturn', 'IntegerOU', 'Reentrancy', 'Timestamp', 'TOD') for r in E.gold_items(cc)[0] if r in raw}]   # 2026-12-15: drop mutants byte-identical to an eval-gold item
     hosts = {x['host'] for x in mut}; rng = random.Random(SEED)
     ol = sorted(rid for rid, r in raw.items() if r['cls'] == 'OtherLogic' and rid not in gold and rid not in hosts and r.get('code')
                 and feats.get(rid) and feats[rid]['ok'] and not any(cmap.get(x) == c for x in feats[rid]['feats']))

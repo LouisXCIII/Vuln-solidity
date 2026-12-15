@@ -14,8 +14,20 @@ import os, re, sys, json, gzip, hashlib, collections
 D = '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset'
 sys.path.insert(0, D); sys.path.insert(0, D + '/pick_by_class/rules_v11_import')
 EXCL = ('pick_by_class/formal_check_v1/trainset_MUST_EXCLUDE_v1.tsv', 'pick_by_class/exclusions_v1_1.tsv',
-        'pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv', 'pick_by_class/expand_v1/exclusions_tokid_v1.tsv')
+        'pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv', 'pick_by_class/expand_v1/exclusions_tokid_v1.tsv',
+        'pick_by_class/formal_check_mutation_v2/trainset_MUST_EXCLUDE_dhl2025_v1.tsv')   # 2026-12-15: DHL>=2025 hits (formal_check_v1 read it empty)
 NORM = {'UncheckedCall': 'UnusedReturn', 'IntegerUO': 'IntegerOU'}
+
+
+def excluded_ids():
+    """Every protected / excluded row id; fails loudly if a list is missing or empty (2026-12-15: an empty protected set went unnoticed)."""
+    X = set()
+    for p in EXCL:
+        q = p if os.path.isabs(p) else os.path.join(D, p)
+        ids = {l.split('\t')[0] for l in open(q) if l.strip() and not l.startswith(('id\t', 'row_id\t', '#'))}
+        if not ids: raise RuntimeError('exclusion list is empty: ' + p)
+        X |= ids
+    return X
 
 
 def fold_of(r):

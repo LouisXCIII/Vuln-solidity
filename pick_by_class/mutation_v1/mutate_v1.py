@@ -179,8 +179,7 @@ def ops_integerou(lines, F, old):
 # ---------------- data ----------------
 def load(tag):
     os.chdir(D)
-    X = set()
-    for p in FE.EXCL: X |= {l.split('\t')[0] for l in open(p) if l.strip()}
+    X = FE.excluded_ids()                                              # shared loader, fails loudly on an empty list
     raw = {r['id']: r for r in map(json.loads, gzip.open('pick_by_class/expand_v1/trainset_v1.jsonl.gz', 'rt')) if r['id'] not in X}
     feats = {r['id']: r for r in pickle.load(open('pick_by_class/unified_v1/out/features_%s.pkl' % tag, 'rb'))}
     gold = set()

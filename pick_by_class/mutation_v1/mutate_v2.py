@@ -17,7 +17,10 @@ import train_eval_v1 as E
 
 SEED = 20261215
 SS = os.path.join(M.D, 'external_benchmarks/smartscan/full/SmartScan-Dataset-main/evaluation-dataset')
-SEALED = [os.path.join(M.D, 'external_benchmarks', s, 'sealed_hashes.txt') for s in ('sealed_test_v1', 'sealed_test_contest_v1')]
+SEALED = [os.path.join(M.D, 'external_benchmarks', s, 'sealed_hashes.txt') for s in ('sealed_test_v1', 'sealed_test_contest_v1')] + \
+         [os.path.join(M.D, 'external_benchmarks/_runs/sealtest/deliverables/sealed_test_v2/sealed_hashes_v2.txt')]   # 2026-12-15
+for _p in SEALED:
+    if not os.path.exists(_p) or os.path.getsize(_p) == 0: raise RuntimeError('sealed hash list missing or empty: ' + _p)
 INJECT = re.compile(r'\bcontract\s+(?:Inject|EthKeeper|TokenCheck)\b')
 MAXC = 6000
 

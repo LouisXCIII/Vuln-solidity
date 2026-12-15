@@ -19,6 +19,7 @@ import os, sys, json, gzip, pickle, argparse, collections
 D = '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset'; HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import train_label_model as TL
+import features as FE
 
 VALIDATED = ['UnusedReturn', 'Timestamp', 'IntegerOU', 'TOD']
 CLEAN_NEGFIX = {'IntegerOU', 'TOD', 'Timestamp'}
@@ -39,7 +40,8 @@ def pos_v2(r, c):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--tag', default='v10_pc15'); a = ap.parse_args()
     os.chdir(D)
-    rows = pickle.load(open(os.path.join(HERE, 'out', 'features_%s.pkl' % a.tag), 'rb'))
+    X = FE.excluded_ids()
+    rows = [r for r in pickle.load(open(os.path.join(HERE, 'out', 'features_%s.pkl' % a.tag), 'rb')) if r['id'] not in X]   # 2026-12-15 DHL>=2025
     cmap = TL.rule_class_map(a.tag)
     gold = set()
     for k in KITS:
