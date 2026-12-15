@@ -45,3 +45,14 @@ Kit pick_by_class/human_gold_v5 (seed 20261216): 223 items = rule samples 109 (S
 34 / 6; SIG_REEN_PROVENANCE 8 / 13; SIG_AC_ACVAR_WRITE 3 / 4 — every fresh pool taken whole) + 114 label-stratified decoys (51%;
 AccessControl, Timestamp, Reentrancy). Dev margins: 28/28 → LCB 0.912, 27/28 → 0.851 (fail); 34/34 → 0.926, 33/34 → 0.869 (fail).
 DEFINITIONS.md sections: AccessControl, Reentrancy, Timestamp.
+
+## Addendum A3 (2026-12-15) — result (two isolated raters Opus 5.5 / Fable 5.1; items/definitions verified identical to the kit)
+AC1: AccessControl 0.919, Reentrancy 0.955, Timestamp 1.000. Decoy VULN: AccessControl 11/33 (0.333), Reentrancy 0/32, Timestamp 1/38.
+| signature | dev agreed VULN | hold | gate |
+|---|---|---|---|
+| SIG_AC_OWNER_WRITE | 1/22 (6 no agreement) | 3/12 | no decision by §3.2 (decoys 0.333 ≥ rule dev 0.045) — far below label grade |
+| SIG_TS_COMPARE_V2 | 0/33 | 0/6 | no decision by §3.2 (decoys 0.026 ≥ 0.000) — far below label grade |
+| SIG_AC_ACVAR_WRITE | 0/3 | 2/4 | no decision (underpowered; decoys ≥ dev) |
+| SIG_REEN_PROVENANCE | 1/6 | 2/12 | FAIL |
+None of the cloud candidates is label grade on our corpus; their SmartBugs results (11/11, 10/10) do not transfer. The §3.2 "no
+decision" outcomes here mean the signature's own precision is at or below the random-decoy rate, not that the kit failed.

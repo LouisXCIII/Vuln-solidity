@@ -83,12 +83,12 @@ e612c626bfc4b59d  ./model_rope_commuting.py
 d409c40d3a3699b6  ./optimal_slicing_integration.py
 9799f0728dabcc87  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
-52890b98521e8cda  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
+13a6f7f2f79d40ff  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
-658928bf7399f698  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
+f874bd13748672c8  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
 01f09ff787304742  ./pick_by_class/agent_labels_v1/build_pool.py
-bfaf739ed12255b3  ./pick_by_class/agent_labels_v1/score_batches.py
+5c6a92c0e657d1d0  ./pick_by_class/agent_labels_v1/score_batches.py
 66e1b6b4b12f91ff  ./pick_by_class/build_pick_v1.py
 2b70037257f298e2  ./pick_by_class/dappscan_label_audit/REPORT.md
 ceb9b535ed1cde12  ./pick_by_class/dappscan_label_audit/audit_dappscan_labels.py
@@ -171,7 +171,7 @@ c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 7dc10f2b00cd9163  ./pick_by_class/unified_v1/PREREG_label_grade_v2.md
 7a541202c734ef12  ./pick_by_class/unified_v1/PREREG_label_grade_v3.md
 ab9f0d71aa96426b  ./pick_by_class/unified_v1/PREREG_label_grade_v4.md
-384e228488d725e9  ./pick_by_class/unified_v1/PREREG_label_grade_v5.md
+770e8619e5d2f337  ./pick_by_class/unified_v1/PREREG_label_grade_v5.md
 e5ae08f63191eab1  ./pick_by_class/unified_v1/RULESET_v1.json
 f0f460c955a51f69  ./pick_by_class/unified_v1/RULESET_v1.md
 5c608ebaeda6f56e  ./pick_by_class/unified_v1/agree_families.py

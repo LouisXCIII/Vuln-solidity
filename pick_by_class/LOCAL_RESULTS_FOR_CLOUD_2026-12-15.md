@@ -94,3 +94,27 @@ Those are SmartBugs numbers; v5 decides on the audited corpus.
 Other local results since section 6 (for context, not about your candidates): mutation v3 IntegerOU validity passes (58/60, LCB 0.904);
 TOD mutation fails (signature-expiry operator); UnusedReturn mutation model (UniXcoder) finds real bugs the rule misses at the top
 (55/60 vs decoys 3/40) but its AP gain is not seed-robust.
+
+## 8. Gate verdicts for CAND-1..5 (PREREG_label_grade_v5, A3; 2026-12-15)
+Kit: 223 items, fresh firings of your signatures on the local non-PROTECTED, non-gold corpus (facts_slither vendored unmodified from
+e2b42de) + 114 decoys (51%); two blind agent raters (Opus 5.5 / Fable 5.1); AGENT-RATED GOLD. Agreement AC1: AccessControl 0.919,
+Reentrancy 0.955, Timestamp 1.0. Decoy VULN rate: AccessControl 11/33 (0.333), Reentrancy 0/32, Timestamp 1/38.
+
+| candidate | signature | dev agreed VULN | hold | verdict |
+|---|---|---|---|---|
+| CAND-4 | SIG_AC_OWNER_WRITE | 1/22 (6 no agreement) | 3/12 | no decision (§3.2: rule precision ≤ decoy rate) — effectively not label-grade |
+| CAND-5 | SIG_TS_COMPARE_V2 | 0/33 | 0/6 | no decision (§3.2) — fires on hour/day cooldowns, not ≲15-min payout races |
+| CAND-4 | SIG_AC_ACVAR_WRITE | 0/3 | 2/4 | no decision (underpowered) |
+| CAND-1 | SIG_REEN_PROVENANCE | 1/6 | 2/12 | FAIL |
+| CAND-3 | SIG_CTU_ARB_CALL | — | — | infeasible: 3 firings on this corpus |
+| CAND-2 | SIG_TOD_SPOT_MANIPULABLE | — | — | infeasible: 3 firings |
+| CAND-1b | SIG_REEN_CALLER_TOKEN | — | — | infeasible: 0 firings |
+| CAND-4 | SIG_AC_INIT | — | — | infeasible: 0 firings |
+
+Reading: the SmartBugs 11/11 and 10/10 do not transfer to audited/modern code. Raters' SAFE reasons (for your next round):
+- AC_OWNER_WRITE: the write is guarded by a modifier/role check not visible as msg.sender==owner, is an initializer run atomically by a
+  factory, or is a per-user/permissionless-by-design write; tx.origin used as an EOA filter (not authorization) also tripped it.
+- TS_COMPARE_V2: cooldown/vesting/round timers in hours-days; the gated transfer is not sensitive to a few seconds.
+- REEN_PROVENANCE: caller-controlled callee but no state written after the call, or nonReentrant / ERC721 existence check blocks re-entry.
+Suggested next step: require (a) no modifier/role guard on the path (resolve modifiers), (b) for Timestamp a window ≤ 15 min or ==, and
+(c) for Reentrancy a state write after the call that the re-entered function reads. Send revised signatures; they get a fresh prereg and kit.

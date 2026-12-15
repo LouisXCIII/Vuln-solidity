@@ -81,3 +81,10 @@ SafeMath on that operation"); batch 05 has 39 VULN vs 7–12 in 01–04. QC item
   untrusted actor).
 - Drift check for every class: VULN rate per mechanism tag × batch × rater is reported; a tag whose per-batch rate differs by > 0.3
   between batches of the same rater model is flagged as a definition question for the user.
+
+## Addendum A4 (2026-12-15) — QC outcomes so far (before any label is used for training)
+- TOD_04: rater-2 QC 0.80 twice (original Fable, then a fresh Fable re-rate). Both misses are the same contested QC items: pk-level
+  QC item with slippage logic in code not shown (both raters UNSURE in TOD_01 and TOD_04) and an ERC4626 deposit without a min-shares
+  bound (gold SAFE, raters VULN). §4 allows one re-rate, so TOD_04 contributes NO labels. The QC items are not edited (no rescue).
+- IntegerOU_05: rater-1 QC 0.80 (the drifting rater-1 instance of batches 05–08; all three misses are pre-0.8 `+=` on a balance
+  rated VULN where the 480 gold says SAFE) → RERATE with a fresh rater 1.

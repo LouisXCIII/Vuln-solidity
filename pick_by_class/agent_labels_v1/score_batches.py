@@ -59,9 +59,12 @@ def main():
     byb = collections.defaultdict(list)
     for it, k in key.items(): byb[k[6]].append(it)
     R = dict(batches={}, classes={}); labels = []; tie = collections.defaultdict(list)
+    TB = {}                                                            # third-rater answers written into out/tiebreak/<cls>/answers.tsv
+    for c_ in (os.listdir(os.path.join(OUT, 'tiebreak')) if os.path.isdir(os.path.join(OUT, 'tiebreak')) else []):
+        TB.update({k: v for k, v in (read_ans(os.path.join(OUT, 'tiebreak', c_, 'answers.tsv')) or {}).items() if v})
     for b in sorted(byb):
         BD = os.path.join(OUT, 'batches', b); a1, a2 = read_ans(os.path.join(BD, 'answers_rater1.tsv')), read_ans(os.path.join(BD, 'answers_rater2.tsv'))
-        a3 = read_ans(os.path.join(BD, 'answers_rater3.tsv')) or {}
+        a3 = dict(TB, **(read_ans(os.path.join(BD, 'answers_rater3.tsv')) or {}))
         its = byb[b]; c = key[its[0]][2]
         done = lambda A: A is not None and all(A.get(i) for i in its)
         if not (done(a1) and done(a2)):
@@ -105,9 +108,11 @@ def main():
             if flags: row['FLAG'] = flags
             drift['%s/%s' % (c, m)] = row
     R['drift'] = drift
-    shutil.rmtree(os.path.join(OUT, 'tiebreak'), ignore_errors=True)
     for c, its in tie.items():                                         # KEY-free tie-break sheets for the third rater (Sonnet 5.5)
-        TD = os.path.join(OUT, 'tiebreak', c); os.makedirs(TD)
+        TD = os.path.join(OUT, 'tiebreak', c)
+        old = read_ans(os.path.join(TD, 'answers.tsv')) or {}
+        if any(old.values()): continue                                 # a sheet with answers is never overwritten
+        shutil.rmtree(TD, ignore_errors=True); os.makedirs(TD)
         shutil.copy(os.path.join(OUT, 'batches', key[its[0]][6], 'DEFINITIONS.md'), os.path.join(TD, 'DEFINITIONS.md'))
         order = sorted(its, key=lambda i: hashlib.md5(('3' + i).encode()).hexdigest())
         open(os.path.join(TD, 'items.md'), 'w').write('# Tie-break — %s\nRead DEFINITIONS.md first. Judge each function only for the class named in its header.\n\n' % c +
