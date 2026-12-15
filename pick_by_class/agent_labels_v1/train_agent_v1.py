@@ -8,7 +8,7 @@ v5); comparators RULE-ANY, RULE-BEST, RULE-LABEL (UnusedReturn); paired bootstra
 """
 import os, sys, json, gzip, argparse, collections
 import numpy as np
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 HERE = os.path.dirname(os.path.abspath(__file__)); D = '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset'
 sys.path.insert(0, D + '/pick_by_class/mutation_v1')
 import mutate_v1 as M
@@ -62,17 +62,32 @@ def main():
              AP={k: round(average_precision_score(gy, v), 3) for k, v in comps.items()}, runs={})
 
     def run(name, rr, sd):
-        log = []; g = E2.unixcoder(rr, gcode, log, seed=sd); sc = dict(comps, M=g)
+        log = []; g = E2.unixcoder(rr, gcode, log, seed=sd); sc = dict(comps, M=g); SC['%s/seed%d' % (name, sd)] = list(map(float, g))
         d = np.array([b['M'] - max(b[k] for k in comps) for b in E.ap_boot(gy, sc, np.random.default_rng(SEED))])
         R['runs']['%s/seed%d' % (name, sd)] = dict(AP=round(average_precision_score(gy, g), 3), diff=round(float(d.mean()), 3),
                                                    lb95=round(float(np.percentile(d, 2.5)), 3), ub95=round(float(np.percentile(d, 97.5)), 3), loss=log[-1])
         print(name, sd, R['runs']['%s/seed%d' % (name, sd)], flush=True)
+    SC = {}
     for sd in (SEED, 1, 2, 3): run('primary', arms['primary'], sd)
     for k in arms:
         if k != 'primary' and sum(t[1] for t in arms[k]) >= 5: run(k, arms[k], SEED)
     P = [v for k, v in R['runs'].items() if k.startswith('primary/')]
     w = min(P, key=lambda v: v['lb95']); R['primary_mean_AP'] = round(float(np.mean([v['AP'] for v in P])), 3)
     R['worst_seed'] = w; R['verdict'] = 'POSITIVE' if w['lb95'] > 0 else 'NEGATIVE'
+    # A7: era shortcut check - era-only scorer, AP inside pragma strata, VULN share per stratum
+    def old(r):
+        v = M.pick_solc(T.get(R2F.get(r), '') or '')
+        return bool(v) and M._vt(v) < (0, 8, 0)
+    era = np.array([float(old(r)) for r in gid]); R['era'] = dict(n_old=int(era.sum()), n_new=int(len(era) - era.sum()),
+        vuln_old=int(gy[era == 1].sum()), vuln_new=int(gy[era == 0].sum()),
+        era_only_AUC=round(roc_auc_score(gy, era), 3) if 0 < gy.sum() < len(gy) else None, era_only_AP=round(average_precision_score(gy, era), 3))
+    for k, v in list(comps.items()) + list(SC.items()):
+        v = np.array(v); row = {}
+        for nm, msk in (('old', era == 1), ('new', era == 0)):
+            if 0 < gy[msk].sum() < msk.sum(): row[nm] = round(average_precision_score(gy[msk], v[msk]), 3)
+        if 0 < gy.sum() < len(gy): row['AUC'] = round(roc_auc_score(gy, v), 3)
+        R['era'][k] = row
+    with gzip.open(os.path.join(HERE, 'out', 'scores_%s.json.gz' % c), 'wt') as fo: json.dump(dict(gid=gid, y=gy.tolist(), era=era.tolist(), comps=comps, runs=SC), fo)
     json.dump(R, open(os.path.join(HERE, 'out', 'train_%s.json' % c), 'w'), indent=1)
     print(json.dumps({k: v for k, v in R.items() if k != 'runs'}, indent=1))
 

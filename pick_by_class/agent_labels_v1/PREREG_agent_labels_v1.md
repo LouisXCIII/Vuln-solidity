@@ -111,3 +111,9 @@ SafeMath on that operation"); batch 05 has 39 VULN vs 7–12 in 01–04. QC item
 - Evaluation: agreed natural agent gold of the class from 480 HOLD only (480 dev = QC), 714, v2_66, human_gold_v3, v4, v5.
   Comparators: RULE-ANY, RULE-BEST (best single v10 rule by AP on this gold), RULE-LABEL (RET_V11, UnusedReturn). POSITIVE iff the
   worst primary seed's paired-bootstrap 95% lower bound of AP(model) − max AP(comparators) > 0.
+
+## Addendum A7 (2026-12-15, BEFORE any AGENT_LABEL result is read; the first run was stopped after a few minutes, nothing read)
+Era-shortcut check (727/778 VULN labels are smartscan, mostly pre-0.8; eval gold is trainset code): for every arm and comparator,
+report AP inside the pragma strata (< 0.8 / ≥ 0.8), overall AUC, the era-only scorer (pragma < 0.8 indicator) AUC/AP, and eval VULN
+counts per stratum. If the model's gain over RULE-BEST disappears inside the ≥ 0.8 stratum, the report says so (era shortcut, as
+with C-view). Per-item scores are saved locally (out/scores_<cls>.json.gz). The decision rule of A6 is unchanged.
