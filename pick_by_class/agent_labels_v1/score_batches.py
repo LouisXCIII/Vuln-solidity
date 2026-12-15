@@ -14,7 +14,7 @@ sys.path.insert(0, D + '/pick_by_class/mutation_v1')
 import mutate_v1 as M
 import validity_kit as V
 
-OUT = os.path.join(HERE, 'out')
+OUT = os.path.join(HERE, 'out'); KEYF, POOLF = 'KEY_agent_labels_v1.tsv', 'pool_items.jsonl.gz'   # --wave 2 switches to out/wave2 (A12)
 
 
 def mech(c, code, pragma=''):
@@ -40,6 +40,36 @@ def mech(c, code, pragma=''):
             rest = [l for l in L[idx[-1] + 1:] if l.strip() not in ('}', '};')]
             return 'eth_send_call_last' if not rest else 'eth_send_call_mid'
         return 'other'
+    if c == 'Reentrancy':
+        b = s[s.find('{'):] if '{' in s else s
+        if re.search(r'\b(view|pure)\b', hd): return 'read_only'
+        cm = re.search(r'(msg\.sender|\w+)\s*\)?\s*\.\s*call\s*(?:\.value|\{[^}]*value)', b)
+        if cm and (cm.group(1) == 'msg.sender' or re.search(r'\b' + re.escape(cm.group(1)) + r'\b', hd)) and re.search(r'(?<![=!<>])[-+]?=(?!=)', b[cm.end():]): return 'caller_control_before_update'
+        if re.search(r'\b[A-Z]\w*\s*\(\s*\w+\s*\)\s*\.\s*\w+\s*\(|\b(?:token|weth|router|pool|vault|oracle)\w*\s*\.\s*\w+\s*\(', b, re.I): return 'trusted_callee'
+        return 'other'
+    if c == 'AccessControl':
+        old05 = bool(re.search(r'0\.[1-4]\.', pragma or ''))
+        nm = re.search(r'function\s+([A-Z]\w*)\s*\(', hd)
+        if old05 and nm and not re.search(r'\)\s*[^{]*\b(?!public|external|internal|private|payable|view|pure|constant|returns)[a-z]\w*\b', hd.split(')', 1)[-1] if ')' in hd else '') \
+                and re.search(r'\b(?:owner|admin|ceo|dev)\w*\s*=(?!=)', s, re.I): return 'named_ctor_candidate'
+        if re.search(r'tx\.origin', s): return 'tx_origin_auth'
+        if re.search(r'initiali[sz]e', hd, re.I): return 'initializer'
+        if re.search(r'\b_?(?:mint|burn)\w*\s*\(', s): return 'unguarded_mint_burn'
+        if re.search(r'\b(?:owner|admin|ceo|operator)\w*\s*=(?!=)', s, re.I): return 'unguarded_owner_write'
+        if re.search(r'\[\s*msg\.sender\s*\]\s*[-+]?=(?!=)', s): return 'per_user_write'
+        return 'other'
+    if c == 'DoS':
+        loop = re.search(r'\b(?:for|while)\s*\(', s)
+        if loop and re.search(r'\.\s*(?:transfer|send|call)\b', s[loop.start():]): return 'push_payment_loop'
+        if loop and re.search(r'\.length\b', s[loop.start():loop.start() + 200]): return 'unbounded_loop_gas'
+        if re.search(r'(?:require|assert)\s*\([^;]*\.\s*(?:transfer|send|call)\b|\.\s*transfer\s*\([^,()]*\)\s*;', s): return 'external_call_revert'
+        return 'other'
+    if c == 'CallToUnknown':
+        if re.search(r'\.\s*delegatecall\s*\(', s): return 'delegatecall_param'
+        m_ = re.search(r'(\w+)\s*\.\s*call\s*[({]', s)
+        if m_ and re.search(r'\b' + re.escape(m_.group(1)) + r'\b', hd): return 'arbitrary_target'
+        if re.search(r'\.\s*call\s*\(\s*\w+\s*\)', s): return 'arbitrary_calldata'
+        return 'other'
     return 'n/a'
 
 
@@ -54,8 +84,11 @@ def read_ans(p):
 
 
 def main():
-    key = {l.split('\t')[0]: l.split('\t') for l in open(os.path.join(OUT, 'KEY_agent_labels_v1.tsv')).read().split('\n')[1:] if l}
-    code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, 'pool_items.jsonl.gz'), 'rt'))}
+    global OUT, KEYF, POOLF
+    if '--wave' in sys.argv and sys.argv[sys.argv.index('--wave') + 1] == '2':
+        OUT = os.path.join(HERE, 'out', 'wave2'); KEYF, POOLF = 'KEY_agent_labels_w2.tsv', 'pool_items_w2.jsonl.gz'
+    key = {l.split('\t')[0]: l.split('\t') for l in open(os.path.join(OUT, KEYF)).read().split('\n')[1:] if l}
+    code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, POOLF), 'rt'))}
     byb = collections.defaultdict(list)
     for it, k in key.items(): byb[k[6]].append(it)
     R = dict(batches={}, classes={}); labels = []; tie = collections.defaultdict(list)
@@ -71,15 +104,17 @@ def main():
             R['batches'][b] = dict(status='incomplete', r1=sum(1 for i in its if a1 and a1.get(i)), r2=sum(1 for i in its if a2 and a2.get(i)), n=len(its)); continue
         qc = [i for i in its if key[i][3].startswith('qc_')]
         qa = [round(sum(A[i] == key[i][3][3:] for i in qc) / max(1, len(qc)), 3) for A in (a1, a2)]
-        st = 'RERATE' if min(qa) < 0.85 else 'ok'
         pool = [i for i in its if not key[i][3].startswith('qc_')]
         both = [(a1[i], a2[i]) for i in pool if a1[i] in ('VULN', 'SAFE') and a2[i] in ('VULN', 'SAFE')]
+        st = ('RERATE' if min(qa) < 0.85 else 'ok') if qc else ('RERATE' if not both or V.ac1(both) < 0.60 else 'ok')
         R['batches'][b] = dict(status=st, cls=c, qc_r1=qa[0], qc_r2=qa[1], n_pool=len(pool), ac1=round(V.ac1(both), 3) if both else None)
         if st != 'ok': continue
         for i in pool:
             v = [a1[i], a2[i]]; how = 'agreed'
             if not (v[0] == v[1] and v[0] in ('VULN', 'SAFE')):
-                if a3.get(i):
+                if c == 'CallToUnknown' and 'UNSURE' in v:
+                    lab = None; how = 'unlabelled'
+                elif a3.get(i):
                     cnt = collections.Counter(x for x in v + [a3[i]] if x in ('VULN', 'SAFE'))
                     top = cnt.most_common(1)[0] if cnt else (None, 0)
                     lab = top[0] if top[1] >= 2 else None; how = 'third_rater' if lab else 'unlabelled'
@@ -88,7 +123,8 @@ def main():
             else:
                 lab = v[0]
             mt = mech(c, code[i]['code'], code[i].get('pragma', ''))
-            labels.append(dict(item=i, row=key[i][1], cls=c, label=lab, how=how, mech=mt, sublabel={('TOD', 'approve_race'): 'TOD_APPROVE', ('IntegerOU', 'recipient_add'): 'IntegerOU_RECIPIENT_ADD', ('IntegerOU', 'profit_per_share'): 'IntegerOU_PPS'}.get((c, mt), c),
+            labels.append(dict(item=i, row=key[i][1], cls=c, label=lab, how=how, mech=mt, sublabel={('TOD', 'approve_race'): 'TOD_APPROVE', ('IntegerOU', 'recipient_add'): 'IntegerOU_RECIPIENT_ADD', ('IntegerOU', 'profit_per_share'): 'IntegerOU_PPS',
+                                         ('AccessControl', 'named_ctor_candidate'): 'AccessControl_NAMED_CTOR'}.get((c, mt), c),
                                r1=a1[i], r2=a2[i],
                                stratum=key[i][3], family=key[i][4], split=key[i][5], batch=b, provenance='AGENT_LABEL'))
     for c in sorted({x['cls'] for x in labels}):

@@ -32,3 +32,12 @@ of the ensemble in S1. If a class has fewer than 30 agreed VULN in the kit, it i
 TOD 1485 (class positives 144, OtherLogic rule hits 151, OtherLogic site 1190); IntegerOU 721 (77 / 1 / 643); Timestamp 655
 (positives 47, neg_fix 56, rule hits 62, site 490). Rows with any class rule firing: TOD 194, IntegerOU 37, Timestamp 115 (S2 takes
 all when fewer than 40 remain).
+
+## Addendum A2 (2026-12-15, before the v6 kit is built or rated)
+The §3 bootstrap resamples FAMILIES within each stratum (cluster bootstrap; a plain item bootstrap under-covers with few positives
+and several rows per family), 2000 resamples, seed 20261215. The item-level bootstrap is reported as secondary. Decision unchanged.
+
+## Addendum A3 (2026-12-15, before the v6 kit is built or rated)
+User decision (agent labels A11): the approve race counts as TOD. By §1 the TOD model of v6 is therefore the def_plus_TOD_APPROVE
+4-seed ensemble (TOD + TOD_APPROVE training labels), and S1 of the TOD kit is drawn by its score. IntegerOU stays without
+RECIPIENT_ADD / PPS (still undecided); Timestamp unchanged.

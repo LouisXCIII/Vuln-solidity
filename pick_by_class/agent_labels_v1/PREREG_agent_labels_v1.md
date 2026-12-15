@@ -153,3 +153,27 @@ Requested by the user via the formal peer ("sao giờ còn có 4 nhãn"); same p
   function), cross_function, other}; AccessControl {tx_origin_auth, initializer, unguarded_mint_burn, unguarded_owner_write,
   per_user_write, other}; DoS {push_payment_loop, unbounded_loop_gas, external_call_revert, other}; CallToUnknown {delegatecall_param,
   arbitrary_target, arbitrary_calldata, other}. A tag is held as a sub-label only if the user or a later addendum says so.
+
+## Addendum A10 (2026-12-15, wave 2 built, BEFORE rating)
+build_pool_w2.py at 1069b2e (--target 800 --max-files 8000). Pools (smartscan rule-hit supply ran out for every class):
+Reentrancy 387 (A: pos 7, hit 44, silent 10; B: hit 178 = all, site-silent 148) — 3 batches, QC 113 items (v4+v5 dev);
+AccessControl 299 (A: pos 33, neg 5, hit 14, silent 13; B: hit 87 = all, silent 147) — 3 batches, QC 40 items (v5 dev);
+DoS 582 (A: pos 46, neg 43, hit 40; B: hit 319 = all, silent 134) — 4 batches, AC1 gate; CallToUnknown 151 (A: pos 5, hit 6; B: hit
+133, silent 7) — 2 batches, AC1 gate. Note: as in wave 1, the B rule-silent quota is 20% of the target fill, not of B actually used,
+so when rule hits run out the rule-silent share is higher (AccessControl 160 of 299, Reentrancy 158 of 387); reported per stratum.
+
+## Addendum A11 (2026-12-15) — user definition decisions (this session, verbatim "1,2,3 có")
+1. The ERC20 approve race (allowance overwrite in approve()) counts as TOD: TOD_APPROVE labels are TOD labels from now on.
+2. UnusedReturn: a raw ERC20 transfer whose bool is dropped counts as VULN even for a protocol-fixed token / admin path.
+3. UnusedReturn: an unchecked send/call as the last statement counts as VULN.
+Still open: IntegerOU recipient-side add (IntegerOU_RECIPIENT_ADD) and IntegerOU_PPS stay held. Decided AFTER the A8 results were
+seen: A8's verdicts are not re-scored; the TOD+approve A8 numbers stay secondary. The decisions apply prospectively (v6, rule work).
+
+## Addendum A12 (2026-12-15, BEFORE any wave-2 batch is scored; raised by the formal peer from rater notes)
+- Kit defect, AccessControl: for pre-0.5 code whether `function Foo()` is the constructor depends on the contract name, which items do
+  not show. New AC tag named_ctor_candidate (first match: pragma < 0.5, capitalised function name, writes an owner/admin variable, no
+  modifier); those items become sub-label AccessControl_NAMED_CTOR and are NOT AccessControl training labels. Future AC kits show the
+  enclosing contract name in the item header (part of the semantics, not a hint).
+- CallToUnknown: an item with any UNSURE answer stays unlabelled (no tie-break: the third rater lacks the same callers); later CTU
+  kits include the external callers of internal/private helpers.
+- Wave-2 scoring: score_batches.py --wave 2 (out/wave2/); batches without QC pass when inter-rater AC1 ≥ 0.60 (A9).

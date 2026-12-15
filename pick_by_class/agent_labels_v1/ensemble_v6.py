@@ -18,6 +18,7 @@ import train_agent_v1 as TA
 CLASSES = ('TOD', 'IntegerOU', 'Timestamp')
 SEEDS = (20261215, 1, 2, 3)
 KIT = os.path.join(D, 'pick_by_class/human_gold_v6')
+MODEL_ARM = {'TOD': 'def_plus_TOD_APPROVE'}   # v6 A3: user 2026-12-15 counts the approve race as TOD (decided before the kit is built)
 
 
 def kit_rows():
@@ -75,7 +76,7 @@ def build():
     a4 = [{l.split('\t')[0]: (l.split('\t') + [''])[1].strip().upper() for l in open(os.path.join(K480, 'answers_rater%d.tsv' % i)).read().split('\n')[1:] if l} for i in (1, 2)]
     for c in CLASSES:
         E = json.load(gzip.open(os.path.join(HERE, 'out', 'ens_v6_%s.json.gz' % c), 'rt'))
-        sc = dict(zip(E['rows'], E['arms']['primary']['mean'])); hit = dict(zip(E['rows'], E['rule_hit']))
+        sc = dict(zip(E['rows'], E['arms'][MODEL_ARM.get(c, 'primary')]['mean'])); hit = dict(zip(E['rows'], E['rule_hit']))
 
         def take(pool, n, key=None):
             pool = sorted(pool, key=key) if key else sorted(pool)

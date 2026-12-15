@@ -86,12 +86,12 @@ d409c40d3a3699b6  ./optimal_slicing_integration.py
 13a6f7f2f79d40ff  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
-325bed2165ebeea1  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
-fb931b388fc7c3d9  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
+82cbe81f0f7d8ad6  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
+28f54e80eb763fc2  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
 01f09ff787304742  ./pick_by_class/agent_labels_v1/build_pool.py
 b72dfc9e6b66a4c6  ./pick_by_class/agent_labels_v1/build_pool_w2.py
-7b7eb2032d09c4ef  ./pick_by_class/agent_labels_v1/ensemble_v6.py
-5c6a92c0e657d1d0  ./pick_by_class/agent_labels_v1/score_batches.py
+e434a36bdfaace0c  ./pick_by_class/agent_labels_v1/ensemble_v6.py
+da354847cf57ccd8  ./pick_by_class/agent_labels_v1/score_batches.py
 cc733d0f757b06d2  ./pick_by_class/agent_labels_v1/sonnet_qc.py
 501e965bcd8769db  ./pick_by_class/agent_labels_v1/train_agent_v1.py
 66e1b6b4b12f91ff  ./pick_by_class/build_pick_v1.py
