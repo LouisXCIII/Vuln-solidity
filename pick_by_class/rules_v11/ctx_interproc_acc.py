@@ -199,6 +199,19 @@ RO_GUARD = {'withdraw_admin_fees', 'claim_admin_fees', 'remove_liquidity', 'ensu
             'checkReentrancy', '_checkReentrancy', 'ensureNotInVaultContext'}
 
 
+def _field(n):
+    """G94: the storage field an expression names - `token` -> ('token', None), `Channels[id].token` -> ('Channels', 'token')."""
+    n = _strip_cast(n)
+    mem = None
+    while get_type(n) in ('MemberAccess', 'IndexAccess'):
+        if get_type(n) == 'MemberAccess':
+            mem = mem or _member(n)
+            n = _base_of_member(n)
+        else:
+            n = n.get('baseExpression') if not is_old_format(n) else get_children(n)[0]
+    return (_name(n), mem) if get_type(n) == 'Identifier' else None
+
+
 class _PosList(list):
     """A list of events that records, for each append, the current statement offset here[0]."""
     def __init__(self):
@@ -429,6 +442,10 @@ class Project:
                     ev.append(e)
                 elif e[0] == 'swap_unprot':                     # G89: a helper that swaps unprotected
                     ev.append(e)
+                elif e[0] == 'hook_stored':                     # G94
+                    ev.append(e)
+                elif e[0] == 'hook_777':
+                    ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] in ('sread', 'lock'):                 # G90
                     ev.append(e)
                 elif e[0] in ('hook', 'hook_tok'):              # G88: a helper that pays / mints to its parameter
@@ -589,6 +606,11 @@ class Project:
                     return
                 # G88: control handed to a receiver
                 _bt = tset(_strip_cast(base)) | ({'SENDER'} if _is_sender(_strip_cast(base)) else set())
+                _fb = _field(base)
+                if _fb and _fb in self.anyone_set(cname) and mem not in QUOTE and not (mem in ('transfer', 'send') and len(args) <= 1):
+                    ev.append(('hook_stored', mem, _fb))        # G94: a call into an address the attacker stored earlier
+                if mem in ('transferFrom', 'safeTransferFrom') and len(args) == 3 and (_is_sender(args[0]) or any(x.startswith(('PARAM:', 'ARG:')) for x in tset(args[0]))):
+                    ev.append(('hook_777', mem, tset(args[0]) | ({'SENDER'} if _is_sender(args[0]) else set())))   # G94: ERC777 tokensToSend
                 if mem in HOOK_SEL:
                     ev.append(('hook', mem, _bt))
                 elif mem in HOOK_ENTRY and len(args) > HOOK_ENTRY[mem]:
@@ -777,6 +799,20 @@ class Project:
                             d.add('DF_REENTRANT_TOKEN'); at.setdefault('DF_REENTRANT_TOKEN', line_of(pos[i])); break
             # G91 DF_REENTRANT_CHOSEN (caller-chosen callee) and the ERC777 sender hook were measured and REMOVED: no
             # real-exploit gain (v2b 8 -> 8), broad form +1085 Salzano / +221 cve anchors - ROOTCAUSE_LEDGER G91
+            # G94 DF_REENTRANT_STORED / DF_ERC777_SENDER: as the hook tier, the control transfer being a call into an address
+            # the attacker stored earlier, or an ERC777 tokensToSend on the caller-chosen `from`
+            if not guarded and not locked and 'DF_REENTRANT_HOOK' not in d:
+                # G94: DF_REENTRANT_STORED (call into an address an unguarded setter stored) measured and REMOVED - system lift 1.2,
+                # +466 Salzano / +51 cve anchors; the stored-field events stay unused
+                for kind, pid in (('hook_777', 'DF_ERC777_SENDER'),):
+                    for i, e in enumerate(ev):
+                        if e[0] != kind or (kind == 'hook_777' and not ('SENDER' in e[2] or (e[2] & params_set))):
+                            continue
+                        rb = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < pos[i]}
+                        rb |= {x[1] for x in ev[:i] if x[0] == 'sread'}
+                        wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
+                        if wa & rb:
+                            d.add(pid); at.setdefault(pid, line_of(pos[i])); break
             # G90 DF_STALE_EXPOSED: the function IS locked, hands control to the caller (strong hook or an ERC20 transfer),
             # then writes state it read before - and that state is readable from outside the lock (public variable, a view,
             # an unlocked function): another market / the comptroller / a read-only caller acts on the stale value
@@ -830,6 +866,27 @@ class Project:
             if _name(m) == mname:
                 return cn, m
         return None, None
+
+    @lru_cache(maxsize=None)
+    def anyone_set(self, cname):
+        """G94: storage fields an unguarded public function assigns from one of its parameters - a later call into the
+        address stored there calls a contract the attacker chose in an earlier transaction (SpankChain createChannel)."""
+        sv = self.state_vars(cname); gm = self.guard_mods(cname); out = set()
+        for _cn, fn in self.members(cname, 'FunctionDefinition'):
+            fi = _function_info(fn)
+            if fi['body'] is None or fi['vis'] in ('internal', 'private') or fi['kind'] == 'constructor':
+                continue
+            if any(m in gm or re.match(r'^only[A-Z_]', m or '') or INIT_MODS.match(m or '') for m, _a in fi['mods']):
+                continue
+            params = {p for p, _t in fi['params'] if p}
+            for x in _walk(fi['body']):
+                if get_type(x) == 'Assignment':
+                    lhs = x.get('leftHandSide') if not is_old_format(x) else get_children(x)[0]
+                    rhs = x.get('rightHandSide') if not is_old_format(x) else get_children(x)[1]
+                    f = _field(lhs)
+                    if f and f[0] in sv and (_refs(rhs) & params) and get_type(_strip_cast(rhs)) == 'Identifier':
+                        out.add(f)
+        return frozenset(out)
 
     @lru_cache(maxsize=None)
     def exposed_reads(self, cname):

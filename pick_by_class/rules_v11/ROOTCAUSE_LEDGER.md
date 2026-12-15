@@ -4999,3 +4999,21 @@ Market (5 of 8 without source) - the contract that reads the Curve / Balancer vi
 see it. On every system where the oracle code is available: 2 / 2. Etherscan is not reachable from this environment;
 completing these systems belongs to the dataset machine. `get_dy` (present in Conic's code) was not added to the view
 vocabulary: every router quotes with it, and it would trade the control group's 1 / 203 for noise.
+
+## G94 (2026-12-15) - the remaining Reentrancy systems, read; ERC777 sender hook kept at the system level
+
+System-level triage of all 31 Reentrancy incidents (dfhl_mech_v2/system_reach.py data): 10 reached; of the 21 others,
+3 have no usable source (Bizness none, Predy / Hundred proxy only) and the rest were read for mechanism:
+  Revest - FNFTHandler.mint is onlyRevestController; the re-entered code is the Revest controller (not held).
+  JAY - attacker NFT contract in buyJay, price from address(this).balance (no stale state variable) - other mechanism.
+  LendfMe (imBTC), Cream (AMP), N00d - ERC777 tokensToSend on `from` = the caller during transferFrom, balances booked after.
+  SpankChain - the token was STORED by the attacker in an earlier transaction (createChannel(.., _token)), then called.
+Two detectors, declared before measuring:
+  DF_ERC777_SENDER  transferFrom / safeTransferFrom(from = msg.sender or a parameter, ..) hands control to `from`
+                    (ERC777 tokensToSend), state read before is written after, no lock (own or callee).
+                    G91 rejected the same idea at the ENTRY level (N00d's bar is not held); at the system level:
+                    5 / 31 Reentrancy systems, 11 / 203 control (lift 3.0); dev cost cve +3, Salzano 0. KEPT.
+  DF_REENTRANT_STORED  a call into a storage field (`token`, `Channels[id].token`) that an unguarded public function
+                    assigns from a parameter. 3 / 31 vs 16 / 203 (lift 1.2), +466 Salzano / +51 cve anchors. REMOVED.
+Cases ctx_g94_cases.py (LendfMe shape + 2 negatives). Reentrancy family over systems: 10 -> 14 / 31 (.45) vs control .16
+(lift 2.8); read-only group 3 / 6.
