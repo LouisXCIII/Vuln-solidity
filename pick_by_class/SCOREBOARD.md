@@ -13,7 +13,8 @@ not improve the system, whatever else it did. Model rows stay empty until a trai
 | class | SmartBugs | cve_v1 | Salzano (secondary) | before G67 (legacy), SB / cve / Salzano |
 |---|---|---|---|---|
 | UnusedReturn [A] | .894 (.851/.940) | - | .841 (.774/.921) | .876 / - / .509 |
-| Reentrancy [A] | .848 (.800/.903) | - | .471 (.635/.375) | .341 / - / .072 |
+| Reentrancy [A] | **.866** (.806/.935) [G88; was .848] | - | **.490** (.636/.398) [was .471] | .341 / - / .072 |
+| Reentrancy [H] (hook tier, label-source candidate) | .778 (**.913**/.677) | - | .407 (**.800**/.273) | |
 | IntegerOU [A] | .760 (.655/.905) | .800 (.682/.967) | .138 (.281/.092) | .237 / .371 / .487 |
 | AccessControl (A+B) | .553 (.500/.619) | .757 (.685/.846) | .281 (.224/.375) | .316 / .696 / .282 |
 | Timestamp:BadRandomness | .526 (.370/.909) | - | (one class) .562 | .326 / - / .562 |
@@ -44,3 +45,5 @@ History: 2026-12-14 baseline (after G86).
 of 13 (HPAY, Bazaar - found by reading those incidents, so in-sample); AccessControl label F1 unchanged everywhere.
 Measured and NOT taken (user's call): DF_UNAUTH_MINT as a label - DeFi v2 AC labels 1 -> 4 of 13, F1 cve .757 -> .726,
 Salzano .281 -> .272, DAppSCAN .108 -> .101.
+2026-12-15 G88: Reentrancy [A] = old tier A OR DF_REENTRANT_HOOK: F1 SmartBugs .848 -> .866, Salzano .471 -> .490 (dev sets);
+the hook tier alone has P .913 / .800 - the Reentrancy candidate for the agent-gold gate. dfhl_mech_v2 unchanged.

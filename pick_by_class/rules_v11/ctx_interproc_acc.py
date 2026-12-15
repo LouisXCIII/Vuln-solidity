@@ -152,6 +152,15 @@ def _src_text(c, node):
         return ''
 
 
+# G88 hook vocabulary (ERC721 / ERC1155 / ERC777 / OpenZeppelin Address, TransferHelper): calls that hand control to a
+# receiver. HOOK_SEL is the callback itself; HOOK_ENTRY the transfer that triggers it, with the receiver's argument index.
+HOOK_SEL = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived', 'tokensReceived', 'tokensToSend'}
+HOOK_ENTRY = {'_safeMint': 0, 'safeMint': 0, '_safeTransfer': 1, 'safeTransferFrom': 1, '_safeTransferFrom': 1,
+              'safeBatchTransferFrom': 1, '_safeBatchTransferFrom': 1, '_mintBatch': 0, 'operatorSend': 1}
+ETH_SEND = {'sendValue': 0, 'safeTransferETH': 0, '_safeTransferETH': 0, 'transferETH': 0, 'safeTransferNative': 0}
+LOCK_MOD = re.compile(r'(?i)^(?:nonReentrant\w*|noReentran\w*|lock\w*|mutex|reentrancyGuard|guarded|nonreentrant|whenNotLocked)$')
+
+
 class _PosList(list):
     """A list of events that records, for each append, the current statement offset here[0]."""
     def __init__(self):
@@ -354,7 +363,9 @@ class Project:
             if sguard:
                 guarded[0] = True
             # G85 (Akt.io: `_mint` overridden `internal override onlyOwner`): a callee behind a guard modifier guards the call
-            if any(m in self.guard_mods(cname) or re.match(r'^only[A-Z_]', m or '') for m, _a in fi['mods']):
+            # G88: and, as at the top level (G85), a modifier handed msg.sender (Gnosis MultiSig `ownerExists(msg.sender)`)
+            if any(m in self.guard_mods(cname) or re.match(r'^only[A-Z_]', m or '') or
+                   any(_is_sender(x) for a in _a for x in _walk(a)) for m, _a in fi['mods']):
                 guarded[0] = True
             amap = {'ARG:%d' % i: tset(a) for i, a in enumerate(args)}
             def sub(t):
@@ -369,6 +380,8 @@ class Project:
                     ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] in ('payment', 'auth', 'entitled'):
                     ev.append(e)
+                elif e[0] == 'hook':                            # G88: a helper that pays / mints to its parameter
+                    ev.append(('hook', e[1], sub(e[2])))
                 elif e[0] == 'arbcall':                         # G86: a helper that calls its parameter (GMT _forward)
                     ev.append(('arbcall', e[1], sub(e[2]), sub(e[3]), e[4]))
 
@@ -379,6 +392,7 @@ class Project:
             if t == 'IfStatement':
                 c, tb, fb = if_parts(n)
                 if c is not None:
+                    visit(c, d + 1)      # G88: calls INSIDE the condition run too (`if (!(msg.sender.call.value(x)())) throw;`)
                     cmps = [x for x in _walk(c) if _is_sender_compare(x)]
                     cond(c, branch_only=bool(cmps) and not _exits(tb) and not _exits(fb)
                          and all(get_attr(x, 'operator') == '!=' for x in cmps))
@@ -445,6 +459,10 @@ class Project:
                     for x in _selector_nodes(data):
                         sel |= tset(x)
                     ev.append(('arbcall', kind, tset(_strip_cast(tgt)), sel, frozenset(_refs(_strip_cast(tgt)))))
+                    if kind == 'call' and get_type(_expr_of_call(n)) in ('FunctionCallOptions', 'FunctionCall'):
+                        # G88: x.call{value: v}(..) / x.call.value(v)(..) (0.4) - value sent, gas forwarded: control to x
+                        st = _strip_cast(tgt)
+                        ev.append(('hook', 'call.value', tset(st) | ({'SENDER'} if _is_sender(st) else set())))
                 e = _expr_of_call(n)
                 args = _args_of_call(n)
                 fname = _name(e) if get_type(e) == 'Identifier' else ''
@@ -456,6 +474,10 @@ class Project:
                     cn, fn = self.find_function(cname, fname)
                     if fn is not None:
                         apply_summary(cn, fn, args)
+                    elif fname in HOOK_ENTRY and len(args) > HOOK_ENTRY[fname]:
+                        ev.append(('hook', fname, tset(args[HOOK_ENTRY[fname]]) | ({'SENDER'} if _is_sender(args[HOOK_ENTRY[fname]]) else set())))
+                    elif fname in ETH_SEND and args:
+                        ev.append(('hook', fname, tset(args[0]) | ({'SENDER'} if _is_sender(args[0]) else set())))
                     return
                 if get_type(e) == 'FunctionCallOptions':
                     e = e.get('expression')
@@ -479,6 +501,15 @@ class Project:
                     if fn is not None:
                         apply_summary(cn, fn, args)
                     return
+                # G88: control handed to a receiver
+                _bt = tset(_strip_cast(base)) | ({'SENDER'} if _is_sender(_strip_cast(base)) else set())
+                if mem in HOOK_SEL:
+                    ev.append(('hook', mem, _bt))
+                elif mem in HOOK_ENTRY and len(args) > HOOK_ENTRY[mem]:
+                    ev.append(('hook', mem, tset(args[HOOK_ENTRY[mem]]) | ({'SENDER'} if _is_sender(args[HOOK_ENTRY[mem]]) else set())))
+                elif mem in ETH_SEND and args:
+                    tgt = args[0] if (get_type(base) == 'Identifier' and _name(base) in ('TransferHelper', 'Address', 'SafeTransferLib')) or mem != 'sendValue' else base
+                    ev.append(('hook', mem, tset(tgt) | ({'SENDER'} if _is_sender(tgt) else set())))
                 if get_type(base) == 'Identifier' and _name(base) == 'this':
                     return
                 if not (get_type(base) == 'Identifier' and _name(base) in ('abi', 'msg', 'block', 'tx', 'Math', 'SafeMath', 'SafeERC20', 'Address')):
@@ -612,6 +643,27 @@ class Project:
                                   ((e[2] & params_set) - {tag} or 'SENDER' in e[2])), None)
                     if handed and not tied and out_i is not None:
                         d.add('DF_ACT_FOR_PARAM'); at.setdefault('DF_ACT_FOR_PARAM', line_of(pos[out_i])); break
+            # G88 DF_REENTRANT_HOOK (Reentrancy): control handed to the caller or a caller-chosen receiver (ETH with gas, an
+            # ERC721 / ERC1155 / ERC777 receiver hook), then state written, no lock, callable by an untrusted caller
+            locked = any(LOCK_MOD.match(m or '') for m, _a in info['mods'])
+            if not guarded and not locked:
+                for i, e in enumerate(ev):
+                    if e[0] == 'hook' and ('SENDER' in e[2] or (e[2] & params_set)):
+                        # G88b: the state written AFTER the hook must have been READ before it - the re-entrant call acts on
+                        # that stale value (Securify's read-before / write-after); IzubrToken zeroes the caller's slot first and
+                        # only updates totalSupply after: re-entry gains nothing
+                        # arguments of the hook call itself (the value sent) are evaluated before control leaves: read up to its END
+                        end = pos[i]
+                        for x in _walk(info['body']):
+                            if get_type(x) == 'FunctionCall' and _src_start(x) == pos[i]:
+                                try:
+                                    end = max(end, pos[i] + int(str(x.get('src', '0:0')).split(':')[1]))
+                                except (ValueError, IndexError):
+                                    pass
+                        read_before = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < end}
+                        written_after = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
+                        if written_after & read_before:
+                            d.add('DF_REENTRANT_HOOK'); at.setdefault('DF_REENTRANT_HOOK', line_of(pos[i])); break
             if CALLBACK.match(info['name'] or ''):
                 acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
                 init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]

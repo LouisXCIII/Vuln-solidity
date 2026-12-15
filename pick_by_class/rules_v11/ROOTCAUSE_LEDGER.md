@@ -4867,3 +4867,26 @@ PROTECTED and that SmartBugs / Salzano / cve_v1 are in-sample dev sets. The seal
 measured (944) and read (G83-G87 "dev half" FPs, ~100 functions) cannot be checked here. From now on DAppSCAN is not used;
 the overlap check belongs to the dataset machine. Deciding benchmark: dfhl_mech_v2. Their model result (C-view v2: AUC 0.27
 on GATE98, inverted) and its cause (training positives mostly not the named mechanism) are recorded there, not here.
+
+## G88 (2026-12-15) - Reentrancy by provenance: control handed to the caller, stale state written after
+
+From the local agent-gold result (LOCAL_RESULTS §2): 30 of 41 Reentrancy SAFE verdicts were "fixed or trusted callee", the
+two VULN items "control goes to the caller (mint hook / ETH refund to msg.sender) before a flag or balance update".
+DF_REENTRANT_HOOK (ctx_interproc_acc), declared before measuring: an unguarded, unlocked (nonReentrant / lock* / mutex)
+function hands control to msg.sender or a caller-chosen receiver - value call with gas (`.call{value:}`, 0.4
+`.call.value()()`, sendValue, safeTransferETH; not transfer/send), or an ERC721 / ERC1155 / ERC777 receiver hook
+(onERC721Received ... through _safeMint / safeTransferFrom / _safeTransfer, by summary when the library is in the
+project, by vocabulary when not) - and afterwards writes state that it READ before the hook, the hook call's own
+arguments included (Securify's read-before / write-after: the re-entrant call acts on the stale value).
+Two bugs below every interprocedural detector found on the way: the visitor never entered an `if` CONDITION (calls in
+`if (!(msg.sender.call.value(x)())) throw;` were invisible to all G84-G88 detectors), and a callee modifier handed
+msg.sender (Gnosis MultiSig `ownerExists(msg.sender)`) did not guard the call - both fixed; the first made
+DF_ARBITRARY_CALL fire on 4 MultiSig submitTransaction in cve until the second was fixed (back to 1 / 1).
+Read: cve firings ArtexToken x2 / OpenLongevityPresale (excess-ETH refund to msg.sender with 3M gas, then the cap state
+read in the condition is written - the raters' VULN shape), IzubrToken (caller's slot zeroed first, only totalSupply
+after - re-entry gains nothing; removed by the read-before rule). Cases ctx_reen_hook_cases.py 4/4 + 7 negatives.
+Measured (dev sets): SmartBugs fires 23, 21 gold (P .913, lcb .77); Salzano 30, 24 gold (P .800, lcb .66); no new
+anchors (the old rules already anchor these functions). Label: Reentrancy tier A = old A (G67 lowval_user) OR the hook:
+F1 SmartBugs .848 -> .866, Salzano .471 -> .490 - both up. dfhl_mech_v2 Reentrancy reach 7 / 12 unchanged; its misses
+are read-only (Conic), cross-contract through a controller (EarningFram) or defects in another contract (Predy, unicly).
+The hook tier alone is the Reentrancy candidate to send to the local agent-gold gate.

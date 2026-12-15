@@ -215,6 +215,8 @@ def label_one(fired, func_text=None, file_ctx=None):
                 if not TIERED:
                     continue
                 tier = 'B'
+            if cls == 'Reentrancy' and 'DF_REENTRANT_HOOK' in pids:
+                tier = 'A'   # G88: control handed to the caller, stale state written after (P .913 SB / .800 Salzano)
             out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams), tier=tier)
             if cls == 'Timestamp' and func_text is not None:
                 out[cls]['mechanism'] = timestamp_mechanism(func_text)
