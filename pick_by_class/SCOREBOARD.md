@@ -51,6 +51,21 @@ state): v2b Reentrancy 5 -> 8 - XSURGE unread (out of sample), Rari/Fei and Pari
 .26: the misses are cross-contract (Compound forks re-entered through another market while each market holds its own
 lock), read-only, or in a contract the benchmark does not hold.
 
+## Real exploits at the SYSTEM level with a control group (G92, dfhl_mech_v2/system_reach.py)
+
+Unit: every verified contract at the PoC's rare addresses. Own = share of a mechanism's incidents whose system carries the
+detector; control = share of the 203 OtherLogic (price / business-logic) incidents. Only lift > 1 is signal.
+
+| detector | class | own | control | lift |
+|---|---|---|---|---|
+| DF_ARBITRARY_CALL | CallToUnknown | 7/11 .64 | .10 | **6.2** |
+| DF_ACT_FOR_PARAM | AccessControl | 2/26 .08 | .02 | 3.9 |
+| DF_STALE_EXPOSED | Reentrancy | 7/31 .23 | .06 | **3.5** |
+| DF_THIRDPARTY_SPEND / DF_UNAUTH_MINT / DF_GUARDVAR_WRITE | AccessControl | .08-.27 | .03-.12 | 2.2-2.6 |
+| DF_REENTRANT_HOOK | Reentrancy | 3/31 .10 | .04 | 2.2 |
+| DF_UNAUTH_PAYOUT | AccessControl | 3/26 .12 | .22 | 0.5 (kept: entry-level reach veto) |
+| DF_REENTRANT_TOKEN | Reentrancy | 2/31 .06 | .16 | 0.4 (removed) |
+
 ## Model (tier 3)
 
 | benchmark | metric | value |

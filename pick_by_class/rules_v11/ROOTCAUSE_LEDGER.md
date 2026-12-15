@@ -4955,3 +4955,20 @@ Peapods, Barley, CAROL).
   * REFUTED the ERC777 sender hook (transferFrom(msg.sender, ..) hands control to `from` through tokensToSend): N00d still
     missed, cve +2 new non-gold anchors. Removed.
 v2b Reentrancy stays 8 / 19 (G90); all case files back to their G90 state.
+
+## G92 (2026-12-15) - the remaining Reentrancy misses are outside the entry function; a system-level measure with a control
+
+Read: Orion `createPair` and Penpie `createYieldContract` are the attacker's SETUP steps (the re-entered code is Orion's
+exchange / Penpie's staking); BurgerSwap's entry is a stateless router (the broken invariant is in DemaxPair.swap). With
+SMOOFS / Omni (hook receivers), Hundred (proxy), EarningFram (controller), Predy, unicly, nearly every remaining v2/v2b
+Reentrancy miss has its defect in ANOTHER contract than the entry function - the entry-function unit cannot score them.
+dfhl_mech_v2/system_reach.py: unit = every verified contract at the PoC's rare addresses (build_v2b's validated filter,
+Sourcify cache); a detector reaches an incident when it fires anywhere in that system. Control: the 203 OtherLogic incidents
+measured the same way - bigger systems carry more anchors by chance, so only the LIFT counts.
+  DF_ARBITRARY_CALL 6.2 (7/11), DF_ACT_FOR_PARAM 3.9, DF_STALE_EXPOSED 3.5 (7/31), DF_THIRDPARTY_SPEND 2.6,
+  DF_UNAUTH_MINT 2.3, DF_GUARDVAR_WRITE 2.2, DF_REENTRANT_HOOK 2.2, DF_UNGUARDED_SETTER 2.0, DF_UNTRUSTED_CREDIT 2.3,
+  DF_UNAUTH_PAYOUT 0.5, DF_REENTRANT_TOKEN 0.4, DF_UNVALIDATED_CALLBACK 0 (its incidents are typed input validation).
+Removed from the anchors: DF_REENTRANT_TOKEN (lift 0.4, no real reentrancy entry reached, cve cost). DF_UNAUTH_PAYOUT stays
+despite 0.5 - it alone reaches Pledge, YodlRouter and SwarmMarkets at the entry (the yardstick's reach veto); it is the
+first candidate to grade rather than keep flat. The class-level union adds little (Reentrancy 1.3, AccessControl 1.4):
+signal lives in the specific provenance detectors, not in "any data-flow anchor".
