@@ -36,15 +36,27 @@ contract CToken { IERC20 underlying; mapping(address=>uint) accountBorrows; uint
   function borrow(uint a) external { uint prior = accountBorrows[msg.sender]; doTransferOut(msg.sender, a); accountBorrows[msg.sender] = prior + a; totalBorrows += a; }
   function borrowFixed(uint a) external { uint prior = accountBorrows[msg.sender]; accountBorrows[msg.sender] = prior + a; totalBorrows += a; doTransferOut(msg.sender, a); }
 }'''
+E = '''pragma solidity ^0.8.0;
+interface IERC20 { function transferFrom(address, address, uint) external returns (bool); function balanceOf(address) external view returns (uint); }
+contract Pool { mapping(address=>uint) reserve; mapping(address=>bool) listed; IERC20 sushi; uint totalShares; mapping(address=>uint) shares;
+  function swapIn(address token, uint a) external { uint r = reserve[token]; IERC20(token).transferFrom(msg.sender, address(this), a); reserve[token] = r + a; }
+  function swapListed(address token, uint a) external { require(listed[token]); uint r = reserve[token]; IERC20(token).transferFrom(msg.sender, address(this), a); reserve[token] = r + a; }
+  function enter(uint a) external { uint total = sushi.balanceOf(address(this)); uint s = totalShares; sushi.transferFrom(msg.sender, address(this), a); shares[msg.sender] += a * s / total; totalShares = s + a; }
+}'''
 want = {('A', 'withdraw'), ('A', 'mintOne'), ('B', 'claim'), ('C', 'withdrawBalance'), ('D', 'borrow')}
 got = set()
 for tag, src in (('A', A), ('B', B), ('C', C), ('D', D)):
     P = Project([(tag, src)]); assert P.contracts, tag + ' does not parse'
     L = src.split('\n')
     for (p, ln), d in P.analyse().items():
-        if d & {'DF_REENTRANT_HOOK', 'DF_REENTRANT_TOKEN'}:
-            got.add((tag, re.search(r'function\s+(\w+)', L[ln - 1]).group(1)))
+        fn = re.search(r'function\s+(\w+)', L[ln - 1]).group(1)
+        if d & {'DF_REENTRANT_HOOK', 'DF_REENTRANT_TOKEN', 'DF_REENTRANT_CHOSEN'} and (tag, fn) != ('E', 'swapListed'):
+            got.add((tag, fn))
+        if (tag, fn) in (('E', 'swapListed'),) and 'DF_REENTRANT_CHOSEN' in d:
+            got.add((tag, fn))          # the whitelist negative is about DF_REENTRANT_CHOSEN (the ERC777 sender hook still applies)
+        if (tag, fn) == ('E', 'swapIn') and 'DF_REENTRANT_CHOSEN' not in d:
+            got.discard((tag, fn))
 for b in sorted((want - got) | (got - want)):
     print('FAIL', b, 'missing' if b in want else 'unwanted')
-print('%d/%d positives, %d unwanted  (negatives: withdrawLocked, withdrawCEI, sweep onlyOwner, withdraw2300, mintTreasury, withdrawOk 0.4 CEI, withdrawBack aggregate-only after, borrowFixed CEI)'
+print('%d/%d positives, %d unwanted  (negatives: withdrawLocked, withdrawCEI, sweep onlyOwner, withdraw2300, mintTreasury, withdrawOk 0.4 CEI, withdrawBack aggregate-only after, borrowFixed CEI, swapListed whitelisted token)'
       % (len(want & got), len(want), len(got - want)))

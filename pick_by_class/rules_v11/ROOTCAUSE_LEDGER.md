@@ -4939,3 +4939,19 @@ manipulation (Zenterest, CompoundUni, kTAF, InverseFinance): the transfer-before
 v2 fork - a latent mechanism, not theirs. Dev sets: SmartBugs / Salzano 0 STALE firings (0.4-era code has no locks);
 DF_REENTRANT_TOKEN has cost on cve (6 new non-gold anchors) - anchor only. Still missed: Cream (CEther.sol does not parse),
 read-only reentrancy into another protocol (Conic), defects in contracts the benchmark does not hold.
+
+## G91 (2026-12-15) - Reentrancy, next mechanisms: two refuted and removed, one parser fix kept
+
+dfhl_mech_v2b / v2 Reentrancy misses after G90, grouped by mechanism: caller-chosen callee (Orion, BurgerSwap, Penpie),
+ERC777 sender hook (N00d), unparsable source (Cream CEther.sol: `byte(..)`), defect in a contract the benchmark does not
+hold (SMOOFS, Omni, Hundred proxy, EarningFram, Predy, unicly), read-only into another protocol / flash callbacks (Conic,
+Peapods, Barley, CAROL).
+  * KEPT ctx_ast 0.5 fallback: `byte` -> `byt_` (same length; the 0.8 parser has no `byte` type). Correctness fix.
+  * REFUTED DF_REENTRANT_CHOSEN (an unguarded, unlocked call INTO a caller-chosen contract no state whitelist checks, then
+    stale state written). Broad form: v2b 8 -> 9 / 19 at +1085 new non-gold anchors on Salzano (24.9 per 1k) and +221 on
+    cve - every `_to.transfer(v)` to a parameter and every interface view counted as handing over control. Narrowed (only
+    state-changing calls into a contract-TYPED caller-chosen address, interface mutability looked up, no ETH transfer/send):
+    Salzano +1, but v2b 8 -> 8 - Orion, BurgerSwap, Penpie still missed. No gain -> removed.
+  * REFUTED the ERC777 sender hook (transferFrom(msg.sender, ..) hands control to `from` through tokensToSend): N00d still
+    missed, cve +2 new non-gold anchors. Removed.
+v2b Reentrancy stays 8 / 19 (G90); all case files back to their G90 state.

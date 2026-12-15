@@ -766,6 +766,8 @@ class Project:
                         wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
                         if wa & rb:
                             d.add('DF_REENTRANT_TOKEN'); at.setdefault('DF_REENTRANT_TOKEN', line_of(pos[i])); break
+            # G91 DF_REENTRANT_CHOSEN (caller-chosen callee) and the ERC777 sender hook were measured and REMOVED: no
+            # real-exploit gain (v2b 8 -> 8), broad form +1085 Salzano / +221 cve anchors - ROOTCAUSE_LEDGER G91
             # G90 DF_STALE_EXPOSED: the function IS locked, hands control to the caller (strong hook or an ERC20 transfer),
             # then writes state it read before - and that state is readable from outside the lock (public variable, a view,
             # an unlocked function): another market / the comptroller / a read-only caller acts on the stale value

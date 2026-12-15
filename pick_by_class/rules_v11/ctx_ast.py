@@ -59,6 +59,7 @@ def get_ast(text, path_hint='x.sol', timeout=60):
         if n08 and _vt(ver) >= (0, 5, 0):
             t2 = re.sub(r'pragma\s+solidity[^;]*;', lambda m: ' ' * len(m.group(0)), text)
             t2 = re.sub(r'\bfunction(\s*\()', r'fallback\1', t2)
+            t2 = re.sub(r'\bbyte\b', 'byt_', t2)      # G91: the 0.5 `byte` type (gone in 0.8) as a same-length user type name
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t2)
             return _run([n08, '--stop-after', 'parsing', '--ast-compact-json', p], d, timeout), ver
         return None, ver
