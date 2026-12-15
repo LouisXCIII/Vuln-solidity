@@ -240,3 +240,24 @@ beyond the targeted one), UnusedReturn 300 (143+37/60/60), Timestamp 300 (13+167
   targeted 13, uniform 1), exactly the A16 floor.
 - Future TOD kits include the body of same-contract helpers the function calls (bounds often live there), not only callers.
 - Other wave-3 tie-breaks merge normally (AC 2 VULN / 6 SAFE / 1 UNSURE, DoS 1 / 3, IntegerOU 0 / 1, UR 0 / 1).
+
+## Addendum A18 (2026-12-16, BEFORE any retrain run) — retrain arms and the modern-era evaluation (v7)
+Wave 3 final (Reentrancy 3 / 292 + 5 tie-break pending; TOD 30 agreed VULN per A17; UnusedReturn 124; others ≤ 7).
+1. Classes: UnusedReturn and TOD are decision-bearing (≥ 30 wave-3 VULN, A16). Timestamp, AccessControl, DoS, Reentrancy,
+   CallToUnknown, IntegerOU: descriptive only (D2 arms not run for classes with < 10 wave-3 VULN; reported as such).
+2. Training labels (AGENT_LABEL, agreed + third-rater except A17's unlabelled items; definitions of A11: TOD includes TOD_APPROVE,
+   UnusedReturn all tags; IntegerOU sub-labels and AccessControl_NAMED_CTOR stay held), minus every row/family of any evaluation kit
+   (480, 714, v2_66, human_gold_v3–v6) and minus QC items:
+   - arm S   = waves 1–2 labels (smartscan + family-disjoint trainset);
+   - arm S+D = arm S + wave-3 labels (D2 label part);
+   - arm D   = wave-3 labels only.
+   Each arm: UniXcoder recipe of mutation v2 §3, seeds 20261215, 1, 2, 3; model = mean of the four sigmoids (declared up front).
+3. Evaluation E1 (modern era, family-disjoint): a new kit v7 from the D2 EVAL RESERVE (never labelled for training), per decision
+   class: S1 = union of the top-20 reserve functions of each arm (deduplicated; weight 1), S2 = 40 uniform among reserve functions where a
+   v10 class rule fires, S3 = 60 uniform among the class's reserve candidates (targeted ∪ site ∪ public non-view functions); ≤ 3 per
+   contract per stratum; the same exclusions as A14; contract name + callers + same-contract helper bodies in items (A17); two raters +
+   Sonnet tie-break (A5 gate) + QC. Metric: inverse-probability-weighted AP, family-cluster bootstrap within strata (v6 A2).
+   Evaluation E2: the existing agreed agent-gold kits of the class (as A6), with the A7 era strata.
+4. Decision per class (E1): POSITIVE iff arm S+D's weighted AP minus max(RULE-ANY, RULE-BEST, RULE-LABEL for UnusedReturn) has a 95%
+   lower bound > 0; a class with < 30 agreed VULN in its v7 items is underpowered (no decision). Secondary (reported, not decisions):
+   S+D vs S and D vs S on E1 and E2; precision@20 per arm in S1.
