@@ -190,6 +190,15 @@ def _min_guards(n):
     return None
 
 
+# G93 read-only reentrancy vocabulary: pool views that are inconsistent while the pool is inside a callback (Curve
+# get_virtual_price / calc_withdraw_one_coin - ChainSecurity advisory 2022; Balancer getRate / getPoolTokens - Balancer
+# disclosure 2023), and the calls that make the read safe by tripping the pool's own lock first.
+RO_VIEWS = {'get_virtual_price': 0, 'calc_withdraw_one_coin': 2, 'getRate': 0, 'getPoolTokens': 1}   # name -> the protocol's arity
+# (G93b: cve's custom exchange-rate oracles `getRate("ETH")` are not Balancer's zero-argument getRate())
+RO_GUARD = {'withdraw_admin_fees', 'claim_admin_fees', 'remove_liquidity', 'ensureNotInVaultContext', 'manageUserBalance',
+            'checkReentrancy', '_checkReentrancy', 'ensureNotInVaultContext'}
+
+
 class _PosList(list):
     """A list of events that records, for each append, the current statement offset here[0]."""
     def __init__(self):
@@ -857,6 +866,40 @@ class Project:
                 out |= reads(fn, 0)
         return frozenset(out)
 
+    @lru_cache(maxsize=None)
+    def readonly_price(self, cname):
+        """G93 DF_READONLY_PRICE -> {(path, fn line): stmt line}: a public / external function (views included - the price
+        is usually read in an oracle's view) calls a read-only-reentrancy-prone pool view on another contract, and no
+        RO_GUARD call appears anywhere in the hierarchy."""
+        called = set()
+        for _cn, fn in self.members(cname, 'FunctionDefinition'):
+            body = _function_info(fn)['body']
+            for x in _walk(body) if body is not None else []:
+                if get_type(x) == 'FunctionCall':
+                    e = _expr_of_call(x)
+                    called.add(_member(e) if get_type(e) == 'MemberAccess' else _name(e) if get_type(e) == 'Identifier' else '')
+        if called & RO_GUARD:
+            return {}
+        out = {}
+        seen = set()
+        for dcn, fn in self.members(cname, 'FunctionDefinition'):
+            fi = _function_info(fn)
+            sig = (fi['name'], len(fi['params']))
+            if sig in seen or fi['body'] is None or fi['vis'] in ('internal', 'private'):
+                continue
+            seen.add(sig)
+            c = self.contracts[dcn]
+            for x in _walk(fi['body']):
+                if get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'MemberAccess' and _member(_expr_of_call(x)) in RO_VIEWS \
+                        and len(_args_of_call(x)) == RO_VIEWS[_member(_expr_of_call(x))]:
+                    b = _base_of_member(_expr_of_call(x))
+                    if get_type(b) == 'Identifier' and _name(b) == 'this':
+                        continue
+                    lo = lambda off: c['src'].count(b'\n', 0, max(0, off)) + 1
+                    out[(c['path'], lo(_src_start(fn)))] = lo(_src_start(x))
+                    break
+        return out
+
     def analyse(self):
         """G85: in the context of the project's LEAF contracts - those no other contract of the project inherits, i.e.
         what gets deployed. A base is analysed through its children (a contract that is inherited is not deployed alone
@@ -869,4 +912,7 @@ class Project:
                 continue
             for k, v in self.analyse_contract(cname).items():
                 out.setdefault(k, set()).update(v)
+            for k, ln in self.readonly_price(cname).items():          # G93
+                out.setdefault(k, set()).add('DF_READONLY_PRICE')
+                self.anchor_at.setdefault(k, {})['DF_READONLY_PRICE'] = ln
         return out

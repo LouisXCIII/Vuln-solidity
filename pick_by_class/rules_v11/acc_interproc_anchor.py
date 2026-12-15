@@ -22,7 +22,7 @@ INTERPROC = {'DF_UNAUTH_MINT', 'DF_GUARDVAR_WRITE', 'DF_UNVALIDATED_CALLBACK'}  
 INTRA = {'DF_UNAUTH_PAYOUT', 'DF_THIRDPARTY_SPEND', 'DF_UNTRUSTED_CREDIT'}            # G83, one function body
 CTU = {'DF_ARBITRARY_CALL'}                                                         # G86, CallToUnknown
 G87 = {'DF_UNGUARDED_SETTER', 'DF_ACT_FOR_PARAM'}                                    # G87, AccessControl
-REEN = {'DF_REENTRANT_HOOK', 'DF_REENTRANT_TOKEN', 'DF_STALE_EXPOSED'}                                                       # G88, Reentrancy
+REEN = {'DF_REENTRANT_HOOK', 'DF_REENTRANT_TOKEN', 'DF_STALE_EXPOSED', 'DF_READONLY_PRICE'}                                                       # G88, Reentrancy
 TOD = {'DF_SANDWICHABLE_SWAP'}                                                     # G89, TOD
 # G92: system-level lift over an OtherLogic control (dfhl_mech_v2/system_reach.py): DF_REENTRANT_TOKEN 0.4 (fires more on
 # price-manipulation systems than on reentrancy ones; never reached a real reentrancy entry) - removed from the anchors.
@@ -31,7 +31,7 @@ KEEP = (INTERPROC | INTRA | CTU | G87 | REEN | TOD) - {'DF_REENTRANT_TOKEN'}
 # G86: the class each anchor stands for. A caller-supplied contract that the victim calls and then trusts is the
 # CallToUnknown mechanism (dfhl_mech_v1's definition; Atzei et al. "call to the unknown"), not AccessControl - so is a
 # call whose callee and function the caller both choose. The rest is AccessControl (WeakAccessMod).
-VULN_TYPE = {'DF_ARBITRARY_CALL': 'CallToUnknown', 'DF_UNTRUSTED_CREDIT': 'CallToUnknown', 'DF_REENTRANT_HOOK': 'Reentrancy', 'DF_REENTRANT_TOKEN': 'Reentrancy', 'DF_STALE_EXPOSED': 'Reentrancy',
+VULN_TYPE = {'DF_ARBITRARY_CALL': 'CallToUnknown', 'DF_UNTRUSTED_CREDIT': 'CallToUnknown', 'DF_REENTRANT_HOOK': 'Reentrancy', 'DF_REENTRANT_TOKEN': 'Reentrancy', 'DF_STALE_EXPOSED': 'Reentrancy', 'DF_READONLY_PRICE': 'Reentrancy',
              'DF_SANDWICHABLE_SWAP': 'TransactionOrderDependence'}
 
 

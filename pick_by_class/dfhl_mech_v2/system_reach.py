@@ -48,6 +48,15 @@ def main():
     pocs = V2.poc_files(); freq = addr_freq(pocs)
     rows = json.load(open(HERE + '/dfhl_mech_v2.json')) + json.load(open(HERE + '/dfhl_mech_v2b.json'))
     res = collections.defaultdict(list)
+    # G93: the 2016-2024 incidents the maintainers typed read-only reentrancy (most lack a header victim, so v2/v2b miss them)
+    for t in json.load(open(HERE + '/readme_titles_pre2025.json')):
+        if re.search(r'read.?only', t['type']):
+            key = (t['date'][:6], V2.norm(t['name']))
+            files = pocs.get(key) or next((v for (m, n), v in pocs.items() if m == key[0] and n and (n.startswith(key[1]) or key[1].startswith(n))), None)
+            if files:
+                r = system_classes(open(V2.DHL + 'src/test/' + files[0], encoding='utf-8', errors='replace').read(), freq)
+                if r is not None:
+                    res['ReadOnly'].append(r)
     for inc in rows:
         if inc['cl10'] not in ('Reentrancy', 'OtherLogic', 'AccessControl', 'CallToUnknown'):
             continue
@@ -62,13 +71,14 @@ def main():
     for cls in ('Reentrancy', 'AccessControl', 'CallToUnknown'):
         for pid in [p for p in pids if p[0] == cls] + [(cls, '*')]:
             rate = {}
-            for mech in ('Reentrancy', 'AccessControl', 'CallToUnknown', 'OtherLogic'):
+            for mech in ('Reentrancy', 'AccessControl', 'CallToUnknown', 'OtherLogic', 'ReadOnly'):
                 v = res.get(mech, [])
                 hit = sum(1 for c, _n in v if (c[pid] if pid[1] != '*' else any(k[0] == cls for k in c)))
                 rate[mech] = (hit, len(v))
             own = rate[cls][0] / max(1, rate[cls][1]); ctl = rate['OtherLogic'][0] / max(1, rate['OtherLogic'][1])
-            print('%-14s %-24s own %d/%d (%.2f)  control OtherLogic %d/%d (%.2f)  lift %.1f' % (
-                cls, pid[1], rate[cls][0], rate[cls][1], own, rate['OtherLogic'][0], rate['OtherLogic'][1], ctl, own / ctl if ctl else float('inf')))
+            print('%-14s %-24s own %d/%d (%.2f)  control OtherLogic %d/%d (%.2f)  lift %.1f   read-only incidents %d/%d' % (
+                cls, pid[1], rate[cls][0], rate[cls][1], own, rate['OtherLogic'][0], rate['OtherLogic'][1], ctl, own / ctl if ctl else float('inf'),
+                rate['ReadOnly'][0], rate['ReadOnly'][1]))
 
 
 if __name__ == '__main__':

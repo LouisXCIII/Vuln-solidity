@@ -4972,3 +4972,20 @@ Removed from the anchors: DF_REENTRANT_TOKEN (lift 0.4, no real reentrancy entry
 despite 0.5 - it alone reaches Pledge, YodlRouter and SwarmMarkets at the entry (the yardstick's reach veto); it is the
 first candidate to grade rather than keep flat. The class-level union adds little (Reentrancy 1.3, AccessControl 1.4):
 signal lives in the specific provenance detectors, not in "any data-flow anchor".
+
+## G93 (2026-12-15) - read-only reentrancy into another protocol
+
+DF_READONLY_PRICE (Reentrancy), declared before measuring, vocabulary from ChainSecurity's Curve read-only reentrancy
+advisory (2022) and Balancer's disclosure (2023): a public / external function - views included, the price is usually
+read in an oracle's view - reads a pool view that is inconsistent while the pool is inside a callback (Curve
+get_virtual_price / calc_withdraw_one_coin, Balancer getRate / getPoolTokens, at the protocol's own arity) from another
+contract, and nothing in the hierarchy trips the pool's lock first (withdraw_admin_fees, claim_admin_fees,
+remove_liquidity, ensureNotInVaultContext, manageUserBalance, checkReentrancy). Built in Project.readonly_price (views are
+outside analyse_contract's state-changing pass). Cases ctx_readonly_cases.py 2/2 + 3 negatives.
+First cut fired on 4 cve crowdsales: `exchangeRate.getRate("ETH")`, a custom one-argument oracle, is not Balancer's
+zero-argument getRate() - fixed by checking the arity: cve 4 -> 0 new anchors, Salzano 1 -> 0.
+Measured at the system level (system_reach.py; the 6 incidents the DeFiHackLabs maintainers typed read-only reentrancy -
+Conic, Sturdy, Sentiment, dForce, MidasCapital, Market - most of them lack a header victim, so they are added here as a
+separate group): 2 / 6 read-only systems, 1 / 203 OtherLogic control systems, 0 / 31 ordinary Reentrancy systems - a
+specific detector for its own mechanism. With DF_REENTRANT_TOKEN removed (G92) the Reentrancy family's lift over the
+control rose from 1.3 to 2.8 (control 51 -> 23 systems).

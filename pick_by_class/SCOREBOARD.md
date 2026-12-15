@@ -63,6 +63,8 @@ detector; control = share of the 203 OtherLogic (price / business-logic) inciden
 | DF_STALE_EXPOSED | Reentrancy | 7/31 .23 | .06 | **3.5** |
 | DF_THIRDPARTY_SPEND / DF_UNAUTH_MINT / DF_GUARDVAR_WRITE | AccessControl | .08-.27 | .03-.12 | 2.2-2.6 |
 | DF_REENTRANT_HOOK | Reentrancy | 3/31 .10 | .04 | 2.2 |
+| DF_READONLY_PRICE (G93) | Reentrancy, read-only | 2/6 read-only incidents | 1/203 | ~68 |
+| Reentrancy, any detector | Reentrancy | 10/31 .32 | .11 | 2.8 (1.3 before DF_REENTRANT_TOKEN was removed) |
 | DF_UNAUTH_PAYOUT | AccessControl | 3/26 .12 | .22 | 0.5 (kept: entry-level reach veto) |
 | DF_REENTRANT_TOKEN | Reentrancy | 2/31 .06 | .16 | 0.4 (removed) |
 
