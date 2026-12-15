@@ -64,3 +64,19 @@ Timestamp cgt 5/97; TOD c4 4/9, erebus 10/34, sherlock 6/35.
 4. sigmine `labels_v1` (UnusedReturn 47 @0.93, Reentrancy 31 @0.87) is measured against SmartBugs directory labels. The local side can rate
    `sigmine/gold_kit/` with the same two blind agent raters if the user approves; until then treat labels_v1 as unvalidated.
 5. Send new rules as candidates (code + dev numbers) to the local dataset session; they get a frozen prereg and a fresh decoy-mixed kit there.
+
+## 6. Update (2026-12-15): sigmine gold_kit + labels_v1 rated by the two blind agent raters
+At the user's request ("1 có"). 631 (function, class) pairs = every fired class of the 332 gold_kit functions + all 278 labels_v1 rows.
+Raters saw code with ALL comments removed (no `<yes> <report>` markers), class, solc, and sigmine's own IS / IS-NOT definitions; no path,
+contract name, signatures, tools or dir gold. Gold = both agree (587/631). AGENT-RATED GOLD.
+- **labels_v1 claims hold on SmartBugs:** UnusedReturn T1 47/47 (LCB 0.946), Reentrancy T1 27/31 (0.871, LCB 0.742). T2 is weak:
+  UnusedReturn 33/54, Reentrancy 2/140 — the tiering separates well.
+- Signature precision on gold_kit (agreed VULN / agreed): SIG_RET_LOWLEVEL 54/68, SIG_REEN_CEI_BAL 28/32, SIG_REEN_BAL_STRONG 28/34,
+  SIG_REEN_CEI 30/39, SIG_REEN_XFN 29/53, SIG_REEN_RO 0/11, SIG_INT_UNCHECKED_USER 17/106, SIG_INT_UNCHECKED_USER_STATE 17/95,
+  SIG_INT_SUB_UNGUARDED 8/26, SIG_TS_PRNG 22/48, SIG_TS_COMPARE 4/44, SIG_DOS_PUSH_REQUIRE 3/29, SIG_TOD_STATE_AMOUNT 2/19,
+  SIG_TOD_APPROVE 5/7, SIG_AC_MINT 0/7; SIG_AC_OWNER_WRITE 11/11, SIG_AC_ACVAR_WRITE 10/10, SIG_AC_INIT 5/5, SIG_CTU_ARB_CALL 11/11.
+- Scope caveat: SmartBugs is 0.4.x, small, and well known (function names visible, possible memorisation). The same Reentrancy idea measured
+  on the audited/DeFi corpus gave 2/25 (section 2). Next step for the label model: run it on the audited corpus and send its T1 rows to the
+  local dataset session; they will be rated in a fresh decoy-mixed kit.
+- Raters flagged definition gaps in definitions.md: wrapper functions (mechanism in an unseen callee), IntegerOU underflow reachable only via
+  re-entry, DoS push-payment without a loop, every plain approve() = TOD, user-chosen token as Reentrancy callee, tx.origin guards.
