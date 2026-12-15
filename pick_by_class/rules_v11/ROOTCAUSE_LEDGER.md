@@ -5037,3 +5037,10 @@ member / index writes are keyed credits of it. Effect: DF_ERC777_SENDER 5 -> 7 /
 control 13 -> 19 (lift 3.5 -> 2.4) - it now also sees pointer writes in other systems. Reentrancy family over systems
 14 -> 16 / 31 (.52) vs control .19, lift 2.8. Dev sets and entry-level reach unchanged. Cases ctx_g94_cases.py 3/3
 (incl. the pointer shape) + 4 negatives.
+
+## 2026-12-15 - ungated candidates no longer emit labels
+
+Per the user / Codex constraint ("candidates emit no label / train until the local gate"), DF_ARBITRARY_CALL (labelled
+CallToUnknown since G87) and DF_REENTRANT_HOOK (lifted Reentrancy to tier A since G88) are back in label_emit.ANCHOR_ONLY.
+Labels return to their pre-G87/G88 values: cve CallToUnknown F1 .143, SmartBugs Reentrancy[A] .848, Salzano .471. Both stay
+anchors and are in CLOUD_CANDIDATES_T1_FOR_LOCAL_2026-12-15.md.

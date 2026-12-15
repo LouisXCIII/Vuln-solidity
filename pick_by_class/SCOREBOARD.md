@@ -13,14 +13,14 @@ not improve the system, whatever else it did. Model rows stay empty until a trai
 | class | SmartBugs | cve_v1 | Salzano (secondary) | before G67 (legacy), SB / cve / Salzano |
 |---|---|---|---|---|
 | UnusedReturn [A] | .894 (.851/.940) | - | .841 (.774/.921) | .876 / - / .509 |
-| Reentrancy [A] | **.866** (.806/.935) [G88; was .848] | - | **.490** (.636/.398) [was .471] | .341 / - / .072 |
-| Reentrancy [H] (hook tier, label-source candidate) | .778 (**.913**/.677) | - | .407 (**.800**/.273) | |
+| Reentrancy [A] | .848 (.800/.903) [G88's .866 withdrawn 2026-12-15: candidate awaits gate] | - | .471 (.635/.375) | .341 / - / .072 |
+| Reentrancy [H] (hook tier, CANDIDATE - no label) | .778 (**.913**/.677) | - | .407 (**.800**/.273) | |
 | IntegerOU [A] | .760 (.655/.905) | .800 (.682/.967) | .138 (.281/.092) | .237 / .371 / .487 |
 | AccessControl (A+B) | .553 (.500/.619) | .757 (.685/.846) | .281 (.224/.375) | .316 / .696 / .282 |
 | Timestamp:BadRandomness | .526 (.370/.909) | - | (one class) .562 | .326 / - / .562 |
 | DoS | .222 | - | .323 | |
 | TOD | .421 | - | .007 | |
-| CallToUnknown | no gold | .207 (.150/.333) [G87; was .143] | no gold | - / .143 / - |
+| CallToUnknown | no gold | .143 (.105/.222) [G87's .207 withdrawn 2026-12-15: candidate awaits gate] | no gold | - / .143 / - |
 | DoSGas | no gold | - | no gold | |
 
 ## Real exploits, reach at the exploited entry function (production pipeline)

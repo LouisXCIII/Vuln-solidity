@@ -57,7 +57,7 @@ from label_policy import family, WITHDRAWN            # one definition of a mech
 # candidates for the model (tier C). G84 measured no out-of-sample label gain, so these pids never vote: without this a
 # DF_* anchor beside ACC_OWN made a second family and lifted a tier-B label to tier A.
 ANCHOR_ONLY = {'DF_UNAUTH_MINT', 'DF_GUARDVAR_WRITE', 'DF_UNVALIDATED_CALLBACK', 'DF_UNAUTH_PAYOUT', 'DF_THIRDPARTY_SPEND',
-               'DF_UNTRUSTED_CREDIT', 'DF_UNGUARDED_SETTER', 'DF_ACT_FOR_PARAM', 'DF_SANDWICHABLE_SWAP', 'DF_REENTRANT_TOKEN', 'DF_STALE_EXPOSED', 'DF_READONLY_PRICE', 'DF_ERC777_SENDER', 'DF_FLASH_UNLOCKED'}
+               'DF_UNTRUSTED_CREDIT', 'DF_UNGUARDED_SETTER', 'DF_ACT_FOR_PARAM', 'DF_ARBITRARY_CALL', 'DF_REENTRANT_HOOK', 'DF_SANDWICHABLE_SWAP', 'DF_REENTRANT_TOKEN', 'DF_STALE_EXPOSED', 'DF_READONLY_PRICE', 'DF_ERC777_SENDER', 'DF_FLASH_UNLOCKED'}
 # G87: DF_ARBITRARY_CALL labels CallToUnknown (policy need 1): cve CTU +1 TP 0 FP (ATN's custom_fallback defect),
 # SmartBugs 0, DAppSCAN +1 (PoolTogether LootBox executeCalls), Salzano +6 on a class it has no gold for.
 # DF_UNAUTH_MINT as a solo label was measured and NOT taken: DeFi v2 AccessControl labels 1 -> 4 of 13, but F1 falls on
@@ -215,8 +215,9 @@ def label_one(fired, func_text=None, file_ctx=None):
                 if not TIERED:
                     continue
                 tier = 'B'
-            if cls == 'Reentrancy' and 'DF_REENTRANT_HOOK' in pids:
-                tier = 'A'   # G88: control handed to the caller, stale state written after (P .913 SB / .800 Salzano)
+            # G88 had DF_REENTRANT_HOOK lift Reentrancy to tier A and G87 had DF_ARBITRARY_CALL label CallToUnknown; both were
+            # put back to ANCHOR_ONLY on 2026-12-15 (user / Codex): candidates emit no label before the local agent-gold gate
+            # (CLOUD_CANDIDATES_T1_FOR_LOCAL_2026-12-15.md).
             out[cls] = dict(families=sorted(fams), pids=sorted(pids), n_families=len(fams), tier=tier)
             if cls == 'Timestamp' and func_text is not None:
                 out[cls]['mechanism'] = timestamp_mechanism(func_text)
