@@ -70,3 +70,13 @@ Generator development counts, v1/v2 kit items, agent relabels as labels, cloud-b
   Rater-raised ambiguities (both raters, design input only): trusted-only operands, view/pure wraps whose result is only returned,
   additions bounded by ETH/token supply, a self-harm wrap, a uint32 cast — all on decoys/natural rows except 2 mutants.
   Protocol note: one rater wrote and deleted a temporary file one level above its folder (the peer's scratchpad, no KEY nearby).
+
+## Addendum A3 (2026-12-15) — TOD gate (re-rated with the fixed DEFINITIONS; items/definitions verified identical to the kit)
+- AC1 0.817, agreement 0.895. Mutants agreed VULN 22/54 = 0.407, LCB 0.304 → **FAIL**; arm M for TOD not trained (no rescue).
+  Per operator: TD1 (drop minOut) 20/27 = 0.74; TD2 (drop deadline) 2/27 (11 no agreement). Decoys: rule-silent OtherLogic 0/30,
+  natural positives 2/15.
+- Cause (operator defect, design input for a later prereg only): TD2's pattern also matched signature-expiry checks — permit /
+  delegateBySig (~14) and signed-price purchases (~4); removing a signature expiry is not order dependence (raters split: "approve
+  race" vs "front-running yields the identical approval"). TD1's 7 SAFE: unused-min Dutch auctions and bounds enforced in unseen
+  helpers. A redesign must restrict deadline removal to swap/deposit/mint/redeem functions whose output is computed from pool state,
+  exclude permit/delegateBySig/signed-order verification, and report TD1/TD2 separately.

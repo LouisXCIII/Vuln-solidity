@@ -97,3 +97,12 @@ the operating threshold must be set on gold, not on mutants. IntegerOU: gate fai
   exclusion lists), so no trained or evaluated result changes; sealed_hashes_v2.txt added to the mutation sealed list (fails loudly if
   empty); train_eval_v2 / prevalence_v2 drop mutants byte-identical (whitespace/comment-normalised) to any eval-gold item: 1 of 1386
   (1 mutant == 1 eval-gold item; ids in the local KEY). The A3 numbers are kept as reported; the A4 seeds run on the cleaned set decides.
+
+## Addendum A6 (2026-12-15) — A4 results (run on the A5-cleaned set; 1 gold-identical mutant dropped)
+- Arm M, UniXcoder, same 336-item gold, AP and AP − max comparator [paired bootstrap 95%]: seed 1 0.931 +0.044 [−0.016, +0.095];
+  seed 2 0.944 +0.056 [+0.007, +0.101]; seed 3 0.976 +0.087 [+0.057, +0.118]; (A3 seed 20261215: 0.971 +0.083 [+0.051, +0.114]).
+  Mean of seeds 1-3 0.950. Worst seed's lower bound −0.016 → by A4 the A3 verdict is **NOT ROBUST**: arm M beats RULE-LABEL on
+  average in every seed, but not with seed-robust 95% confidence. Reported as "positive in 3 of 4 seeds, not robust".
+- Prevalence kit (out/prevalence_UnusedReturn, local): the A4 corpus has only 472 rows after every exclusion (gold, all kits, EXCL,
+  arm-M training rows, ≤ 6000 chars, call site), and RET_V11 fires on only 6 of them, so the kit is top-60 non-RET + all 6 RET + 40
+  rule-silent decoys = 106 items (score cut 0.983 non-RET). Rated by the peer's two blind raters.
