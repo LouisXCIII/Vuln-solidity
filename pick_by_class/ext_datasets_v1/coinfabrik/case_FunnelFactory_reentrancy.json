@@ -1,0 +1,21 @@
+{
+ "source": "CoinFabrik solidity-rnd generic.json",
+ "provenance": {"repo":"github.com/CoinFabrik/solidity-rnd","commit":"efd709441987a28bd7220d79b2d872f8c7cfa8d9",
+   "file":"sha2-funnel-contracts00/vulnerable/funnel-contracts/src/FunnelFactory.sol","function":"deployFunnelForToken","lines":"36-38","upstream_license":"MIT"},
+ "raw_class": "Reentrancy",
+ "derived_status": "NEEDS_HUMAN_REVIEW",
+ "derived_label": "UNCONFIRMED_REENTRANCY",
+ "train_eligible": false,
+ "evidence": {
+   "call_chain": "deployFunnelForToken -> _deployFunnel -> Funnel.initialize -> computeDomainSeparator -> name() -> _baseToken.staticcall(\"name()\")",
+   "external_call_is_staticcall": "Funnel.sol:73 address(_baseToken).staticcall(...) — read-only sub-tree; a stateful reentry into deployFunnelForToken would revert",
+   "initialize_one_shot": "Funnel.sol:60 initialize(...) public initializer — cannot be re-entered to re-init",
+   "double_deploy_prevented": "cloneDeterministic (CREATE2 keyed by token) + deployments[] check; test testDeployFunnelForTokenRevertsIfAlreadyDeployed",
+   "poc_present": false,
+   "patch": "patched reorders to write deployments[] before IFunnel.initialize() (CEI hardening); reordering does not prove the original was exploitable"
+ },
+ "rule_outcome": "MISS",
+ "rule_outcome_judgement": "CORRECT_ABSTENTION",
+ "rule_note": "Reentrancy label (G70/G98) requires a value-carrying call to a user-chosen callee + state write after + no lock; a staticcall name() does not qualify. The rule correctly does not fire. DO NOT change the rule on this sample.",
+ "root_cause": "pattern/CEI-based audit label vs executable outsider exploit (cf. ROOTCAUSE_LEDGER G98)"
+}

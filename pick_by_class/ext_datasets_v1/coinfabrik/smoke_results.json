@@ -1,0 +1,198 @@
+[
+ {
+  "outcome": "FIRE_SAMECLASS",
+  "pids": [
+   "DF_UNAUTH_PAYOUT"
+  ],
+  "guarded": false,
+  "title": "Unauthorized Access To Critical Functions",
+  "def_cl10": "AccessControl",
+  "idx": 17,
+  "file": "foreProtocol00/vulnerable/contracts/contracts/protocol/markets/basic/BasicMarket.sol",
+  "lines": "305-366"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Invalid Calculations",
+  "def_cl10": "IntegerOU",
+  "idx": 20,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/vesting/LITTVestingContract.sol",
+  "lines": "185-209"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Invalid Calculations",
+  "def_cl10": "IntegerOU",
+  "idx": 21,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/staking/LitlabPreStakingBox.sol",
+  "lines": "195-218"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Highly Permissive Role Access",
+  "def_cl10": "OtherLogic",
+  "idx": 22,
+  "file": "Diverse00/vulnerable/ardmoney-sARDM-staking-contract/contracts/XARDMStaking.sol",
+  "lines": "122-134"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Front-Running Attack; Inflation Attack",
+  "def_cl10": "IntegerOU",
+  "idx": 23,
+  "file": "Diverse00/vulnerable/ardmoney-sARDM-staking-contract/contracts/XARDMStaking.sol",
+  "lines": "76-94"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Highly Permissive Role Access",
+  "def_cl10": "OtherLogic",
+  "idx": 24,
+  "file": "Diverse00/vulnerable/ardmoney-sARDM-staking-contract/contracts/XARDMStaking.sol",
+  "lines": "76-94"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Arithmetic",
+  "def_cl10": "IntegerOU",
+  "idx": 25,
+  "file": "deedzCoin00/vulnerable/DeedzCoin/contracts/DeedzCoin.sol",
+  "lines": "207-217"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Coarse-Grained Authorization Model",
+  "def_cl10": "REVIEW",
+  "idx": 31,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/game/CyberTitansGame.sol",
+  "lines": "56-60"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Data Consistency",
+  "def_cl10": "OtherLogic",
+  "idx": 32,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/vesting/LITTAdvisorsTeam.sol",
+  "lines": "57-59"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Highly Permissive Role Access",
+  "def_cl10": "OtherLogic",
+  "idx": 33,
+  "file": "Diverse00/vulnerable/ardmoney-sARDM-staking-contract/contracts/XARDMStaking.sol",
+  "lines": "122-134"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Unrestricted Authority to Alter Vesting Beneficiary Addresse",
+  "def_cl10": "OtherLogic",
+  "idx": 53,
+  "file": "farcana00/vulnerable/smart-contracts/FarcanaVesting.sol",
+  "lines": "190-198"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Mishandled Edge Case; Data Consistency",
+  "def_cl10": "OtherLogic",
+  "idx": 54,
+  "file": "foreProtocol00/vulnerable/contracts/contracts/protocol/markets/basic/library/MarketLib.sol",
+  "lines": "75-77"
+ },
+ {
+  "outcome": "FIRE_OTHERCLASS",
+  "pids": [
+   "DF_UNAUTH_PAYOUT"
+  ],
+  "guarded": false,
+  "title": "Denial of Service Vulnerability; Invalid Calculations",
+  "def_cl10": "IntegerOU",
+  "idx": 55,
+  "file": "foreProtocol00/vulnerable/contracts/contracts/protocol/markets/basic/BasicMarket.sol",
+  "lines": "305-366"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Requirement Violation",
+  "def_cl10": "OtherLogic",
+  "idx": 57,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/staking/LitlabPreStakingBox.sol",
+  "lines": "57-83"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Data Consistency",
+  "def_cl10": "OtherLogic",
+  "idx": 58,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/game/CyberTitansTournament.sol",
+  "lines": "177-224"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Requirements Violation",
+  "def_cl10": "OtherLogic",
+  "idx": 59,
+  "file": "litLab00/vulnerable/LitLabGames/smartcontracts/contracts/vesting/LITTVestingContract.sol",
+  "lines": "151-171"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": false,
+  "title": "Coarse-grained Access Control; Data Inconsistency",
+  "def_cl10": "OtherLogic",
+  "idx": 62,
+  "file": "neptune00/vulnerable/periphery/src/gauge-pool/LiquidityGaugePoolController.sol",
+  "lines": "45-47"
+ },
+ {
+  "outcome": "MISS",
+  "pids": [],
+  "guarded": true,
+  "title": "Highly Permissive Owner Access",
+  "def_cl10": "OtherLogic",
+  "idx": 64,
+  "file": "neptune00/vulnerable/periphery/src/gauge-pool/LiquidityGaugePool.sol",
+  "lines": "45-47"
+ },
+ {
+  "outcome": "FIRE_OTHERCLASS",
+  "pids": [
+   "DF_UNAUTH_PAYOUT"
+  ],
+  "guarded": false,
+  "title": "Denial of Service Vulnerability",
+  "def_cl10": "DoS",
+  "idx": 73,
+  "file": "foreProtocol00/vulnerable/contracts/contracts/protocol/markets/basic/BasicMarket.sol",
+  "lines": "305-366"
+ }
+]

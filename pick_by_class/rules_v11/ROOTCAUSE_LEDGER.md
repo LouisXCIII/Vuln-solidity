@@ -5150,3 +5150,41 @@ Notes on G98 / G99 (process, recorded against myself):
   - `caller_control_before_update` 6 / 19 (.316); Fisher one-sided p = .00014.
   - This is a blind check, not a preregistered confirmation, and it is partly definitional (DEF excludes trusted callees).
 - `param_bounded_loop` (G99) reached the branch after wave 2 was rated. It can only lock the taxonomy of later DoS kits.
+
+## G101 (2026-12-15) - CoinFabrik solidity-rnd ingested as a candidate natural audit source; gross 81 collapses to 1 train-eligible
+
+Scope change: project owner authorized downloading/ingesting data. Ingested CoinFabrik/solidity-rnd (commit efd7094, repo MIT) as a
+NATURAL, function-level, human-audit source. No third-party source committed (upstream licenses are mixed and include BUSL-1.1 and
+UNLICENSED); only derived metadata + fn hashes + provenance, under pick_by_class/ext_datasets_v1/coinfabrik/. Rules run in this
+container; neural TRAIN does NOT (no torch/GPU and the real trainset_v1/splits are not here - a 132-row fixture only). No rule changed.
+
+Gross -> usable (the charter's "do not count findings as function labels"):
+- logic.json: 81 findings. CL10 raw map: AccessControl 28, IntegerOU 9, DoS 7, TOD 1, OtherLogic 36.
+- With full function localization (file + function + line span + patched counterpart): 19 fix-pairs.
+- Anchor smoke on the 19 (rules only): AccessControl 1 FIRE_SAMECLASS (DF_UNAUTH_PAYOUT) / rest MISS; IntegerOU 5 MISS (1 cross-class
+  DF_UNAUTH_PAYOUT fire); DoS 1 cross-class fire; OtherLogic 11 MISS. (An earlier 3/8 PARSE_FAIL was my harness bug: glob matched an
+  `abi/contracts/X.sol/` artifact directory; fixed by excluding abi/artifacts/node_modules/test and requiring isfile.)
+- Derived status (raw labels kept immutable; derived fields separate; NEEDS_HUMAN_REVIEW is never SAFE and never trained):
+  TARGET_MATCH 1 (train-eligible), OUT_OF_SCOPE_ADMIN_RISK 5, NEEDS_HUMAN_REVIEW 75.
+
+Root cause of the low AccessControl yield (definition mismatch, not a rule bug; cf. G69/G100): of 28 "Access control"-family findings,
+15 are "Excessive Privilege / Highly Permissive Owner / Coarse-grained" = CENTRALIZATION, which DEF excludes ("the admin could rug").
+Five of those parsed with a FULL fix-pair carry an owner/role guard IN CODE (onlyOwner/onlyRole/hasRole on the flagged function) -
+code-proven admin-only -> OUT_OF_SCOPE_ADMIN_RISK with evidence (file/fn/line/guard). The remaining access-family entries are
+NEEDS_HUMAN_REVIEW; not auto-marked negative. The one rule-confirmed missing-check (no guard, DF_UNAUTH_PAYOUT fires) is the lone
+TARGET_MATCH.
+
+Worked case - FunnelFactory::deployFunnelForToken (generic.json, raw Reentrancy, lines 36-38; funnel-contracts is MIT):
+call chain deployFunnelForToken -> _deployFunnel -> Funnel.initialize -> computeDomainSeparator -> name() -> _baseToken.staticcall("name()").
+The audit's Reentrancy label is CEI-based (external call before the deployments[] write). But the external call is a STATICCALL
+(Funnel.sol:73, read-only; a stateful reentry would revert), initialize is one-shot (Funnel.sol:60 `initializer`), and double-deploy
+is blocked by CREATE2 cloneDeterministic + the mapping check (test testDeployFunnelForTokenRevertsIfAlreadyDeployed). No PoC exists;
+the patch only reorders write-before-initialize (CEI hardening), which does not prove the original was exploitable. Verdict: keep source
+label Reentrancy, DEF label NEEDS_HUMAN_REVIEW / UNCONFIRMED, not trained. The project's Reentrancy rule does NOT fire here, which is
+CORRECT abstention (G70/G98 require a value call to a user-chosen callee + later state write + no lock; a staticcall name() does not
+qualify) - NOT a rule defect; DF_UNAUTH_PAYOUT and the Reentrancy rule are left unchanged. Full case:
+pick_by_class/ext_datasets_v1/coinfabrik/case_FunnelFactory_reentrancy.json.
+
+Open follow-ups (not done, logged not to over-claim): read the 5 IntegerOU and 1 DoS full-fix-pair MISSes case-by-case to split
+rule-miss vs label-mismatch vs parser-unsupported; adjudicate the 11 access-family NEEDS_HUMAN_REVIEW with a human; run the formal
+dedup of the 19 fn hashes against hashes_v1 + protected sets (not possible in this container).
