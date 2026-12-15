@@ -1,0 +1,26 @@
+{
+ "sha256": {
+  "cve_smart_contracts_zenodo/CVE-Smart-Contracts-2026-08-14.zip": "926a21e5413e0458c77f9c3145d0067883bb317898e9fa889d58ad58c80a8da5",
+  "msc_vuln_functions/.gitattributes": "f4e703ea6e44bbebe53aceed2a89c11e40b88b7ae130c480c89860ab805ffc8f",
+  "msc_vuln_functions/README.md": "49c13cba81f8ed9b98cb6a1ac98a0c9d8e8a2c699cf50c592a90b0fd848a3d16",
+  "msc_vuln_functions/db-vulnerable.csv": "3051770b8d21db4ff75103f514c849fce4889556b6b2109029afacaf76ac3db6",
+  "msc_vuln_functions/.gitignore": "e14594f6bb9b29ac0146c04e78ae33e8e92f2f00709fefab97359dea31b94d11",
+  "msc_vuln_functions/db-verified.csv": "8cf0fa43dadf0d4ed3f99fd5c64bc195e9b36b62533704b6c801f008417dffcb",
+  "c4_findings_zenodo/findings_classified.parquet": "17bdf77ede9cf075a02ec47ec1ce228e93832c6b504d07f5a93542588b088bc6"
+ },
+ "cve_by_cl10": {
+  "IntegerOU": 437,
+  "other:None": 28,
+  "other:SWC-121": 1,
+  "other:SWC-118": 8,
+  "Timestamp": 10,
+  "DoS": 1,
+  "CallToUnknown": 1,
+  "other:SWC-122": 1,
+  "AccessControl": 2,
+  "DoSGas": 1,
+  "Reentrancy": 1
+ },
+ "cve_records": 491,
+ "cve_locations": 503
+}
