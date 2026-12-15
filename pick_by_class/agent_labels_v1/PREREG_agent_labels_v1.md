@@ -96,3 +96,18 @@ SafeMath on that operation"); batch 05 has 39 VULN vs 7–12 in 01–04. QC item
 - Labels decided by the third rater keep how=third_rater (provenance AGENT_LABEL, tiebreak=Sonnet) and are counted separately;
   every training run is reported with and without them (ablation), never mixed silently.
 - Tie-break outcomes are reported per mechanism tag (IntegerOU recipient_add / profit_per_share / other, TOD tags, UnusedReturn tags).
+
+## Addendum A6 (2026-12-15) — Sonnet QC result and the training recipe, frozen BEFORE any AGENT_LABEL model is trained
+- Sonnet QC (A5 gate ≥ 0.85): IntegerOU 54/55 (0.982), TOD 46/47 (0.979), Timestamp 59/59 (1.0), UnusedReturn 51/54 (0.944) → all
+  pass; third-rater labels count. Wave-1 labels (VULN/SAFE; agreed + third rater): UnusedReturn 329/219 (third 7/2); Timestamp
+  61/441 (2/5); TOD 48/185 (9/11); IntegerOU 64/749 (30/8). Held sub-labels: TOD_APPROVE 254/18, IntegerOU_RECIPIENT_ADD 21/122,
+  IntegerOU_PPS 1/28. 727 of 778 VULN labels are smartscan code (distribution shift vs the trainset-code evaluation gold).
+- Model: train_agent_v1.py, UniXcoder recipe of mutation v2 §3 (train_eval_v2.unixcoder), one binary model per class.
+- Training rows: AGENT_LABEL items of the class's own sub-label (VULN = 1, SAFE = 0), minus any row whose family has a row in an
+  evaluation kit (480, 714, v2_66, human_gold_v3, v4, v5) and minus QC items.
+- Arms: PRIMARY = agreed + third-rater (seeds 20261215, 1, 2, 3); ABLATION = agreed only (seed 20261215). Definition variants
+  (seed 20261215; reported, decision-bearing only if the user's definition decision selects them): UR-strict (drop erc20_raw and
+  eth_send_call_last items), TOD+approve (TOD_APPROVE labels counted as TOD), IntegerOU+recipient (IntegerOU_RECIPIENT_ADD counted).
+- Evaluation: agreed natural agent gold of the class from 480 HOLD only (480 dev = QC), 714, v2_66, human_gold_v3, v4, v5.
+  Comparators: RULE-ANY, RULE-BEST (best single v10 rule by AP on this gold), RULE-LABEL (RET_V11, UnusedReturn). POSITIVE iff the
+  worst primary seed's paired-bootstrap 95% lower bound of AP(model) − max AP(comparators) > 0.
