@@ -133,3 +133,23 @@ with C-view). Per-item scores are saved locally (out/scores_<cls>.json.gz). The 
   and IntegerOU (Timestamp: model ≤ rule there).
 - Secondary (single seed, not decision-bearing): UR agreed-only 0.969 [+0.031, +0.089]; UR-strict 0.914; TOD+approve 0.434
   [+0.142, +0.454]; TOD agreed-only 0.449; IntegerOU agreed-only 0.283; IntegerOU+recipient 0.282.
+
+## Addendum A9 (2026-12-15, BEFORE wave 2 is sampled or rated) — wave 2: Reentrancy, AccessControl, DoS (incl. DoSGas), CallToUnknown
+Requested by the user via the formal peer ("sao giờ còn có 4 nhãn"); same protocol as wave 1 unless stated. Builder build_pool_w2.py.
+- Pool per class (target 800): A = family-disjoint trainset rows (class positives / neg_fix, rows where a v10 rule OR a sigmine
+  facts signature of the class fires (sigmine_v5/out/firing.tsv), 20% rule-silent OtherLogic with a class site); B = smartscan fill
+  (same exclusions as wave 1; v10 class-rule hit, or class site without a hit at 20%). Sites: Reentrancy = value call / call with
+  value / safeTransfer / _safeMint / onERC*Received; AccessControl = writes or calls on owner/admin/role/minter/mint/burn/initialize/
+  selfdestruct/upgradeTo/withdraw*; DoS = loops (for/while) or require/assert around an external call or transfer; CallToUnknown =
+  low-level .call( / .delegatecall( / .staticcall(.
+- QC: Reentrancy = agreed Reentrancy items of human_gold_v4 and v5, DEV split only; AccessControl = agreed AccessControl items of
+  human_gold_v5, DEV split only. Those QC items are thereby removed from every later evaluation (their kits' hold items remain
+  evaluation gold). DoS and CallToUnknown have no agreed gold: their batches carry no QC; the gate per batch is inter-rater AC1 ≥ 0.60
+  instead (else re-rate once). This weaker gate is reported with every DoS / CTU label.
+- DEFINITIONS per batch from human_gold_v1/build_kit.DEF (AccessControl, Reentrancy, DoS, CallToUnknown = the strict CTU text of
+  107624e), asserted. DoSGas rows are pooled under DoS.
+- Mechanism tags (regex, first match wins, scored like A2): Reentrancy {trusted_callee (callee a constant/immutable/owner-set
+  state address), caller_control_before_update (value call to msg.sender or a parameter, then a state write), read_only (view/pure
+  function), cross_function, other}; AccessControl {tx_origin_auth, initializer, unguarded_mint_burn, unguarded_owner_write,
+  per_user_write, other}; DoS {push_payment_loop, unbounded_loop_gas, external_call_revert, other}; CallToUnknown {delegatecall_param,
+  arbitrary_target, arbitrary_calldata, other}. A tag is held as a sub-label only if the user or a later addendum says so.
