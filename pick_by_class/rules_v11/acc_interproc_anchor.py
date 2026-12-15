@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 INTERPROC = {'DF_UNAUTH_MINT', 'DF_GUARDVAR_WRITE', 'DF_UNVALIDATED_CALLBACK'}        # G84, across functions / contracts
 INTRA = {'DF_UNAUTH_PAYOUT', 'DF_THIRDPARTY_SPEND', 'DF_UNTRUSTED_CREDIT'}            # G83, one function body
 CTU = {'DF_ARBITRARY_CALL'}                                                         # G86, CallToUnknown
-KEEP = INTERPROC | INTRA | CTU
+G87 = {'DF_UNGUARDED_SETTER', 'DF_ACT_FOR_PARAM'}                                    # G87, AccessControl
+KEEP = INTERPROC | INTRA | CTU | G87
 # G86: the class each anchor stands for. A caller-supplied contract that the victim calls and then trusts is the
 # CallToUnknown mechanism (dfhl_mech_v1's definition; Atzei et al. "call to the unknown"), not AccessControl - so is a
 # call whose callee and function the caller both choose. The rest is AccessControl (WeakAccessMod).

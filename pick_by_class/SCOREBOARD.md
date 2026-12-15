@@ -14,13 +14,14 @@ not improve the system, whatever else it did. Model rows stay empty until a trai
 | Timestamp:BadRandomness | .526 (.370/.909) | - | (one class) .562 | .326 / - / .562 |
 | DoS | .222 | - | .323 | |
 | TOD | .421 | - | .007 | |
-| DoSGas, CallToUnknown | no gold | 9 gold (one contract) | no gold | |
+| CallToUnknown | no gold | .207 (.150/.333) [G87; was .143] | no gold | - / .143 / - |
+| DoSGas | no gold | - | no gold | |
 
 ## Real exploits, reach at the exploited entry function (production pipeline)
 
 | benchmark | mechanism | anchor reach | label reach |
 |---|---|---|---|
-| dfhl_mech_v2 (human types, 134) | AccessControl (13) | 7 (.54) [3 with RULES_ACC_INTERPROC=0] | 1 (.08) |
+| dfhl_mech_v2 (human types, 134) | AccessControl (13) | **9 (.69)** [G87; 7 at G86; 3 with RULES_ACC_INTERPROC=0] | 1 (.08) |
 | | Reentrancy (12) | 7 (.58) | 7 (.58) |
 | | CallToUnknown (6) | 5 (.83) | 5 (.83) |
 | | AccessControl, incidents NOT in v1 (6) | 2 [0 off] | |
@@ -34,3 +35,7 @@ not improve the system, whatever else it did. Model rows stay empty until a trai
 | - | - | no trained model scored on this machine yet |
 
 History: 2026-12-14 baseline (after G86).
+2026-12-15 G87: cve CallToUnknown F1 .143 -> .207 (DF_ARBITRARY_CALL labels); dfhl_mech_v2 AccessControl anchors 7 -> 9
+of 13 (HPAY, Bazaar - found by reading those incidents, so in-sample); AccessControl label F1 unchanged everywhere.
+Measured and NOT taken (user's call): DF_UNAUTH_MINT as a label - DeFi v2 AC labels 1 -> 4 of 13, F1 cve .757 -> .726,
+Salzano .281 -> .272, DAppSCAN .108 -> .101.

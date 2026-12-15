@@ -131,6 +131,27 @@ def _selector_nodes(data):
     return [d]
 
 
+# the project's own setter vocabulary, verbatim from acc_v2._V10_SETTER_NAME (repo root acc_v2.py:79)
+SETTER_NAME = re.compile(r'^(?:set|update|change|add|remove|enable|disable|toggle|register|unregister|whitelist|blacklist|configure|'
+                         r'pause|unpause|setup|approve[A-Z]|grant|revoke|transferOwnership|renounce)\w*$')
+# G87b: guard modifiers by NAME, used only when the modifier's body is not in the project (Solmate `requiresAuth`, Yield
+# `auth`, `isAllowed`): GUARD_CALLS' vocabulary plus the modifier spellings of the same checks
+GUARD_MOD = re.compile(r'^(?:auth|requiresAuth|isAllowed|allowed|isAuthorized|authorized|restricted|onlyRole\w*|hasRole\w*|'
+                       r'whenAuthorized|isAuth\w*|ownerOnly|adminOnly|governance\w*|onlyGov\w*|isOwner|isAdmin|checkRole\w*)$')
+_ELEMENTARY = re.compile(r'^(?:u?int\d*|bool|bytes\d*|string)\b')
+IDENT_PARAM = re.compile(r'^_?(?:sender|from|owner|account|user|holder|src|_?msgSender)$', re.I)
+ALLOW_VOCAB = re.compile(r'(?i)allowance|_spendAllowance|isApprovedForAll|_isApprovedOrOwner|isApproved|approved|operator|'
+                         r'_checkAuthorized|permit|relayer|delegate')   # acc_v2._V10_ALLOW plus Balancer's relayer approval
+
+
+def _src_text(c, node):
+    try:
+        a, l = int(str(node.get('src', '0:0')).split(':')[0]), int(str(node.get('src', '0:0')).split(':')[1])
+        return c['src'][a:a + l].decode('utf-8', 'replace')
+    except Exception:
+        return ''
+
+
 class _PosList(list):
     """A list of events that records, for each append, the current statement offset here[0]."""
     def __init__(self):
@@ -403,6 +424,15 @@ class Project:
                             ev.append(('supply_up', nm, tset(rhs)))
                         ev.append(('gwrite_t', nm, tset(rhs)))
                     taint[nm] = tset(rhs) | (taint.get(nm, set()) if op != '=' else set())
+                elif get_type(lhs) == 'MemberAccess':
+                    # G87 (HPAY `configuration.stakingToken = ERC20(_addr)`): a member of a state struct, written
+                    # G87b: only a PURE member chain (cfg.token, cfg.a.b) - through an index it is a per-key ledger slot
+                    # (addressToTrainer[msg.sender].currArea, lockedToken[id].withdrawalAddress), not configuration
+                    r = lhs
+                    while get_type(r) == 'MemberAccess':
+                        r = _base_of_member(r)
+                    if get_type(r) == 'Identifier' and _name(r) in sv:
+                        ev.append(('gwrite_t', _name(r), tset(rhs)))
                 return
             if t == 'FunctionCall':
                 for ch in get_children(n):
@@ -452,7 +482,10 @@ class Project:
                 if get_type(base) == 'Identifier' and _name(base) == 'this':
                     return
                 if not (get_type(base) == 'Identifier' and _name(base) in ('abi', 'msg', 'block', 'tx', 'Math', 'SafeMath', 'SafeERC20', 'Address')):
-                    ev.append(('xcall', mem, set()))          # G84 fix: any external call (Moonhacker's mToken.mint / redeem)
+                    _at = set()
+                    for _a in args:
+                        _at |= tset(_a)
+                    ev.append(('xcall', mem, _at))            # G84: any external call; G87: with its arguments' taints
                 if mem in VALUE_MEMBERS or SWAP.match(mem or ''):
                     rec, owner = None, 'contract'
                     if mem in ('transferFrom', 'safeTransferFrom'):
@@ -516,7 +549,8 @@ class Project:
             srcs = {p: {'PARAM:' + p} for p in params}
             ev, inner_guard, pos = self.events_pos(cname, info, srcs)
             line_of = lambda off: c['src'].count(b'\n', 0, max(0, off)) + 1
-            mod_guard = any(m in gmods or re.match(r'^only[A-Z_]', m or '') for m, _a in info['mods'])
+            mod_guard = any(m in gmods or re.match(r'^only[A-Z_]', m or '') or
+                            (GUARD_MOD.match(m or '') and self.find_modifier(cname, m)[1] is None) for m, _a in info['mods'])
             # G85 (Loopring `isVersioned(msg.sender)`): a modifier handed msg.sender is a check on the caller
             mod_guard = mod_guard or any(any(_is_sender(x) for a in args for x in _walk(a)) for _m, args in info['mods'])
             guarded = mod_guard or inner_guard or any(e[0] == 'auth' for e in ev)
@@ -533,6 +567,8 @@ class Project:
             initializer = (named and (oneshot or any(e[0] == 'cond' and (e[1] & self.state_vars(cname)) for e in ev))) or (oneshot and paid)
             # G85 (13 of 35 read on DAppSCAN dev): OpenZeppelin's `initializer` modifier keeps the once-only state itself
             initializer = initializer or any(INIT_MODS.match(m or '') for m, _a in info['mods'])
+            # G87b (Amplify Pool `initialize(..) { _initialize(..); }`): a named initializer that hands off to an internal one
+            initializer = initializer or (named and bool(re.search(r'\b_+(?:\w+_)?init\w*\s*\(', _src_text(c, fn))))
             d = set()
             at = {}                                  # defect -> line of the statement that makes it (anchor layer)
             def first(pred):
@@ -556,6 +592,26 @@ class Project:
                         d.add('DF_ARBITRARY_CALL')
                         at.setdefault('DF_ARBITRARY_CALL', line_of(pos[i]))
                         break
+            # G87 DF_UNGUARDED_SETTER: ACC_V10_SETTER seen across the hierarchy - an inherited state variable or a member of a
+            # state struct (HPAY setToken writes `configuration.stakingToken`, declared in a base in another file)
+            addr_params = {'PARAM:' + p for p, t in info['params'] if p and not _ELEMENTARY.match((t or '').strip())}
+            if not guarded and not initializer and not paid and 'DF_GUARDVAR_WRITE' not in d and SETTER_NAME.match(info['name'] or ''):
+                for i, e in enumerate(ev):
+                    if e[0] == 'gwrite_t' and (e[2] & addr_params):   # G87b: an ADDRESS (token / oracle / router) set by anyone
+                        d.add('DF_UNGUARDED_SETTER'); at.setdefault('DF_UNGUARDED_SETTER', line_of(pos[i])); break
+            # G87 DF_ACT_FOR_PARAM (Bazaar exitPool(poolId, sender, recipient, ..)): an identity parameter is handed to an
+            # external call as the account acted for, the contract's funds go to ANOTHER caller-chosen recipient, and nothing
+            # ties that identity to the caller (sender comparison) or to an approval / allowance / relayer
+            body_refs = _refs(info['body']) | {m for m, _a in info['mods']}
+            if not guarded and not any(ALLOW_VOCAB.search(x or '') for x in body_refs):
+                for p in [p for p, t in info['params'] if p and IDENT_PARAM.match(p) and 'address' in (t or '')]:
+                    tag = 'PARAM:' + p
+                    handed = any(e[0] == 'xcall' and tag in e[2] for e in ev)
+                    tied = any(e[0] == 'cond' and p in e[3] for e in ev)
+                    out_i = next((i for i, e in enumerate(ev) if e[0] == 'move' and e[1] == 'contract' and
+                                  ((e[2] & params_set) - {tag} or 'SENDER' in e[2])), None)
+                    if handed and not tied and out_i is not None:
+                        d.add('DF_ACT_FOR_PARAM'); at.setdefault('DF_ACT_FOR_PARAM', line_of(pos[out_i])); break
             if CALLBACK.match(info['name'] or ''):
                 acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
                 init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]

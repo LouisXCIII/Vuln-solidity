@@ -4833,3 +4833,28 @@ Measured (anchor_interproc_measure.py; production pipeline for dfhl):
     Kashi liquidate (open liquidation with a caller swapper; unclear), PoolTogether LootBox executeCalls (anyone may make
     the box call anything - plausibly real); hold 4, Tempus, unread), SmartBugs 0.
 Shipped with the G85 family (RULES_ACC_INTERPROC, anchors only).
+
+## G87 (2026-12-15) - the data-flow family at the label layer; two cross-contract mechanisms from dfhl_mech_v2
+
+Label policies for the DF pids measured on every benchmark (ext_tools/df_label_policy.py): VOTE (a DF pid counts as a
+family) cost cve AccessControl F1 .757 -> .714 and gained no real exploit; SOLO for all pids cost SmartBugs .553 -> .492
+and cve -> .687. Per pid: DF_ARBITRARY_CALL labels CallToUnknown at zero cost on the primaries (cve CTU F1 .143 -> .207,
++1 TP: ATN's custom_fallback defect) - SHIPPED (out of label_emit.ANCHOR_ONLY). DF_UNAUTH_MINT alone would lift DeFi v2
+AccessControl labels 1 -> 4 of 13 but lowers F1 on cve (.726), Salzano (.272), DAppSCAN (.101) - left to the user.
+
+dfhl_mech_v2 AccessControl misses read: HPAY `setToken(address)` writes `configuration.stakingToken`, a struct declared
+in a base in ANOTHER file - acc_v2's ACC_V10_SETTER only knows the file's own state variables; Bazaar
+`exitPool(poolId, sender, recipient, ..)` acts for a caller-chosen `sender` with no sender / relayer check.
+  DF_UNGUARDED_SETTER  ACC_V10_SETTER's vocabulary over the whole hierarchy and pure struct-member writes, value from an
+                       address / contract parameter, unguarded, not initializer, unpaid; yields to DF_GUARDVAR_WRITE
+  DF_ACT_FOR_PARAM     an identity parameter (sender/from/owner/account/user/holder, address) handed to an external call,
+                       contract funds moved to ANOTHER caller-chosen recipient, no sender comparison of it, no
+                       allowance / approval / operator / relayer vocabulary in the function
+First cut cost DAppSCAN +26 and Salzano +27 new anchors; read 28 (cve, DAppSCAN dev) - all FPs, four causes fixed:
+member writes through an index are ledger slots, not configuration (this also inflated DF_GUARDVAR_WRITE);
+guard modifiers whose body is not in the project are recognised by name (`requiresAuth`, `auth`, `isAllowed`, ...);
+the setter must write an ADDRESS (uint setters are not the HPAY mechanism); `initialize() { _initialize(..); }`.
+Cases ctx_g87_cases.py 2/2 + 9 negatives; all earlier case files unchanged.
+Result: dfhl_mech_v2 AccessControl anchor reach 7 -> 9 of 13 (in-sample: both found by reading those incidents);
+new non-gold anchors vs G86: cve 13 -> 13, SmartBugs 11 -> 11, Salzano 42 -> 43, DAppSCAN 14 -> 19; production run on v2
+loses 0 anchors. Still missed: PLN (approve/transferFrom), ETHFIN (public buyback), Leetswap, XaveFinance (governance).
