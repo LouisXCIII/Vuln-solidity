@@ -45,3 +45,15 @@ AP(M) − max AP(comparators) > 0. Declared secondary: no-gold-families variant.
 
 ## 5. Not evidence
 Generator development counts, v1/v2 kit items, agent relabels as labels, cloud-branch numbers.
+
+## Addendum A1 (2026-12-15, after generation, BEFORE any v3 kit is built)
+- mutate_v3.py at 3d0dd05, `--max-files 8000` (stopped by the smartscan pool: 1008 files had a candidate), sealed lists incl.
+  sealed_test_v2 hashes; 694 host files rule-checked, 0 failures. Smartscan skips: injected 12806, duplicate/trainset 15327, no solc
+  1143, sealed 31, near-gold 4.
+- Kept: IntegerOU 459 (IO4 only, 328 families); TOD 54 (TD1 27, TD2 27; 46 families; smartscan 47, trainset 7); Timestamp 8;
+  Reentrancy 2. By §2, Timestamp and Reentrancy (< 20) are reported INFEASIBLE. Timestamp had 374 compilable TS1 candidates but the
+  50% operator cap with only 4 TS2 mutants kept TS1 at 4 — a consequence of the frozen cap, recorded, not rescued. Reentrancy: the v3
+  strict filter plus "write then value call to the caller, no lock" is rare in this corpus (4 candidates).
+- Kits: IntegerOU 60 mutants + 60 decoys (§3). TOD: all 54 mutants (§2) + 60 decoys; when fewer unmutated hosts of OTHER kept
+  mutants than 30 exist (TOD: none, every mutant is in the kit), the shortfall is filled with rule-silent OtherLogic rows, so a rater
+  never sees both sides of a pair. Natural decoys exclude every earlier kit row.

@@ -36,15 +36,23 @@ def hide(code):
 
 def build(c, H, ver='v1'):
     raw, feats, gold, X, U2R, R2F, T = M.load('v10_pc15')
-    nm, nh, nn = (40, 20, 10) if ver == 'v1' else (60, 30, 15)       # v2: PREREG_mutation_v2 §2
-    mf = 'mutants.jsonl.gz' if ver == 'v1' else 'mutants_v2.jsonl.gz'
+    nm, nh, nn = (40, 20, 10) if ver == 'v1' else (60, 30, 15)       # v2/v3: PREREG_mutation_v2 §2 / v3 §3
+    mf = {'v1': 'mutants.jsonl.gz', 'v2': 'mutants_v2.jsonl.gz', 'v3': 'mutants_v3.jsonl.gz'}[ver]
     mut = [x for x in map(json.loads, gzip.open(os.path.join(HERE, 'out', mf), 'rt')) if x['cls'] == c]
     rng = random.Random(SEED); mut.sort(key=lambda x: x['id']); rng.shuffle(mut)
     sample = mut[:nm]; rest = mut[nm:]; seen_hosts = {x['host'] for x in sample}
     hosts = [x for x in rest if x['host'] not in seen_hosts][:nh]
-    if ver != 'v1':                                                   # v1 kit rows are spent
-        k1 = os.path.join(HERE, 'out', 'validity_UnusedReturn', 'KEY_local_do_not_share.tsv')
-        gold = gold | {l.split('\t')[1] for l in open(k1).read().split('\n')[1:] if l}
+    if ver != 'v1':                                                   # earlier kit rows are spent
+        for d in os.listdir(os.path.join(HERE, 'out')):
+            k1 = os.path.join(HERE, 'out', d, 'KEY_local_do_not_share.tsv')
+            if os.path.exists(k1): gold = gold | {l.split('\t')[1] for l in open(k1).read().split('\n')[1:] if l}
+    if ver == 'v3' and len(hosts) < nh:                               # v3 A1: fill the host shortfall with rule-silent OtherLogic
+        cmap = M.TL.rule_class_map('v10_pc15'); used = {x['host'] for x in mut}
+        ol = sorted(r for r, x in raw.items() if x['cls'] == 'OtherLogic' and r not in gold and r not in used and x.get('code') and len(x['code']) <= 6000
+                    and feats.get(r) and feats[r]['ok'] and not any(cmap.get(q) == c for q in feats[r]['feats']))
+        rng.shuffle(ol); fill = ol[:nh - len(hosts)]
+    else:
+        fill = []
     nat = collections.defaultdict(list)
     for rid, r in sorted(raw.items()):
         f = feats.get(rid)
@@ -59,6 +67,7 @@ def build(c, H, ver='v1'):
         return m.group(0) if m else '(no pragma line in the file)'
     items = [dict(src=x['id'], row=x['host'], stratum='mutant:' + x['op'], split=x['split'], code=x['code'], pragma=pragma(x['file'])) for x in sample]
     items += [dict(src=x['host'], row=x['host'], stratum='decoy_host', split=x['split'], code=x.get('host_code') or raw[x['host']]['code'], pragma=pragma(x['file'])) for x in hosts]
+    items += [dict(src=r, row=r, stratum='decoy_otherlogic', split=feats[r]['split'], code=raw[r]['code'], pragma=pragma(R2F.get(r))) for r in fill]
     for k in ('natural_pos', 'natural_negfix'):
         items += [dict(src=rid, row=rid, stratum='decoy_' + k, split=feats[rid]['split'], code=raw[rid]['code'], pragma=pragma(R2F.get(rid))) for rid in nat[k][:nn]]
     rng.shuffle(items)
