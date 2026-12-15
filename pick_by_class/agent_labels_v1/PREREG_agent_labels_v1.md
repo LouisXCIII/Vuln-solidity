@@ -88,3 +88,11 @@ SafeMath on that operation"); batch 05 has 39 VULN vs 7–12 in 01–04. QC item
   bound (gold SAFE, raters VULN). §4 allows one re-rate, so TOD_04 contributes NO labels. The QC items are not edited (no rescue).
 - IntegerOU_05: rater-1 QC 0.80 (the drifting rater-1 instance of batches 05–08; all three misses are pre-0.8 `+=` on a balance
   rated VULN where the 480 gold says SAFE) → RERATE with a fresh rater 1.
+
+## Addendum A5 (2026-12-15, before any third-rater label is used; raised by the formal peer)
+- The third rater (Sonnet 5.5) was never QC'd. Before its votes count: Sonnet rates the full QC pool of each class (480-dev agreed
+  items, KEY-free kits ratekits/sonnet_qc_<cls>/). Sonnet QC agreement ≥ 0.85 for a class → its tie-break votes count for that class;
+  otherwise every tie-break item of that class stays unlabelled.
+- Labels decided by the third rater keep how=third_rater (provenance AGENT_LABEL, tiebreak=Sonnet) and are counted separately;
+  every training run is reported with and without them (ablation), never mixed silently.
+- Tie-break outcomes are reported per mechanism tag (IntegerOU recipient_add / profit_per_share / other, TOD tags, UnusedReturn tags).
