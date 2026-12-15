@@ -5073,3 +5073,37 @@ Candidate change (NOT applied; needs a fresh test): take the admin-callee pids o
 their own tier. Expected: -24 SmartBugs / about -1,000 Salzano anchors, at most -7 Salzano gold (broader definition),
 0 real exploits. Fresh test: the wave-2 agent labels' `trusted_callee` tag (PREREG_agent_labels_v1 A9). Prediction written
 before wave 2 is rated: CLOUD_PREDICTION_REEN_TRUSTED_CALLEE_2026-12-15.md.
+
+## G99 (2026-12-15) - Reentrancy "no direct call" firings; DoS gold on Salzano is mostly caller-supplied loops (measured; no rule, label, model or threshold changed)
+
+Numbers only (SmartBugs / Salzano are numbers-only sets); Salzano without its smartbugs_curated partition. Scratchpad scripts:
+reen_prov2.py (G98's classifier plus internal calls followed 3 levels, a helper's parameter taking the caller's argument
+provenance) and dos_prov.py (loop bound class and in-loop recipient), unit-checked on a hand-written contract (6 / 6 bounds).
+
+Reentrancy (G98's open hypothesis: the firings in functions with no direct external call are calls through internal helpers):
+- After internal calls are followed 3 levels, 938 of the 1,067 Salzano firings still have no external call (849 of them from
+  admin-callee pids). The helper hypothesis explains at most 129 / 1,067. Mostly refuted.
+- 540 of the 938 contain a high-level call on a contract-typed state variable, which the classifier does not type:
+  `transfer` on a token 267, `getPrice` and oracle configuration calls about 150. These are token / oracle addresses
+  (the G98 admin-callee picture). Whole block: 2 TP / 1,067.
+- 389 of the 938 are not explained.
+
+DoS (loop bound: who can grow it; DEF: VULN if someone can make the function unusable for OTHERS; reverts that only hurt the
+caller are not DoS). Salzano, 225 gold DoS functions among the resolved ones:
+| loop bound | functions | gold | gold rate | rule P |
+|---|---|---|---|---|
+| a parameter of the function (caller-supplied) | 465 | 136 (60% of gold) | .29 | .32 |
+| admin-grown state array | 148 | 28 | .19 | .19 |
+| anyone-grown state array (DEF's core case) | 42 | 5 | .12 | .12 |
+| constant | 134 | 12 | .09 | .11 |
+In-loop call that reverts on a parameter-array element: 28 / 43 gold (.65). Rules firing most in the parameter cell: GAS_002 308
+(112 gold), DOS_005 108 (53). SmartBugs has 6 gold DoS functions, too few to read.
+- Reading (limited): Salzano's DoS label is mostly batch / airdrop loops over a caller-supplied array, which DEF does not count
+  when only the caller's own transaction fails. Like Reentrancy (G98, 9 / 47 send-only gold), Salzano is not a
+  DEF-consistent DoS check.
+- Hypothesis (not checked here, trainset not in this container): many of the 363 old DoS positives are such loops, and they
+  may hold part of the 71 known not-real DoS labels.
+- For wave 2 (A9): tag `param_bounded_loop` held as its own sub-label, not merged into DoS or DoSGas.
+  - Rater definition: CLOUD_DOS_PARAM_BOUNDED_LOOP_DEFINITION_2026-12-15.md.
+  - Prediction: CLOUD_PREDICTION_DOS_PARAM_BOUNDED_2026-12-15.md. Like CLOUD_PREDICTION_REEN_TRUSTED_CALLEE_2026-12-15.md, it is
+    NOT given to raters (anchoring).
