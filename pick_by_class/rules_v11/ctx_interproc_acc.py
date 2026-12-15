@@ -383,18 +383,23 @@ class Project:
 
         def apply_summary(cn, fn, args):
             fi = _function_info(fn)
-            key = (cn, fi['name'])
+            # G90: a callee is summarised in the context of the instance being analysed (cname, the leaf), not of the
+            # contract that defines it - CToken.borrowFresh calls the virtual doTransferOut that only CErc20 implements;
+            # in CToken's context it resolved to nothing and the token transfer vanished
+            key = (cname, cn, fi['name'], len(fi['params']))
             if key not in self._summ:
                 self._summ[key] = None                            # recursion guard
                 srcs = {p: {'ARG:%d' % i} for i, (p, _t) in enumerate(fi['params']) if p}
                 fi['_def'] = cn
-                self._summ[key] = self.events(cn, fi, srcs, depth + 1) if depth < 4 else ([], False)   # positions: caller's call site
+                self._summ[key] = self.events(cname, fi, srcs, depth + 1) if depth < 4 else ([], False)   # positions: caller's call site
             s = self._summ[key]
             if not s:
                 return
             sevs, sguard = s
             if sguard:
                 guarded[0] = True
+            if any(LOCK_MOD.match(m or '') for m, _a in fi['mods']):
+                ev.append(('lock',))                              # G90: the callee holds a reentrancy lock
             # G85 (Akt.io: `_mint` overridden `internal override onlyOwner`): a callee behind a guard modifier guards the call
             # G88: and, as at the top level (G85), a modifier handed msg.sender (Gnosis MultiSig `ownerExists(msg.sender)`)
             if any(m in self.guard_mods(cname) or re.match(r'^only[A-Z_]', m or '') or
@@ -415,6 +420,8 @@ class Project:
                     ev.append(e)
                 elif e[0] == 'swap_unprot':                     # G89: a helper that swaps unprotected
                     ev.append(e)
+                elif e[0] in ('sread', 'lock'):                 # G90
+                    ev.append(e)
                 elif e[0] in ('hook', 'hook_tok'):              # G88: a helper that pays / mints to its parameter
                     ev.append((e[0], e[1], sub(e[2])))
                 elif e[0] == 'arbcall':                         # G86: a helper that calls its parameter (GMT _forward)
@@ -424,6 +431,10 @@ class Project:
             if d > 150 or not isinstance(n, dict):
                 return
             t = get_type(n)
+            if t == 'Identifier' and _name(n) in sv:
+                here[0] = _src_start(n)
+                ev.append(('sread', _name(n)))      # G90: a state read, in order (through summaries too)
+                return
             if t == 'IfStatement':
                 c, tb, fb = if_parts(n)
                 if c is not None:
@@ -482,11 +493,34 @@ class Project:
                         r = _base_of_member(r)
                     if get_type(r) == 'Identifier' and _name(r) in sv:
                         ev.append(('gwrite_t', _name(r), tset(rhs)))
+                    elif get_type(r) == 'IndexAccess':
+                        # G90: `accountBorrows[borrower].principal = ..` - a member of a ledger slot: a keyed write (credit),
+                        # which G87b's pure-chain rule had left with no event at all
+                        b2, k2 = _index_base_and_key(r)
+                        if b2 is not None:
+                            kt2 = tset(k2) if k2 is not None else set()
+                            if 'SENDER' in kt2:
+                                ev.append(('entitled',))
+                            ev.append(('credit', b2, kt2))
                 return
             if t == 'FunctionCall':
                 for ch in get_children(n):
                     visit(ch, d + 1)
                 here[0] = _src_start(n)
+                # G90b: a token transfer ENCODED for a low-level call (OpenZeppelin SafeERC20 internals, Compound-fork
+                # doTransferOut: _callOptionalReturn(abi.encodeWithSelector(T.transfer.selector, to, amount)))
+                _ee = _expr_of_call(n)
+                if get_type(_ee) == 'MemberAccess' and get_type(_base_of_member(_ee)) == 'Identifier' and _name(_base_of_member(_ee)) == 'abi':
+                    _ea = _args_of_call(n); _sel = None
+                    if _member(_ee) == 'encodeWithSelector' and _ea and get_type(_ea[0]) == 'MemberAccess' and _member(_ea[0]) == 'selector':
+                        _sel = _member(_base_of_member(_ea[0])) if get_type(_base_of_member(_ea[0])) == 'MemberAccess' else None
+                    elif _member(_ee) == 'encodeWithSignature' and _ea and get_type(_ea[0]) == 'Literal':
+                        _sel = str(get_attr(_ea[0], 'value') or '').split('(')[0]
+                    elif _member(_ee) == 'encodeCall' and _ea and get_type(_ea[0]) == 'MemberAccess':
+                        _sel = _member(_ea[0])
+                    _ri = {'transfer': 1, 'safeTransfer': 1, 'transferFrom': 2, 'safeTransferFrom': 2}.get(_sel or '')
+                    if _ri is not None and len(_ea) > _ri:
+                        ev.append(('hook_tok', 'encoded.' + _sel, tset(_ea[_ri]) | ({'SENDER'} if _is_sender(_ea[_ri]) else set())))
                 mg = _min_guards(n)
                 if mg:
                     # G89: a router swap / liquidity call; unprotected when a minimum is literally 0 or comes from an
@@ -701,7 +735,7 @@ class Project:
                         d.add('DF_SANDWICHABLE_SWAP'); at.setdefault('DF_SANDWICHABLE_SWAP', line_of(pos[i])); break
             # G88 DF_REENTRANT_HOOK (Reentrancy): control handed to the caller or a caller-chosen receiver (ETH with gas, an
             # ERC721 / ERC1155 / ERC777 receiver hook), then state written, no lock, callable by an untrusted caller
-            locked = any(LOCK_MOD.match(m or '') for m, _a in info['mods'])
+            locked = any(LOCK_MOD.match(m or '') for m, _a in info['mods']) or any(e[0] == 'lock' for e in ev)   # G90: a callee's lock too
             if not guarded and not locked:
                 for i, e in enumerate(ev):
                     if e[0] == 'hook' and ('SENDER' in e[2] or (e[2] & params_set)):
@@ -717,6 +751,7 @@ class Project:
                                 except (ValueError, IndexError):
                                     pass
                         read_before = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < end}
+                        read_before |= {x[1] for x in ev[:i] if x[0] == 'sread'}          # G90: reads inside callees, in order
                         written_after = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
                         if written_after & read_before:
                             d.add('DF_REENTRANT_HOOK'); at.setdefault('DF_REENTRANT_HOOK', line_of(pos[i])); break
@@ -727,9 +762,21 @@ class Project:
                     if e[0] == 'hook_tok' and ('SENDER' in e[2] or (e[2] & params_set)):
                         end = pos[i]
                         rb = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < end}
+                        rb |= {x[1] for x in ev[:i] if x[0] == 'sread'}
                         wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
                         if wa & rb:
                             d.add('DF_REENTRANT_TOKEN'); at.setdefault('DF_REENTRANT_TOKEN', line_of(pos[i])); break
+            # G90 DF_STALE_EXPOSED: the function IS locked, hands control to the caller (strong hook or an ERC20 transfer),
+            # then writes state it read before - and that state is readable from outside the lock (public variable, a view,
+            # an unlocked function): another market / the comptroller / a read-only caller acts on the stale value
+            if not guarded and locked:
+                for i, e in enumerate(ev):
+                    if e[0] in ('hook', 'hook_tok') and ('SENDER' in e[2] or (e[2] & params_set)):
+                        rb = {_name(x) for x in _walk(info['body']) if get_type(x) == 'Identifier' and _src_start(x) < pos[i]}
+                        rb |= {x[1] for x in ev[:i] if x[0] == 'sread'}
+                        wa = {x[1] for x in ev[i + 1:] if x[0] in ('gwrite_t', 'credit', 'debit', 'supply_up') and isinstance(x[1], str)}
+                        if (wa & rb) & self.exposed_reads(cname):
+                            d.add('DF_STALE_EXPOSED'); at.setdefault('DF_STALE_EXPOSED', line_of(pos[i])); break
             if CALLBACK.match(info['name'] or ''):
                 acts = any(e[0] in ('move', 'credit', 'debit', 'gwrite_t', 'mint', 'xcall') for e in ev)
                 init_param = [p for p in params if re.match(r'^_?(?:initiator|sender|_sender|origin)$', p)]
@@ -772,6 +819,41 @@ class Project:
             if _name(m) == mname:
                 return cn, m
         return None, None
+
+    @lru_cache(maxsize=None)
+    def exposed_reads(self, cname):
+        """G90: state variables an OUTSIDER can read while a call is in flight - public state variables, and whatever a
+        public / external view function, or an unlocked public state-changing function, reads (through internal callees,
+        depth <= 3). Vocabulary: Pessimistic slitherin `pess-readonly-reentrancy`."""
+        sv = self.state_vars(cname)
+        out = set()
+        for _cn, v in self.members(cname, 'VariableDeclaration'):
+            vis = v.get('visibility') if not is_old_format(v) else (v.get('attributes') or {}).get('visibility')
+            if vis == 'public':
+                out.add(_name(v))
+        seen = set()
+
+        def reads(fn, depth):
+            if fn is None or id(fn) in seen or depth > 3:
+                return set()
+            seen.add(id(fn))
+            body = _function_info(fn)['body']
+            if body is None:
+                return set()
+            r = {_name(x) for x in _walk(body) if get_type(x) == 'Identifier'} & sv
+            for x in _walk(body):
+                if get_type(x) == 'FunctionCall' and get_type(_expr_of_call(x)) == 'Identifier':
+                    _c, f2 = self.find_function(cname, _name(_expr_of_call(x)))
+                    r |= reads(f2, depth + 1)
+            return r
+        for _cn, fn in self.members(cname, 'FunctionDefinition'):
+            fi = _function_info(fn)
+            if fi['vis'] in ('internal', 'private') or fi['body'] is None:
+                continue
+            if fi['mut'] in ('view', 'pure', 'constant') or not any(LOCK_MOD.match(m or '') for m, _a in fi['mods']):
+                seen.clear()
+                out |= reads(fn, 0)
+        return frozenset(out)
 
     def analyse(self):
         """G85: in the context of the project's LEAF contracts - those no other contract of the project inherits, i.e.

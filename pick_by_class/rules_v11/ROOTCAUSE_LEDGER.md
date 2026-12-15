@@ -4915,3 +4915,27 @@ an unguarded router swap / liquidity call whose minimum is literal 0 or computed
 (getAmountsOut, getReserves, quote, slot0 ...), not from the caller. Cases ctx_tod_cases.py 5/5 + 2 negatives. Fires 0
 times on SmartBugs / cve / Salzano (no DeFi routers there - zero cost, zero evidence); on incidents the maintainers typed
 slippage / sandwich / front-run: v2 3 of 5, v2b 0 of 5. Anchor only.
+
+## G90 (2026-12-15) - cross-contract reentrancy: stale state an outsider can read; four bugs below the detectors
+
+DF_STALE_EXPOSED (Reentrancy), declared before measuring, vocabulary from Pessimistic slitherin `pess-readonly-reentrancy`:
+a LOCKED function (its own modifier or a callee's) hands control to the caller (strong hook or an ERC20 transfer to the
+caller / a chosen receiver), then writes state it read before, and that state is readable from outside the lock - a
+public variable, or read by a public / external view or an unlocked public function (through internal callees). The
+Compound-fork exploits: market A's borrow is nonReentrant, transfers first and books accountBorrows after; the attacker
+re-enters market B / the Comptroller, which read A's stale borrow balance through borrowBalanceStored.
+Getting there exposed four faults under every interprocedural detector:
+  1. callee locks and callee reads were invisible: new summary events `lock` (callee holds a lock modifier) and `sread`
+     (ordered state reads); DF_REENTRANT_HOOK / _TOKEN now treat a callee's lock as a lock
+  2. `accountBorrows[b].principal = x` produced NO event since G87b (member write through an index): now a keyed credit
+  3. summaries were computed in the DEFINING contract's context: CToken.borrowFresh -> virtual doTransferOut resolved to
+     nothing (only CErc20 implements it); summaries are now keyed and resolved per leaf instance
+  4. a token transfer ENCODED for a low-level call (SafeERC20 internals; Rari's doTransferOut:
+     _callOptionalReturn(abi.encodeWithSelector(T.transfer.selector, to, amount))) was not a transfer: now hook_tok
+Cases ctx_stale_cases.py 1/1 + 2 negatives (CEI order; state nobody outside reads); all earlier case files unchanged.
+Measured: dfhl_mech_v2b Reentrancy anchors 5 -> 8 / 19 (XSURGE - not read; Rari/Fei, Paribus - read while diagnosing);
+v2 7 / 12 unchanged; production run loses 0 anchors. DF_STALE_EXPOSED also fires on 4 Compound forks exploited by price
+manipulation (Zenterest, CompoundUni, kTAF, InverseFinance): the transfer-before-booking order is present in every Compound
+v2 fork - a latent mechanism, not theirs. Dev sets: SmartBugs / Salzano 0 STALE firings (0.4-era code has no locks);
+DF_REENTRANT_TOKEN has cost on cve (6 new non-gold anchors) - anchor only. Still missed: Cream (CEther.sol does not parse),
+read-only reentrancy into another protocol (Conic), defects in contracts the benchmark does not hold.

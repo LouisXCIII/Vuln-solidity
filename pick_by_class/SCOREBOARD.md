@@ -42,11 +42,12 @@ CL10 mechanisms, .76 overall). v2 incidents were read while building the detecto
 | mechanism | v2 (in-sample) | v2b (out of sample) | v2 + v2b |
 |---|---|---|---|
 | AccessControl | 3 -> 9 / 13 | **7 -> 7 / 13** | 10 -> 16 / 26 |
-| Reentrancy | 7 -> 7 / 12 | 5 -> 5 / 19 | 12 -> 12 / 31 |
+| Reentrancy | 7 -> 7 / 12 | 5 -> **8** / 19 [G90] | 12 -> 15 / 31 |
 | CallToUnknown | 5 -> 5 / 6 | 4 -> 4 / 5 | 9 -> 9 / 11 |
 | TOD (+ maintainers' type slippage / sandwich) | type 4 / 5 (DF_SANDWICHABLE_SWAP 3) | 2 -> 2 / 3; type 2 / 5 (DF 0) | |
 
-The data-flow family's AccessControl gain does NOT replicate out of sample (0 of 6 v2b misses). Reentrancy out of sample is
+The data-flow family's AccessControl gain does NOT replicate out of sample (0 of 6 v2b misses). G90 (cross-contract stale
+state): v2b Reentrancy 5 -> 8 - XSURGE unread (out of sample), Rari/Fei and Paribus diagnosed while fixing (semi in-sample). Reentrancy out of sample is
 .26: the misses are cross-contract (Compound forks re-entered through another market while each market holds its own
 lock), read-only, or in a contract the benchmark does not hold.
 
