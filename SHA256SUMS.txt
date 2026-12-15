@@ -111,12 +111,12 @@ f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
 ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
 d7047545b8fb3913  ./pick_by_class/human_gold_v1/DEFINITIONS.md
-2f4dd78d6c739aff  ./pick_by_class/human_gold_v1/build_kit.py
+a6e0e36590660ceb  ./pick_by_class/human_gold_v1/build_kit.py
 7e1a6b4f0a86ff5c  ./pick_by_class/human_gold_v1/score_gold.py
 fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 ead34fe1d0302fb9  ./pick_by_class/mutation_v1/PREREG_mutation_v1.md
 b0ffa6a524cc80d7  ./pick_by_class/mutation_v1/PREREG_mutation_v2.md
-bd9f926d918e60e6  ./pick_by_class/mutation_v1/PREREG_mutation_v3.md
+1afaf6d4c480af1b  ./pick_by_class/mutation_v1/PREREG_mutation_v3.md
 bb130fce220c1b7b  ./pick_by_class/mutation_v1/mutate_v1.py
 76aa220a4994b969  ./pick_by_class/mutation_v1/mutate_v2.py
 9d430217ee186b52  ./pick_by_class/mutation_v1/mutate_v3.py
@@ -155,6 +155,9 @@ cb5e7a0f85a7c191  ./pick_by_class/rules_v10/run_semgrep.py
 c6d00d975d3154b3  ./pick_by_class/rules_v10/via_callee.py
 1874c253e50422c4  ./pick_by_class/rules_v11_import/acc_v11.py
 ed7ce1b9ff04893c  ./pick_by_class/rules_v11_import/ctx_provenance.py
+866539bcf830a8aa  ./pick_by_class/sigmine_v5/run_facts.py
+9b02b27bdf6dc766  ./pick_by_class/sigmine_v5/vendor_e2b42de/PROVENANCE.md
+4117ee8bde456966  ./pick_by_class/sigmine_v5/vendor_e2b42de/facts_slither.py
 5483b281f454e8d4  ./pick_by_class/slices_v2/README.md
 f9c121def01d8174  ./pick_by_class/slices_v2/build_trainset_slices.py
 12821398d17e78cb  ./pick_by_class/slices_v2/compile_fix_v2.py
@@ -167,6 +170,7 @@ c4b0b797df7039c9  ./pick_by_class/solodit_locate.py
 7dc10f2b00cd9163  ./pick_by_class/unified_v1/PREREG_label_grade_v2.md
 7a541202c734ef12  ./pick_by_class/unified_v1/PREREG_label_grade_v3.md
 ab9f0d71aa96426b  ./pick_by_class/unified_v1/PREREG_label_grade_v4.md
+384e228488d725e9  ./pick_by_class/unified_v1/PREREG_label_grade_v5.md
 e5ae08f63191eab1  ./pick_by_class/unified_v1/RULESET_v1.json
 f0f460c955a51f69  ./pick_by_class/unified_v1/RULESET_v1.md
 5c608ebaeda6f56e  ./pick_by_class/unified_v1/agree_families.py

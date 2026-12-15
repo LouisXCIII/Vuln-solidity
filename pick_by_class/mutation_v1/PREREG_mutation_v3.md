@@ -80,3 +80,12 @@ Generator development counts, v1/v2 kit items, agent relabels as labels, cloud-b
   race" vs "front-running yields the identical approval"). TD1's 7 SAFE: unused-min Dutch auctions and bounds enforced in unseen
   helpers. A redesign must restrict deadline removal to swap/deposit/mint/redeem functions whose output is computed from pool state,
   exclude permit/delegateBySig/signed-order verification, and report TD1/TD2 separately.
+
+## Addendum A4 (2026-12-15) — IntegerOU results (train_eval_v3.py at 12eff01; out/eval_v3_IntegerOU.json, local)
+- Gold: 329 agreed IntegerOU items, 39 VULN (prevalence 0.12). Arm M: 459 IO4 mutants (0 gold-identical) + hosts + 2295 rule-silent
+  OtherLogic + neg_fix. Comparators AP: RULE-BEST (INT_V11_USER_OPERAND) 0.208, RULE-ANY 0.161, DIFF-ONLY 0.119.
+- UniXcoder AP by seed: 0.204 / 0.233 / 0.216 / 0.258 (mean 0.228); worst-seed AP − max comparator +0.015 [−0.109, +0.150] →
+  **NEGATIVE**. No-gold-families 0.223 [−0.073, +0.126]. TF-IDF (secondary) 0.277.
+- Reading: valid IO4 mutants (58/60 VULN) do not transfer to natural IntegerOU gold, whose few true positives are of other shapes
+  (open mints, signed balances, sums in guards; v3 A1 of label_grade). Mutation v1–v3 net: one class (UnusedReturn) with a useful but
+  not seed-robust model; IntegerOU, TOD, Timestamp, Reentrancy without a positive arm.

@@ -32,6 +32,14 @@ DEF = {
  'TOD': 'SWC-114. VULNERABLE if the outcome of THIS function for its caller or another user depends on transaction order in a way an attacker can exploit by placing a transaction before/after/around a pending one: displacement (first-come claims, bids, answers), sandwich (swap/deposit/mint/redeem with no or a too-weak user bound: missing/zero minOut, missing deadline, bound computed on-chain from manipulable state), races (approve race, front-running a price or parameter change). NOT: accounting/logic bugs, access control, reentrancy.',
  'Reentrancy': 'SWC-107. VULNERABLE if the function makes an external call that can hand control to an attacker (ETH call to an untrusted address, token transfer with hooks ERC777/721/1155, call into a user-supplied contract) and state the attacker can exploit is updated after the call or read stale by a re-entered function, with no effective lock. NOT: calls only to fixed trusted contracts, transfer/send with 2300 gas, functions with an effective nonReentrant.',
  'DoS': 'SWC-113/128. VULNERABLE if an attacker or ordinary user can make this function (or one depending on the state it writes) unusable for others for a long time: unbounded loops over user-growable collections, a revert in a loop on a send to an attacker-controlled recipient, strict equality on a balance anyone can change, an attacker-triggerable revert, gas griefing. NOT: admin-only growth with no realistic abuse, reverts that only hurt the caller.'}
+# 2026-12-15, written before PREREG_label_grade_v5 was frozen; source: the strict CTU definition agreed with the formal session
+# 2026-12-02 (spec §31, memory ctu-strict-definition).
+DEF['CallToUnknown'] = ('SWC-112 / arbitrary external call. VULNERABLE if an untrusted caller controls the TARGET address or the CALLDATA '
+                        '(selector or arguments) of an external call or delegatecall made by THIS function on a path reachable without a '
+                        'gate, so the attacker can make the contract call arbitrary code or arbitrary functions with the contract\'s '
+                        'authority (its token approvals, balances, ETH, or its storage via delegatecall). NOT: calls to fixed, trusted or '
+                        'owner-set targets (proxy forwarding), callbacks that can only harm the caller, unchecked payers or receivers, '
+                        'gated or privileged functions, constructors.')
 CLS_DEFAULT = ['IntegerOU', 'Timestamp', 'UnusedReturn', 'AccessControl', 'TOD', 'Reentrancy', 'DoS', 'BadRandomness']
 
 
