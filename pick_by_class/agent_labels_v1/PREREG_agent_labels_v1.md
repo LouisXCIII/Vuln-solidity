@@ -191,3 +191,26 @@ seen: A8's verdicts are not re-scored; the TOD+approve A8 numbers stay secondary
   generic ERC20 that could be a hook token (~16 Reentrancy items, rated SAFE now).
 - Protocol note: the Sonnet tie-break rater once ran `ls ..` in the CTU folder (listing of the parent scratchpad, names only); the
   permission classifier denied it, it was not retried, and no file outside its folder was read.
+
+## Addendum A14 (2026-12-16, BEFORE wave 3 is sampled or rated) — wave 3 from Zellic D2 (modern era)
+Basis: PREREG_zellic_d2_intake.md (69751eb); user approval of agent labels at scale; design agreed with the formal peer.
+1. Split first: a D2 contract key is in the LABEL part iff int(sha256(key + '20261216'), 16) % 10 < 6, else in the EVAL RESERVE
+   (~40%). Reserve contracts are never labelled for training; they are the modern-era family-disjoint evaluation of the retrain.
+2. Exclusions (intake §2): the sealed contract is dropped; every function listed in zellic_d2_fn_hits.tsv with a protected set
+   (pairs_v3_*, gate98_t2, dhl_2025) is dropped by (key, file#source, name) — overloads with the same name are dropped too
+   (conservative); trainset_v1-only hits may enter label pools. Functions are enumerated exactly as zellic_fn_hits.py does
+   (check_external_pool.sources_of, build_pick_v1.functions/func_text); interfaces and functions without a body are skipped.
+3. Classes, in priority order: Reentrancy, CallToUnknown, TOD, IntegerOU, AccessControl, DoS, UnusedReturn, Timestamp. Per class
+   target 300 items from the label part: 60% targeted (a v10 class rule fires on the source, RULES_V10=1, or the class's targeted
+   pattern: Reentrancy = value/hook call to msg.sender or a parameter followed by a state write; IntegerOU = unchecked block, narrowing
+   cast or assembly arithmetic; TOD = swap/price/reserve/slippage/deadline/bid/claim/approve; CTU = low-level call/delegatecall with a
+   parameter target or data; AC = owner/role/mint/burn/initialize/upgrade writes; DoS = loop with an external call or require around
+   one; UnusedReturn = bare transfer/transferFrom/send/call statement; Timestamp = block.timestamp compare in a paying function),
+   20% class site without a rule hit, 20% uniform random over all public/external non-view functions of the label part
+   (prevalence estimate, reported separately). ≤ 3 functions per contract per class.
+4. Item format: the gold-kit format plus the enclosing contract name in the header and up to two same-source callers of the
+   function (each ≤ 1500 chars) under "Callers (context, not judged)". DEFINITIONS from build_kit.DEF (asserted per class).
+5. QC and gates as waves 1–2 (480 dev for IntegerOU/TOD/Timestamp/UnusedReturn; v4/v5 dev for Reentrancy/AccessControl; DoS and CTU:
+   AC1 ≥ 0.60). Acceptance, Sonnet tie-break (A5 gate), mechanism tags (A2, A9, A12) unchanged.
+6. The retrain recipe (smartscan-only / smartscan+D2 / D2-only arms, evaluation on the D2 reserve and the agent-gold kits, era strata)
+   is frozen in a later addendum before any training.
