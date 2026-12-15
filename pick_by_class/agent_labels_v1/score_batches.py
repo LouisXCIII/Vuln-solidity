@@ -85,8 +85,9 @@ def read_ans(p):
 
 def main():
     global OUT, KEYF, POOLF
-    if '--wave' in sys.argv and sys.argv[sys.argv.index('--wave') + 1] == '2':
-        OUT = os.path.join(HERE, 'out', 'wave2'); KEYF, POOLF = 'KEY_agent_labels_w2.tsv', 'pool_items_w2.jsonl.gz'
+    wv = sys.argv[sys.argv.index('--wave') + 1] if '--wave' in sys.argv else '1'
+    if wv in ('2', '3'):
+        OUT = os.path.join(HERE, 'out', 'wave' + wv); KEYF, POOLF = 'KEY_agent_labels_w%s.tsv' % wv, 'pool_items_w%s.jsonl.gz' % wv
     key = {l.split('\t')[0]: l.split('\t') for l in open(os.path.join(OUT, KEYF)).read().split('\n')[1:] if l}
     code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, POOLF), 'rt'))}
     byb = collections.defaultdict(list)
@@ -144,6 +145,14 @@ def main():
             if flags: row['FLAG'] = flags
             drift['%s/%s' % (c, m)] = row
     R['drift'] = drift
+    prev = {}                                                          # A16: prevalence from the uniform stratum only, Wilson 95%
+    for c in sorted({x['cls'] for x in labels}):
+        U = [x for x in labels if x['cls'] == c and x['stratum'] == 'D2_uniform' and x['label']]
+        if U:
+            k, n, z = sum(x['label'] == 'VULN' for x in U), len(U), 1.96; p_ = k / n; d_ = 1 + z * z / n
+            h = z * ((p_ * (1 - p_) + z * z / (4 * n)) / n) ** 0.5
+            prev[c] = dict(vuln=k, n=n, p=round(p_, 3), ci95=[round(max(0, (p_ + z * z / (2 * n) - h) / d_), 3), round((p_ + z * z / (2 * n) + h) / d_, 3)])
+    R['prevalence_uniform'] = prev
     for c, its in tie.items():                                         # KEY-free tie-break sheets for the third rater (Sonnet 5.5)
         TD = os.path.join(OUT, 'tiebreak', c)
         old = read_ans(os.path.join(TD, 'answers.tsv')) or {}

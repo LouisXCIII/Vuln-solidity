@@ -223,3 +223,12 @@ exhausted), TOD 300 (64+116/60/60), IntegerOU 300 (43+137/60/60), AccessControl 
 beyond the targeted one), UnusedReturn 300 (143+37/60/60), Timestamp 300 (13+167/60/60). 22 batches, 2,282 pool items + QC
 (Reentrancy 113, TOD 47, IntegerOU 55, AC 40, UR 54, Timestamp 59; DoS / CTU AC1 gate). 2 QC items show "contract: (unknown)"
 (their trainset file did not resolve the function) — a weak QC tell, recorded.
+
+## Addendum A16 (2026-12-16, BEFORE any wave-3 batch is scored; requested by the formal peer)
+(a) Modern-era prevalence per class is estimated from the D2_uniform stratum ONLY (agreed + third-rater labels), reported with a
+    Wilson 95% interval; the targeted / site strata are never used for prevalence.
+(b) A class with fewer than 30 agreed-or-third-rater VULN in the D2 label part has its D2-only and smartscan+D2 retrain arms reported
+    as descriptive only (no decision), in the later retrain addendum.
+(c) Protocol note: the Opus TOD rater briefly wrote a temporary file to /tmp/x1 (outside its folder) and deleted it; it reports no
+    reads outside its folder.
+(d) Scoring: score_batches.py gets --wave 3 (out/wave3/, KEY_agent_labels_w3.tsv, pool_items_w3.jsonl.gz), same gates.
