@@ -57,3 +57,16 @@ Generator development counts, v1/v2 kit items, agent relabels as labels, cloud-b
 - Kits: IntegerOU 60 mutants + 60 decoys (§3). TOD: all 54 mutants (§2) + 60 decoys; when fewer unmutated hosts of OTHER kept
   mutants than 30 exist (TOD: none, every mutant is in the kit), the shortfall is filled with rule-silent OtherLogic rows, so a rater
   never sees both sides of a pair. Natural decoys exclude every earlier kit row.
+
+## Addendum A2 (2026-12-15) — IntegerOU gate; TOD kit defect (recorded BEFORE TOD is re-rated)
+- Kit defect (found by the formal peer): validity_kit.py copied human_gold_v3/DEFINITIONS.md, which has only IntegerOU and
+  UnusedReturn sections, so the TOD kit shipped WITHOUT a TOD definition. The first TOD rating (one rater finished, one stopped) is
+  DISCARDED unread and unscored. Fix: the builder takes the first definitions file that contains the kit's class (human_gold_v3,
+  then human_gold_v1 = the 480/714 text; TOD section identical to agent_gold_v1_480 and human_gold_v4) and asserts the section is
+  present; a rebuild skips its own directory when excluding earlier kit rows. The rebuilt TOD items are byte-identical to the
+  original kit; only DEFINITIONS.md changed (now IntegerOU, UnusedReturn, Timestamp, TOD). TOD is re-rated by two fresh raters.
+- IntegerOU (DEFINITIONS section present; items verified identical to what each rater saw): AC1 0.983; IO4 mutants agreed VULN
+  58/60 = 0.967, one-sided Wilson LCB 0.904; unmutated hosts 0/30; natural positives 3/15, neg_fix 3/9 (decoys 0.111) → **PASS**.
+  Rater-raised ambiguities (both raters, design input only): trusted-only operands, view/pure wraps whose result is only returned,
+  additions bounded by ETH/token supply, a self-harm wrap, a uint32 cast — all on decoys/natural rows except 2 mutants.
+  Protocol note: one rater wrote and deleted a temporary file one level above its folder (the peer's scratchpad, no KEY nearby).

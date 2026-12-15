@@ -44,6 +44,7 @@ def build(c, H, ver='v1'):
     hosts = [x for x in rest if x['host'] not in seen_hosts][:nh]
     if ver != 'v1':                                                   # earlier kit rows are spent
         for d in os.listdir(os.path.join(HERE, 'out')):
+            if d == os.path.basename(H): continue                    # a rebuild must not exclude its own rows
             k1 = os.path.join(HERE, 'out', d, 'KEY_local_do_not_share.tsv')
             if os.path.exists(k1): gold = gold | {l.split('\t')[1] for l in open(k1).read().split('\n')[1:] if l}
     if ver == 'v3' and len(hosts) < nh:                               # v3 A1: fill the host shortfall with rule-silent OtherLogic
@@ -73,7 +74,12 @@ def build(c, H, ver='v1'):
     rng.shuffle(items)
     for i, it in enumerate(items, 1): it['item'] = 'V%04d' % i
     os.makedirs(H, exist_ok=True)
-    shutil.copy(os.path.join(M.D, 'pick_by_class/human_gold_v3/DEFINITIONS.md'), os.path.join(H, 'DEFINITIONS.md'))
+    # 2026-12-15 (v3 A2): the definitions file must contain the kit's class (v3 TOD kit shipped without it)
+    src = next((q for q in ('pick_by_class/human_gold_v3', 'pick_by_class/human_gold_v1', 'pick_by_class/human_gold_v4')
+                if ('## %s\n' % c) in open(os.path.join(M.D, q, 'DEFINITIONS.md')).read()), None)
+    assert src, 'no DEFINITIONS.md with a section for ' + c
+    shutil.copy(os.path.join(M.D, src, 'DEFINITIONS.md'), os.path.join(H, 'DEFINITIONS.md'))
+    assert ('## %s\n' % c) in open(os.path.join(H, 'DEFINITIONS.md')).read()
     block = lambda it: '## %s · class under question: %s · file pragma: %s\n```solidity\n%s\n```\n' % (it['item'], c, it['pragma'], hide(it['code'])[:6000])
     for rater, s in (('rater1', 1), ('rater2', 2)):
         order = sorted(items, key=lambda it: hashlib.md5(('%d%s' % (s, it['item'])).encode()).hexdigest())
