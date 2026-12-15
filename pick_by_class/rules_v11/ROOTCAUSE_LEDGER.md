@@ -5044,3 +5044,32 @@ Per the user / Codex constraint ("candidates emit no label / train until the loc
 CallToUnknown since G87) and DF_REENTRANT_HOOK (lifted Reentrancy to tier A since G88) are back in label_emit.ANCHOR_ONLY.
 Labels return to their pre-G87/G88 values: cve CallToUnknown F1 .143, SmartBugs Reentrancy[A] .848, Salzano .471. Both stay
 anchors and are in CLOUD_CANDIDATES_T1_FOR_LOCAL_2026-12-15.md.
+
+## G98 (2026-12-15) - Reentrancy precision is decided by who controls the called contract (measured; no rule changed)
+
+Question (local session's gate notes: the multi-tool agreement rule failed 2/25, "what decides is who controls the called
+contract"): split every function where a Reentrancy finding fires (production run v17) by the provenance of its call targets.
+Numbers only, SmartBugs and Salzano being numbers-only sets; Salzano without its smartbugs_curated partition (duplicate).
+Function level, TP = gold Reentrancy.
+- The rules' own provenance suffix (REEN_V10_R1@<target>):
+  - call.user (ETH-forwarding call to the user): SmartBugs 27 / 28 (.96).
+  - admin callee (typed.admin, typed.admin.via, call.admin*): SmartBugs 0 / 24; Salzano 7 / 1,041 (.007), about 64% of
+    Salzano's Reentrancy firings.
+  - 2300-gas / LATELOCK / CEI_TOKEN (REE_V12_TWO_XFER, REEN_V10_LATELOCK, REE_V11_CEI_TOKEN): SmartBugs 1 / 31; Salzano 4 / 539.
+  - CALLONLY: SmartBugs 0 / 53 (37 of its firings sit in unchecked_low_level_calls files, which carry no Reentrancy label);
+    Salzano 22 / 184.
+- An independent AST classifier (scratchpad reen_prov.py; intraprocedural: target = msg.sender / parameter / user list /
+  anyone-settable state / admin-set state / constant, and forwarding call vs send/transfer):
+  - SmartBugs gold: 27 / 31 are a forwarding call to msg.sender (cell precision .90). Every other cell: 3 TP / 113 firings.
+  - send/transfer to msg.sender: SmartBugs 0 / 24, Salzano 0 / 128.
+- Real exploits (dfhl v2 + v2b, 31 Reentrancy incidents, runs v2_on12 / v2b_on10): none is reached only by admin-callee
+  pids. One (SumerMoney) is reached only by REE_V11_CEI_TOKEN, so CEI_TOKEN cannot go without a replacement.
+- Salzano's Reentrancy label is broader than DEF: 9 / 47 of its gold functions call out only through 2300-gas
+  send/transfer, which DEF (build_kit) excludes. Salzano is therefore not a DEF-consistent precision check for this class.
+- Not shown here: 16 / 31 real exploits have no v10 Reentrancy anchor at all. Provenance speaks to precision, not recall.
+- Hypothesis (not verified): the 1,067 Salzano firings in functions with no direct external call are calls through
+  internal helpers (the rules' `.via` suffix says so for 553+); the AST classifier is intraprocedural.
+Candidate change (NOT applied; needs a fresh test): take the admin-callee pids out of the Reentrancy anchor set, or put them in
+their own tier. Expected: -24 SmartBugs / about -1,000 Salzano anchors, at most -7 Salzano gold (broader definition),
+0 real exploits. Fresh test: the wave-2 agent labels' `trusted_callee` tag (PREREG_agent_labels_v1 A9). Prediction written
+before wave 2 is rated: CLOUD_PREDICTION_REEN_TRUSTED_CALLEE_2026-12-15.md.
