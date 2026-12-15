@@ -21,9 +21,9 @@ def encode(tok, code):
     return ids if len(ids) <= 512 else ids[:384] + ids[-128:]
 
 
-def unixcoder(train, test_codes, log):
+def unixcoder(train, test_codes, log, seed=SEED):
     from transformers import AutoTokenizer, AutoModel
-    torch.manual_seed(SEED); random.seed(SEED); np.random.seed(SEED)
+    torch.manual_seed(seed); random.seed(seed); np.random.seed(seed)
     tok = AutoTokenizer.from_pretrained('microsoft/unixcoder-base'); enc = AutoModel.from_pretrained('microsoft/unixcoder-base').cuda()
     head = torch.nn.Linear(768, 1).cuda()
     X = [encode(tok, c) for c, _, _ in train]; Y = np.array([y for _, y, _ in train], dtype=np.float32)
@@ -35,7 +35,7 @@ def unixcoder(train, test_codes, log):
         L = max(len(seqs[i]) for i in idx); ids = torch.full((len(idx), L), pad); am = torch.zeros((len(idx), L), dtype=torch.long)
         for k, i in enumerate(idx): ids[k, :len(seqs[i])] = torch.tensor(seqs[i]); am[k, :len(seqs[i])] = 1
         return ids.cuda(), am.cuda()
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     for ep in range(4):
         enc.train(); order = rng.permutation(len(X)); tot = 0.0
         for s in range(0, len(order), 16):

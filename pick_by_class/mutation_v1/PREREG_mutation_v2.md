@@ -73,3 +73,15 @@ the gain comes from the pretrained code model, not from the mutation surface (DI
 Caveats: one seed per arm (M vs M+N ordering is within seed noise); gold kits oversample rule firings (prevalence 53%), so AP is not
 deployment precision; mutant hosts are 95% smartscan pre-0.8 code, gold is mostly trainset audit code, so the transfer is real but
 the operating threshold must be set on gold, not on mutants. IntegerOU: gate failed (A2), no arm.
+
+## Addendum A4 (2026-12-15, BEFORE running) — robustness checks for the UnusedReturn arm M (requested by the formal peer)
+1. Seeds: arm M (primary rows, UniXcoder, same recipe) retrained with seeds 1, 2, 3; each scored on the same 336-item gold with the
+   same paired bootstrap vs max(RULE-LABEL, RULE-ANY, DIFF-ONLY). Reported: AP per seed, mean, and the worst seed's CI. The A3
+   verdict stands only if the worst seed's lower bound is > 0.
+2. Realistic-prevalence kit (prevalence_v2.py): corpus = trainset rows not in FE.EXCL (MUST_EXCLUDE/PROTECTED), not in any gold or
+   mutation-validity kit, not used in arm M training (hosts, sampled OtherLogic negatives), code ≤ 6000 chars, whose code contains a
+   `.transfer(` / `.transferFrom(` / `.send(` / `.call` site. Score = mean sigmoid of the three seed models. Kit: top-60 by score among
+   rows where RET_V11_USER_TOKEN does NOT fire + top-60 among rows where it DOES fire (≤ 3 rows per family in each list) + 40 decoys
+   uniform from corpus rows where no UnusedReturn rule fires, shuffled, same item format and DEFINITIONS. Rated by the peer's two blind
+   raters. Reported: agreed-VULN precision of each top-60 list (Wilson CI), decoy VULN rate, AC1. The model "finds bugs the rule
+   misses" iff the non-RET_V11 top-60 agreed-VULN precision has a 95% lower bound above the decoy VULN rate.
