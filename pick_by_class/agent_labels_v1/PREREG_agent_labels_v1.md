@@ -56,3 +56,28 @@ paired bootstrap, ≥ 3 seeds, worst-seed decision. PROTECTED sets only at the e
   QC pools (480 dev agreed, ≤ 6000 chars): IntegerOU 55, TOD 47, Timestamp 59, UnusedReturn 54 items, cycled 15 per batch.
 - 22 batches = 2702 pool items + 330 QC slots; 44 rater calls for two raters. Folders out/batches/<cls>_<nn>/ (no KEY);
   KEY out/KEY_agent_labels_v1.tsv; codes out/pool_items.jsonl.gz.
+
+## Addendum A2 (2026-12-15, BEFORE any batch is scored; raised by the formal peer from rater notes)
+Mechanism tags (regex on the item's comment-stripped code, fixed in score_batches.py at this commit; first match wins):
+- TOD: approve_race (function name /approve|allowance/i or a write `allowed[..][..] =` / `_approve(`), slippage_deadline
+  (/swap|amountOutMin|minOut|minAmount|deadline|slippage|getReserves|getAmountOut/i), displacement (/claim|bid|answer|winner|reveal|
+  commit|register|first/i), price_change (/setPrice|price\s*=|rate\s*=|buyPrice|sellPrice/i), other.
+- UnusedReturn: erc20_raw (bare statement-level `.transfer(a, b)` / `.transferFrom(a, b, c)`), eth_send_call_last (bare `.send(` /
+  `.call` as the last statement of the function), eth_send_call_mid (bare `.send(` / `.call` with statements after it), other.
+Reporting: VULN counts per mechanism per class. Labels keep the tag. TOD items tagged approve_race form a separate sub-label
+TOD_APPROVE that is NOT used as TOD training data unless the user decides it counts as TOD. The UnusedReturn tags are reported
+(both raters apply the reverting-token and send-as-last clauses literally); whether erc20_raw on a protocol-own token or
+eth_send_call_last count is decided by the user before training, not after seeing model results.
+
+## Addendum A3 (2026-12-15, before any IntegerOU label is used; raised by the formal peer)
+Rater-instance drift: the two Opus rater-1 instances (batches 01–04 vs 05–08) applied the IntegerOU definition oppositely to the
+pre-0.8 recipient-side add (`balances[to] += v` with only a sender-balance check): SAFE ("bounded by totalSupply") vs VULN ("no
+SafeMath on that operation"); batch 05 has 39 VULN vs 7–12 in 01–04. QC items may not cover the pattern, so QC alone cannot catch it.
+- New IntegerOU tags (score_batches.py, first match wins): recipient_add (solc < 0.8; function transfer/transferFrom/_transfer; a write
+  `X[to|_to|recipient|dst] +=` or `= X[..] +`; a sender-balance require/if), profit_per_share (profitPerShare_/payoutsTo_/
+  tokenPriceIncremental_, Hourglass/P3D), other.
+- Items tagged recipient_add or profit_per_share get sub-labels IntegerOU_RECIPIENT_ADD / IntegerOU_PPS and are NOT used as IntegerOU
+  training data until the user decides the definition (peer recommendation: SAFE — bounded by totalSupply, not exploitable by an
+  untrusted actor).
+- Drift check for every class: VULN rate per mechanism tag × batch × rater is reported; a tag whose per-batch rate differs by > 0.3
+  between batches of the same rater model is flagged as a definition question for the user.
