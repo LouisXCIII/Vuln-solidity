@@ -117,3 +117,19 @@ Era-shortcut check (727/778 VULN labels are smartscan, mostly pre-0.8; eval gold
 report AP inside the pragma strata (< 0.8 / ≥ 0.8), overall AUC, the era-only scorer (pragma < 0.8 indicator) AUC/AP, and eval VULN
 counts per stratum. If the model's gain over RULE-BEST disappears inside the ≥ 0.8 stratum, the report says so (era shortcut, as
 with C-view). Per-item scores are saved locally (out/scores_<cls>.json.gz). The decision rule of A6 is unchanged.
+
+## Addendum A8 (2026-12-15) — first AGENT_LABEL results (train_agent_v1.py 4905b9c; out/train_<cls>.json, local)
+| class | eval gold (pos) | best comparator AP | primary AP by seed (mean) | worst-seed diff [95%] | verdict | AP inside ≥ 0.8 stratum: model / RULE-BEST |
+|---|---|---|---|---|---|---|
+| UnusedReturn | 296 (172) | RET_V11 0.910 | .937 .953 .958 .965 (.953) | [−0.022, +0.074] | NEGATIVE | .96–.97 / .92 |
+| Timestamp | 268 (23) | TIME_V10_ENTROPY 0.745 | .806 .715 .778 .750 (.762) | [−0.257, +0.219] | NEGATIVE | .68–.89 / .90 |
+| TOD (no approve) | 239 (30) | TOD_T1 0.155 | .326 .444 .239 .267 (.319) | [−0.011, +0.241] | NEGATIVE | .25–.46 / .17 |
+| IntegerOU | 312 (37) | INT_V11 0.215 | .301 .309 .355 .349 (.329) | [−0.034, +0.225] | NEGATIVE | .21–.30 / .05 |
+(UnusedReturn seeds 1–3 lower bounds: +0.009, +0.019, +0.026.)
+- Under A6 no class is POSITIVE: the worst seed's lower bound is ≤ 0 everywhere. But every class's model beats its best rule on
+  average (UR +0.04, TOD +0.16, IntegerOU +0.11, Timestamp +0.02), in 3/4 (UR), 2/4 (TOD), 2/4 (IntegerOU, at ~0) seeds with a
+  positive lower bound; seed variance and few gold positives (23–37 outside UR) decide the verdict.
+- Era check (A7): no shortcut. Era-only AUC 0.45–0.65; the model's gain over RULE-BEST holds inside the ≥ 0.8 stratum for UR, TOD
+  and IntegerOU (Timestamp: model ≤ rule there).
+- Secondary (single seed, not decision-bearing): UR agreed-only 0.969 [+0.031, +0.089]; UR-strict 0.914; TOD+approve 0.434
+  [+0.142, +0.454]; TOD agreed-only 0.449; IntegerOU agreed-only 0.283; IntegerOU+recipient 0.282.
