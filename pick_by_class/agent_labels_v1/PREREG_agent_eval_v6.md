@@ -47,3 +47,14 @@ Ensembles (ensemble_v6.py 73366cf + MODEL_ARM 6648916): TOD = TOD+approve arm (4
 (782 / 63), Timestamp primary (424 / 60); each 4 seeds. Kit pick_by_class/human_gold_v6: 450 items = per class S1 40 + S2 + S3 60 +
 15 QC. TOD pool 1485; IntegerOU pool 721 (S2 = all 25 rule hits left); Timestamp pool 655 (S2 40 of 114). Inverse-probability
 weights are in the KEY (S1 1.0; S2 = pool/sample; S3 = pool/sample). DEFINITIONS sections IntegerOU, UnusedReturn, Timestamp, TOD.
+
+## Addendum A5 (2026-12-16) — result (score_v6.py 14e2bbf; two raters AC1 0.932, QC 14–15/15 per rater per class; Sonnet tie-break 35)
+| class | evaluated (VULN) | S1 model-top / S2 rule-hit / S3 random VULN | weighted AP: ensemble vs RULE-ANY / RULE-BEST | verdict |
+|---|---|---|---|---|
+| TOD (TOD+approve ensemble) | 135 (28; 25 by Sonnet among the 135 labels) | 10/38, 12/38, 6/59 | 0.171 vs 0.251 / 0.228 (TOD_DEFI_NODEADLINE) | UNDERPOWERED (28 < 30) |
+| IntegerOU | 125 (13) | 4/40, 7/25, 2/60 | 0.111 vs 0.100 / 0.108 (INT_011) | UNDERPOWERED |
+| Timestamp | 140 (0) | 0/40, 0/40, 0/60 | — | UNDERPOWERED (no VULN) |
+- No decision for any class. Descriptively (not a verdict) the ensembles do NOT beat the rules on this family-disjoint, mostly
+  modern-era audit code: TOD ensemble 0.171 vs rule 0.251 (secondary TOD-only arm 0.206); IntegerOU ≈ rule. The A8 mean gains are
+  therefore not confirmed out of the A8 kits. Main reasons visible here: true positives are rare in these families (0–28 of ~130),
+  and 93% of AGENT_LABEL VULN training labels are pre-0.8 smartscan code.
