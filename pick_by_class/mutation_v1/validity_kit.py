@@ -34,26 +34,33 @@ def hide(code):
     return re.sub(r'\n[ \t]+\n', '\n\n', code)
 
 
-def build(c, H):
+def build(c, H, ver='v1'):
     raw, feats, gold, X, U2R, R2F, T = M.load('v10_pc15')
-    mut = [x for x in map(json.loads, gzip.open(os.path.join(HERE, 'out', 'mutants.jsonl.gz'), 'rt')) if x['cls'] == c]
+    nm, nh, nn = (40, 20, 10) if ver == 'v1' else (60, 30, 15)       # v2: PREREG_mutation_v2 §2
+    mf = 'mutants.jsonl.gz' if ver == 'v1' else 'mutants_v2.jsonl.gz'
+    mut = [x for x in map(json.loads, gzip.open(os.path.join(HERE, 'out', mf), 'rt')) if x['cls'] == c]
     rng = random.Random(SEED); mut.sort(key=lambda x: x['id']); rng.shuffle(mut)
-    sample = mut[:40]; rest = mut[40:]; seen_hosts = {x['host'] for x in sample}
-    hosts = [x for x in rest if x['host'] not in seen_hosts][:20]
+    sample = mut[:nm]; rest = mut[nm:]; seen_hosts = {x['host'] for x in sample}
+    hosts = [x for x in rest if x['host'] not in seen_hosts][:nh]
+    if ver != 'v1':                                                   # v1 kit rows are spent
+        k1 = os.path.join(HERE, 'out', 'validity_UnusedReturn', 'KEY_local_do_not_share.tsv')
+        gold = gold | {l.split('\t')[1] for l in open(k1).read().split('\n')[1:] if l}
     nat = collections.defaultdict(list)
     for rid, r in sorted(raw.items()):
         f = feats.get(rid)
         if rid in gold or not f or not f['ok'] or not r.get('code') or M.FE.NORM.get(r['cls'], r['cls']) != c: continue
+        if ver != 'v1' and len(r['code']) > 6000: continue                  # v2: never truncate an item
         nat['natural_pos' if r['role'] == 'pos' else 'natural_negfix' if r['role'] in ('neg_after_fix', 'neg_verified') else 'x'].append(rid)
     for k in nat: rng.shuffle(nat[k])
 
     def pragma(fsha):
-        m = re.search(r'pragma\s+solidity[^;]*;', T.get(fsha, '') or '')
+        txt = T.get(fsha, '') or (open(os.path.join(M.D, 'external_benchmarks/smartscan/full/SmartScan-Dataset-main/evaluation-dataset', fsha[3:]), errors='replace').read() if fsha and fsha.startswith('ss:') else '')
+        m = re.search(r'pragma\s+solidity[^;]*;', txt)
         return m.group(0) if m else '(no pragma line in the file)'
     items = [dict(src=x['id'], row=x['host'], stratum='mutant:' + x['op'], split=x['split'], code=x['code'], pragma=pragma(x['file'])) for x in sample]
-    items += [dict(src=x['host'], row=x['host'], stratum='decoy_host', split=x['split'], code=raw[x['host']]['code'], pragma=pragma(x['file'])) for x in hosts]
+    items += [dict(src=x['host'], row=x['host'], stratum='decoy_host', split=x['split'], code=x.get('host_code') or raw[x['host']]['code'], pragma=pragma(x['file'])) for x in hosts]
     for k in ('natural_pos', 'natural_negfix'):
-        items += [dict(src=rid, row=rid, stratum='decoy_' + k, split=feats[rid]['split'], code=raw[rid]['code'], pragma=pragma(R2F.get(rid))) for rid in nat[k][:10]]
+        items += [dict(src=rid, row=rid, stratum='decoy_' + k, split=feats[rid]['split'], code=raw[rid]['code'], pragma=pragma(R2F.get(rid))) for rid in nat[k][:nn]]
     rng.shuffle(items)
     for i, it in enumerate(items, 1): it['item'] = 'V%04d' % i
     os.makedirs(H, exist_ok=True)
@@ -101,6 +108,7 @@ def score(c, H):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--cls', default='UnusedReturn'); ap.add_argument('--score', action='store_true'); a = ap.parse_args()
-    H = os.path.join(HERE, 'out', 'validity_%s' % a.cls)
-    score(a.cls, H) if a.score else build(a.cls, H)
+    ap = argparse.ArgumentParser(); ap.add_argument('--cls', default='UnusedReturn'); ap.add_argument('--score', action='store_true')
+    ap.add_argument('--ver', default='v1'); a = ap.parse_args()
+    H = os.path.join(HERE, 'out', 'validity_%s' % a.cls + ('' if a.ver == 'v1' else '_' + a.ver))
+    score(a.cls, H) if a.score else build(a.cls, H, a.ver)

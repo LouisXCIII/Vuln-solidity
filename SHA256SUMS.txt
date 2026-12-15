@@ -83,7 +83,7 @@ e612c626bfc4b59d  ./model_rope_commuting.py
 d409c40d3a3699b6  ./optimal_slicing_integration.py
 9799f0728dabcc87  ./pick_by_class/CLEAN_LABELS_HANDOFF.md
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
-67462d22f6068a7b  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
+15d2a5e7fddf3d6e  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
 66e1b6b4b12f91ff  ./pick_by_class/build_pick_v1.py
@@ -113,7 +113,7 @@ fae0da77e7c37d02  ./pick_by_class/make_trainset_v1.py
 ead34fe1d0302fb9  ./pick_by_class/mutation_v1/PREREG_mutation_v1.md
 d645ed3cb2dbb7da  ./pick_by_class/mutation_v1/mutate_v1.py
 3e6bac63be29771d  ./pick_by_class/mutation_v1/train_eval_v1.py
-4f1d468f882c149e  ./pick_by_class/mutation_v1/validity_kit.py
+d77525a1419f8c30  ./pick_by_class/mutation_v1/validity_kit.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
