@@ -5107,3 +5107,46 @@ In-loop call that reverts on a parameter-array element: 28 / 43 gold (.65). Rule
   - Rater definition: CLOUD_DOS_PARAM_BOUNDED_LOOP_DEFINITION_2026-12-15.md.
   - Prediction: CLOUD_PREDICTION_DOS_PARAM_BOUNDED_2026-12-15.md. Like CLOUD_PREDICTION_REEN_TRUSTED_CALLEE_2026-12-15.md, it is
     NOT given to raters (anchoring).
+
+## G100 (2026-12-15) - why G70's "PRIV_FUNDS only if unguarded" lost 14 Salzano golds: an EOA check read as an access check (measured; no rule changed)
+
+G70 reverted "ACC_V11_PRIV_FUNDS votes only if unguarded" because Salzano lost 14 golds "that carry a require(msg.sender == ...)
+check". Re-running G69's own gate (ext_tools/acc_funds_context.gates, G1) on the v17 PRIV_FUNDS firings (Salzano without its
+smartbugs_curated partition; numbers only):
+
+| G1 verdict | `tx.origin` in function | gold | non-gold |
+|---|---|---|---|
+| guarded | no | 2 | 916 |
+| guarded | yes | 14 | 3 |
+| unguarded | - | 10 | 485 |
+
+All 14 tx.origin golds have exactly one tx.origin comparison shape, `msg.sender == tx.origin`: AST, 15 / 15 comparisons, in 14
+distinct files. That is an "only externally-owned accounts" check, not a comparison with stored authority. GUARD_BODY matches
+`require(msg.sender ==` and counts it as an access check. Root cause of the revert: the guard regex, not the idea.
+- With an EOA-aware guard, so that `msg.sender == tx.origin` is not a guard:
+  - PRIV_FUNDS on really guarded functions: Salzano 2 / 918, SmartBugs 0 / 40.
+  - "Vote only if unguarded" keeps 24 of 26 Salzano TPs; the rule's own precision goes from .018 (26 / 1,430) to about .047
+    (24 / 512). These are dev-set estimates, not a fresh test.
+- Salzano's AccessControl label is not DEF-consistent (scratchpad ac_prov.py, an AST guard x action classifier, unit-checked on a
+  hand-written contract):
+  - unguarded owner/admin write (DEF's core case): 0 / 209 gold;
+  - real tx.origin authorization (SWC-115, VULN under DEF): 0 / 14 gold, while EOA-check-only payouts are gold.
+  - Without reading, I cannot tell how much of the 0 / 209 is a classifier miss.
+- SmartBugs agrees with DEF:
+  - unguarded owner write 7 / 21; unguarded delegatecall / upgrade 3 / 3; unguarded selfdestruct 2 / 2;
+  - tx.origin authorization 2 / 2; guarded functions 1 / 241 gold.
+- Candidate change (NOT applied; needs a fresh test):
+  1. GUARD_BODY / G1 must not count `msg.sender == tx.origin`.
+  2. Re-measure G70's unguarded vote on cve, SmartBugs and Salzano; DAppSCAN is suspended.
+  - Fresh-test prediction (not for raters): CLOUD_PREDICTION_ACC_PRIV_FUNDS_GUARDED_2026-12-15.md.
+
+Notes on G98 / G99 (process, recorded against myself):
+- G98 overlaps G70: the Reentrancy LABEL already needs a value-carrying call to a USER-chosen callee plus a later state write
+  (G70, SmartBugs .848). G98 adds only the anchor-level picture (admin-callee anchors) and the dfhl check. I measured before
+  reading G69/G70, against the charter's "read before fixing".
+- The `trusted_callee` prediction (CLOUD_PREDICTION_REEN_TRUSTED_CALLEE, commit 119a0a6, 13:52 UTC) was written AFTER the wave-2
+  labels were committed (A10–A12 13:08 UTC, A13 13:16 UTC), blind to them but not before rating. A13 counts:
+  - `trusted_callee` 4 VULN / 150 (.027, one-sided CP 95% upper bound .060);
+  - `caller_control_before_update` 6 / 19 (.316); Fisher one-sided p = .00014.
+  - This is a blind check, not a preregistered confirmation, and it is partly definitional (DEF excludes trusted callees).
+- `param_bounded_loop` (G99) reached the branch after wave 2 was rated. It can only lock the taxonomy of later DoS kits.
