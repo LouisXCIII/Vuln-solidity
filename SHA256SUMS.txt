@@ -93,6 +93,7 @@ ac89309709e6bf98  ./pick_by_class/README.md
 b72dfc9e6b66a4c6  ./pick_by_class/agent_labels_v1/build_pool_w2.py
 d537c8bcbd987ff2  ./pick_by_class/agent_labels_v1/build_pool_w3.py
 e434a36bdfaace0c  ./pick_by_class/agent_labels_v1/ensemble_v6.py
+579c61e145c3ff48  ./pick_by_class/agent_labels_v1/retrain_v7.py
 4c0d392cb36c3e46  ./pick_by_class/agent_labels_v1/score_batches.py
 db0cfa737906d620  ./pick_by_class/agent_labels_v1/score_v6.py
 ecf31f30900b2cc8  ./pick_by_class/agent_labels_v1/sonnet_qc.py
