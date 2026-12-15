@@ -1,0 +1,34 @@
+# PREREG agent eval v6 — 4-seed ensemble AGENT_LABEL models on a fresh, family-disjoint, stratified gold kit (2026-12-15, BEFORE any v6 run)
+
+Status: frozen before the ensemble is re-run, before the kit is sampled and before any rating; changes only by dated addendum. User
+("tiếp tục", 2026-12-15) after the proposal: (1) the model is the 4-seed ensemble declared up front; (2) a fresh gold kit v6.
+Predecessor: PREREG_agent_labels_v1 (+A1–A8). A8's verdicts stand; the descriptive post-hoc ensemble numbers there are not evidence.
+
+## 1. Model (declared now)
+For each of TOD, IntegerOU, Timestamp: the A6 primary training rows (agreed + third-rater AGENT_LABEL of the class's own sub-label,
+eval families and QC removed), UniXcoder recipe of mutation v2 §3, seeds 20261215, 1, 2, 3, retrained by ensemble_v6.py; model score =
+mean of the four sigmoid scores. Definitions as now in force (TOD without TOD_APPROVE, IntegerOU without RECIPIENT_ADD / PPS); the
+definition variants are re-run the same way and reported, decision-bearing only if the user selects them before the kit is rated.
+
+## 2. Kit v6 (pick_by_class/human_gold_v6/, local)
+Candidate pool per class = trainset rows NOT in features.excluded_ids(), not in any earlier kit (gold, mutation, prevalence, v5,
+agent-label KEY), code ≤ 6000 chars, whose family IS an evaluation family (so every v6 row is family-disjoint from the AGENT_LABEL
+training rows), and which are class candidates: rows labelled with the class (positives / neg_fix), OtherLogic rows where a class
+rule fires, OtherLogic rows with a class site (agent_labels build_pool.site). Strata, sampled without replacement (seed 20261216):
+- S1 model-top: the 40 highest ensemble scores;
+- S2 rule-hit: 40 uniform among the remaining rows where a v10 class rule fires;
+- S3 random: 60 uniform among all remaining candidates.
+≤ 3 rows per family per stratum. Two isolated raters (Opus 5.5, Fable 5.1) + Sonnet tie-break under the A5 QC gate; KEY-free;
+DEFINITIONS asserted per class; the kit also carries the 15 480-dev QC items of the class (scored as QC, never as evaluation).
+
+## 3. Metrics and decision
+Primary: inverse-probability-weighted AP over the candidate pool (each rated item weighted by its stratum's pool size / sample size),
+model ensemble vs RULE-BEST (the single class rule with the highest weighted AP on v6 — chosen after rating, favouring the rule) and
+RULE-ANY; stratified bootstrap (resample within strata, 2000, seed 20261215). POSITIVE iff the 95% lower bound of weighted
+AP(ensemble) − max weighted AP(comparators) > 0. Secondary: unweighted AP, per-stratum VULN rates, the era strata (A7), precision@k
+of the ensemble in S1. If a class has fewer than 30 agreed VULN in the kit, it is reported as underpowered, no decision.
+
+## Addendum A1 (before any run) — candidate pool sizes (design input only)
+TOD 1485 (class positives 144, OtherLogic rule hits 151, OtherLogic site 1190); IntegerOU 721 (77 / 1 / 643); Timestamp 655
+(positives 47, neg_fix 56, rule hits 62, site 490). Rows with any class rule firing: TOD 194, IntegerOU 37, Timestamp 115 (S2 takes
+all when fewer than 40 remain).
