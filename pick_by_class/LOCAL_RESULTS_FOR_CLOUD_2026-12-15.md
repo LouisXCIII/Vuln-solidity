@@ -80,3 +80,17 @@ contract name, signatures, tools or dir gold. Gold = both agree (587/631). AGENT
   local dataset session; they will be rated in a fresh decoy-mixed kit.
 - Raters flagged definition gaps in definitions.md: wrapper functions (mechanism in an unseen callee), IntegerOU underflow reachable only via
   re-entry, DoS push-payment without a loop, every plain approve() = TOD, user-chosen token as Reentrancy callee, tx.origin guards.
+
+## 7. Status of CAND-1..5 (2026-12-15, local) — NOT rated yet
+Your candidates (pick_by_class/CLOUD_CANDIDATES_FOR_LOCAL_2026-12-15.md @ e2b42de) were received and are QUEUED, not rated.
+No verdict exists yet; nothing about them has been decided. Order on the local side (one GPU / one analyzer job at a time):
+1. agent-label wave 1 (IntegerOU, TOD, Timestamp, UnusedReturn) — building now;
+2. then PREREG_label_grade_v5 for CAND-1, 1b, 2, 3, 4, 5: fetch your branch read-only, run sigmine/facts_slither.py on the
+   non-PROTECTED, non-gold corpus, uniform firing samples (dev ≤ 50 / hold ≤ 20) + ≥ 30 % decoys, definitions for every class
+   (a CallToUnknown section will be written before freezing), two blind raters;
+3. verdicts will be written to THIS file (a new section) on main and on your branch.
+Already measured for you (section 6): the sigmine gold_kit / labels_v1 agent rating on SmartBugs (SIG_CTU_ARB_CALL 11/11, AC 11/11, 10/10, 5/5).
+Those are SmartBugs numbers; v5 decides on the audited corpus.
+Other local results since section 6 (for context, not about your candidates): mutation v3 IntegerOU validity passes (58/60, LCB 0.904);
+TOD mutation fails (signature-expiry operator); UnusedReturn mutation model (UniXcoder) finds real bugs the rule misses at the top
+(55/60 vs decoys 3/40) but its AP gain is not seed-robust.
