@@ -214,3 +214,12 @@ Basis: PREREG_zellic_d2_intake.md (69751eb); user approval of agent labels at sc
    AC1 ≥ 0.60). Acceptance, Sonnet tie-break (A5 gate), mechanism tags (A2, A9, A12) unchanged.
 6. The retrain recipe (smartscan-only / smartscan+D2 / D2-only arms, evaluation on the D2 reserve and the agent-gold kits, era strata)
    is frozen in a later addendum before any training.
+
+## Addendum A15 (2026-12-16, wave 3 built, BEFORE rating)
+build_pool_w3.py at f2a31fd. D2 label part: 39,241 contract functions (dropped: 20,948 protected-set functions, 14,142 outside a
+`contract`, 884 reserve sources, the sealed contract); v10 rules ran on 2,957 sources (1 failure). Picked per class (targeted =
+rule hit + targeted pattern / site-silent / uniform): Reentrancy 300 (160+20/60/60), CallToUnknown 242 (180/2/60; site pool
+exhausted), TOD 300 (64+116/60/60), IntegerOU 300 (43+137/60/60), AccessControl 300 (12+168/60/60), DoS 240 (176+4/0/60; no site pool
+beyond the targeted one), UnusedReturn 300 (143+37/60/60), Timestamp 300 (13+167/60/60). 22 batches, 2,282 pool items + QC
+(Reentrancy 113, TOD 47, IntegerOU 55, AC 40, UR 54, Timestamp 59; DoS / CTU AC1 gate). 2 QC items show "contract: (unknown)"
+(their trainset file did not resolve the function) — a weak QC tell, recorded.
