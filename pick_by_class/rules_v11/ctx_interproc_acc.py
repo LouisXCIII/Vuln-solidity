@@ -279,7 +279,8 @@ class Project:
 
     @lru_cache(maxsize=None)
     def state_vars(self, cname):
-        return frozenset(_name(m) for _cn, m in self.members(cname, 'VariableDeclaration'))
+        # G97: `assumed_state` - snippet mode (a lone function wrapped in a contract): names the caller declares as state
+        return frozenset(_name(m) for _cn, m in self.members(cname, 'VariableDeclaration')) | getattr(self, 'assumed_state', frozenset())
 
     @lru_cache(maxsize=None)
     def getter_var(self, cname, fname):
