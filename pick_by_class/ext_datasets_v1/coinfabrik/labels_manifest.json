@@ -598,7 +598,13 @@
   "tier": "T1-FIX",
   "derived_status": "TARGET_MATCH",
   "derived_evidence": "rule DF/AC anchor fires on the finding function (no guard)",
-  "derived_train_eligible": true
+  "derived_train_eligible": false,
+  "derived_train_blockers": [
+   "overlap_vs_train_and_protected_UNKNOWN",
+   "no_human_adjudication",
+   "rule_agreement_is_not_independent_gold"
+  ],
+  "derived_status_note": "candidate; TARGET_MATCH means the project rule fired, which is not independent gold"
  },
  {
   "idx": 18,

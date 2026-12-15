@@ -19,7 +19,7 @@ Therefore the function source is NOT bundled. Whoever has rights fetches it from
 - logic.json entries: 81 (audit findings).
 - With full function localization (file + function + line span + patched counterpart): **19 fix-pairs**.
 - DEF-CL10 usable positives (full + mapped to a CL10 class, before status review): AccessControl 8, IntegerOU 5, DoS 1 (TOD/OtherLogic excluded).
-- After derived_status review: **1 TARGET_MATCH (train-eligible)**, 5 OUT_OF_SCOPE_ADMIN_RISK, 75 NEEDS_HUMAN_REVIEW.
+- After derived_status review: **1 TARGET_MATCH (candidate, train_eligible=false until dedup + human adjudication; rule-agreement is not gold)**, 5 OUT_OF_SCOPE_ADMIN_RISK, 75 NEEDS_HUMAN_REVIEW.
 - Overlap vs project train (hashes_v1) and protected sets: **UNKNOWN** — those manifests are not in this container; fn hashes are provided for the formal machine to run the check.
 
 ## Fields in labels_manifest.json

@@ -5151,7 +5151,7 @@ Notes on G98 / G99 (process, recorded against myself):
   - This is a blind check, not a preregistered confirmation, and it is partly definitional (DEF excludes trusted callees).
 - `param_bounded_loop` (G99) reached the branch after wave 2 was rated. It can only lock the taxonomy of later DoS kits.
 
-## G101 (2026-12-15) - CoinFabrik solidity-rnd ingested as a candidate natural audit source; gross 81 collapses to 1 train-eligible
+## G101 (2026-12-15) - CoinFabrik solidity-rnd ingested as a candidate natural audit source; gross 81 collapses to 1 TARGET_MATCH candidate (0 trainable yet)
 
 Scope change: project owner authorized downloading/ingesting data. Ingested CoinFabrik/solidity-rnd (commit efd7094, repo MIT) as a
 NATURAL, function-level, human-audit source. No third-party source committed (upstream licenses are mixed and include BUSL-1.1 and
@@ -5165,7 +5165,8 @@ Gross -> usable (the charter's "do not count findings as function labels"):
   DF_UNAUTH_PAYOUT fire); DoS 1 cross-class fire; OtherLogic 11 MISS. (An earlier 3/8 PARSE_FAIL was my harness bug: glob matched an
   `abi/contracts/X.sol/` artifact directory; fixed by excluding abi/artifacts/node_modules/test and requiring isfile.)
 - Derived status (raw labels kept immutable; derived fields separate; NEEDS_HUMAN_REVIEW is never SAFE and never trained):
-  TARGET_MATCH 1 (train-eligible), OUT_OF_SCOPE_ADMIN_RISK 5, NEEDS_HUMAN_REVIEW 75.
+  TARGET_MATCH 1 (CANDIDATE, train_eligible=false: rule-agreement is not independent gold, overlap vs train/protected UNKNOWN, no human adjudication), OUT_OF_SCOPE_ADMIN_RISK 5, NEEDS_HUMAN_REVIEW 75.
+  Correction (after bridge review): derived_train_eligible was set true for the lone TARGET_MATCH; that contradicted "overlap UNKNOWN + no human adjudication" and treated the project rule firing as gold. Set to false; it is a candidate, not trainable, until the formal dedup and a human pass.
 
 Root cause of the low AccessControl yield (definition mismatch, not a rule bug; cf. G69/G100): of 28 "Access control"-family findings,
 15 are "Excessive Privilege / Highly Permissive Owner / Coarse-grained" = CENTRALIZATION, which DEF excludes ("the admin could rug").
