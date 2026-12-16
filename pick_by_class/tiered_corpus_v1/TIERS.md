@@ -155,3 +155,23 @@ precision–coverage with CP bounds, not scanner accuracy.
 98–99% TP precision needs AUDITED NEGATIVE CONTROLS / fixed versions. SCONE/EVMbench/bug
 corpora are mostly positive → insufficient alone for precision. Keep family/clone splits
 independent; never tune thresholds on BlockBench/SCONE/EVMbench.
+
+## FETCHED (this pass) — mapped into tiers
+
+| source | tier | fetched | mapped |
+|---|---|---|---|
+| **ACToolBench** (MIT) | GOLD AccessControl | 94 AC vulns, function-level + source | `GOLD_actoolbench_AC_manifest.jsonl`; 76 have local source (trainable), 18 closed-source EXCLUDED from train; positive-only (no precision alone) |
+| **SCONE-Bench** (Apache-2.0) | HOLDOUT | 429 exploit tasks (417 + 12 post-cutoff) | `HOLDOUT_scone_manifest.jsonl`; EVM-fork tasks, NOT function labels, source not in repo → map before use; NEVER train / NEVER tune threshold |
+| solidity-audit-findings (23625) | SILVER | git-LFS pointer only (111MB on blocked LFS CDN) | PENDING (LFS unreachable here) |
+| EVMbench | GOLD/eval | cdn.openai.com blocked | PENDING |
+| ScBENCH (653) / Reentrancy-2026 (432) | GOLD-eval / Reentrancy | arXiv PDF, no reachable dataset repo | PENDING (fetch on local) |
+
+**AccessControl gold after ACToolBench:** CGT 80 + exploit/human 36 + ACToolBench 76 (trainable)
+≈ **192 verified-positive AC families** (+ CGT 1606 verified-SAF negatives) — the bottleneck
+class is now well-covered. ACToolBench is positive-only, so precision still needs the verified
+negatives (CGT SAFE) + the blind holdout.
+
+Dedup note: ACToolBench DeFiHackLabsCVEs overlaps consolidated_v1 DeFiHackLabs + CVE by
+address → run the address/family dedup (build_splits.py) when folding in. SCONE task ids
+(bancor, …) likewise overlap DeFiHackLabs incidents — keep them HOLDOUT-only and remove any
+overlapping family from train.
