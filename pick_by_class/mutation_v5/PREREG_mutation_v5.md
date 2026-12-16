@@ -118,3 +118,17 @@ A mutant that fails its level is discarded. The share of each level is reported 
 is stratified so each level present in ≥ 10 % of an operator's mutants has ≥ 10 kit items, and gate results are reported per level.
 Pragma-matched solc = the highest installed release satisfying the full pragma range (upper bounds included); the local
 solc-v0.5.17 binary reports 0.5.16 and is not used for =0.5.17 pragmas (those fall back to 'structural').
+
+## A1.1 (2026-12-16, formal review of A1; before any mutant) — conditions on graded validity
+1. The §3 gate is run and must PASS separately per validity level (≥ 54 / 60 VULN and decoy VULN ≤ 0.10 for each level); levels are not
+   pooled; a level that fails is not used for that operator.
+2. The rule postcondition applies at every level, computed with the pinned rules (R1.8); the share of mutants per level × operator × era
+   is reported.
+3. Pre-declared ablation: train without 'structural' rows; if H1 AP and rule-silent recall do not drop (one-sided, CI includes ≥ 0) the
+   structural rows are kept, otherwise both models are reported and the final model is the one without them.
+4. Every mutant at every level passes a token-level check (pinned tokenizer of check_external_pool.BP): each deleted span is exactly one
+   complete modifier invocation, one complete statement, or one `if (…) { … }` revert block (or one identifier replaced by 0 for TOD_G1),
+   and the mutant's tokens equal the host's tokens with only those spans removed / replaced.
+5. Per row: validity_level and the solc version actually used ('=0.5.17' pragmas have no matching binary → 'structural').
+6. D2 hosts come from the D2 LABEL part only: the 788 v7/v8 eval-reserve keys (out/v7/d2_rules_reserve.jsonl.gz) are excluded from hosts
+   (8 had slipped into the first local export; fixed). release_weak_v1 D2-derived rows checked: 1,041 train rows, 0 in the reserve.
