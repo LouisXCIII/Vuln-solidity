@@ -135,6 +135,7 @@ f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
 39d452112bb2d479  ./pick_by_class/gate_v1.py
 ac25ca26e4cfc37b  ./pick_by_class/gate_v2.py
 501e5c481c4863c1  ./pick_by_class/gate_v3.py
+fc70729296da9108  ./pick_by_class/gate_v3/PREREG_gate_v3.md
 d7047545b8fb3913  ./pick_by_class/human_gold_v1/DEFINITIONS.md
 a6e0e36590660ceb  ./pick_by_class/human_gold_v1/build_kit.py
 7e1a6b4f0a86ff5c  ./pick_by_class/human_gold_v1/score_gold.py
