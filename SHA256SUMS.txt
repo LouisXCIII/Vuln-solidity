@@ -156,6 +156,7 @@ bb130fce220c1b7b  ./pick_by_class/mutation_v1/mutate_v1.py
 b5fca659dc44c51e  ./pick_by_class/mutation_v1/train_eval_v2.py
 a1ccfe277aad5a3a  ./pick_by_class/mutation_v1/train_eval_v3.py
 f8489c0a4867f8a6  ./pick_by_class/mutation_v1/validity_kit.py
+e91a9023a11ad080  ./pick_by_class/mutation_v5/PREREG_mutation_v5.md
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md

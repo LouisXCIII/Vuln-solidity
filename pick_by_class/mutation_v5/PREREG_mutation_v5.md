@@ -1,0 +1,106 @@
+# PREREG mutation v5 — guard removal on real code + LLM-synthesised pairs for the rare classes (DRAFT 2026-12-16, before any mutant)
+
+Status: draft for the formal session's review; frozen at the commit that marks it FINAL; changes only by dated addendum.
+
+## 0. Why (measured, not assumed)
+- User goal (binding): ≥ 5,000 training samples for each of the 8 labels; per-class precision ≥ 0.98 at the gate (PREREG gate_v3 R2).
+- Genuine natural positives for CTU / Reentrancy / TOD are rare: strict CTU fires on ~0.04 % of modern functions (Zellic D4, 21 / 50k);
+  291 non-sealed audit contests hold 23 CTU findings; contest findings are already in release_weak_v1 (25,973 rows).
+- Real code that can HOST a vulnerability by deleting one guard is the largest honest reservoir. On all local code + DISL (decomposed,
+  514k Etherscan files, MIT), after the formal exclusions, distinct host functions (4-gram J ≥ 0.5 clusters) are (DISL_HOST_COUNTS.json):
+  CT_G1 1,175 clusters (1,791 rows), CT_G2 28, CTU_NAT 861 (candidates), RE_G1 1,453 (1,703), TOD_G1 1,120 (1,626), DOS_G1 235 (260);
+  plus local contests + FORGE + Zellic D2/D4 ≈ 230 CT_G1, 320 CTU_NAT, 200 RE_G1, 190 TOD_G1 (formal checks pending for those).
+- Real distinct code therefore tops out at ~2,000 clusters per rare class. The remainder to 5,000 needs synthesis (user decision
+  2026-12-16: "kết hợp" DISL first, LLM synthesis for the rest).
+
+## 1. Sources and arms
+- Arm A (real hosts, guard removal): DISL host rows after formal exclusions (disl_hosts_EXCLUDE_contracts.tsv, _functions.tsv);
+  local hosts (291 non-sealed contests — families_held excluded by normalised-name match, FORGE-Curated, Zellic D2 label part, D4 after its
+  EXCLUDE lists) after the same formal checks.
+- Arm N (natural candidates): CTU_NAT rows (and any natural RE / TOD candidates) are CANDIDATES, never positives by construction; they
+  enter y only through the agent-label protocol (two isolated raters + Sonnet 5.5 tie-break + A5 QC; A17 / A23 definitions).
+- Arm B (LLM synthesis): see §4.
+- Excluded everywhere: DAppSCAN, ASE25 / ACToolBench (sealed_test_v1), sealed_test_v2, sealed_test_contest_v1 families, DHL ≥ 2025,
+  GATE98 t2, pairs_v3 val/test/sealed, D3 holdout clusters, release_v2 eval_agent_gold, eval_v7v8_reserve, SCRUBD, Salzano,
+  SmartBugs-curated, handlabel*, independent_test.
+
+## 2. Operators (Arm A) — deletion only, fixed before generation
+Each mutant = its host function with exactly the listed tokens deleted (diff = the guard only); everything else byte-identical.
+- CT_G1 (CTU): delete the access gate in front of a low-level call / functionCall whose target or calldata is caller-controlled:
+  `only*` modifier(s), `require(msg.sender == …)` / `if (msg.sender != …) revert …`, `_check*(…);`, `require(hasRole(…))`.
+  Postcondition: CTU v12 fires on the mutant and did not on the host.
+- CT_G2 (CTU): delete the whitelist `require(allowed[target] …)` on the call target. Same postcondition.
+- RE_G1 (Reentrancy): delete `nonReentrant` from a function whose external call (call{value} / sendValue / safeTransferETH / _safeMint
+  / safeTransferFrom / onERC*Received path) is followed by a storage write. Precondition additionally: no other lock in the function or
+  its modifiers (custom `locked` / `_status` require), and the written slot is read before the call (balance / share / claimed state).
+- TOD_G1 (TOD): delete the slippage enforcement — the `require(… >= min*Out …)` statement, or replace the slippage argument passed on to a
+  router / pool call with 0. The parameter stays in the signature.
+- DOS_G1 (DoS): delete the length bound `require(arr.length <= MAX)` in front of a loop with an external call. Low yield (235 clusters);
+  DoS already exceeds 5,000 in release_weak_v1, so DOS_G1 runs only if its gate passes and is reported separately.
+- Validity per mutant (all required): compiles with the host's pragma-matched solc (static compile only, no execution); diff = guard
+  only; the postcondition holds; function near-dup (J ≥ 0.5) re-check of the MUTANT vs every eval / holdout function (formal session).
+
+## 3. Operator validity gate (per operator, before scale generation)
+- Kit: 60 mutants + 60 decoys, one per cluster, stratified by era (≥ 0.8 / older) and source (DISL / contests / other), shuffled, KEY-free.
+- Decoys: the same hosts' sibling functions with a semantics-preserving deletion of the same size (an event emit, a redundant
+  check on a non-security value, a comment / NatSpec block) — so the edit itself is not a signal.
+- Raters: the agent-label protocol (two isolated raters + Sonnet tie-break + QC), A23 definitions; raters see contract name, callers and
+  helper bodies, never the operator or the host.
+- PASS: Wilson 95 % LCB of P(VULN | mutant) ≥ 0.80 AND decoy VULN rate ≤ 0.10. A failed operator is not used; one revision allowed
+  by addendum with a fresh kit.
+
+## 4. Arm B — LLM-synthesised pairs (fills the gap to 5,000 only)
+- Generator: Opus 5.5 subagents (Fable 5.1 if available), fixed prompt per class carrying only the class definition (A23 / strict CTU),
+  a diversity spec, and NO real contract code from any source. Each call returns a (vulnerable, fixed) pair of one modern (≥ 0.8)
+  contract of 40–200 lines.
+- Diversity spec (sampled, recorded per item): protocol kind (router, aggregator, bridge adapter, vault, staking, lending, NFT market,
+  multisig / executor, governance, launchpad), naming style, OZ vs custom base, upgradeable vs not, and how the vulnerability is reached
+  (direct parameter, struct field, encoded payload, stored config set by anyone, …).
+- Validity per pair: both compile; the diff is local to the vulnerable function; the vulnerable version satisfies the class rule
+  postcondition where one exists (CTU v12, RE_G1 shape, TOD_G1 shape); exact + J ≥ 0.5 dedup within Arm B and vs Arms A / N and vs all
+  eval / holdout functions.
+- Gate: the §3 gate per class on 60 vulnerable + 60 fixed versions (fixed = decoys), one per synthesis cluster.
+- Quota: Arm B adds only what is missing to reach 5,000 rows per class after Arms A + N; it never exceeds 60 % of a class's rows.
+- Fixed versions are negatives for the same class only (the pair's other classes are unlabelled).
+
+## 5. Labels, weights, splits
+- y = 1 for gate-passed mutants and Arm B vulnerable versions; y = 1 for Arm N items rated VULN. Hosts' originals are NOT automatic
+  negatives: they become negatives only when rated SAFE in an agent-label wave (a sample per operator); otherwise unlabelled.
+- Provenance: prov '<arm>_<op>:V5', src_kind 'mut_v5' / 'synth_v5' / 'nat_v5'; cluster id recorded per row.
+- Cluster weighting in training: Σ w = 1 per (class, cluster); rows and clusters both reported (A22 lesson).
+- Splits: train only. Model selection stays on release_v2 val (gate_v3 §2); every v5 row is family- and cluster-disjoint from it.
+
+## 6. Use and evaluation
+- v5 rows are training data only: never in calibration C, never in any holdout or reported eval (release_v2 eval, H1–H3).
+- Ablations reported on H1 (and release_v2 eval): base vs + Arm A vs + Arm A + N vs + Arms A + N + B, same seeds; a per-arm
+  "synthetic vs natural" gap (model score on held-out mutants vs natural positives) is reported as a shortcut diagnostic.
+
+## 7. Reporting
+- Per class: rows and clusters per arm and era; gate results per operator; dropped counts per check; final counts vs the 5,000 target.
+
+## R1 (2026-12-16, formal review of 5de77b9; before any mutant) — binding; supersedes the text above where they differ
+1. Rule-feature circularity. Every Arm-A CTU mutant carries a v12 PID by construction, and gate_v3 uses v10 / v12 PIDs as inputs. So:
+   (a) the gate_v3 ablation −rules is reported with and without v5 rows; (b) H1 per-class results are also reported on positives where
+   no rule fires (rule-silent recall); (c) training includes rule-firing negatives: host / candidate functions where v12 (or the class
+   rule) fires but which are rated SAFE (CTU_NAT candidates rated SAFE are the main source), so the PID is not a label proxy.
+2. Generator ≠ raters. Arm B (generated by Opus) and any Opus-written decoys are gated by raters of a different model: Fable rater +
+   Sonnet tie-break. If Fable is unavailable, Arm B is marked "same-model, not final" and stays out of release_v4 until gated that way.
+3. Arm B decision rule, declared now: the H1 ablation A+N vs A+N+B is decisive. Arm B stays in the final model only if it does not
+   reduce H1 AP or rule-silent recall (one-sided family-cluster bootstrap, α = 0.05); otherwise the final model is A+N. Diversity
+   report: within-Arm-B pairwise 4-gram J distribution and the share of items in clusters of size ≥ 2 at J ≥ 0.5.
+4. Length / style shortcut. For Arm B the vulnerable and fixed functions differ only in that function and their lengths match within
+   ±10 %. For Arm A, the size-matched decoys (§3, same-size semantics-preserving deletions on the same hosts) are also added to TRAINING
+   as negatives of the operator's class, so "shorter / edited = vulnerable" is not learnable.
+5. Gate arithmetic: Wilson 95 % LCB ≥ 0.80 at n = 60 requires ≥ 54 / 60 VULN. The operator's rated precision is reported as the
+   training-label noise estimate for that operator, not as an evaluation precision.
+6. Mutant re-check: every generated mutant (and Arm B item) is checked by the formal session for function near-dup (J ≥ 0.5) vs eval /
+   holdout functions AND vs the functions of the D3 holdout contracts; I provide a TSV (mutant_id, src_sha1, fn, code_path).
+7. TOD_G1 expected outcome under A23 ("first-come displacement is VULN when there is an incentive"): removing the min-out check (or
+   passing 0) exposes the caller to sandwich / front-running with a direct profit for the attacker, so the expected rating is VULN and
+   the expected gate result is PASS. Unlike TOD_DEFI_NODEADLINE (3 / 45; a missing deadline alone was rated SAFE), TOD_G1 removes the
+   price bound itself. If the gate fails, TOD_G1 is dropped; the definition is not reinterpreted.
+8. Pinning: postconditions use pick_by_class/rules_v12/ctu_rules_v12.py at f2431df and mutation_v5/hosts_v5.py at 71b3320 (recorded
+   with their sha256 in the kit KEY); compile checks use the highest locally installed solc satisfying the host pragma, recorded per
+   mutant. §7 reports every arm by era; DISL modern (≥ 0.8) clusters after exclusions: CT_G1 912, RE_G1 1,001, TOD_G1 529, CTU_NAT 559,
+   DOS_G1 141.
+FINAL as of this commit.
