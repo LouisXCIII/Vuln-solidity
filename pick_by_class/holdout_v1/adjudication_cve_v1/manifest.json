@@ -1,0 +1,7 @@
+{
+  "total_packets": 457,
+  "priority_A_bottleneck": 25,
+  "priority_B_integerou": 432,
+  "sealed_key_sha256": "92e16330aaac7d2aed10ea3986b72ab82ecef38be783c0c45f8426762be12a1f",
+  "charter": "machine class hidden; Claude does not fill; human assigns CL10; non-LLM gold only"
+}

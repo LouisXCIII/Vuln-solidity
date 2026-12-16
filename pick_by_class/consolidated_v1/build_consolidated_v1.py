@@ -286,11 +286,14 @@ try:
             txt=read_span(spath,[fn["start_line"],fn.get("end_line",fn["start_line"])])
             if txt: exact=sha(txt); absh=sha(abstract(txt))
         confirmed = cid in decided
+        class_source = "manual_decision" if confirmed else "automatic_rule"
         rows.append({
             "uid": f"cve:{cid}","source":"cve_smart_contracts","source_file":"cve.json",
-            "tier":"T1-FIX" if confirmed else "T2-AUDIT","cl10":cl,
-            "label_state":"confirmed" if confirmed else "uncertain",
-            "label_basis":("human_adjudicated_decision; " if confirmed else "author_review_annotation; ")+f"SWC={swc};CWE={cwe}",
+            "tier":"T1-FIX" if confirmed else "T1.5-CVE-POSITIVE","cl10":cl,
+            "label_state":"confirmed" if confirmed else "positive_class_uncertain",
+            "class_source": class_source,
+            "positive_attestation":"human_cve_issued",   # a CVE id is a human attestation of a real vuln
+            "label_basis":("human_adjudicated_decision; " if confirmed else "human_cve_positive+machine_class("+class_source+"); ")+f"SWC={swc};CWE={cwe}",
             "provenance":{"cve_id":cid,"chain":art.get("chain"),"address":art.get("address"),
                           "contract":art.get("contract"),"source_path":art.get("path"),
                           "fn":fn.get("signature"),"span":[fn.get("start_line"),fn.get("end_line")],

@@ -11,13 +11,15 @@
   "by_tier": {
     "T1-EXPLOIT": 273,
     "T1-FIX": 138,
-    "T2-AUDIT": 12816
+    "T2-AUDIT": 12359,
+    "T1.5-CVE-POSITIVE": 457
   },
   "by_label_state": {
     "confirmed": 131,
     "excluded": 204,
-    "uncertain": 11954,
-    "negative_candidate": 938
+    "uncertain": 11497,
+    "negative_candidate": 938,
+    "positive_class_uncertain": 457
   },
   "internal_abstract_dups_flagged": 3079,
   "detector_positive_confirmed_by_cl10": {
@@ -45,5 +47,5 @@
   },
   "distinct_families": 4539,
   "distinct_families_confirmed": 123,
-  "manifest_sha256": "a93ff4234f7e033126464be794f7498054aa87a3de5443aed0b3a4b20565b6f9"
+  "manifest_sha256": "33822b5200b78fe556b247aaf483aca55201b491fbf780638b71fa7c595280d4"
 }
