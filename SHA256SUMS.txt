@@ -127,6 +127,7 @@ fdd3046bcd9fe15d  ./pick_by_class/formal_check_messiq_v1/formal_check_messiq_fn.
 c64bc0857a192553  ./pick_by_class/formal_check_mutation_v2/check_external_pool.py
 87d5353dbddbae31  ./pick_by_class/formal_check_mutation_v2/check_mutation_v2_hosts.py
 29f26a9130ff185e  ./pick_by_class/formal_check_mutation_v2/check_seal_v2_dhl2025.py
+3deead5917123e9f  ./pick_by_class/formal_check_mutation_v2/neardup_pool_vs_ref.py
 e30a7448a4321c83  ./pick_by_class/formal_check_mutation_v2/zellic_fn_hits.py
 9f642a1e64eeb173  ./pick_by_class/formal_check_release_v2/check_release_v2.py
 63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
