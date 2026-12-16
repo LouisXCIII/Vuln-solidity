@@ -316,3 +316,16 @@ concentration / near-duplicates, and TOD's sensitivity to the UNSURE items. Rule
   all v7 items 0.784 vs 0.620; the 66 items without a neighbour have only 10 VULN: 0.757 vs 0.534 (descriptive, underpowered).
 Reading: UR's gain survives de-duplication essentially intact; TOD keeps its direction but drops ~0.16 AP once template
 neighbours leave training — part of the TOD gain is template recall.
+
+## Addendum A23 (2026-12-16) — user definition decisions (this session, after v8 was scored; prospective only)
+1. TOD first-come displacement (buying a specific item in a Dutch auction, free claim of a chosen tokenId, first-come claims):
+   VULN when an observer of the pending transaction has an incentive to take it first (the claimed / bought items differ in value).
+2. TOD ERC4626 deposit/mint without a minShares bound: SAFE unless the code shows the share price / totalAssets can be moved within
+   the block (donation, spot price).
+3. AccessControl: an initialize() that anyone can call (no initializer modifier / flag) on clone / upgradeable code is VULN.
+4. Reentrancy: CEI violation on an admin-configured ERC20 (possible hook token) is SAFE (trusted token); VULN only when the token is
+   user-supplied.
+Applied to future kits' DEFINITIONS and QC selection; v7 / v8 / wave 1–4 results are not re-scored. Under 1–2 the v8 TOD QC misses
+(formal session's check) read: W0189 gold SAFE is now VULN-by-definition (raters right), W0081 gold VULN consistent, W0241 gold SAFE
+consistent (r1's VULN wrong); i.e. the low TOD QC was definitional, not rater drift.
+Also (formal check of v8 A2): for UnusedReturn the max rule is V12-ANY (0.953); the union 0.850 is lower because v10 adds false alarms.
