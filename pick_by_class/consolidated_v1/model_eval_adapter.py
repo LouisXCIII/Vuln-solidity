@@ -56,7 +56,9 @@ def graph_cfg(max_len):
 import v11_repro as V
 import slice_graph_v9 as SG
 
-ROOTS=["/home/user/dfhl_sources","/home/user/dfhl_sources_sfy","/home/user/dfhl_sources_px"]
+ROOTS=(os.getenv("DFHL_SOURCE_ROOTS","").split(":") if os.getenv("DFHL_SOURCE_ROOTS")
+       else ["/home/user/dfhl_sources","/home/user/dfhl_sources_sfy","/home/user/dfhl_sources_px"])
+ROOTS=[r for r in ROOTS if r]
 def resolve(p):
     for r in ROOTS:
         q=os.path.join(r,p)
