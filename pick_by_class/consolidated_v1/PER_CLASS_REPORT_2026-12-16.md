@@ -71,3 +71,23 @@ of all alerts emitted for that class, fraction on the true exploited function.
 - **Model columns are blank by necessity** — fill them on local with the checkpoint via
   the tokenizer-v9/v10 + model inference path (`pick_by_class/demo/run_one_contract.py`
   shows the exact pipeline). Then this table becomes the rule-vs-model comparison.
+
+## 5. Filling the MODEL columns (adapter)
+
+`model_eval_adapter.py` runs the trained model on the SAME 74 exploit victims and emits
+MODEL recall + P_strict per class, in this report's schema, for a direct rule-vs-model
+comparison. It reuses the project's own chain (v11_repro slice/encode →
+slice_graph_v9 → model_graph_bilinear.GraphBilinearVulnModel → sigmoid+per-class
+thresholds; CL10 order from train_cloud_v9; UncheckedCall folded into UnusedReturn).
+
+Requires (local only): `torch` + the fold checkpoint ({state_dict,cfg,thresholds}).
+```bash
+# validate slice+encode path (needs torch, no checkpoint):
+python3 -I pick_by_class/consolidated_v1/model_eval_adapter.py --self-check
+# full model-vs-rule eval:
+MODEL_CHECKPOINT=/path/fold0_epoch14_f10.9661.pt \
+  python3 -I pick_by_class/consolidated_v1/model_eval_adapter.py
+```
+This environment has no `torch` and no checkpoint, so MODEL columns stay blank here; the
+adapter is validated for faithfulness against run_one_contract.py + train_cloud_v9.py and
+runs on local.
