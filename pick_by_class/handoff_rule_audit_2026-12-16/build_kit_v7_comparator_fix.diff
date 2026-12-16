@@ -1,0 +1,11 @@
+# DRAFT — apply on LouisXCIII/solidity-vuln-pipeline (new branch from main). NOT applied by cloud.
+# File: pick_by_class/agent_labels_v1/build_kit_v7.py  (~line 46)
+--- a/pick_by_class/agent_labels_v1/build_kit_v7.py
++++ b/pick_by_class/agent_labels_v1/build_kit_v7.py
+@@ cache item rule pids @@
+-        with mp.Pool(workers, initializer=MR._init, initargs=({'RULES_V10': '1'}, os.path.join(V7, '_rwork')), maxtasksperchild=40) as pool_, gzip.open(cache, 'at') as fo:
++        # Fair comparator must match production (env_prod.sh): RULES_V11 loads tod_v14/ret_v12/tod_v15/etc.
++        # Without it, RULE-ANY/RULE-BEST exclude active production rules (approve-race, slippage, RET_V12_NAMED).
++        with mp.Pool(workers, initializer=MR._init, initargs=({'RULES_V10': '1', 'RULES_V11': '1'}, os.path.join(V7, '_rwork')), maxtasksperchild=40) as pool_, gzip.open(cache, 'at') as fo:
+# Caveat: measure_rules runs per-function; interprocedural AccessControl anchors (RULES_ACC_INTERPROC, DF_*) still need the
+# Project-level file_anchors path. For TOD/UR the relevant rules are per-function, so RULES_V11=1 is sufficient for this fix.
