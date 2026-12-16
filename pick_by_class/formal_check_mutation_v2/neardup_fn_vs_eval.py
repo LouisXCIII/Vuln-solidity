@@ -39,7 +39,7 @@ for i, (s, rid, code) in enumerate(ref):
     m = mh(st)
     for b in range(B): idx[(b, m[b * RW:(b + 1) * RW].tobytes())].append(i)
 print('reference functions', len(ref), collections.Counter(x[0] for x in ref), flush=True)
-H = D + '/pick_by_class/mutation_v5/disl_hosts'; n = n05 = 0; cache = {}
+H = sys.argv[2] if len(sys.argv) > 2 else D + '/pick_by_class/mutation_v5/disl_hosts'; n = n05 = 0; cache = {}   # host dir: part.*.jsonl.gz + src/
 with open(sys.argv[1], 'w') as o:
     o.write('src_sha1\tfn\tls\tbest_ref_set\tbest_ref_id\tjaccard\n')
     for part in sorted(glob.glob(H + '/part.*.jsonl.gz')):

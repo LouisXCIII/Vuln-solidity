@@ -104,3 +104,17 @@ Each mutant = its host function with exactly the listed tokens deleted (diff = t
    mutant. §7 reports every arm by era; DISL modern (≥ 0.8) clusters after exclusions: CT_G1 912, RE_G1 1,001, TOD_G1 529, CTU_NAT 559,
    DOS_G1 141.
 FINAL as of this commit.
+
+## A1 (2026-12-16, before any mutant) — compile check is infeasible for most hosts; graded validity instead
+Measured: DISL decomposed files are fragments of multi-file projects (they reference contracts from sibling files without imports):
+7 / 40 random DISL host files compile standalone (22 have unresolved imports, 11 flat files fail with "Identifier not found").
+Contest repos need their lib dependencies. `solc --stop-after parsing` (no name resolution) exists from 0.7.x; not in ≤ 0.6.
+Replacement for "compiles" in §2 / R1, recorded per mutant as validity_level, and checked on host AND mutant:
+- 'compile': host compiles standalone with the pragma-matched solc → the mutant must compile too (Zellic multi-file sources, flat files).
+- 'parse': otherwise, pragma ≥ 0.7 → host and mutant both pass `solc --stop-after parsing` with the pragma-matched solc.
+- 'structural': otherwise (≤ 0.6) → the deleted span is exactly one complete modifier invocation or one complete statement as located by
+  the pinned function parser, and parentheses / braces stay balanced in the mutant function.
+A mutant that fails its level is discarded. The share of each level is reported per operator and era; the validity gate kit (§3)
+is stratified so each level present in ≥ 10 % of an operator's mutants has ≥ 10 kit items, and gate results are reported per level.
+Pragma-matched solc = the highest installed release satisfying the full pragma range (upper bounds included); the local
+solc-v0.5.17 binary reports 0.5.16 and is not used for =0.5.17 pragmas (those fall back to 'structural').
