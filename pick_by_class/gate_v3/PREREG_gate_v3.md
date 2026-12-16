@@ -67,3 +67,15 @@ User goal (relayed by the formal session): the best ML/DL gateway for the paper,
    (Fable 5.1 if available) and, if one is available locally, a other-vendor open model; Sonnet's numbers carry the conflict note.
 9. Function-level protected numbers only for classes with ≥ 30 positives in that holdout; others descriptive.
 FINAL as of this commit.
+
+## R2 (2026-12-16, user decision before any training) — two simultaneous targets
+User: per-class precision ≥ 0.98 AND clean-contract false-block ≤ 5%, both.
+- Per class c, a flag threshold t_c is chosen on C by Learn-then-Test fixed-sequence search: H0_c: precision(c) < 0.98 (one-sided
+  Clopper–Pearson LCB on flagged items of C, items = near-dup clusters, one per cluster). The contract gate blocks iff any class flags.
+- Simultaneous control: 9 conditions (8 class precisions + the clean false-block ≤ α = 0.05 of R1) each at δ/9 (Bonferroni,
+  δ = 0.05); a threshold vector is accepted only if all 9 pass; scanning stops at the first failure.
+- Prevalence: precision depends on prevalence, so C's modern stratum is weighted to the D3/D4 natural prevalence measured on a
+  uniform rated sample (IPW, recorded in the KEY); unweighted numbers reported beside it.
+- Feasibility rule: a class with < 149 flagged clusters in C cannot certify 0.98 (LCB at 0 FP); it is reported as "not certified"
+  and does not flag in the deployed gate (abstain for that class) rather than lowering the target.
+- Report per class: certified precision LCB, realised holdout precision, recall, coverage / abstain rate.
