@@ -60,3 +60,4 @@ and abstention reported beside it — not overall detector accuracy.
   failure (callee is a named state token / the contract's own token / a standard router pair), using the items' notes + code.
 - ERR-066 context (cloud, Opus+Sonnet, audited code): TOD non-approve both-VULN 0/34 (upper 0.074); its UR "0.25 optimistic"
   used the pre-A11 revert-aware definition, so it does not apply to A11 labels.
+- User decision (2026-12-16, verbatim "đồng ý giũ A11"): A11 stays; cloud proposal (a) (token code unknown → UNSURE) rejected.

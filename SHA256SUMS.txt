@@ -92,7 +92,7 @@ ac89309709e6bf98  ./pick_by_class/README.md
 074450e78f8b4e14  ./pick_by_class/agent_labels_v1/DESIGN_track2_precision_gate_2026-12-16.md
 612c6fddc5792709  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
 99b488f40ddcefa1  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
-dfcd2cf885299e2c  ./pick_by_class/agent_labels_v1/PREREG_track2.md
+9bd60bebdbc4121a  ./pick_by_class/agent_labels_v1/PREREG_track2.md
 d0810016550019c8  ./pick_by_class/agent_labels_v1/PREREG_v8.md
 9daeabfbac46425c  ./pick_by_class/agent_labels_v1/PREREG_zellic_d2_intake.md
 e87adf3ebb17d02b  ./pick_by_class/agent_labels_v1/build_kit_v7.py
@@ -287,4 +287,4 @@ b5da7c9c3f588e92  ./vocab_v10/vocab_study2.py
 ca3dea177317b8dd  ./vocab_v10/windows_copy.py
 0eb8c69e8322eb15  ./vocab_v7_final.json
 ceec529d1be30d80  ./vocab_v8_canonical.json
-769d83a865a22c27  ./vulnerability_analyzer.py
+76c0b203bc2adb97  ./vulnerability_analyzer.py
