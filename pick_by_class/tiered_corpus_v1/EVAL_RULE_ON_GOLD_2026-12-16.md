@@ -38,3 +38,36 @@ possible; feed them into calibration + the blind holdout.
 Run `../consolidated_v1/model_eval_adapter.py` with the checkpoint on the SAME CGT contracts
 to get MODEL recall/FP/precision per class → the rule-vs-model table. Build RULE_TP_MATRIX
 from these counts.
+
+## ROOT CAUSE — why no class reaches 98% (grounded in 2 verified false positives)
+
+Both FPs below are CGT contracts manually verified SAFE-for-Reentrancy that VA flagged
+Reentrancy, both via `REEN_V10_CALLONLY`:
+- `executeTransaction`: `tx.destination.call.value(tx.value)(tx.data)` — a multisig wallet
+  call, guarded by confirmations / `msg.sender != address(this)`. Rule fired on the external
+  call alone, ignoring the guard.
+- `approveAndCall`: `_spender.call(...receiveApproval...)` — the standard ERC20 notify
+  callback, no state-after-call hazard. Rule fired on `.call` alone.
+
+Root causes:
+1. **Rules match SYNTAX, not the exploit CONDITION.** REEN_V10_CALLONLY fires on any
+   external call; true reentrancy also needs state-write-after-call + reachable re-entry +
+   missing guard. The rule checks none → fires on guarded/benign calls.
+2. **No semantic context** (reachability, guard/CEI, cross-contract, role semantics). The
+   bug is a global/semantic property; a local/syntactic matcher both misses real ones
+   (recall low) and fires on safe ones (FP high). ACToolBench reports static tools 3–8%
+   recall on hard AC for the same reason.
+3. **No notion of impact/exploitability.** A firing means "pattern present", not "attacker
+   can profit / corrupt state". DoS fires on any loop; TOD on any ordering read.
+4. **Statistics make it unavoidable:** ~23 alerts fire per contract, ~1 is the true
+   mechanism; and VA confidence is anti-calibrated (HIGH-confidence precision is LOWER), so
+   thresholding cannot rescue precision.
+5. **IntegerOU 0.94 is the exception** only because in pre-0.8 code the syntax (unchecked
+   +/- on a user value) ≈ the bug; on modern ≥0.8 (auto-revert) that pattern no longer means
+   a vuln, so even IntegerOU precision would collapse.
+
+Consequence: a syntactic matcher cannot separate a vulnerable instance of pattern X from a
+safe instance of pattern X, and most instances are safe → precision caps low. Closing to
+98% needs context-aware scoring (the learned model) or deep semantic proof (reachability +
+guard + impact via symbolic/fuzz), certified on the blind holdout with CGT verified
+negatives as controls.
