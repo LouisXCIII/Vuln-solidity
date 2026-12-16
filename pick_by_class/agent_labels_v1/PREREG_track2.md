@@ -1,0 +1,44 @@
+# PREREG Track 2 — family-level precision gate on a fresh Zellic pool D3 (written 2026-12-16, BEFORE D3 is fetched)
+
+Status: frozen before use; changes only by dated addendum. User decisions (this session): run Track 2 and download ~6,000 D3
+contracts ("Có, tải ~6.000"). Design input: DESIGN_track2_precision_gate_2026-12-16.md (formal session; sample-size table and
+D2 supply numbers computed without labels).
+
+## 1. Pool D3
+- Source huggingface.co/datasets/Zellic/smart-contract-fiesta at a pinned revision sha (recorded in the manifest); listing =
+  every `organized_contracts/<xx>/<id>` dir. Sanity check before selecting: the same listing with seed 20261215 must reproduce the
+  D2 key order (first 2,000) exactly; otherwise stop.
+- Selection: keys = sorted(listing) minus every D2 key; random.Random(20261220).shuffle(keys); keys[:6000]. Growth (only if §3
+  counts fall short): continue the same shuffled order in blocks of 2,000, each block recorded by addendum before use.
+- Local only (licence unverified), never committed; fetch with external_benchmarks/zellic_d3/fetch_d3.py (concurrency 1,
+  Retry-After / backoff, verify byte-for-byte, never substitute a missing id).
+- Exclusions before any use: the formal session's function-level dedup against every protected set and trainset (as A14 / D2
+  intake); seal-hit contracts dropped; Vyper excluded.
+
+## 2. Units, split and products
+- Candidates per class: UnusedReturn — functions where the frozen rules v12 (rules_v12/template_rules.py @ 20b3bc3) fire, scored
+  by v12-hit then by the S+D UR ensemble (A18 arm; product = rule, and rule ∪ model as secondary); TOD — the S+D+W4 ensemble
+  (retrain_v8 recipe; score = 4-seed mean).
+- Unit = near-duplicate cluster: greedy clustering of candidate functions at 4-gram Jaccard ≥ 0.5, computed before any rating;
+  one candidate per cluster = the top-scoring function. Clusters split dev / holdout by sha256(cluster representative code) % 2,
+  disjoint and fixed before rating.
+- Clusters near-duplicate (J ≥ 0.5) to any wave 1–4 training item are flagged; results are reported on all clusters and on the
+  no-neighbour subset.
+
+## 3. Counting (no labels) and go / no-go
+After dedup and scoring, count holdout clusters at candidate thresholds. Required alerted holdout clusters for a one-sided 95%
+Clopper–Pearson lower bound: 0.98 → 149 (0 FP), 236 (1 FP), 313 (2 FP); 0.95 → 59 (0 FP). If 0.98 is out of reach even after
+growth to 12,000 contracts, the target is lowered by addendum to the largest supported value BEFORE any rating, and stated.
+
+## 4. Rating and gate
+- Dev: rate every dev cluster candidate above a low floor (UR: any v12 hit; TOD: score ≥ 0.5); choose the highest-coverage threshold
+  whose dev one-sided lower bound meets the target; commit threshold + model / rule hashes before any holdout item is rated.
+- Holdout: rate every alerted holdout cluster candidate (precision) and a uniform random 100 non-alerted holdout candidates per
+  class (recall / abstention). UNSURE = error for precision, positive for recall. One look.
+- Raters for the decision: two different model families (Opus 5.5 + Fable 5.1) + Sonnet 5.5 tie-break (A5 gate) + QC with the A23
+  definitions. If Fable is unavailable the result is reported with the same-model caveat and is NOT called final.
+- Gate tool: precision_gate_v8 logic (exact binomial, dev → holdout); PASS iff holdout lower bound ≥ target.
+
+## 5. Not claimed
+A PASS is "precision ≥ target on agent-rated gold for this class and operating point on modern Zellic code", with coverage, recall
+and abstention reported beside it — not overall detector accuracy.

@@ -67,6 +67,7 @@ c085972e76743d62  ./external_benchmarks/vocab_v9/t4_grouped_share.py
 99f725db3badf59b  ./external_benchmarks/vocab_v9/tokenizer_v9.patch
 0d744b2aef4fe8e2  ./external_benchmarks/vocab_v9/tokwrap.py
 bbf04105c7f2c788  ./external_benchmarks/vocab_v9/vocab_v9.json
+248810eb3d4ffd1c  ./external_benchmarks/zellic_d3/fetch_d3.py
 6e2fe533d803420f  ./full10_winrecipe.py
 400c6c45bd59d5d1  ./functionCallGraph.py
 96ba4c42e6cfa31a  ./function_keys.py
@@ -90,6 +91,7 @@ ac89309709e6bf98  ./pick_by_class/README.md
 074450e78f8b4e14  ./pick_by_class/agent_labels_v1/DESIGN_track2_precision_gate_2026-12-16.md
 612c6fddc5792709  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
 99b488f40ddcefa1  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
+8d72e542e87b7331  ./pick_by_class/agent_labels_v1/PREREG_track2.md
 d0810016550019c8  ./pick_by_class/agent_labels_v1/PREREG_v8.md
 9daeabfbac46425c  ./pick_by_class/agent_labels_v1/PREREG_zellic_d2_intake.md
 e87adf3ebb17d02b  ./pick_by_class/agent_labels_v1/build_kit_v7.py
