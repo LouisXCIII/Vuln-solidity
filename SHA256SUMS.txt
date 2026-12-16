@@ -284,4 +284,4 @@ b5da7c9c3f588e92  ./vocab_v10/vocab_study2.py
 ca3dea177317b8dd  ./vocab_v10/windows_copy.py
 0eb8c69e8322eb15  ./vocab_v7_final.json
 ceec529d1be30d80  ./vocab_v8_canonical.json
-76c0b203bc2adb97  ./vulnerability_analyzer.py
+3fcd16472398938a  ./vulnerability_analyzer.py
