@@ -4,45 +4,49 @@
       "tier": "T1-EXPLOIT",
       "rows": 273,
       "label_basis": "exploit_poc_runs",
-      "repo": "DeFiHackLabs",
-      "license": "AGPL-3.0 (PoC repo); victim source public on-chain",
+      "license": "AGPL-3.0 PoC + on-chain source",
       "redistribute_source": false,
-      "local_source_roots": [
-        "/home/user/dfhl_sources",
-        "/home/user/dfhl_sources_sfy",
-        "/home/user/dfhl_sources_px"
-      ],
       "span_hash_resolved": "273/273"
+    },
+    "cve_smart_contracts": {
+      "tier": "T1-FIX/T2-AUDIT",
+      "rows": 491,
+      "label_basis": "human SWC/CWE annotation + fn localization; 56 formally adjudicated",
+      "license": "CC-BY-4.0 (annotations); contract source third-party",
+      "redistribute_source": false
     },
     "coinfabrik": {
       "tier": "T1-FIX",
       "rows": 81,
-      "label_basis": "audit_finding_fix_pair",
-      "repo": "github.com/CoinFabrik/solidity-rnd",
+      "repo": "CoinFabrik/solidity-rnd",
       "commit": "efd7094",
-      "license": "repo MIT; upstream mixed (BUSL-1.1/UNLICENSED)",
+      "license": "repo MIT; upstream mixed",
       "redistribute_source": false
     },
     "proof_of_patch": {
       "tier": "T1-FIX",
       "rows": 23,
-      "label_basis": "human_audit_plus_merged_patch",
-      "repo": "ASSERT-KTH/Proof-of-Patch",
       "license": "UNKNOWN (no LICENSE)",
       "redistribute_source": false,
-      "blocker": "license_resolution_required_before_materialisation"
+      "blocker": "license_resolution_required"
+    },
+    "code4rena": {
+      "tier": "T2-AUDIT",
+      "rows": 9449,
+      "label_basis": "confirmed contest findings; cl10 by CLASSIFIER not human",
+      "license": "Code4rena public repos; Zenodo deposit",
+      "redistribute_source": false
     },
     "msc": {
       "tier": "T2-AUDIT",
       "rows": 2910,
-      "label_basis": "audit_firm_findings_via_solodit",
-      "repo": "HF:msc_vuln_functions",
       "license": "MIT",
       "redistribute_source": true,
-      "note": "1972 vulnerable + 938 verified functions; function text in CSV"
+      "note": "1972 vuln + 938 verified"
     }
   },
-  "estimand_note": "positive-heavy corpus; feeds train/recall/challenge; does NOT estimate PPV",
+  "total_rows": 13227,
+  "estimand_note": "positive-heavy; feeds train/recall/challenge; does NOT estimate PPV",
   "sample_size_for_98pct": {
     "one_class_0FP": 149,
     "bonferroni_UR_TOD_per_class": 183

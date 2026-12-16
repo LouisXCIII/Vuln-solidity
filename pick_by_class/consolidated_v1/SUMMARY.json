@@ -1,45 +1,49 @@
 {
-  "total_rows": 3287,
+  "total_rows": 13227,
   "by_source": {
     "defihacklabs_mech": 273,
     "coinfabrik": 81,
     "proof_of_patch": 23,
-    "msc": 2910
+    "msc": 2910,
+    "code4rena": 9449,
+    "cve_smart_contracts": 491
   },
   "by_tier": {
     "T1-EXPLOIT": 273,
-    "T1-FIX": 104,
-    "T2-AUDIT": 2910
+    "T1-FIX": 138,
+    "T2-AUDIT": 12816
   },
   "by_label_state": {
-    "confirmed": 97,
+    "confirmed": 131,
     "excluded": 204,
-    "uncertain": 2048,
+    "uncertain": 11954,
     "negative_candidate": 938
   },
-  "internal_abstract_dups_flagged": 618,
+  "internal_abstract_dups_flagged": 3079,
   "detector_positive_confirmed_by_cl10": {
     "Reentrancy": 36,
-    "AccessControl": 31,
-    "CallToUnknown": 11,
-    "IntegerOU": 3,
-    "TOD": 3,
-    "DoS": 4,
-    "OtherLogic": 7,
-    "UnusedReturn": 2
+    "AccessControl": 36,
+    "CallToUnknown": 12,
+    "IntegerOU": 8,
+    "TOD": 4,
+    "DoS": 5,
+    "OtherLogic": 27,
+    "UnusedReturn": 2,
+    "DoSGas": 1
   },
   "train_candidates_by_cl10": {
-    "Reentrancy": 153,
-    "AccessControl": 380,
-    "CallToUnknown": 11,
-    "IntegerOU": 84,
-    "TOD": 127,
-    "DoS": 44,
+    "Reentrancy": 248,
+    "AccessControl": 529,
+    "CallToUnknown": 12,
+    "IntegerOU": 494,
+    "TOD": 417,
+    "DoS": 617,
     "Timestamp": 148,
-    "OtherLogic": 1419,
-    "UnusedReturn": 28
+    "OtherLogic": 7379,
+    "UnusedReturn": 28,
+    "DoSGas": 1
   },
-  "distinct_families": 2678,
-  "distinct_families_confirmed": 89,
-  "manifest_sha256": "f58fb0d41cacf8041bc83fa836337d3222d0144246c510b190d1ca6e789deba9"
+  "distinct_families": 4539,
+  "distinct_families_confirmed": 123,
+  "manifest_sha256": "a93ff4234f7e033126464be794f7498054aa87a3de5443aed0b3a4b20565b6f9"
 }

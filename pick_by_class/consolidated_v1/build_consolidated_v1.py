@@ -224,6 +224,90 @@ with open(MSC_VERIF, encoding="utf-8", errors="replace") as fh:
             "notes":"verified non-vulnerable (negative candidate for train balance only)",
         })
 
+# ---------- 5. Code4rena findings (T2-AUDIT; vuln_class = CLASSIFIER, not human) ----------
+C4_PARQUET="/home/user/datasets_ext/c4_findings_zenodo/findings_classified.parquet"
+C4_MAP={"reentrancy":"Reentrancy","access_control":"AccessControl","arithmetic_precision":"IntegerOU",
+        "dos_griefing":"DoS","frontrun_mev":"TOD","oracle_price":"OtherLogic","signature_replay":"OtherLogic",
+        "upgrade_init":"OtherLogic","accounting_logic":"OtherLogic","liquidation_collateral":"OtherLogic",
+        "token_integration":"OtherLogic","input_validation":"OtherLogic","other":"OtherLogic","untitled":"OtherLogic"}
+try:
+    import pyarrow.parquet as _pq
+    c4=_pq.read_table(C4_PARQUET).to_pylist()
+    for i,r in enumerate(c4):
+        vc=(r.get("vuln_class") or "other")
+        cl=C4_MAP.get(vc,"OtherLogic")
+        sn=r.get("snippet") or ""
+        rows.append({
+            "uid": f"c4:{i}","source":"code4rena","source_file":"findings_classified.parquet",
+            "tier":"T2-AUDIT","cl10":cl,
+            "label_state":"uncertain","label_basis":"code4rena_confirmed_finding; cl10 by CLASSIFIER(vuln_class), not human",
+            "provenance":{"findings_repo":r.get("findings_repo"),"num":r.get("num"),"title":r.get("title"),
+                          "url":r.get("url"),"severity":r.get("severity"),"status":r.get("status"),
+                          "platform":r.get("platform"),"raw_vuln_class":vc},
+            "exact_sha256": sha(sn) if sn else None,
+            "abstract_sha256": sha(abstract(sn)) if sn else None,
+            "family": f"c4:{fam_norm(r.get('findings_repo'))}:{cl}",
+            "license":"Code4rena findings (public contest repos); Zenodo deposit — verify per-contest",
+            "redistribute_source": False,   # snippet excerpt not redistributed; provenance+hash only
+            "has_poc": False, "has_fix": False,
+            "train_candidate": True, "eval_candidate": False, "split":"quarantine",
+            "gates_before_use":["cl10_label_is_classifier_output->human_review","protected_set_family_dedup","near_dup_collapse"],
+            "notes": f"sev={r.get('severity')}; status={r.get('status')}",
+        })
+except Exception as _e:
+    print("WARN c4 skipped:", _e, file=sys.stderr)
+
+# ---------- 6. CVE-Smart-Contracts (CC-BY-4.0; human SWC/CWE annotation + fn localization) ----------
+CVE_BASE="/home/user/datasets_ext/cve_smart_contracts_zenodo/x/CVE-Smart-Contracts-2026-08-14"
+SWC_CL={"SWC-101":"IntegerOU","SWC-107":"Reentrancy","SWC-114":"TOD","SWC-104":"UnusedReturn",
+        "SWC-113":"DoS","SWC-128":"DoSGas","SWC-116":"Timestamp","SWC-105":"AccessControl",
+        "SWC-106":"AccessControl","SWC-115":"AccessControl","SWC-112":"CallToUnknown"}
+CWE_CL={"CWE-190":"IntegerOU","CWE-191":"IntegerOU","CWE-862":"AccessControl","CWE-863":"AccessControl",
+        "CWE-841":"TOD","CWE-362":"TOD","CWE-703":"UnusedReturn","CWE-252":"UnusedReturn","CWE-400":"DoS"}
+try:
+    cvej=json.load(open(f"{CVE_BASE}/cve.json"))["records"]
+    decided={os.path.splitext(os.path.basename(p))[0] for p in glob.glob(f"{CVE_BASE}/labeling/decisions/*.json")}
+    def _prim(lab,ns):
+        v=(lab or {}).get(ns,{}).get("primary")
+        if isinstance(v,dict): return v.get("id")
+        return v
+    for cid,rec in cvej.items():
+        lab=rec.get("labels") or {}
+        swc=_prim(lab,"SWC"); cwe=_prim(lab,"CWE")
+        cl=SWC_CL.get(swc) or CWE_CL.get(cwe) or "OtherLogic"
+        art=(rec.get("artifacts") or {}).get("source") or {}
+        loc=rec.get("localization") or {}
+        locs=loc.get("locations") or []
+        fn=locs[0].get("function",{}) if locs else {}
+        # hash the localized function from the local .sol if resolvable
+        exact=absh=None
+        spath=os.path.join(CVE_BASE,"data","contract_sources",f"{cid}.sol")
+        if os.path.isfile(spath) and fn.get("start_line"):
+            txt=read_span(spath,[fn["start_line"],fn.get("end_line",fn["start_line"])])
+            if txt: exact=sha(txt); absh=sha(abstract(txt))
+        confirmed = cid in decided
+        rows.append({
+            "uid": f"cve:{cid}","source":"cve_smart_contracts","source_file":"cve.json",
+            "tier":"T1-FIX" if confirmed else "T2-AUDIT","cl10":cl,
+            "label_state":"confirmed" if confirmed else "uncertain",
+            "label_basis":("human_adjudicated_decision; " if confirmed else "author_review_annotation; ")+f"SWC={swc};CWE={cwe}",
+            "provenance":{"cve_id":cid,"chain":art.get("chain"),"address":art.get("address"),
+                          "contract":art.get("contract"),"source_path":art.get("path"),
+                          "fn":fn.get("signature"),"span":[fn.get("start_line"),fn.get("end_line")],
+                          "localization_summary":(loc.get("summary") or "")[:200]},
+            "exact_sha256":exact,"abstract_sha256":absh,
+            "family": f"cve:{art.get('chain')}:{(art.get('address') or cid)[:12]}",
+            "license":"CC-BY-4.0 (dataset/annotations); contract source third-party (verify)",
+            "redistribute_source": False,
+            "has_poc": False, "has_fix": False,
+            "train_candidate": True, "eval_candidate": False, "split":"quarantine",
+            "gates_before_use":(["protected_set_family_dedup","near_dup_collapse"] if confirmed
+                                else ["annotation_not_formal_decision->review","protected_set_family_dedup"]),
+            "notes": f"SWC={swc} CWE={cwe} decided={confirmed}",
+        })
+except Exception as _e:
+    print("WARN cve skipped:", _e, file=sys.stderr)
+
 # ---------- internal family dedup (collapse exact abstract-hash duplicates) ----------
 by_abs=collections.defaultdict(list)
 for r in rows:
