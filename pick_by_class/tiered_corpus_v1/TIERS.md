@@ -96,3 +96,62 @@ detector ALERTS on a population (holdout_v1), NOT by these pre-labelled families
 Still owed to the formal machine: protected-set family dedup (pairs_v3/sealed_test_v2/
 SCRUBD/Salzano/SmartBugs-curated/handlabel/independent_test/DHL≥2025/GATE98); dedup vs
 Codex release_v2 (311 cgt rows); materialize source locally (no source committed here).
+
+## Research update — additional sources (PENDING fetch) + rule discipline
+
+Classified per tier; holdouts NEVER enter train and NEVER tune thresholds.
+
+### GOLD / eval-grade positives (map source + adjudicate location before gold-nhãn-hàm)
+- **EVMbench** (OpenAI/Paradigm/OtterSec): 120 high-sev from 40 audit repos; detect/patch/
+  exploit with oracle tests on subsets. Audit-grade positives/eval; DETECT judged vs
+  report/model-judge → adjudicate finding+location before using as function gold.
+- **ACToolBench** (ASE'25): 180 AC vulns, 165 contracts/180 funcs (CVE+DeFiHackLabs+Code4rena,
+  2 independent reviewers). AccessControl priority. 18 closed-source → NOT training source;
+  positive-only → cannot measure precision without negatives.
+- **Reentrancy-in-age-of-LLMs** (2026): 432 manually-verified real contracts (Reentrancy
+  gold candidate) + 143 handcrafted scenarios → keep scenarios as STRESS-TEST only, not in
+  production distribution.
+- **ScBENCH** (MSR'26): 653 manually-labelled (reentrancy, suicidal/selfdestruct, integer
+  overflow) → gold EVAL candidate AFTER overlap+license audit (already flagged as likely
+  SmartBugs-curated overlap).
+
+### SILVER (until human review)
+- **C4Audit / GiAnt** (7711 findings / 388 contests): extraction uses an LLM judge → SILVER.
+- **solidity-audit-findings** (23625 raw): dataset card says ~78% of the PoC field is
+  PLACEHOLDER → do NOT count those as exploit labels; filter before any use.
+
+### HOLDOUT (external positive evidence; never train / never tune threshold here)
+- **SCONE-Bench** (Apache-2.0): 417 incident tasks, historical EVM fork, FlawVerifier must
+  extract ≥0.1 native token (strong exploit evidence); 12 post-cutoff (Jan 2026+) kept
+  separate. Contract/EVM tasks, NOT 417 function labels and NO negatives → external
+  holdout/positive evidence after source mapping.
+- **EVMbench exploit/patch oracle subset** may also serve as holdout.
+- BlockBench (already TIER 3).
+
+### Rule / signature discipline (MANDATORY)
+A rule match is a CANDIDATE, never a confirmed TP. For every firing record: rule/detector
+ID + exact path evidence + target sink + confidence tier. Scanner labels are NOT gold.
+Slither confidences to validate on gold per class: suicidal High/High; arbitrary-send
+High/Med; reentrancy-eth High/Med; unchecked-lowlevel Med/Med.
+Per-class TP proof requirement (else leave UNLABELED, never SAFE from silence):
+- AccessControl: reachable path public caller → privileged sink, guard missing/bypassed
+  (static-only tools ~3–8% recall on hard AC → never infer SAFE from silence).
+- Reentrancy: external call before state update on a reachable callback/reentry that
+  corrupts state/value (PoC/fork or independently-verified audit).
+- UncheckedCall/UnusedReturn: ignored return on an op whose failure misstates state/funds
+  (a low-level call existing is not a TP).
+- IntegerOU: only Solidity <0.8 or unchecked; confirm reachable boundary + SMT/Foundry
+  fuzz (no +/- regex positives).
+- Timestamp/TOD: must show effect on payout/settlement/price/ordering with feasible gain.
+- DoS: attacker-controlled input that locks users/withdraw/settlement (not just a loop).
+
+### RULE_TP_MATRIX (owed)
+Add `RULE_TP_MATRIX.md` (detector→class: TP/FP/FN/unanalyzable, per-source, per-era, exact
+counts) measured on GOLD per class. Benchmarks show spiky per-class recall and large F1
+transfer gaps between datasets (one 2026 benchmark: Slither reentrancy FPR 17.8%). Report
+precision–coverage with CP bounds, not scanner accuracy.
+
+### Precision reality
+98–99% TP precision needs AUDITED NEGATIVE CONTROLS / fixed versions. SCONE/EVMbench/bug
+corpora are mostly positive → insufficient alone for precision. Keep family/clone splits
+independent; never tune thresholds on BlockBench/SCONE/EVMbench.
