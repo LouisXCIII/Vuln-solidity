@@ -286,3 +286,33 @@ Rater 2 (Fable 5.1) hit the account's Fable usage limit before rating any item (
 rater 2 = a fresh, isolated Opus 5.5 context (KEY-free folder only), tie-break unchanged (Sonnet 5.5). Caveat recorded: both raters
 share one model, so their errors are correlated; v7 AC1 is not comparable to earlier waves and agreement is an optimistic quality
 signal. The A18 §4 decision rule is unchanged; the result is reported with this caveat.
+
+## Addendum A21 (2026-12-16) — v7 E1 result (scored once, score_v7.py 546efaf; raters r1 = r2 = Opus 5.5 per A20)
+Labels: Opus–Opus AC1 0.978 (same-model, optimistic); QC 14/15 per rater per class; Sonnet tie-break on 27 non-agreed items:
+25 UNSURE -> unlabelled (all TOD), 2 decided (UR). UR 142 labelled / 51 VULN; TOD 121 labelled / 56 VULN.
+Decision (A18 §4), weighted AP, family-cluster bootstrap:
+- UnusedReturn: S+D 0.856 vs max rule 0.498 (RULE-ANY; RULE-LABEL 0.049, RULE-BEST EXC_006 0.328); diff +0.370 [0.184, 0.548] -> POSITIVE.
+- TOD: S+D 0.945 vs max rule 0.620 (RULE-ANY; RULE-BEST TOD_T5 0.441); diff +0.321 [0.117, 0.513] -> POSITIVE.
+Secondary: arm S (no modern labels) is below the rules in both (UR 0.252, TOD 0.290); S+D − S: UR +0.595 [0.44, 0.74], TOD +0.655
+[0.45, 0.84]; arm D: UR 0.732, TOD 0.992. Precision@20 in S1: UR S 10, S+D 20, D 19; TOD 20/20/20. S3 random: 0/60 VULN in both
+classes (population prevalence outside S1 ∪ S2 is not resolved; one-sided 95% upper bound ≈ 5% of ~7.8k functions per class).
+Exploratory sensitivity (not pre-registered; scratch script, reported for honesty):
+- Content: TOD VULN = approve race 21 + meme-token swapTokensForEth/addLiquidity with amountOutMin 0 ~ 28 (50 contracts);
+  UR VULN = swapBack low-level call success unchecked 15 + raw ERC20 transfer bool ignored etc. The gain is concentrated in a few
+  high-frequency token-template patterns the v10 rules do not cover (no approve-race rule; call success assigned-not-checked).
+- Near-duplicates of training items (4-gram Jaccard to the nearest training item of the class): TOD VULN median 0.76 (SAFE 0.09).
+  Dropping items with Jaccard ≥ 0.8: TOD S+D 0.922 vs RULE-ANY 0.543 (36 VULN); ≥ 0.5: 0.868 vs 0.534 but only 10 VULN left.
+  UR ≥ 0.5 dropped: S+D 0.793 vs 0.418 (36 VULN). Direction holds; TOD's evidence on non-template code is thin.
+- TOD unlabelled-as-VULN worst case (25 items, mostly rule-hit): S+D 0.628 vs RULE-ANY 0.719 — the TOD verdict depends on the
+  25 UNSURE items (verdicts that need unseen code).
+Reading: POSITIVE for both classes per the pre-registered rule, with three qualifications: same-model raters, template
+concentration / near-duplicates, and TOD's sensitivity to the UNSURE items. Rules for the two templates are the cheap next step.
+
+## Addendum A22 (2026-12-16) — v7 descriptive robustness rows (peer-suggested, exploratory, after A21)
+- One item per contract family (median [min, max] over 20 draws): UR S+D 0.824 [0.796, 0.858] vs RULE-ANY 0.506 [0.473, 0.557];
+  TOD S+D 0.927 [0.906, 0.935] vs 0.637 [0.507, 0.722].
+- Near-duplicates removed from BOTH sides (4-gram Jaccard ≥ 0.5; S+D retrained, 4 seeds): UR train 841 → 745; on all v7 items S+D
+  0.850 vs 0.498; on the 117 v7 items with no training neighbour (36 VULN) 0.811 vs 0.418. TOD train 770 → 670 (positives 321 → 244);
+  all v7 items 0.784 vs 0.620; the 66 items without a neighbour have only 10 VULN: 0.757 vs 0.534 (descriptive, underpowered).
+Reading: UR's gain survives de-duplication essentially intact; TOD keeps its direction but drops ~0.16 AP once template
+neighbours leave training — part of the TOD gain is template recall.
