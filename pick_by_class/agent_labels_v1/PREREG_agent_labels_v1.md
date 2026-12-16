@@ -329,3 +329,12 @@ Applied to future kits' DEFINITIONS and QC selection; v7 / v8 / wave 1–4 resul
 (formal session's check) read: W0189 gold SAFE is now VULN-by-definition (raters right), W0081 gold VULN consistent, W0241 gold SAFE
 consistent (r1's VULN wrong); i.e. the low TOD QC was definitional, not rater drift.
 Also (formal check of v8 A2): for UnusedReturn the max rule is V12-ANY (0.953); the union 0.850 is lower because v10 adds false alarms.
+
+## Addendum A24 (2026-12-16) — TOD_010 comparator sensitivity (Track 1 of the Codex runbook; exploratory, descriptive)
+Written after the run was launched but BEFORE any of its output was read (no output file existed). Not a decision; v7 A21 and
+v8 A2 verdicts stand unless stated here as a sensitivity row.
+- Re-run the v10 analyzer (RULES_V10=1) WITH V4_TOD010=1 on the D2 sources of every v7 and v8 TOD item only (no resampling, no
+  re-rating; separate work dir; scratch script, local tree untouched — the Codex branch's build_kit_v7/score_v7 changes are NOT
+  merged, so its F1 (hard-coded V4_TOD010 in reserve_rules) and F5 (literal '\\t' parsing) do not affect this tree).
+- Report per kit: TOD_010 hits (VULN/hits), wAP of TOD_010, RULE-ANY10 ∪ TOD_010 (v7, v8), V10∪V12 ∪ TOD_010 (v8), and model
+  (v7 S+D, v8 S+D+W4) minus max over these rule scores with the family-cluster bootstrap. TOD_010 stays disabled in production.
