@@ -106,5 +106,14 @@ Re-materialising third-party source (local only, NOT committed):
 
 ## Still-pending inputs
 
-- ScBENCH — not downloaded.
+- ScBENCH — downloaded (MIT) but **NOT ingested**: its `Etherscan/<Class>*<flag>*<addr>.json`
+  contracts look like the classic class-labelled set and likely OVERLAP the protected
+  `SmartBugs-curated` eval set. Flagged for a mandatory overlap check before any use.
 - CVE records beyond the 56 formal decisions remain `uncertain` until adjudicated.
+
+## Track B — precision holdout
+
+See `../holdout_v1/` (PREREG + self-tested CP-LCB toolkit): the instrument that turns
+a frozen operating point + independent blind human adjudications into a precision
+lower bound. consolidated_v1 feeds its `dedup_guard` as the ban-list (holdout must be
+disjoint from every mined family here).
