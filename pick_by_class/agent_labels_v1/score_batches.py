@@ -86,7 +86,7 @@ def read_ans(p):
 def main():
     global OUT, KEYF, POOLF
     wv = sys.argv[sys.argv.index('--wave') + 1] if '--wave' in sys.argv else '1'
-    if wv in ('2', '3'):
+    if wv != '1':
         OUT = os.path.join(HERE, 'out', 'wave' + wv); KEYF, POOLF = 'KEY_agent_labels_w%s.tsv' % wv, 'pool_items_w%s.jsonl.gz' % wv
     key = {l.split('\t')[0]: l.split('\t') for l in open(os.path.join(OUT, KEYF)).read().split('\n')[1:] if l}
     code = {o['item']: o for o in map(json.loads, gzip.open(os.path.join(OUT, POOLF), 'rt'))}
@@ -119,7 +119,7 @@ def main():
                     cnt = collections.Counter(x for x in v + [a3[i]] if x in ('VULN', 'SAFE'))
                     top = cnt.most_common(1)[0] if cnt else (None, 0)
                     lab = top[0] if top[1] >= 2 else None; how = 'third_rater' if lab else 'unlabelled'
-                    if OUT.endswith('wave3') and c == 'TOD' and how == 'third_rater':   # A17: assumption-based TOD tie-breaks
+                    if OUT.endswith(('wave3', 'wave4')) and c == 'TOD' and how == 'third_rater':   # A17 (+PREREG_v8 §1 for wave 4)
                         lab, how = None, 'unlabelled_assumption'
                 else:
                     tie[c].append(i); lab = None; how = 'pending_tiebreak'
