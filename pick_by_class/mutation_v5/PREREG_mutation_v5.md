@@ -132,3 +132,29 @@ solc-v0.5.17 binary reports 0.5.16 and is not used for =0.5.17 pragmas (those fa
 5. Per row: validity_level and the solc version actually used ('=0.5.17' pragmas have no matching binary → 'structural').
 6. D2 hosts come from the D2 LABEL part only: the 788 v7/v8 eval-reserve keys (out/v7/d2_rules_reserve.jsonl.gz) are excluded from hosts
    (8 had slipped into the first local export; fixed). release_weak_v1 D2-derived rows checked: 1,041 train rows, 0 in the reserve.
+
+## A2 (2026-12-17) — validity-gate results (§3 / A1.1): every operator × level FAILS
+Rater1 Opus 5.5; rater2 Opus 5.5 (Fable limited in both sessions → A20; same-model caveat); Sonnet 5.5 tie-break on disagreements / UNSURE.
+Decoys: same op and level, era-matched where available; n stated. Gate: ≥ 54 / 60 mutants VULN (Wilson LCB z = 1.645 ≥ 0.80) and decoy
+VULN ≤ 10 %. CT_G1 independently recomputed by the formal session (exact match).
+| kit | mutants VULN | LCB | decoys VULN | decoy UCB | AC1 | tie-broken | result |
+| CT_G1 compile | 26/60 | 0.333 | 0/60 | 0.043 | 0.948 | 4 | FAIL |
+| CT_G1 parse | 15/60 | 0.170 | 0/60 | 0.043 | 0.978 | 2 | FAIL |
+| CT_G1 structural | 39/60 | 0.544 | 0/34 | 0.074 | 0.938 | 3 | FAIL |
+| RE_G1 compile | 12/60 | 0.129 | 0/48 | 0.053 | 0.965 | 4 | FAIL |
+| RE_G1 parse | 4/60 | 0.030 | 0/60 | 0.043 | 0.952 | 7 | FAIL |
+| RE_G1 structural | 8/60 | 0.077 | 0/60 | 0.043 | 0.961 | 4 | FAIL |
+| TOD_G1 compile | 50/60 | 0.740 | 1/17 | 0.226 | 0.905 | 5 | FAIL |
+| TOD_G1 parse | 44/60 | 0.631 | 2/60 | 0.096 | 0.922 | 8 | FAIL |
+| TOD_G1 structural | 49/60 | 0.721 | 2/34 | 0.163 | 0.917 | 9 | FAIL |
+Diagnosis (exploratory, on these items; they are spent and never used for training):
+- CT_G1: 950 / 1,570 CT_G1 mutants are plain ETH value-sends with empty calldata (raters: access control, not CTU); root cause
+  ctu_rules_v12 CTU_V12_PARAM_TARGET fires on p.call{value:x}(""). Among kit mutants: calldata calls both-VULN 65 / 90, delegatecall 7 / 8,
+  plain value-send 7 / 82. SAFE calldata cases: caller-chosen contract with fixed selector and fixed recipient, or behind multisig /
+  timelock / signature checks.
+- RE_G1: raters cite A23 (admin-configured token), CEI already holding (state written before the call), or no state an attacker can
+  exploit; deleting nonReentrant rarely creates an exploitable reentrancy in real code.
+- TOD_G1: near-miss; SAFE cases are ERC4626 deposit with minShares 0 (SAFE under A23), mock / empty functions, slippage still enforced or
+  forwarded elsewhere.
+Consequence: no Arm-A mutant enters training. Revisions (one per operator, §3) need their own addendum BEFORE a fresh kit drawn only
+from clusters absent from these 9 kits.
