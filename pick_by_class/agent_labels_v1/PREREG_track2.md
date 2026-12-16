@@ -52,3 +52,11 @@ and abstention reported beside it — not overall detector accuracy.
 - §1 check is replaced by: sorted(listing)[:48087] with seed 20261215 must reproduce D2 (passes). D3 selection is over the FULL
   listing: keys = sorted(listing) minus the 2,000 D2 keys; random.Random(20261220).shuffle(keys); keys[:6000]. Everything else
   in this PREREG is unchanged.
+
+## Addendum A2 (2026-12-16, BEFORE any D3 item is scored or rated) — reporting additions from cloud ERR-066
+- UnusedReturn labels follow A11 ("bool of a raw ERC20 transfer ignored = VULN, also for protocol-fixed tokens / admin paths").
+  A UR gate result is therefore stated as "precision for the A11 dropped-bool pattern", not as "exploitable loss".
+- Reported separately (secondary, no decision): UR VULN rate on raw ERC20 calls whose token is protocol-fixed or known to revert on
+  failure (callee is a named state token / the contract's own token / a standard router pair), using the items' notes + code.
+- ERR-066 context (cloud, Opus+Sonnet, audited code): TOD non-approve both-VULN 0/34 (upper 0.074); its UR "0.25 optimistic"
+  used the pre-A11 revert-aware definition, so it does not apply to A11 labels.

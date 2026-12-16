@@ -86,12 +86,13 @@ d409c40d3a3699b6  ./optimal_slicing_integration.py
 7ab91d2dda5f3d78  ./pick_by_class/HANDOFF.md
 29bb775d59832686  ./pick_by_class/HANDOFF_codex_review_a082e6b_2026-12-16.md
 13a6f7f2f79d40ff  ./pick_by_class/LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md
+84433030592f1c27  ./pick_by_class/MAILBOX_to_cloud_2026-12-16_ERR066.md
 3ce8e73dc430ea39  ./pick_by_class/PLAN_DATASET.md
 ac89309709e6bf98  ./pick_by_class/README.md
 074450e78f8b4e14  ./pick_by_class/agent_labels_v1/DESIGN_track2_precision_gate_2026-12-16.md
 612c6fddc5792709  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
 99b488f40ddcefa1  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
-0cb96dfa8fe1b060  ./pick_by_class/agent_labels_v1/PREREG_track2.md
+dfcd2cf885299e2c  ./pick_by_class/agent_labels_v1/PREREG_track2.md
 d0810016550019c8  ./pick_by_class/agent_labels_v1/PREREG_v8.md
 9daeabfbac46425c  ./pick_by_class/agent_labels_v1/PREREG_zellic_d2_intake.md
 e87adf3ebb17d02b  ./pick_by_class/agent_labels_v1/build_kit_v7.py
