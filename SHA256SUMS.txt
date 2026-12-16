@@ -128,6 +128,7 @@ c64bc0857a192553  ./pick_by_class/formal_check_mutation_v2/check_external_pool.p
 87d5353dbddbae31  ./pick_by_class/formal_check_mutation_v2/check_mutation_v2_hosts.py
 29f26a9130ff185e  ./pick_by_class/formal_check_mutation_v2/check_seal_v2_dhl2025.py
 e30a7448a4321c83  ./pick_by_class/formal_check_mutation_v2/zellic_fn_hits.py
+9f642a1e64eeb173  ./pick_by_class/formal_check_release_v2/check_release_v2.py
 63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
 ca9a9e9fa5a550a7  ./pick_by_class/formal_check_v1/formal_check.py
 f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
