@@ -91,7 +91,7 @@ d409c40d3a3699b6  ./optimal_slicing_integration.py
 ac89309709e6bf98  ./pick_by_class/README.md
 074450e78f8b4e14  ./pick_by_class/agent_labels_v1/DESIGN_track2_precision_gate_2026-12-16.md
 612c6fddc5792709  ./pick_by_class/agent_labels_v1/PREREG_agent_eval_v6.md
-99b488f40ddcefa1  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
+322e88dd1c632fa4  ./pick_by_class/agent_labels_v1/PREREG_agent_labels_v1.md
 9bd60bebdbc4121a  ./pick_by_class/agent_labels_v1/PREREG_track2.md
 d0810016550019c8  ./pick_by_class/agent_labels_v1/PREREG_v8.md
 9daeabfbac46425c  ./pick_by_class/agent_labels_v1/PREREG_zellic_d2_intake.md
@@ -152,6 +152,10 @@ f8489c0a4867f8a6  ./pick_by_class/mutation_v1/validity_kit.py
 bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
+9ac70ab0b24a7cc3  ./pick_by_class/release_v2_2026-12-16/MANIFEST.json
+0353b5b6f97a17b3  ./pick_by_class/release_v2_2026-12-16/README_release_v2.md
+2cc0abddfc02d62d  ./pick_by_class/release_v2_2026-12-16/STATS.json
+d7650b0ec4555374  ./pick_by_class/release_v2_2026-12-16/build_release_v2.py
 1afe3db443c3d5f0  ./pick_by_class/research_label_program_2026-12-11/PLAN_rules_and_label_program.md
 dc6d19c9204a6566  ./pick_by_class/research_pipeline_2026-12-07/HANDOFF_PIPELINE_RESEARCH.md
 593e6983637b8ba1  ./pick_by_class/review_sample.py
@@ -255,7 +259,7 @@ d56f0fdcaf522a58  ./u1/pretrain_v1/build_corpus.py
 b0dc001fb48d1889  ./u1/sealed_dhl2025/dhl_seal_dedup.py
 aae9a338f4d413bd  ./u1/slice_train/queue_p1_folds.sh
 194be01183f1321c  ./u1/slice_train/queue_v1.sh
-4c9fc6552b2edce7  ./u1/slice_train/train_slice.py
+fe134a946fb77d78  ./u1/slice_train/train_slice.py
 2964d2b12e6e7ea8  ./u1/u10/build_u10.py
 8e0aa2e2254c9725  ./u1/u10/resplit_u10.py
 2d6f352aa660133c  ./unusedreturn_definition.py

@@ -1,0 +1,269 @@
+{
+ "trainset": 5208,
+ "skipped": {
+  "unlabelled": 135,
+  "eval_kit_row_or_family": 140,
+  "protected_fn_hash": 12,
+  "eval_code_clone": 329,
+  "dedup_cls_code": 407
+ },
+ "held": 202,
+ "eval_agent_gold": 1382,
+ "eval_v7v8": 489,
+ "files": 3515,
+ "span_unverified": 0,
+ "by_cls_era_split": {
+  "AccessControl|new|train": {
+   "VULN": 17,
+   "SAFE": 168
+  },
+  "AccessControl|new|val": {
+   "SAFE": 36,
+   "VULN": 2
+  },
+  "AccessControl|old|train": {
+   "SAFE": 153,
+   "VULN": 39
+  },
+  "AccessControl|old|val": {
+   "VULN": 9,
+   "SAFE": 30
+  },
+  "AccessControl|unknown|train": {
+   "SAFE": 15,
+   "VULN": 5
+  },
+  "AccessControl|unknown|val": {
+   "SAFE": 1
+  },
+  "CallToUnknown|new|train": {
+   "SAFE": 131
+  },
+  "CallToUnknown|new|val": {
+   "SAFE": 27,
+   "VULN": 1
+  },
+  "CallToUnknown|old|train": {
+   "SAFE": 108,
+   "VULN": 9
+  },
+  "CallToUnknown|old|val": {
+   "SAFE": 18,
+   "VULN": 4
+  },
+  "CallToUnknown|unknown|train": {
+   "VULN": 2,
+   "SAFE": 3
+  },
+  "DoS|new|train": {
+   "SAFE": 188,
+   "VULN": 4
+  },
+  "DoS|new|val": {
+   "VULN": 3,
+   "SAFE": 22
+  },
+  "DoS|old|train": {
+   "SAFE": 345,
+   "VULN": 66
+  },
+  "DoS|old|val": {
+   "SAFE": 69,
+   "VULN": 5
+  },
+  "DoS|unknown|train": {
+   "SAFE": 29,
+   "VULN": 8
+  },
+  "DoS|unknown|val": {
+   "SAFE": 8,
+   "VULN": 2
+  },
+  "IntegerOU|new|train": {
+   "SAFE": 160,
+   "VULN": 2
+  },
+  "IntegerOU|new|val": {
+   "SAFE": 35,
+   "VULN": 1
+  },
+  "IntegerOU|old|train": {
+   "SAFE": 565,
+   "VULN": 49
+  },
+  "IntegerOU|old|val": {
+   "VULN": 6,
+   "SAFE": 87
+  },
+  "IntegerOU|unknown|train": {
+   "SAFE": 44,
+   "VULN": 3
+  },
+  "IntegerOU|unknown|val": {
+   "SAFE": 12,
+   "VULN": 1
+  },
+  "Reentrancy|new|train": {
+   "SAFE": 191,
+   "VULN": 5
+  },
+  "Reentrancy|new|val": {
+   "SAFE": 32
+  },
+  "Reentrancy|old|train": {
+   "SAFE": 299,
+   "VULN": 13
+  },
+  "Reentrancy|old|val": {
+   "SAFE": 45,
+   "VULN": 2
+  },
+  "Reentrancy|unknown|train": {
+   "SAFE": 12,
+   "VULN": 1
+  },
+  "Reentrancy|unknown|val": {
+   "SAFE": 2
+  },
+  "TOD|new|train": {
+   "SAFE": 205,
+   "VULN": 40
+  },
+  "TOD|new|val": {
+   "SAFE": 36,
+   "VULN": 5
+  },
+  "TOD|old|train": {
+   "VULN": 216,
+   "SAFE": 145
+  },
+  "TOD|old|val": {
+   "SAFE": 25,
+   "VULN": 35
+  },
+  "TOD|unknown|train": {
+   "VULN": 15,
+   "SAFE": 7
+  },
+  "TOD|unknown|val": {
+   "VULN": 5,
+   "SAFE": 2
+  },
+  "Timestamp|new|train": {
+   "SAFE": 180,
+   "VULN": 5
+  },
+  "Timestamp|new|val": {
+   "SAFE": 40,
+   "VULN": 2
+  },
+  "Timestamp|old|train": {
+   "SAFE": 267,
+   "VULN": 46
+  },
+  "Timestamp|old|val": {
+   "SAFE": 50,
+   "VULN": 11
+  },
+  "Timestamp|unknown|train": {
+   "SAFE": 20,
+   "VULN": 3
+  },
+  "Timestamp|unknown|val": {
+   "SAFE": 2
+  },
+  "UnusedReturn|new|train": {
+   "VULN": 63,
+   "SAFE": 92
+  },
+  "UnusedReturn|new|val": {
+   "SAFE": 27,
+   "VULN": 16
+  },
+  "UnusedReturn|old|train": {
+   "VULN": 230,
+   "SAFE": 184
+  },
+  "UnusedReturn|old|val": {
+   "SAFE": 34,
+   "VULN": 27
+  },
+  "UnusedReturn|unknown|train": {
+   "VULN": 55,
+   "SAFE": 10
+  },
+  "UnusedReturn|unknown|val": {
+   "VULN": 14
+  }
+ },
+ "by_cls": {
+  "AccessControl": {
+   "VULN": 72,
+   "SAFE": 403
+  },
+  "CallToUnknown": {
+   "SAFE": 287,
+   "VULN": 16
+  },
+  "DoS": {
+   "SAFE": 661,
+   "VULN": 88
+  },
+  "IntegerOU": {
+   "SAFE": 903,
+   "VULN": 62
+  },
+  "Reentrancy": {
+   "SAFE": 581,
+   "VULN": 21
+  },
+  "TOD": {
+   "VULN": 316,
+   "SAFE": 420
+  },
+  "Timestamp": {
+   "SAFE": 559,
+   "VULN": 67
+  },
+  "UnusedReturn": {
+   "SAFE": 347,
+   "VULN": 405
+  }
+ },
+ "eval_agent_gold_by_cls": {
+  "AccessControl": {
+   "VULN": 17,
+   "SAFE": 57
+  },
+  "IntegerOU": {
+   "VULN": 37,
+   "SAFE": 275
+  },
+  "Reentrancy": {
+   "SAFE": 182,
+   "VULN": 11
+  },
+  "TOD": {
+   "SAFE": 209,
+   "VULN": 30
+  },
+  "Timestamp": {
+   "SAFE": 245,
+   "VULN": 23
+  },
+  "UnusedReturn": {
+   "VULN": 172,
+   "SAFE": 124
+  }
+ },
+ "eval_v7v8_by_cls": {
+  "TOD": {
+   "SAFE": 130,
+   "VULN": 98
+  },
+  "UnusedReturn": {
+   "SAFE": 157,
+   "VULN": 104
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "built": "2026-12-16",
+ "builder": "build_release_v2.py",
+ "files": {
+  "STATS.json": {
+   "bytes": 3974,
+   "sha256": "2cc0abddfc02d62d1902df5fdb45752c086e12ffbdd21811c303ef0338f19c32"
+  },
+  "eval_agent_gold.jsonl.gz": {
+   "bytes": 695923,
+   "sha256": "66b8fbf6cc62eb033b69c69c62a9d949be6335d934055201c45c9bb04b96c685"
+  },
+  "eval_v7v8_reserve.jsonl.gz": {
+   "bytes": 97556,
+   "sha256": "8297654dd0f13bf35f2c55794f43bd7049862d33637627f2a52db7ee10341b31"
+  },
+  "files_v2.jsonl.gz": {
+   "bytes": 14956606,
+   "sha256": "b9ad79df194cbead5fe97f0ffa28f9194e5c3bcfc8e5ba66019e516ab2ebf953"
+  },
+  "held_sublabels.jsonl.gz": {
+   "bytes": 33519,
+   "sha256": "99aa76b03c5123c2b44d03210db94db4fbc303e25fe0a68866a70c1c045fd488"
+  },
+  "resolved_v2.jsonl.gz": {
+   "bytes": 137847,
+   "sha256": "470c80d68354836f3f839d34fba885b6fec9475a0f35e75b4dedddafa07e0dff"
+  },
+  "trainset_v2.jsonl.gz": {
+   "bytes": 1330974,
+   "sha256": "6364a5ea41505ed4212a67529e9c5d193f5614e26094dd6e4512b4aac166317a"
+  }
+ }
+}

@@ -338,3 +338,9 @@ v8 A2 verdicts stand unless stated here as a sensitivity row.
   merged, so its F1 (hard-coded V4_TOD010 in reserve_rules) and F5 (literal '\\t' parsing) do not affect this tree).
 - Report per kit: TOD_010 hits (VULN/hits), wAP of TOD_010, RULE-ANY10 ∪ TOD_010 (v7, v8), V10∪V12 ∪ TOD_010 (v8), and model
   (v7 S+D, v8 S+D+W4) minus max over these rule scores with the family-cluster bootstrap. TOD_010 stays disabled in production.
+A24 result (2026-12-16; committed analyzer sha256 76c0b203…, unchanged during the run; an earlier run without python -I produced only
+failing workers and was discarded): with RULES_V10=1 + V4_TOD010=1 under the production flag set (FLAGS_V9, RULES_TOD_V2=1) TOD_010
+fires on 0 of the v7 / v8 TOD items. Direct test on a minimal ERC20 approve: RULES_TOD_V2=1 → TOD_T1 only; RULES_TOD_V2=0 → TOD_010.
+So in production the approve-race slot is TOD_T1 (tod_v2), which is already in the v7 / v8 comparators; TOD_010 cannot co-fire and the
+sensitivity is uninformative. Rows: v7 model 0.945 vs max rule 0.620 (+0.330 [0.117, 0.537]); v8 0.977 vs 0.755 (+0.227 [0.072, 0.408])
+— unchanged verdicts. (v8 also carries the v12 approve-race rule, precision 10/10 in S2.)

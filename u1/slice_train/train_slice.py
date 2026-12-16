@@ -43,14 +43,25 @@ if TS_UNITS:
     for _xp in filter(None, os.environ.get('EXTRA_EXCLUDE', '').split(',')):   # e.g. pick_by_class/expand_v1/exclusions_evalfamily_v1.tsv
         MUSTX |= {l.split('\t')[0] for l in open(_xp) if l.strip()}
     nts = 0
+    TSV2 = os.environ.get('TRAINSET_V2_DIR')   # 2026-12-16 release_v2: honour the row `split` (train / val); default (unset) = v1 behaviour, all units train
+    if TSV2:
+        _rsp = {r['id']: r['split'] for r in map(json.loads, gzip.open(TSV2 + '/trainset_v2.jsonl.gz', 'rt'))}
+        _shsp = collections.defaultdict(set)
+        for _x in map(json.loads, gzip.open(TSV2 + '/resolved_v2.jsonl.gz', 'rt')):
+            if _x['id'] in _rsp: _shsp[_x['sha']].add(_rsp[_x['id']])
+        nskip = 0
     for l in gzip.open(TS_UNITS, 'rt'):
         u = json.loads(l); labs = [lb for lb in (u.get('labels') or []) if lb.get('row_id') not in EXC and lb.get('row_id') not in MUSTX]
         if not u.get('slice_text'): continue
-        g = 'ts:' + str(u.get('group'))
-        rows.append(dict(id=u['unit_id'], pair_key=g, source='trainset', split='train', family=g, side=u['file_sha'], fn=u.get('fn'),
+        g = 'ts:' + str(u.get('group')); usplit = 'train'
+        if TSV2:   # labelled unit -> its rows' split; unlabelled unit -> its file's split; ambiguous -> dropped
+            sp = {_rsp[lb['row_id']] for lb in labs if lb.get('row_id') in _rsp} if labs else set(_shsp.get(u['file_sha'], set()))
+            if len(sp) != 1: nskip += 1; continue
+            usplit = sp.pop()
+        rows.append(dict(id=u['unit_id'], pair_key=g, source='trainset', split=usplit, family=g, side=u['file_sha'], fn=u.get('fn'),
                          anchor_line=u.get('anchor_line'), slice_lines=u.get('slice_lines'), slice_text=u['slice_text'], ts_labels=labs, ge08=u.get('ge08'), anchor_mode=u.get('anchor_mode'),
                          label='LAB' if labs else 'UNL', matched_id=None, primary=False)); nts += 1
-    print('trainset units added', nts, flush=True)
+    print('trainset units added', nts, ('release_v2 split honoured; ambiguous units dropped %d' % nskip) if TSV2 else '', flush=True)
 def ckey(r): return '%s|%s' % (r['pair_key'], r['side']) if r['source'] == 'u1_pair' else r['pair_key']
 def gkey(r): return r['pair_key']
 def gfam(r): return r['family'] if r['source'] == 'u1_pair' else ('u10:' + str(U10R.get(r['pair_key'], {}).get('component', r['pair_key'])))
