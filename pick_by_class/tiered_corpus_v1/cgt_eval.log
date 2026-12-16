@@ -1,0 +1,27 @@
+evaluating 474 unique CGT contracts (K=40/class/polarity)
+  ..50/474
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  ..100/474
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  ..150/474
+  ..200/474
+Saved suspicious pragma(s) -> functions_out/pragma_issue.sol
+  ..250/474
+  ..300/474
+  ..350/474
+  ..400/474
+  ..450/474
+
+RULE evaluation on CGT (verified labels). analyzed 474/474
+class             recall(TP)       FP-rate   precision
+Reentrancy        27/79=0.34   28/274=0.10        0.49
+AccessControl     25/40=0.62   49/349=0.14        0.34
+IntegerOU       161/198=0.81    11/81=0.14        0.94
+TOD              21/125=0.17   25/174=0.14        0.46
+DoS              48/110=0.44   90/249=0.36        0.35
+UnusedReturn      64/74=0.86   58/292=0.20        0.52
+Timestamp         40/40=1.00      0/1=0.00        1.00
+
+NOTE: contract-level (does the rule fire the class anywhere) on CGT manually-verified
+VULN vs SAFE. precision here uses VERIFIED negatives -> a real FP measure, not the
+exploit-only proxy. Model/signature columns require the local checkpoint.
