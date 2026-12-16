@@ -261,3 +261,28 @@ Wave 3 final (Reentrancy 3 / 292 + 5 tie-break pending; TOD 30 agreed VULN per A
 4. Decision per class (E1): POSITIVE iff arm S+D's weighted AP minus max(RULE-ANY, RULE-BEST, RULE-LABEL for UnusedReturn) has a 95%
    lower bound > 0; a class with < 30 agreed VULN in its v7 items is underpowered (no decision). Secondary (reported, not decisions):
    S+D vs S and D vs S on E1 and E2; precision@20 per arm in S1.
+
+## Addendum A19 (2026-12-16, after the A18 arm training, BEFORE any v7 item is sampled) — v7 kit implementation
+E2 results were seen (E2 is secondary); E1 sampling and every E1 label are still unseen. Fixes A18 §3 details, nothing else:
+1. Population per decision class = reserve functions (retrain_v7 --enumerate: 25,309) that are class candidates (targeted ∪ site ∪
+   public non-view, as build_pool_w3) or carry a v10 class finding in their line range (v10 analyzer run on the reserve sources, as
+   wave 3; cache out/v7/d2_rules_reserve.jsonl.gz). Dropped first: reserve functions whose whitespace-normalised code equals any
+   training-label item's code of the class (any wave) — no memorised items in the evaluation.
+2. Strata are a partition: S1 = union of the top-20 of each arm (S, S+D, D; 4-seed mean), walking each arm's ranking and skipping a
+   contract that already holds 3 S1 items, weight 1; S2 = 40 uniform from (rule-hit − S1), S3 = 60 uniform from (population − S1 −
+   rule-hit); ≤ 3 per contract per stratum; IPW weight = stratum pool / stratum sample. Seed 20261217. Family = D2 contract key.
+3. Definitions: the wave-3 text (build_kit DEF) plus, for UnusedReturn, the A11 sentences (dropped bool of a raw ERC20 transfer is
+   VULN even for a protocol-fixed token / admin path; an unchecked send/call as the last statement is VULN). TOD's text already names
+   the approve race.
+4. QC: 15 agreed 480-dev items per class (as wave 3, contract name + callers), weight 0. Tie-break: Sonnet 5.5 (A5 QC passed: UR 0.944,
+   TOD 0.979) on every non-agreed item; majority of three, else unlabelled; A17 applies (assumption-based TOD VULN → unlabelled).
+5. Comparators on the function: RULE-ANY = any v10 class finding; RULE-BEST = the single class rule pid with the best weighted AP on
+   the v7 items (chosen on the evaluation items — favours the rules); RULE-LABEL = RET_V11_USER_TOKEN (UnusedReturn).
+6. The kit and its items stay local (D2 licence unverified): out/v7/kit/ (gitignored); KEY-free rater copies in
+   mutation_v1/out/ratekits/v7_rater{1,2}/.
+
+## Addendum A20 (2026-12-16, rater 1 done, rater 2 not started, no v7 score computed) — v7 rater 2 model
+Rater 2 (Fable 5.1) hit the account's Fable usage limit before rating any item (0/318 answers). User decision (this session):
+rater 2 = a fresh, isolated Opus 5.5 context (KEY-free folder only), tie-break unchanged (Sonnet 5.5). Caveat recorded: both raters
+share one model, so their errors are correlated; v7 AC1 is not comparable to earlier waves and agreement is an optimistic quality
+signal. The A18 §4 decision rule is unchanged; the result is reported with this caveat.
