@@ -15,3 +15,5 @@ Files:
 4. Report, per class (UR, TOD): old vs new rule_best, new diff = wAP(S+D) - max(rule) with family-cluster bootstrap lb95.
 5. Decision: if TOD lb95 <= 0 after the fix, withdraw the TOD POSITIVE (plumbing-corrected); same test for UR.
 6. Do NOT change the production gate, do NOT train, do NOT claim 98% — the v8 independent holdout (prereg) is the precision test.
+
+- TOD_010_FINDINGS.md — TOD_010 (SWC-114) is disabled by default (V4_TOD010=0), absent from the v7 comparator flags; reason indep CGT P 0.957->0.756. Do not relabel the DoS rule; tighten+adjudicate before enabling. (snapshot @ c9a214c)
