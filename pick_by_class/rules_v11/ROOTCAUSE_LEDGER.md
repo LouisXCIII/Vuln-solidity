@@ -5189,3 +5189,20 @@ pick_by_class/ext_datasets_v1/coinfabrik/case_FunnelFactory_reentrancy.json.
 Open follow-ups (not done, logged not to over-claim): read the 5 IntegerOU and 1 DoS full-fix-pair MISSes case-by-case to split
 rule-miss vs label-mismatch vs parser-unsupported; adjudicate the 11 access-family NEEDS_HUMAN_REVIEW with a human; run the formal
 dedup of the 19 fn hashes against hashes_v1 + protected sets (not possible in this container).
+
+## G101 addendum (2026-12-16) - read each IntegerOU/DoS full-fix-pair MISS; all label-mismatch, no rule bug; handoff to local
+
+Per owner request, read each IntegerOU (5) and DoS (1) full fix-pair that MISSed the anchor smoke:
+- IntegerOU idx20 (LITTVesting _executeVesting, 0.8.17), idx21 (PreStaking _calculateVestingTokens, 0.8.17 view), idx23
+  (XARDMStaking deposit, 0.8.19 - first-depositor/inflation share attack), idx25 (DeedzCoin _transferSupplierRole, 0.8.18, safeAdd),
+  idx55 (BasicMarket withdrawVerificationReward, ^0.8.7 - MarketLib math): all are >=0.8 CHECKED arithmetic (reverts, not wraps);
+  the findings are logic/precision/inflation errors, NOT DEF IntegerOU wraps. label-mismatch, not a rule miss. The IntegerOU rule
+  correctly abstains. DEF IntegerOU positives from CoinFabrik full fix-pairs = 0.
+- DoS idx73 (same BasicMarket function): DoS mechanism not confirmable from the body (needs MarketLib + audit rationale); the anchor
+  fired DF_UNAUTH_PAYOUT (AccessControl), not DoS. NEEDS_HUMAN_REVIEW, not a confirmed DoS rule miss.
+- Data-quality (span-field): logic.json `lines` is audit-report numbering, not source lines; 2/19 full fix-pairs (idx20, idx21) have
+  spans past EOF, so their smoke MISS was spurious. Manifest now carries `resolved_lines` (function-name localization) and
+  `lines_reliable`. No rule changed (IntegerOU/DoS rules abstain correctly on non-DEF findings).
+Handoff: pick_by_class/ext_datasets_v1/coinfabrik/HANDOFF_LOCAL.md states CoinFabrik yields 0 train-eligible rows; the local/formal
+agent must pass formal dedup (vs hashes_v1 + protected) and human adjudication before any row trains. Cloud cannot train (no
+torch/GPU/trainset).

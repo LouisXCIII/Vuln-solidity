@@ -604,7 +604,9 @@
    "no_human_adjudication",
    "rule_agreement_is_not_independent_gold"
   ],
-  "derived_status_note": "candidate; TARGET_MATCH means the project rule fired, which is not independent gold"
+  "derived_status_note": "candidate; TARGET_MATCH means the project rule fired, which is not independent gold",
+  "resolved_lines": "305-363",
+  "lines_reliable": true
  },
  {
   "idx": 18,
@@ -702,8 +704,10 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "label-mismatch: vesting math in 0.8.17 (checked, reverts not wrap); operands owner-configured; NOT a DEF IntegerOU wrap. Also logic.json lines past EOF (reported 185-209, file 180 lines, fn at 151).",
+  "derived_train_eligible": false,
+  "resolved_lines": "151-171",
+  "lines_reliable": false
  },
  {
   "idx": 21,
@@ -735,8 +739,10 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "label-mismatch: vesting math in 0.8.17, view function, checked; NOT a DEF wrap. logic.json lines past EOF (195-218, file 196, fn at 163).",
+  "derived_train_eligible": false,
+  "resolved_lines": "163-180",
+  "lines_reliable": false
  },
  {
   "idx": 22,
@@ -769,7 +775,9 @@
   "tier": "T1-FIX",
   "derived_status": "OUT_OF_SCOPE_ADMIN_RISK",
   "derived_evidence": "finding=excessive-privilege AND code shows an owner/role guard on the function (admin-only, DEF excludes centralization)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "122-134",
+  "lines_reliable": true
  },
  {
   "idx": 23,
@@ -801,8 +809,10 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "label-mismatch: first-depositor/inflation share attack in 0.8.19 (checked division); not an IntegerOU wrap.",
+  "derived_train_eligible": false,
+  "resolved_lines": "76-94",
+  "lines_reliable": true
  },
  {
   "idx": 24,
@@ -835,7 +845,9 @@
   "tier": "T1-FIX",
   "derived_status": "OUT_OF_SCOPE_ADMIN_RISK",
   "derived_evidence": "finding=excessive-privilege AND code shows an owner/role guard on the function (admin-only, DEF excludes centralization)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "76-94",
+  "lines_reliable": true
  },
  {
   "idx": 25,
@@ -867,8 +879,9 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "label-mismatch: role transfer using safeAdd in 0.8.18 (checked); \"Arithmetic\" tag does not fit; no wrap.",
+  "derived_train_eligible": false,
+  "resolved_lines": null
  },
  {
   "idx": 26,
@@ -1066,7 +1079,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "access-family but neither rule-confirmed missing-check nor code-proven admin-only",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "56-60",
+  "lines_reliable": true
  },
  {
   "idx": 32,
@@ -1099,7 +1114,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "57-59",
+  "lines_reliable": true
  },
  {
   "idx": 33,
@@ -1132,7 +1149,9 @@
   "tier": "T1-FIX",
   "derived_status": "OUT_OF_SCOPE_ADMIN_RISK",
   "derived_evidence": "finding=excessive-privilege AND code shows an owner/role guard on the function (admin-only, DEF excludes centralization)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "122-134",
+  "lines_reliable": true
  },
  {
   "idx": 34,
@@ -1802,7 +1821,8 @@
   "tier": "T1-FIX",
   "derived_status": "OUT_OF_SCOPE_ADMIN_RISK",
   "derived_evidence": "finding=excessive-privilege AND code shows an owner/role guard on the function (admin-only, DEF excludes centralization)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": null
  },
  {
   "idx": 54,
@@ -1835,7 +1855,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "75-77",
+  "lines_reliable": true
  },
  {
   "idx": 55,
@@ -1867,8 +1889,10 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=FIRE_OTHERCLASS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "label-mismatch for IntegerOU: MarketLib math in ^0.8.7 (checked). Anchor fired DF_UNAUTH_PAYOUT (AccessControl) cross-class; pays fixed v.verifier -> that fire is NEEDS_HUMAN_REVIEW.",
+  "derived_train_eligible": false,
+  "resolved_lines": "305-363",
+  "lines_reliable": true
  },
  {
   "idx": 56,
@@ -1934,7 +1958,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "57-82",
+  "lines_reliable": true
  },
  {
   "idx": 58,
@@ -1967,7 +1993,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "177-224",
+  "lines_reliable": true
  },
  {
   "idx": 59,
@@ -2000,7 +2028,9 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "non-AC finding; smoke outcome=MISS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "151-171",
+  "lines_reliable": true
  },
  {
   "idx": 60,
@@ -2099,7 +2129,8 @@
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
   "derived_evidence": "access-family but neither rule-confirmed missing-check nor code-proven admin-only",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": null
  },
  {
   "idx": 63,
@@ -2165,7 +2196,9 @@
   "tier": "T1-FIX",
   "derived_status": "OUT_OF_SCOPE_ADMIN_RISK",
   "derived_evidence": "finding=excessive-privilege AND code shows an owner/role guard on the function (admin-only, DEF excludes centralization)",
-  "derived_train_eligible": false
+  "derived_train_eligible": false,
+  "resolved_lines": "45-47",
+  "lines_reliable": true
  },
  {
   "idx": 65,
@@ -2461,8 +2494,10 @@
   },
   "tier": "T1-FIX",
   "derived_status": "NEEDS_HUMAN_REVIEW",
-  "derived_evidence": "non-AC finding; smoke outcome=FIRE_OTHERCLASS (rule-miss vs label-mismatch not adjudicated)",
-  "derived_train_eligible": false
+  "derived_evidence": "DoS mechanism not confirmable from the function body (needs MarketLib + audit rationale); anchor fired AccessControl, not DoS. Not a confirmed DoS rule-miss.",
+  "derived_train_eligible": false,
+  "resolved_lines": "305-363",
+  "lines_reliable": true
  },
  {
   "idx": 74,
