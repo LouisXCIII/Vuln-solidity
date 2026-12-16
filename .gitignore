@@ -7,3 +7,8 @@ __pycache__/
 
 # scratch written by vulnerability_analyzer.py into the CWD at run time (:1817 pragma_issue.sol, :4280 per-vuln folders)
 functions_out/
+
+trainset_cgt.jsonl
+trainset_*.jsonl
+MODEL_ON_CGT_local.txt
+MODEL_RESULTS_local.txt
