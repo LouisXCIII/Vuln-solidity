@@ -93,3 +93,41 @@ alerts (AC 0/1, Reentrancy 0/8).
 4. The dataset is not the blocker to precision; the operating-point selector is. The
    consolidated corpus' job is to TRAIN a better selector + raise recall; the holdout's
    job is to certify the resulting operating point.
+
+## D) Per-pattern_id precision (`pattern_precision.py`) — can rule-selection reach 98%?
+
+Top patterns by P_strict (n≥5 alerts), 74 incidents, 87 distinct pattern_ids fired:
+
+| pattern_id | P_strict | tp/n | #incidents | class |
+|---|---|---|---|---|
+| REEN_V10_R1@typed.state_user | 0.600 | 3/5 | 1 | Reentrancy |
+| REEN_014 | 0.364 | 4/11 | 3 | Reentrancy |
+| REEN_V10_R1_ADM@typed.admin | 0.333 | 3/9 | 1 | Reentrancy |
+| REEN_V10_CALLONLY | 0.182 | 2/11 | 1 | Reentrancy |
+| ACC_V10_FROM | 0.143 | 1/7 | 1 | AccessControl |
+| CTU_010 | 0.103 | 3/29 | 3 | CallToUnknown |
+| CTU_002 | 0.073 | 19/260 | 4 | CallToUnknown |
+| INT_008 | 0.033 | 2/61 | 1 | IntegerOU |
+| … high-volume, ~0 precision … | | | | |
+| DOS_V10_PUSH_OTHER | 0.000 | 0/152 | 0 | DoS |
+| RET_002 | 0.000 | 0/131 | 0 | UnusedReturn |
+| SEM_INT | 0.000 | 0/113 | 0 | IntegerOU |
+| TIME_003 | 0.000 | 0/100 | 0 | Timestamp |
+
+Selector "keep pattern_ids with P_strict ≥ 0.5 (n≥5)" → **1 rule**, pooled P 3/5 = 0.600,
+incident recall **1/74 = 1%**.
+
+### Decisive conclusion
+
+There is **no rule-selection operating point in the current ruleset that reaches high
+precision at usable coverage**. The best patterns are simultaneously low-precision and
+low-coverage; the high-volume patterns are near-zero precision (the noise firehose).
+
+Two compounding truths:
+1. Rule selection / confidence thresholding **cannot** get the current analyzer to 98%.
+   A high-precision selector must be LEARNED (model on consolidated_v1) or come from
+   per-pattern redesign — then certified on `holdout_v1`.
+2. This proxy is itself conservative (credits only the exploited function), so it
+   cannot be the precision number of record. That is precisely why the blind, prevalence
+   holdout is the only defensible instrument. Focus classes: Reentrancy (REEN_014 /
+   REEN_V10_R1 family) and CallToUnknown (CTU_002/010), which carry what signal exists.
