@@ -43,3 +43,53 @@ class-name mapping artifact, corrected here to 10/26.)
 
 NOT proven: any PPV/precision number. Firing-rate on out-of-context functions is not a
 prevalence-representative PPV. Use `holdout_v1` for a defensible precision claim.
+
+## C) Function/span-level PRECISION proxy (`span_precision.py`)
+
+Ground truth = exploited function (spans[].fn + entry_functions) + incident class.
+An alert is a strict TP iff it fires on a true exploited function AND its class matches.
+71 incidents scored, 1705 detector alerts.
+
+| metric | value |
+|---|---|
+| P_fn (alert on an exploited function, any class) | 329/1705 = **0.193** |
+| P_strict (exploited function AND matching class) | 57/1705 = **0.033** |
+| per-contract P_strict (mean / median) | 0.056 / 0.000 |
+
+Per-class P_strict (strict TP / alerts emitted for that class):
+
+| class | P_strict |
+|---|---|
+| AccessControl | 7/29 = **0.241** |
+| Reentrancy | 19/110 = **0.173** |
+| CallToUnknown | 24/358 = 0.067 |
+| TOD | 2/112 = 0.018 |
+| IntegerOU | 4/325 = 0.012 |
+| DoS | 1/259 = 0.004 |
+| UnusedReturn / Timestamp / DoSGas | 0 |
+
+### Operating-point lever test — confidence is ANTI-calibrated
+
+| selector | P_strict |
+|---|---|
+| all alerts (≥MEDIUM; none are LOW) | 57/1705 = 0.033 |
+| HIGH confidence only | 4/306 = **0.013** |
+
+Filtering to HIGH confidence **lowers** precision. HIGH-confidence alerts concentrate
+in the noise classes (DoSGas/UnusedReturn/Timestamp, all 0%), while the classes with
+the best raw precision (AccessControl, Reentrancy) have almost no HIGH-confidence
+alerts (AC 0/1, Reentrancy 0/8).
+
+### Conclusions (measured, actionable)
+
+1. At the default all-rules operating point, raw per-alert precision is ~3% strict /
+   ~19% loose — a conservative UNDER-estimate (only the exploited function is labelled).
+2. **VA's `confidence` field cannot be used as the operating-point lever to 98%** — it
+   is anti-correlated with true precision here. A high-precision point must come from
+   class/pattern-specific selection or the learned model, NOT confidence thresholding.
+3. AccessControl (.24) and Reentrancy (.17) are the only classes with enough raw signal
+   that a selective operating point could plausibly climb toward high precision; these
+   are the right first targets for the blind holdout in `../holdout_v1/`.
+4. The dataset is not the blocker to precision; the operating-point selector is. The
+   consolidated corpus' job is to TRAIN a better selector + raise recall; the holdout's
+   job is to certify the resulting operating point.
