@@ -42,3 +42,13 @@ growth to 12,000 contracts, the target is lowered by addendum to the largest sup
 ## 5. Not claimed
 A PASS is "precision ≥ target on agent-rated gold for this class and operating point on modern Zellic code", with coverage, recall
 and abstention reported beside it — not overall detector accuracy.
+
+## Addendum A1 (2026-12-16, after listing, BEFORE any D3 selection or download)
+- The pinned listing (revision ec612458a66d1228180cb2c8a3dc923fb546e0c7) has 149,386 contract dirs (all 256 prefixes), not 48,087.
+  The §1 check failed as written and selection stopped. Diagnosis: D2's "listing of 48,087" is exactly sorted(listing)[:48087]
+  (cloud listing truncated inside prefix 52); with that, seed 20261215 reproduces the D2 order exactly (verified). So D2 was drawn
+  only from hash prefixes 00–52 (about 1/3 of the dataset) — recorded as a D2 caveat (not uniform over the dataset; prefixes are
+  content hashes, so no expected bias by content, but stated).
+- §1 check is replaced by: sorted(listing)[:48087] with seed 20261215 must reproduce D2 (passes). D3 selection is over the FULL
+  listing: keys = sorted(listing) minus the 2,000 D2 keys; random.Random(20261220).shuffle(keys); keys[:6000]. Everything else
+  in this PREREG is unchanged.

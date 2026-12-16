@@ -50,7 +50,7 @@ def do_list():
 
 def do_select():
     L = json.load(gzip.open(os.path.join(HERE, 'listing.json.gz'), 'rt')); dirs = L['dirs']; keys = sorted(dirs)
-    d2 = json.load(open(D2)); k2 = keys[:]; random.Random(d2['seed']).shuffle(k2)
+    d2 = json.load(open(D2)); k2 = keys[:d2['listing_size']]; random.Random(d2['seed']).shuffle(k2)   # A1: D2 listing = sorted[:48087]
     ok = k2[:2000] == [x['key'] for x in d2['keys']]
     print('listing size', len(keys), '(D2 listed %d)' % d2['listing_size'], 'D2 reproduced:', ok)
     if not ok: sys.exit('STOP: the listing does not reproduce D2 (PREREG_track2 §1)')
