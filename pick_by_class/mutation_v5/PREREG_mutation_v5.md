@@ -196,3 +196,51 @@ mutants as weak labels at their measured noise; (4) clean the CallToUnknown weak
 4. The A3.2 / Arm B keep-or-drop rule uses both H1 AP and rule-silent recall (R1.1).
 5. Every removed CTU row is logged (row_id, kind, reason) in release_weak_v1/DROPPED_ctu_cleanup.tsv, with a backup and README / COUNTS
    updated; the formal release check is re-run afterwards.
+
+## A4 (2026-12-17) — A3.1.3 CTU weak-label blind sample: result and applied decisions
+Kit: 219 sampled rows (one per source file) + 94 known-SAFE decoys (30 %); rater1 Opus, rater2 Opus (Fable limited; same-model caveat),
+Sonnet tie-break on 17 / 313; AC1 0.952; decoys 0 / 94 VULN (Wilson 95 % UCB 0.039).
+| stratum | population | VULN | precision | Wilson 95 % | decision |
+| corpus calldata_call | 977 | 24/40 | 0.600 | 0.446–0.737 | straddles 0.50 → one extension (+40) |
+| corpus delegatecall | 590 | 8/39 | 0.205 | 0.108–0.355 | drop |
+| corpus other | 378 | 3/40 | 0.075 | 0.026–0.199 | drop |
+| top-up calldata_call | 79 | 3/40 | 0.075 | 0.026–0.199 | drop |
+| top-up delegatecall | 34 | 0/25 | 0.000 | 0.000–0.133 | drop |
+| top-up other | 27 | 0/20 | 0.000 | 0.000–0.161 | drop |
+| injected12 | 43 | 7/15 | 0.467 | 0.248–0.699 | straddles 0.50 → extension: the population has only 15 distinct files, so the remaining 28 rows are rated (family-disjointness relaxed for this stratum; stated) |
+Applied to the whole populations (ctu_sample_kit.py --apply): corpus CTU labels cleared 969 (train 927, val 41, test 1), top-up rows
+removed 140; logged in DROPPED_ctu_cleanup.tsv. CTU train positives (strong ∪ weak) after steps 1–2: 948 (2,919 before any cleanup).
+
+## A4.1 (2026-12-17) — A3.1.3 single extension: result (decision per the committed rule; not yet applied to the release)
+Extension kit: 40 corpus calldata_call (unseen files) + 24 injected12 (remaining 28 minus 4 unviewable) + 28 unused decoys; rater1 / rater2
+Opus, Sonnet tie-break 4 / 92. Pooled with A4 (point estimate decides; Wilson 95 % and the LCB-rule outcome reported beside it):
+| stratum | first | extension | pooled | precision | Wilson 95 % | A3.1.3 decision | LCB rule |
+| corpus calldata_call (977 rows) | 24/40 | 15/40 | 39/80 | 0.487 | 0.381–0.595 | drop | undecided |
+| injected12 (43 rows) | 7/15 | 12/24 | 19/39 | 0.487 | 0.339–0.638 | drop | undecided |
+| decoys | 0/94 | 0/28 | 0/122 | 0.000 | 0.000–0.031 | — | — |
+Consequence if applied: the only CallToUnknown labels left in release_weak_v1 are the 2 contest judge-QA rows.
+Applied 2026-12-17 after the user confirmed ("Bỏ theo quy tắc"): corpus calldata_call CTU labels cleared (train 903, val 46, test 28),
+injected12 rows removed (43); logged in DROPPED_ctu_cleanup.tsv. release_weak_v1 CallToUnknown train positives: 2 (the contest judge-QA
+rows). CTU must be rebuilt from CT_G1b (if it passes), the A3.2 calldata / delegatecall weak mutants (w_weak 0.735) and Arm B.
+
+## A5 (2026-12-17) — §3 revision gates (A3.1): both FAIL; no further revision allowed
+Only the parse level reached 60 distinct clusters after the formal EXCLUDE, the spent-cluster exclusion and the A3 definitions
+(g1b_filter.py: CT_G1b mutants 42 / 213 / 19, TOD_G1b 13 / 84 / 37 by level); other levels are not gated and not used.
+Rater1 / rater2 Opus (Fable limited), Sonnet tie-break.
+| kit | mutants VULN | LCB | decoys VULN | decoy UCB | AC1 | tie-broken | result |
+| CT_G1b parse | 50/60 | 0.740 | 0/60 | 0.043 | 1.000 | 2 | FAIL (mutants) |
+| TOD_G1b parse | 54/60 | 0.818 | 1/9 | 0.377 | 0.878 | 7 | FAIL (decoy rate 1/9 > 10 %; mutants pass) |
+Notes (descriptive, not a re-interpretation): the TOD_G1b decoy rated VULN is a sibling Uniswap V3 mint passing amount0Min / amount1Min = 0,
+i.e. the decoy itself carries a natural TOD bug — the decoy pool (sibling functions of swap hosts) is not reliably SAFE for TOD. CT_G1b
+SAFE reasons: whitelist modifiers not recognised by the filter (withAccess(target, selector), permit lists), owner gates inside a called
+internal function, upgradeTo paths.
+Consequence: no Arm-A mutant enters training as y = 1. Under A3.2 the non-kit TOD_G1 / CT_G1 calldata+delegatecall mutants stay in the
+weak pool at their A2 weights; the TOD_G1b / CT_G1b kit clusters stay excluded from it (A3.1.1).
+
+## A3.2 applied (2026-12-17) — failed-operator mutants as weak rows (topup_mutants_v5.py)
+Pool after formal EXCLUDE, all 11 spent kits' items / clusters, CT plain value-sends and TOD mutants without a swap / liquidity call
+(359, the TOD_G1 failure mode, no anchor line): CT_G1 315, TOD_G1 290 mutants. enrich_integrate_v9 slices (0 sequence leaks vs dataset_v12
+val/test; intra duplicates dropped; most slices text-mode because DISL fragments do not compile). Rows added to train (y = 0, y_weak = 1):
+CT_G1 compile 66 / parse 207 / structural 18 (w_weak 0.735), TOD_G1 24 / 175 / 82 (w_weak 0.833 / 0.733 / 0.817).
+release_weak_v1 train positives: CallToUnknown 293, TOD 9,168. Backup before: code_backups/data_backups_2026-12-16/release_weak_v1_before_mut_v5.
+Kept in the final model only per R1.3 / A3.1.4 (H1 AP and rule-silent recall; lower-bound weights as sensitivity).

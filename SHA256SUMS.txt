@@ -133,6 +133,7 @@ c64bc0857a192553  ./pick_by_class/formal_check_mutation_v2/check_external_pool.p
 3deead5917123e9f  ./pick_by_class/formal_check_mutation_v2/neardup_pool_vs_ref.py
 e30a7448a4321c83  ./pick_by_class/formal_check_mutation_v2/zellic_fn_hits.py
 9f642a1e64eeb173  ./pick_by_class/formal_check_release_v2/check_release_v2.py
+a86c7728dbeb3d31  ./pick_by_class/formal_check_release_weak_v1/check_release_weak_v1.py
 63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
 ca9a9e9fa5a550a7  ./pick_by_class/formal_check_v1/formal_check.py
 f0503880d30a2c36  ./pick_by_class/formal_check_v1/formal_check_supp.py
@@ -158,7 +159,7 @@ bb130fce220c1b7b  ./pick_by_class/mutation_v1/mutate_v1.py
 b5fca659dc44c51e  ./pick_by_class/mutation_v1/train_eval_v2.py
 a1ccfe277aad5a3a  ./pick_by_class/mutation_v1/train_eval_v3.py
 f8489c0a4867f8a6  ./pick_by_class/mutation_v1/validity_kit.py
-ddf520574f800ad5  ./pick_by_class/mutation_v5/PREREG_mutation_v5.md
+c69f7e7896819c94  ./pick_by_class/mutation_v5/PREREG_mutation_v5.md
 315de5872a92ab13  ./pick_by_class/mutation_v5/hosts_v5.py
 9343fa0d3d6082b9  ./pick_by_class/mutation_v5/mutate_v5.py
 ea49ab540f6bb44f  ./pick_by_class/mutation_v5/scan_disl_hosts.py
