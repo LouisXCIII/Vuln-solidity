@@ -32,13 +32,24 @@ scrawld 10, dfhl_px 4):
 | weak (review)               | 91 | 89 | 180 |
 Plus verified GOLD positives: BitBench **12**, DeFiHackLabs exploit **11** = **23**.
 
-→ **up to 99 positives** (23 GOLD + 76 unguarded cand) before local adjudication.
+→ **up to 94 positives** before adjudication: 23 GOLD + **71 unguarded cand** (76 minus 5
+ACToolBench rows excluded — see below), plus up to **27 CGT swc=112-VULN** if adjudicated CTU
+(not AC). Worklist went 654 → **609** rows (−78 protected ACToolBench, +33 CGT-112 reconcile).
 
-**CORRECTION (this round):** the GOLD_cgt_manifest has **0 SWC-112 and 0 SWC-128**
-(verified by its `swc` field; OtherLogic holds only 120/132/103/…). The "CGT SWC-112 = 27"
-cited earlier was **tool-fired, not CGT ground-truth** — dropped per the no-tool-labels-as-gold
-rule. CGT contributes 0 gold CallToUnknown. CGT SWC-120 (1160, bad-randomness) is correctly
-kept as OtherLogic in the committed manifest (NOT mis-mapped to Timestamp).
+**PROTECTED LEAK FIXED:** the v1 delegatecall manifest was mined partly from the ACToolBench
+pool, so 78 `mined_delegatecall_actool` rows (5 POS / 58 NEG / 15 weak) had leaked into the
+worklist. ACToolBench = sealed_test_v1 (protected) → removed. Post-removal 576 rows
+(23/71/317/165) match the local triage exactly.
+
+**CORRECTION (re-corrected after local triage f2ba35f):** my first correction was itself
+wrong. The GOLD_cgt_manifest DOES contain **33 rows with `swc=112`** (27 VULN / 6 SAFE) and
+**31 with `swc=128`** (15 VULN / 16 SAFE) — I missed them because they are bucketed under
+`cl10=AccessControl` (the 112 rows) and `cl10=DoS` (the 128 rows), NOT under OtherLogic where
+I looked. So they are **not "tool-fired"** — they are CGT property-labeled rows whose CL10
+bucket (AccessControl/DoS) conflicts with the project SWC→CL10 map (112→CTU, 128→DoSGas).
+Disposition (agree with local): keep quarantined, resolve on materialized source — a
+delegatecall-to-untrusted → CTU, otherwise genuine AccessControl. These 33 are now in the
+worklist as `ADJUDICATE_CTU_VS_AC`. CGT SWC-120 (1160, bad-randomness) stays OtherLogic (correct).
 
 ## Sources checked and found NEAR-EXHAUSTED for clean CallToUnknown (evidence)
 - **CVE-Smart-Contracts (Zenodo, CC-BY-4.0, 568 classified CVEs)**: SWC primary is

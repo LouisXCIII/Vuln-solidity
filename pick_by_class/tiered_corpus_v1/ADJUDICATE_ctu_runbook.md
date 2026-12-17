@@ -6,13 +6,17 @@ family: `uid, source, file, abstract_sha256, confidence, proposed_label, action,
 tier, cl10`. The manifests carry provenance+hash only — **you materialize source locally**
 from the pools (cgt/scrawld/scbench/fiesta/dfhl*) by `file`+`abstract_sha256`.
 
-## Breakdown to work
+## Breakdown to work (worklist rebuilt to 609 after local triage f2ba35f)
 | action | n | what to do |
 |---|---|---|
 | `GOLD_VERIFY_DEDUP` | 23 | BitBench 12 + DeFiHackLabs 11 — already gold. Just dedup vs protected/holdout/release_v2; keep. |
-| `ADJUDICATE_POS` | 76 | confirm POSITIVE (→ GOLD) per rule A below. |
-| `ADJUDICATE_NEG` | 375 | confirm NEGATIVE (→ verified SAFE) per rule B — this fixes neg-scarcity for PPV. |
-| `REVIEW_WEAK` | 180 | triage; most are dup/non-mechanism → discard or downgrade. |
+| `ADJUDICATE_POS` | 71 | confirm POSITIVE (→ GOLD) per rule A below. |
+| `ADJUDICATE_NEG` | 317 | confirm NEGATIVE (→ verified SAFE) per rule B — this fixes neg-scarcity for PPV. |
+| `REVIEW_WEAK` | 165 | triage; most are dup/non-mechanism → discard or downgrade. |
+| `ADJUDICATE_CTU_VS_AC` | 33 | CGT swc=112 rows (27 VULN / 6 SAFE) bucketed AccessControl. Materialize; if delegatecall-to-untrusted → CTU, else keep AccessControl. Dedup vs `mined_delegatecall_cgt` by `addr`. |
+
+**Protected exclusion already applied:** 78 `mined_delegatecall_actool` rows were removed
+(ACToolBench = sealed_test_v1). Do NOT re-introduce ACToolBench-sourced rows into training.
 
 ## Rule A — confirm POSITIVE (CallToUnknown GOLD), non-LLM/manual
 Label VULN only if ALL hold on materialized source:
