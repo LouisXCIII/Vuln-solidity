@@ -30,9 +30,15 @@ scrawld 10, dfhl_px 4):
 | strong_guarded (NEG cand)   | 245 | 19 | 264 |
 | proxy_forwarding (SAFE)     | — | 111 | 111 |
 | weak (review)               | 91 | 89 | 180 |
-Plus verified GOLD: CGT SWC-112 **27**, BitBench **12**, DeFiHackLabs exploit **11** = 50.
+Plus verified GOLD positives: BitBench **12**, DeFiHackLabs exploit **11** = **23**.
 
-→ **~126 positive candidates** (50 GOLD + 76 unguarded) before local adjudication.
+→ **up to 99 positives** (23 GOLD + 76 unguarded cand) before local adjudication.
+
+**CORRECTION (this round):** the GOLD_cgt_manifest has **0 SWC-112 and 0 SWC-128**
+(verified by its `swc` field; OtherLogic holds only 120/132/103/…). The "CGT SWC-112 = 27"
+cited earlier was **tool-fired, not CGT ground-truth** — dropped per the no-tool-labels-as-gold
+rule. CGT contributes 0 gold CallToUnknown. CGT SWC-120 (1160, bad-randomness) is correctly
+kept as OtherLogic in the committed manifest (NOT mis-mapped to Timestamp).
 
 ## Sources checked and found NEAR-EXHAUSTED for clean CallToUnknown (evidence)
 - **CVE-Smart-Contracts (Zenodo, CC-BY-4.0, 568 classified CVEs)**: SWC primary is

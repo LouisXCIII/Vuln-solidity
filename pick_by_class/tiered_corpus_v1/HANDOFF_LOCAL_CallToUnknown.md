@@ -9,7 +9,9 @@ negatives — the thinnest class (was 27 pos / 6 neg).
   * 245 strong-guarded   -> NEGATIVE candidates (onlyOwner/initializer -> upgradeable-proxy = SAFE)
   * 91 delegatecall-present -> weak
   (cgt/actool redistributable; dfhl/fiesta = label+hash only, source already local)
-- GOLD (verified, ~50): CGT SWC-112 (27), DeFiHackLabs exploit (11), bit-benchmark (12) — 100% mechanism-verified.
+- GOLD (verified, 23): DeFiHackLabs exploit (11) + bit-benchmark (12) — 100% mechanism-verified.
+  NOTE: CGT has 0 gold SWC-112 (the earlier "CGT 27" was tool-fired, not CGT ground-truth; dropped).
+  See CTU_EXPANSION_2026-12-17.md and ADJUDICATE_ctu_worklist.jsonl (654 families: 76 POS, 375 NEG, 180 weak).
 - SILVER_sbwild_rareclass_manifest.jsonl — 2249 (142 delegatecall-specific + 2107 arbitrary-send=review).
 
 ## 1. Adjudicate (turns candidates -> GOLD pos/neg; cheapest, no fetch)
