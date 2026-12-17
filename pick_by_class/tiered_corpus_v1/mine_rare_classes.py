@@ -86,4 +86,3 @@ for tag,p in pools:
 out.close()
 print(f"\nDONE. analyzed {done} contracts (this run)")
 for c in TARGET: print(f"  {c:14} {len(fam[c])} families")
-EOF

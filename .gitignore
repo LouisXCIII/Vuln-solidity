@@ -12,4 +12,3 @@ trainset_cgt.jsonl
 trainset_*.jsonl
 MODEL_ON_CGT_local.txt
 MODEL_RESULTS_local.txt
-WEAK_mined_rare_manifest.jsonl
