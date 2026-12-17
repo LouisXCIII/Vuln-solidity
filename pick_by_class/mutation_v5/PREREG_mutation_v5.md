@@ -158,3 +158,41 @@ Diagnosis (exploratory, on these items; they are spent and never used for traini
   forwarded elsewhere.
 Consequence: no Arm-A mutant enters training. Revisions (one per operator, §3) need their own addendum BEFORE a fresh kit drawn only
 from clusters absent from these 9 kits.
+
+## A3 (2026-12-17, user decisions after A2; written before any new kit or data change)
+User chose all four: (1) one §3 revision for TOD and CTU with fresh kits; (2) Arm B when Fable is available; (3) failed-operator
+mutants as weak labels at their measured noise; (4) clean the CallToUnknown weak labels of release_weak_v1.
+1. §3 revisions (once each; same gate per level: ≥ 54 / 60 VULN, decoy VULN ≤ 10 %; kits drawn ONLY from clusters absent from the nine
+   spent A2 kits; spent items never enter training under any arm).
+   TOD_G1b = TOD_G1 restricted to functions that (a) contain a swap / liquidity call (swap*, exchange*, addLiquidity*, removeLiquidity*,
+   or a router / pool call receiving the slippage argument); (b) are not ERC4626 deposit / mint / withdraw / redeem (by name, or
+   previewDeposit / convertToShares / IERC4626 in the function) — A23 SAFE; (c) have ≥ 1 state write or external call besides the
+   removed check (no mocks / empty bodies); (d) after the mutation the slippage parameter appears in no remaining comparison and is not
+   forwarded to any call.
+   CT_G1b = CT_G1 restricted to mutants whose exposed call is (a) a delegatecall to a caller-controlled target, or (b) a low-level call /
+   functionCall* whose calldata argument is, or is built from, a bytes parameter of the function; and excluding functions with a
+   signature / multisig / timelock check (ecrecover, isValidSignature, ECDSA, threshold / signatures, queuedTransactions, timelock).
+   Plain value-sends (empty calldata) and fixed-selector calls are excluded. RE_G1 is not revised (A2: 4–12 / 60).
+2. Failed-operator mutants as WEAK labels (supersedes §5 "not used" for this purpose only): y = 0, y_weak = 1, w_weak = the operator
+   × level mutant VULN rate measured in A2, prov 'mut_v5_failed:<op>_<level>:WEAK'; training only (never calibration / eval). Admitted:
+   TOD_G1 compile / parse / structural (0.833 / 0.733 / 0.817) and the CT_G1 calldata + delegatecall subset (pooled A2 both-VULN rate
+   72 / 98 = 0.735 as w_weak; plain value-sends excluded). RE_G1 (≤ 0.20) is not admitted. Spent kit items excluded. Decided by the H1
+   ablation exactly as Arm B (R1.3): kept only if H1 AP and rule-silent recall do not drop.
+3. CallToUnknown weak-label cleanup of release_weak_v1 (backup first; README + COUNTS updated): drop rows whose anchor line is a
+   library helper (OZ Address / SafeERC20, 334 corpus rows) or a plain value-send (61 corpus rows + the top-up rows so classified);
+   for calldata_call, delegatecall and other (corpus) and the enr* rows: a blind agent sample of ~40 per kind (family-disjoint; two
+   raters + Sonnet tie-break) gives a precision per kind; a kind is dropped if its precision < 0.50, otherwise kept with w_weak = precision.
+4. Arm B waits for Fable (R1.2); nothing is generated before then.
+
+## A3.1 (2026-12-17, formal review of A3; before acting) — conditions
+1. No double use: the TOD_G1b / CT_G1b gate-kit clusters are excluded from the A3.2 weak pool; if a G1b level PASSES, its mutants enter
+   as y = 1 at full weight and are removed from the weak pool (no row in both).
+2. Weak weights carry their Wilson 95 % interval: TOD_G1 0.833 [0.73, ·] / 0.733 [0.63, ·] / 0.817 [0.71, ·], CT_G1 calldata+delegatecall
+   subset 0.735 [≈0.64, ·]; w_weak = point estimate; a sensitivity ablation uses the lower bounds; if H1 conclusions differ, both are reported.
+3. CTU cleanup sample: 40 items per kind, family-disjoint, with ≥ 30 % decoys from known-SAFE CTU negatives mixed in; two raters
+   (rater2 Fable if available, else fresh Opus with the same-model caveat) + Sonnet tie-break + QC. A kind is decided by its Wilson 95 %
+   interval vs 0.50 only when the interval excludes 0.50; if it straddles 0.50, 40 more items are rated once (pre-declared single
+   extension) and the point estimate then decides.
+4. The A3.2 / Arm B keep-or-drop rule uses both H1 AP and rule-silent recall (R1.1).
+5. Every removed CTU row is logged (row_id, kind, reason) in release_weak_v1/DROPPED_ctu_cleanup.tsv, with a backup and README / COUNTS
+   updated; the formal release check is re-run afterwards.
