@@ -39,13 +39,25 @@ signal.signal(signal.SIGALRM,lambda*a:(_ for _ in()).throw(TO()))
 
 pools=[]
 for p in sorted(glob.glob('/home/user/ext_raw/cgt/source/*.sol')): pools.append(('cgt',p))
-for d in sorted(glob.glob('/home/user/datasets_ext/fiesta_sample/*/')):
-    for p in glob.glob(d+'**/*.sol',recursive=True): pools.append(('zellic_fiesta',p))
+for base in ('/home/user/datasets_ext/fiesta_sample','/home/user/datasets_ext/fiesta_expanded'):
+    for d in sorted(glob.glob(base+'/*/')):
+        for p in glob.glob(d+'**/*.sol',recursive=True): pools.append(('zellic_fiesta',p))
+for p in glob.glob('/home/user/dfhl_sources/**/*.sol',recursive=True): pools.append(('dhl',p))
 random.Random(7).shuffle(pools)
-print(f"pool size: {len(pools)} contracts",flush=True)
+MAXC=int(os.environ.get('MAXC','7000'))
+pools=pools[:MAXC]
+print(f"pool size: {len(pools)} contracts (cap {MAXC})",flush=True)
 
+MANIFEST='pick_by_class/tiered_corpus_v1/WEAK_mined_rare_manifest.jsonl'
 fam=collections.defaultdict(set)   # class -> set(abstract_hash)
-rows=[]; seen=set(); done=0
+# resume: load existing families if a partial manifest is present
+if os.path.exists(MANIFEST):
+    for l in open(MANIFEST):
+        try: r=json.loads(l); fam[r['cl10']].add(r['abstract_sha256'])
+        except Exception: pass
+    print("resume: "+", ".join(f"{c}={len(fam[c])}" for c in TARGET),flush=True)
+out=open(MANIFEST,'a')              # append + flush per row -> survives a kill
+done=0
 for tag,p in pools:
     if all(len(fam[c])>=GOAL for c in TARGET): break
     try: src=open(p,encoding='utf-8',errors='replace').read()
@@ -57,12 +69,11 @@ for tag,p in pools:
     for fnkey,vs in res.items():
         for v in vs:
             cl=VT2CL.get(getattr(v,'vuln_type',None))
-            if cl not in TARGET: continue
+            if cl not in TARGET or len(fam[cl])>=GOAL: continue
             body=funcbody(src,str(fnkey).split('::')[-1])
             if not body: continue
             h=absh(body)
             if h in fam[cl]: continue
-            if len(fam[cl])>=GOAL: continue
             fam[cl].add(h)
             row={'uid':f'{cl}:{h[:16]}','source':'mined_'+tag,'tier':'WEAK','cl10':cl,
                  'label':'VULN_WEAK','label_basis':'rule_fired(%s); candidate not confirmed'%getattr(v,'pattern_id',None),
@@ -70,11 +81,9 @@ for tag,p in pools:
                  'provenance':{'pool':tag,'file':os.path.basename(p),'fn':fnkey},
                  'redistribute_source':(tag=='cgt'),'split':'quarantine',
                  'gates_before_use':['weak_low_weight','family_dedup_vs_protected','rule_match_not_TP']}
-            rows.append(row)
+            out.write(json.dumps(row,ensure_ascii=False)+"\n"); out.flush()
     if done%200==0: print(f"  ..{done} contracts | "+", ".join(f"{c}={len(fam[c])}" for c in TARGET),flush=True)
-
-open('pick_by_class/tiered_corpus_v1/WEAK_mined_rare_manifest.jsonl','w').write(
-    "\n".join(json.dumps(r,ensure_ascii=False) for r in rows)+"\n")
-print(f"\nanalyzed {done} contracts; mined rows {len(rows)}")
+out.close()
+print(f"\nDONE. analyzed {done} contracts (this run)")
 for c in TARGET: print(f"  {c:14} {len(fam[c])} families")
 EOF
