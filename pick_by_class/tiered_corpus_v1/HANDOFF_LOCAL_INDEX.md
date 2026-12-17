@@ -29,3 +29,11 @@ Docs: HANDOFF_LOCAL_FINAL_dataset.md, HANDOFF_LOCAL_CallToUnknown.md, RARE_CLASS
 
 ## Honest standing
 Every class now has hundreds-to-thousands of samples (incl the 3 formerly-empty: CallToUnknown, DoSGas, Timestamp). Data is sufficient to train all 10. For >=99% cert: 299 indep alert-outcomes/class (528 family-wise); CallToUnknown positives/negatives still the limiting class -> report coverage honestly, abstain where thin.
+
+## CORRECTIONS from local measurement (authoritative — override cloud estimates above)
+Local (Codex) has the protected-set lists + adjudication; where it conflicts, LOCAL WINS.
+1. GOLD_actoolbench (94) -> ACToolBench is in sealed_test_v1 (PROTECTED) -> EXCLUDE from train entirely (eval-only). (Cloud wrongly listed it as GOLD train.)
+2. SILVER_forge (15845) -> measured label accuracy only 3-19% -> DROP or weight <=0.1. The CWE->CL10 mapping (FORGE LLM + my map) is too noisy for training as-is; salvageable only via re-adjudication of its (repo+commit+location) provenance. Do NOT treat SILVER-AUDIT as above tool-vote.
+3. GOLD_cgt IntegerOU & Timestamp POSITIVES -> only ~12% / ~5% exploitable -> DOWNGRADE to SILVER low weight. (IntegerOU = pre-0.8 auto-reverted; Timestamp inflated by CGT_SWC mapping '120'=weak-randomness wrongly -> Timestamp. FIX: map '120' -> OtherLogic/bad-randomness, keep only '116' -> Timestamp. CGT NEGATIVES and other CGT classes (TOD SWC-114, Reentrancy, AccessControl, UncheckedCall, DoS) remain usable.)
+4. SILVER_sbwild_rareclass arbitrary-send (2107) -> raw ETH send != CallToUnknown -> DROP (keep only 142 delegatecall-specific).
+Recorded by local in pick_by_class/HANDOFF_2026-12-17.md §7 (commit ee79021).
