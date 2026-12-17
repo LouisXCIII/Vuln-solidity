@@ -35,3 +35,20 @@ Correction: earlier "0 samples" was a DASP-mapping artifact. Many samples exist.
 ## Updated rare-class standing
 - DoSGas: ~352 quality pos (CGT 21 + GasGauge 331) + 529 verified neg → WELL COVERED.
 - CallToUnknown: 38 verified pos (CGT 27 + DHL 11) + 2249 SILVER in-hand; BIG upside pending LOCAL fetch of Zenodo-7606610 (4364 manual) + Smart-LLaMA (379) + BCCC Class08. Negatives thin (6) — needs sourcing.
+
+## CallToUnknown — expanded (2026-12-17 round 2)
+In-hand mined delegatecall (SILVER_delegatecall_mined_manifest.jsonl, 388): 52 strong-unguarded
+(best SWC-112 candidates), 245 strong-guarded (delegatecall-proxy -> adjudicate as NEGATIVE
+candidates, helps thin neg=6), 91 delegatecall-present. Mechanism-confirmed; needs guard
+adjudication (upgradeable-proxy = SAFE). cgt/actool redistributable; dfhl/fiesta label+hash only.
+
+External delegatecall-labelled (fetch on LOCAL):
+- Liu et al. (arXiv 2501.02229) — "Dangerous Delegate Call" 97 samples, real Etherscan, github resource.
+- LLM-SmartAudit (arXiv 2410.09381) — 110 cases incl unsafe delegatecall (Code4rena-derived).
+- FORGE (arXiv 2506.18795) — LLM-driven large-scale SC vuln dataset (SILVER, LLM-labels).
+- GiAnt corpus (arXiv 2606.07363) — 7711 findings/388 contests incl delegatecall (SILVER, LLM-judge).
+- SARMF-Bench (Mendeley kd3vcpnn9v); 3it/bitaudit_verification_dataset (HF).
+- WeiZ-boot/Smartcontract-benchmark (110 cases, unsafe_delegatecall).
+
+NOTE: Zenodo 7606610 is "available after request" (RESTRICTED) -> 403 even on normal IPs
+unless access is granted; request access or use the above instead.
