@@ -60,6 +60,7 @@ PROT_WORD = re.compile(r'dappscan|salzano|scrubd|smartbugs|solidifi_curated|hand
 # ---------------------------------------------------------------- rows
 rows = []
 for sp in ('train', 'val', 'test'):
+    if not os.path.exists(REL + sp + '.jsonl.gz'): log('split missing (retired?):', sp); continue
     for l in gzip.open(REL + sp + '.jsonl.gz', 'rt'):
         r = json.loads(l)
         rows.append((sp, r['row_id'], r['file_name'], lit(r.get('fn')), r.get('family'), r.get('src_kind'), str(r.get('prov'))[:300], str(r.get('slice_lines'))))
@@ -90,7 +91,7 @@ for b, s in SRC.items():
     if h: seal_file[b] = sorted(h)
 res['seal_hit_files'] = seal_file
 fcache = {}; hitrows = []; split_hash = collections.defaultdict(set); dup = collections.Counter(); fam_match = collections.Counter(); prov_hit = collections.Counter()
-unresolved = collections.Counter(); seal_rows = collections.Counter()
+unresolved = collections.Counter(); seal_rows = collections.Counter(); row_hash = []
 for sp, rid, fname, fn, fam, sk, prov, sl in rows:
     dup[(sp, fname, str(fn), sl)] += 1
     if fam and fam != 'None':
@@ -105,7 +106,7 @@ for sp, rid, fname, fn, fam, sk, prov, sl in rows:
     if key not in fcache:
         code = '\n'.join(s.split('\n')[key[1] - 1:key[2]]); fcache[key] = fh(code)
     e, a, n = fcache[key]
-    split_hash[e].add(sp)
+    split_hash[e].add(sp); row_hash.append((sp, rid, fname, fn[0], e, n))
     h = EX.get(e, set()) | (AB.get(a, set()) if a else set())
     if h: hitrows.append((sp, rid, fname, fn[0], n, ','.join(sorted(h))))
 res['unresolved_rows'] = {'%s:%s' % k: v for k, v in unresolved.items()}
@@ -123,6 +124,10 @@ tr = {e for e, s in split_hash.items() if 'train' in s}
 res['fn_exact_shared_train_val'] = sum(1 for e, s in split_hash.items() if 'train' in s and 'val' in s)
 res['fn_exact_shared_train_test'] = sum(1 for e, s in split_hash.items() if 'train' in s and 'test' in s)
 res['duplicate_row_groups'] = sum(1 for v in dup.values() if v > 1); res['duplicate_rows_extra'] = sum(v - 1 for v in dup.values() if v > 1)
+with open(OUT + 'val_rows_sharing_train_fn.tsv', 'w') as o:   # val rows whose function (exact hash) also occurs in train
+    o.write('row_id\tfile_name\tfn\texact_hash\tn_tokens\n')
+    for sp, rid, fname, f, e, n in row_hash:
+        if sp == 'val' and 'train' in split_hash[e]: o.write('%s\t%s\t%s\t%s\t%s\n' % (rid, fname, f, e, n))
 with open(OUT + 'hits_fn.tsv', 'w') as o:
     o.write('split\trow_id\tfile_name\tfn\tn_tokens\tsets\n')
     for x in hitrows: o.write('\t'.join(map(str, x)) + '\n')
