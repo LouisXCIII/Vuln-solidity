@@ -27,8 +27,21 @@ Negatives are an **exact subset of CGT** via NEG_controls (do not double-count).
   this class from GOLD alone. Must mine/adjudicate verified-SAFE timestamp contracts
   (uses `block.timestamp` but not in a security-relevant way) before any Timestamp PPV claim.
 - **AccessControl POS-THIN**: only **53** verified-VULN positives (ACToolBench 94 excluded =
-  sealed_test). FORGE AC 6124 is weak (≤0.1). Adjudicate a FORGE-AC sample or mine the
-  unprotected-privileged-setter mechanism for GOLD AC positives.
+  sealed_test). **FORGE-AC is dead for positives — local measured precision 0.03** (do NOT
+  sample FORGE for AC; retracts the earlier suggestion). Only viable paths: adjudicate the ~500
+  cloud-mined AC candidates (`ENRICH_accesscontrol_pos_candidates.jsonl`, ~25–35% → ~150 real)
+  + the CGT 53 VULN. AC-positive is now a genuine scarcity alongside CallToUnknown.
+
+## Local-authoritative CGT exclusions (2026-12-18, cannot be reproduced cloud-side)
+The committed `GOLD_cgt_manifest` has no SolidiFI/SBcurated marker in its fields, so these are
+agent-local file-level findings against the protected lists; the per-class GOLD backbone below is
+an **upper bound pending their removal**:
+- **126 SBcurated** (SmartBugs-curated = protected set) → exclude (leakage).
+- **343 SolidiFI** (artificially injected bugs) → exclude (no synthetic in train/gold).
+- **168** contracts function-duplicate with the protected set → dedup out.
+- **369** contracts near-dup with D3 → dedup out.
+These overlap unknown CL10 classes, so every CGT count below shrinks once removed; re-report
+support after the removal.
 
 ## Weak-bulk pools per class (tool/LLM label only — NOT positive until mechanism-confirmed)
 | class | weak sources (count, weight cap) |

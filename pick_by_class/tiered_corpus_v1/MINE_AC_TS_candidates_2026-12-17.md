@@ -20,8 +20,10 @@ keeps missing. The filters applied (custom-modifier guard, comment-strip, consta
 initializer/inline-guard, contract-name constructor skip) raised precision but ~2/3 of positives
 remain constructors/guarded. **This gap needs local semantic adjudication**, not a cloud regex:
 resolve constructor-vs-vuln by function-name-vs-contract-name, and measure exploitability.
-Recommended: adjudicate a FORGE-AccessControl sample (6124 rows) in parallel — likely a better
-GOLD-AC yield than this mined pool.
+RETRACTED recommendation: an earlier draft suggested sampling FORGE-AccessControl (6124) as a
+better GOLD-AC source. Local measured **FORGE-AC precision = 0.03** → FORGE is NOT usable for AC
+positives. The realistic AC-positive pool is: adjudicate these ~500 mined candidates (~30% →
+~150 real) + the CGT 53 verified-VULN. AC-positive is a genuine scarcity like CallToUnknown.
 
 ## Timestamp-negative (~70%) — the usable one
 Benign rule: `block.timestamp`/`now` present but NOT in any conditional/comparison/arithmetic/
