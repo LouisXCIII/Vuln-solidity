@@ -201,6 +201,7 @@ ed7ce1b9ff04893c  ./pick_by_class/rules_v11_import/ctx_provenance.py
 866539bcf830a8aa  ./pick_by_class/sigmine_v5/run_facts.py
 9b02b27bdf6dc766  ./pick_by_class/sigmine_v5/vendor_e2b42de/PROVENANCE.md
 4117ee8bde456966  ./pick_by_class/sigmine_v5/vendor_e2b42de/facts_slither.py
+ea89004801d49de9  ./pick_by_class/signature_v1/README_protected_registry.md
 d5708b37a012e932  ./pick_by_class/signature_v1/build_protected_registry_v1.py
 5483b281f454e8d4  ./pick_by_class/slices_v2/README.md
 f9c121def01d8174  ./pick_by_class/slices_v2/build_trainset_slices.py
