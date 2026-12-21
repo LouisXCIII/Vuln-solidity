@@ -1,0 +1,57 @@
+# Final per-class support + scope recommendation — 2026-12-21
+
+Consolidates the whole sourcing/adjudication effort. **These are TRAIN/GOLD support numbers (a
+necessary condition), NOT a precision result.** Actual certification is the blind-holdout
+alert-family count at 0 FP, run once by the local agent. Certification thresholds (one-sided
+95% Clopper–Pearson LCB, 0 FP):
+
+| target | pointwise (α=.05) | family-wise (Bonferroni α=.005, 10 classes) |
+|---|---:|---:|
+| 99% | **299** | **528** |
+| 98% | 149 | 263 |
+
+GOLD tiers: **CGT property-verified** and **Gas Gauge runtime-witness** are non-LLM gold.
+"agent-gold" (2 Opus blind + Sonnet) needs human review before counting as cert gold.
+All CGT counts are **upper bounds** pending the local exclusions (126 SBcurated + 343 SolidiFI +
+168 func-dup-protected + 369 D3-near-dup).
+
+## Per-class support
+| class | GOLD+ positives (non-LLM / runtime) | exploitable caveat | GOLD− negatives | weak-bulk (weight cap) | vs 299/528 | scope |
+|---|---|---|---|---|---|---|
+| **DoS** | CGT 344 | — | CGT 1308 | forge1739+scrawld1959 ≤0.1 | 344 > 299 | **certify-track** |
+| **TOD** | CGT 476 (≈428 dedup) | — | CGT 700 (≈628) | scrawld804 ≤0.3 | 428 > 299 | **certify-track** |
+| **UnusedReturn** | CGT 311 | — | CGT 1359 | forge3784 ≤0.1 | 311 > 299 | **certify-track** |
+| **DoSGas** | **Gas Gauge 331 runtime** + CGT 11 gas-limit | runtime-proven | CGT 16 (**thin**) | sbwild11505 etc | 342 > 299, < 528 | **certify-track** (pointwise); needs negatives + spot-check |
+| **IntegerOU** | CGT 741 ×~12% ≈ **89** + CVE 486 (real CVEs) | ~12% exploitable | CGT 327 | forge3233+scrawld6414 ≤0.1 | ~575 w/ CVE | **certify-track** (exploitability-filter first) |
+| **Reentrancy** | CGT 257 | — | CGT 1516 | scrawld3326 ≤0.3 | 257 < 299 (tight) | **certify-track** (98% safe; 99% tight) |
+| **AccessControl** | CGT 53 + 54 agent-gold = **107** | FORGE dead (0.03) | CGT 1600 | — | 107 < 299 | **precision-coverage / abstain** |
+| **Timestamp** | CGT 120 ×~5% ≈ **6** | ~5% exploitable | mined **133 + 529@0.97** (fixed) | scrawld1638 ≤0.1 | pos ≪ 299 | **precision-coverage** (pos-starved) |
+| **CallToUnknown** | **7** (agent-gold, from 7 CGT) | — | CGT 6 + adjudicated | — | 7 ≪ 299 | **ABSTAIN / out-of-scope for 99%** |
+
+## Scope recommendation for the 98/99% claim
+- **Certifiable-track (6):** DoS, TOD, UnusedReturn, DoSGas, IntegerOU (after exploitability
+  filter), Reentrancy (99% tight → 98% comfortable). These have ≥~300 non-LLM-gold positives OR
+  runtime witnesses, and abundant verified negatives — a 99% pointwise claim is feasible if the
+  holdout yields ≥299 clean alert-families; family-wise 99% (528) is harder, fall to 98% (263) if
+  needed.
+- **Precision-coverage with abstention (2):** AccessControl (~107 real positives, FORGE unusable)
+  and Timestamp (negatives fixed but exploitable-positives ~6). Run high-threshold, low-coverage,
+  abstain on the rest; report coverage honestly, no blanket 99% PPV.
+- **Abstain / out of 99% scope (1):** CallToUnknown — 7 positive families cannot reach 299/528.
+  Either abstain entirely or drop from the 99% claim; the public data simply does not exist.
+
+### Honest headline
+**A 99% precision claim across all 10 classes is NOT supported by public data.** The defensible
+claim is **99% (or 98% family-wise) on ~6 data-rich classes, precision-coverage with abstention
+on AccessControl + Timestamp, and abstention on CallToUnknown.** DoSGas moved from "abstain" to
+certify-track this week only because the 331 Gas Gauge runtime witnesses were recovered on cloud.
+
+## Open blockers before any certification
+1. **DoSGas negatives are thin (CGT 16)** — mine/adjudicate verified bounded-loop negatives, else
+   FP/PPV for DoSGas can't be estimated even with 331 positives.
+2. **Gas Gauge 331 + all GOLD** must be family-deduped vs **protected + holdout** (local-only;
+   cloud has no protected list) before counting.
+3. **agent-gold → GOLD**: human-review the sent packets (CTU 27, DoSGas CGT 15 + Gas Gauge 25
+   spot-check) and the AC 54 (needs the local decisions file, not yet reachable here).
+4. The real certification is the **blind holdout pass**, run once by the local agent; this table
+   only says which classes *can* get there.
