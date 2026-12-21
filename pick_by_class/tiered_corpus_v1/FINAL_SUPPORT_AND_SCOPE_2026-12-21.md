@@ -5,10 +5,28 @@ necessary condition), NOT a precision result.** Actual certification is the blin
 alert-family count at 0 FP, run once by the local agent. Certification thresholds (one-sided
 95% Clopper–Pearson LCB, 0 FP):
 
-| target | pointwise (α=.05) | family-wise (Bonferroni α=.005, 10 classes) |
-|---|---:|---:|
-| 99% | **299** | **528** |
-| 98% | 149 | 263 |
+| target | pointwise (α=.05) | family-wise K=6 | family-wise K=8 | family-wise K=10 |
+|---|---:|---:|---:|---:|
+| 99% | 299 | 477 | 505 | 528 |
+| 98% | 149 | **237** | 252 | 263 |
+
+## CHOSEN TARGET (2026-12-21): 98% family-wise for the certify-track group
+Family = the **6 certify-track classes** → Bonferroni α = .05/6 → **237 clean alert-families per
+class at 0 FP**. (CallToUnknown abstains = out of the family; AccessControl/Timestamp run
+precision-coverage separately — if they later join the simultaneous claim, K=8 → 252.)
+
+| certify-track class | GOLD support | vs 237 |
+|---|---:|---|
+| DoS | 344 | **PASS** |
+| TOD | 428 (≈428 dedup) | **PASS** |
+| UnusedReturn | 311 | **PASS** |
+| DoSGas | 342 (331 runtime + 11) | **PASS** (positives; negatives thin — see blockers) |
+| Reentrancy | 257 | **PASS** (comfortable at 98%; was tight at 99%) |
+| IntegerOU | 89 CGT-exploitable **SHORT** → **575 with CVE 486** | **PASS only if CVE 486 folded in** |
+
+**One gap to close:** IntegerOU's CGT-exploitable base (~89) is below 237; it clears only by
+materializing + deduping the **CVE-Smart-Contracts SWC-101 set (486, CC-BY-4.0, on cloud)**. The
+other 5 clear on current support. Still a necessary condition — the real test is the holdout.
 
 GOLD tiers: **CGT property-verified** and **Gas Gauge runtime-witness** are non-LLM gold.
 "agent-gold" (2 Opus blind + Sonnet) needs human review before counting as cert gold.
