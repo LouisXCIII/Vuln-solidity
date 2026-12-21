@@ -44,6 +44,21 @@ once the local agent **pushes the decisions files with the VULN uids/addresses**
 materialize exactly those contracts into a human-review packet. That human pass is what promotes
 them to real GOLD.
 
+## UPDATE 2026-12-21 — DoSGas backbone RECOVERED on cloud
+The "DoSGas = 1" result was a **machine artifact, not a data limit**: the 331 Gas Gauge runtime
+out-of-gas witnesses fell into "no source on machine" locally. **Cloud has the Gas Gauge source**
+(`ext_raw/gasgauge/Benchmark/loops` + `contracts`, GPL-3.0) and `build_review_packet.py --gasgauge`
+resolves **331/331** addresses to source (all contain loops). So DoSGas positive support is
+**331 runtime-witnessed families (GOLD-RUNTIME)**, not 1 — the strongest evidence tier (fuzzer
+actually triggered out-of-gas; an execution proof, stronger than eyeball). Human spot-check a
+sample to confirm the witness, then promote to GOLD-RUNTIME. Plus CGT swc=128: 15 VULN (11 "DOS by
+gaslimit" are the clean DoSGas; 4 "Nest Call"/generic → DoSGas-vs-DoS review). GPL source is NOT
+committed — review packets delivered out-of-band; verdict sheets (metadata) are on the branch.
+
+This reopens DoSGas as **certifiable-track** (331 ≳ the 299 pointwise threshold, though still below
+528 family-wise) — re-evaluate whether DoSGas must abstain once the Gas Gauge witnesses are
+spot-checked and deduped vs protected/holdout.
+
 ## Also recorded
 CGT exclusions applied locally: 126 SmartBugs-curated (protected), 343 SolidiFI (synthetic), D3
 (holdout) matches. Everything above is pre-human-review agent-gold; nothing here is a 99% claim.
