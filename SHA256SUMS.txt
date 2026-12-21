@@ -133,6 +133,7 @@ c64bc0857a192553  ./pick_by_class/formal_check_mutation_v2/check_external_pool.p
 3deead5917123e9f  ./pick_by_class/formal_check_mutation_v2/neardup_pool_vs_ref.py
 e30a7448a4321c83  ./pick_by_class/formal_check_mutation_v2/zellic_fn_hits.py
 9f642a1e64eeb173  ./pick_by_class/formal_check_release_v2/check_release_v2.py
+84a760d05aeb58fa  ./pick_by_class/formal_check_release_weak_v1/check_cgt_phase1.py
 0aa80a99be10509e  ./pick_by_class/formal_check_release_weak_v1/check_release_weak_v1.py
 63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
 ca9a9e9fa5a550a7  ./pick_by_class/formal_check_v1/formal_check.py
@@ -167,7 +168,7 @@ bd690c4b08a7dde1  ./pick_by_class/pick_inventory.py
 91576866d90d589f  ./pick_by_class/relabel_dos_v1/relabel_dos.py
 5aa256ddfdcd9b89  ./pick_by_class/release_v1_2026-12-07/README_AGENTS.md
 9ac70ab0b24a7cc3  ./pick_by_class/release_v2_2026-12-16/MANIFEST.json
-0353b5b6f97a17b3  ./pick_by_class/release_v2_2026-12-16/README_release_v2.md
+6f987d663c082091  ./pick_by_class/release_v2_2026-12-16/README_release_v2.md
 2cc0abddfc02d62d  ./pick_by_class/release_v2_2026-12-16/STATS.json
 d7650b0ec4555374  ./pick_by_class/release_v2_2026-12-16/build_release_v2.py
 1afe3db443c3d5f0  ./pick_by_class/research_label_program_2026-12-11/PLAN_rules_and_label_program.md

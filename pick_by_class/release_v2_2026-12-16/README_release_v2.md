@@ -107,3 +107,10 @@ export PIPELINE_FIX_V3=1 PIPELINE_FIX_V4=1 PYTHONHASHSEED=0
   --epochs 1 --out DIR` ran end to end on GPU (1 epoch, 1,707 train groups, loss 0.74 → 0.69, checkpoint written). No accuracy claim.
 - Note: train_slice.py adds every TRAINSET_UNITS unit as split `train` and evaluates on U1 val pairs; to use the release_v2 `split` (and the
   eval files) the trainer must read the row split from the units — the units file carries row ids, so map unit labels → trainset_v2 `split`.
+
+## ADDENDUM 2026-12-21 — release_v2 RETIRED (user decision)
+release_v2 is retired as a training source: it is kept only as a T4-AGENT reference (agent labels, never gold) and is excluded from
+every rebuild and from the certification holdout. Reason: 1,434 / 4,417 train rows overlap protected sets (incl. Zellic D3 664 train /
+103 val, the H1 holdout). Use the hashed file contents (trainset_v2.jsonl.gz, 5,208 rows by hash) rather than the README counts when
+deduplicating the holdout against release_v2 families. Roadmap: pick_by_class/tiered_corpus_v1/ROADMAP_98pct_7classes_2026-12-21.md
+(cloud fd588f2), Phase 0.
