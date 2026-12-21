@@ -26,10 +26,18 @@ Only human review promotes agent-gold to cert-usable gold. Priority order:
 - **CTU agent-gold sample** (L builds the sheet in cloud's format) → precision of the 1,696 pool.
 Exit: verdict sheets filled; per-pool precision known; gold family counts per class fixed.
 
-## Phase 3 — Clone-dedup CTU  (L, ~1–2 h)
+## Phase 3 — CTU prep: clone-dedup + DE-MUTANT + val  (L, ~2 h)  ← FLAG 1 fix
 - Collapse cross-chain clones on the 1,696 fn / 1,332 files → **real CTU family count**.
-Exit: CTU real-family count known; confirm ≥ (threshold + ~20% holdout reserve) is feasible,
-else CTU stays precision-coverage and K drops to 6 (threshold 237).
+- **De-mutant:** the current CTU train is 68% synthetic (3,132 guard-removed mutants / 4,585).
+  **Drop (or hard-down-weight to ~0) all 3,132 mutants**; synthetic injection must never reach
+  gold or holdout, and teaches an artificial "missing-guard" pattern. Train CTU positives come
+  from the **real** pool only (~1,450 real + the reviewed agent-gold files).
+- **Fix CTU val = 0 positives:** put a family-disjoint slice of real CTU positives into val so a
+  CTU decision threshold can be calibrated at all (Phase 6 needs it).
+Exit: CTU = real families only (0 mutants in train/val/gold); CTU val has positives; real-family
+count known — confirm ≥ (245 + ~20% holdout reserve) feasible, else CTU → precision-coverage and
+K drops to 6 (threshold 237). (Same step: unmask/mine TOD negatives — FLAG 2 — so TOD val has
+enough negatives for FP estimation.)
 
 ## Phase 4 — Holdout spec, pre-registered  (L writes, C reviews, ~1 h)
 - **L writes the spec** (only L has protected + family lists): which families → holdout
@@ -43,6 +51,17 @@ Exit: frozen spec committed; C has reviewed it.
   holdout only.
 Exit: train + holdout built; **family-disjoint verified (0 overlap)**; dedup vs
 protected + holdout + CVE-holdout done.
+
+## Phase 5b — Label-head granularity  (L, before training)  ← FLAG 3 fix
+- The trainer currently merges **DoS+DoSGas** and **UnusedReturn+UncheckedCall** into single
+  heads. Certification is **per CL10 class** — a merged head cannot produce a separate DoSGas or
+  UncheckedCall precision.
+- **Split the heads so each certified class has its own output**: DoSGas ≠ DoS, UncheckedCall ≠
+  UnusedReturn. Re-map the training labels accordingly (DoSGas = Gas Gauge runtime + CGT gas-limit;
+  UncheckedCall = its own gold), keeping the CL10 taxonomy.
+- If a clean split is infeasible, **restate the claim at the merged granularity** — but then
+  DoSGas and UncheckedCall are NOT separately certified classes (the 7-class claim shrinks).
+Exit: scoring heads map 1:1 to the CL10 classes in the claim; DoSGas/UncheckedCall have own heads.
 
 ## Phase 6 — Train + set thresholds  (L, GPU)
 - Train on top-up train (GOLD + measured-weight SILVER). Per-class decision thresholds set on
@@ -58,11 +77,12 @@ Exit: certification report: per class PASS (≥N @ 0FP → 98% LCB) or coverage.
 
 ## Expected landing
 - **DoS / TOD / UnusedReturn / DoSGas / Reentrancy**: support already ≥ 237–245 → expected PASS if
-  the holdout yields the alert-families at 0 FP.
+  the holdout yields the alert-families at 0 FP. **DoSGas + UnusedReturn require the Phase-5b head
+  split** (else they can't be scored as separate certified classes).
 - **IntegerOU**: PASS after Phase 2 promotes the 480 CVE-rule pool (CGT-exploitable+manual ≈94 alone
   is short).
-- **CTU**: PASS if Phase 3 clone-dedup leaves ≥245 real families after holding 20% out; else
-  precision-coverage.
+- **CTU**: PASS only after Phase 3 **drops the 3,132 mutants**, clone-dedup leaves ≥245 real
+  families (holding ~20% out), **and real CTU positives are in val**; else precision-coverage.
 - **AccessControl / Timestamp**: precision-coverage with abstention (not in the family-wise claim).
 
 ## 4 actions — cloud recommendation (confirm to L)
