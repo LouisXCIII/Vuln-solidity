@@ -22,11 +22,17 @@ precision-coverage separately — if they later join the simultaneous claim, K=8
 | UnusedReturn | 311 | **PASS** |
 | DoSGas | 342 (331 runtime + 11) | **PASS** (positives; negatives thin — see blockers) |
 | Reentrancy | 257 | **PASS** (comfortable at 98%; was tight at 99%) |
-| IntegerOU | 89 CGT-exploitable **SHORT** → **575 with CVE 486** | **PASS only if CVE 486 folded in** |
+| IntegerOU | GOLD ~89 CGT-exploitable + 5 CVE-manual ≈ **94 SHORT**; +480 SILVER-CVE-rule | **needs adjudication to reach 237** |
 
-**One gap to close:** IntegerOU's CGT-exploitable base (~89) is below 237; it clears only by
-materializing + deduping the **CVE-Smart-Contracts SWC-101 set (486, CC-BY-4.0, on cloud)**. The
-other 5 clear on current support. Still a necessary condition — the real test is the holdout.
+**One gap to close — CVE did NOT auto-fix it (corrected 2026-12-21).** The CVE-Smart-Contracts
+SWC-101 set was materialized (`ENRICH_cve_integerou_manifest.jsonl`, 485 rows, source resolved):
+but **480/485 are `automatic_rule` SWC-mapped (SILVER-CVE-rule), only 5 `manual_decision`
+(GOLD-CVE)**. They are real CVEs (strong signal) but not non-LLM gold by the runbook. So:
+- IntegerOU **GOLD** = ~89 CGT-exploitable + 5 CVE-manual ≈ **94 → still SHORT of 237**.
+- The **480 SILVER-CVE-rule** are the best promotion candidates (real integer-overflow CVEs,
+  mostly the 2018 batchOverflow era): a human/exploit **spot-check** can lift IntegerOU over 237.
+IntegerOU therefore needs an adjudication pass like the rare classes — it is NOT an automatic
+PASS. Labels CC-BY-4.0; source third-party → provenance+hash only, packet delivered out-of-band.
 
 GOLD tiers: **CGT property-verified** and **Gas Gauge runtime-witness** are non-LLM gold.
 "agent-gold" (2 Opus blind + Sonnet) needs human review before counting as cert gold.
@@ -40,7 +46,7 @@ All CGT counts are **upper bounds** pending the local exclusions (126 SBcurated 
 | **TOD** | CGT 476 (≈428 dedup) | — | CGT 700 (≈628) | scrawld804 ≤0.3 | 428 > 299 | **certify-track** |
 | **UnusedReturn** | CGT 311 | — | CGT 1359 | forge3784 ≤0.1 | 311 > 299 | **certify-track** |
 | **DoSGas** | **Gas Gauge 331 runtime** + CGT 11 gas-limit | runtime-proven | CGT 16 (**thin**) | sbwild11505 etc | 342 > 299, < 528 | **certify-track** (pointwise); needs negatives + spot-check |
-| **IntegerOU** | CGT 741 ×~12% ≈ **89** + CVE 486 (real CVEs) | ~12% exploitable | CGT 327 | forge3233+scrawld6414 ≤0.1 | ~575 w/ CVE | **certify-track** (exploitability-filter first) |
+| **IntegerOU** | GOLD ~89 CGT-exploit + 5 CVE-manual ≈ **94**; +480 SILVER-CVE-rule | ~12% exploitable | CGT 327 | forge3233+scrawld6414 ≤0.1 | 94 < 237 (needs adjudication) | **certify-track** after promoting CVE-rule pool |
 | **Reentrancy** | CGT 257 | — | CGT 1516 | scrawld3326 ≤0.3 | 257 < 299 (tight) | **certify-track** (98% safe; 99% tight) |
 | **AccessControl** | CGT 53 + 54 agent-gold = **107** | FORGE dead (0.03) | CGT 1600 | — | 107 < 299 | **precision-coverage / abstain** |
 | **Timestamp** | CGT 120 ×~5% ≈ **6** | ~5% exploitable | mined **133 + 529@0.97** (fixed) | scrawld1638 ≤0.1 | pos ≪ 299 | **precision-coverage** (pos-starved) |
