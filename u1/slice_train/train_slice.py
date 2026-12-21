@@ -24,11 +24,18 @@ ap.add_argument('--classes', required=True); ap.add_argument('--lr', type=float,
 ap.add_argument('--epochs', type=int, default=10); ap.add_argument('--patience', type=int, default=0); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--max-units', type=int, default=32)
 ap.add_argument('--chunk', type=int, default=16, help='units per encoder forward'); ap.add_argument('--no-injected', action='store_true')
 ap.add_argument('--vocab', default='v9', choices=['v9', 'v10'], help='v9 = arm S9 (v11 recipe ids); v10 = arm S10 (vocab_v10 variant D: ids + role + nameclass)')
+ap.add_argument('--use-label-weights-v11', action='store_true', help='apply per-label confidence weights stored by the slice builder')
+ap.add_argument('--separate-unchecked-call-v11', action='store_true', help='keep UncheckedCall and UnusedReturn as separate CL10 heads')
+ap.add_argument('--strict-family-split-v11', action='store_true', help='assign trainset CV folds from the original project family instead of row group')
 ap.add_argument('--collapse-hex-small', action='store_true', help='S10 sensitivity (PREREG_V10 disclosure): map every <HEX_SMALL_*> id to one id at eval')
 ap.add_argument('--out', required=True); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed); torch.cuda.manual_seed_all(a.seed)
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
 CLS = a.classes.split(','); K = len(CLS); ANY = K; CI = {c: i for i, c in enumerate(CLS)}
+if a.separate_unchecked_call_v11:
+    missing_heads = {'UncheckedCall', 'UnusedReturn'} - set(CLS)
+    if missing_heads:
+        raise ValueError('--separate-unchecked-call-v11 requires both heads: %s' % ','.join(sorted(missing_heads)))
 
 # ---------------- data
 U10R = {r['uid']: r for r in map(json.loads, gzip.open(U10, 'rt'))}
@@ -54,17 +61,21 @@ if TS_UNITS:
         u = json.loads(l); labs = [lb for lb in (u.get('labels') or []) if lb.get('row_id') not in EXC and lb.get('row_id') not in MUSTX]
         if not u.get('slice_text'): continue
         g = 'ts:' + str(u.get('group')); usplit = 'train'
+        family = ('tsfam:' + json.dumps(u.get('family'), ensure_ascii=False, sort_keys=True, separators=(',', ':'))) if a.strict_family_split_v11 else g
         if TSV2:   # labelled unit -> its rows' split; unlabelled unit -> its file's split; ambiguous -> dropped
             sp = {_rsp[lb['row_id']] for lb in labs if lb.get('row_id') in _rsp} if labs else set(_shsp.get(u['file_sha'], set()))
             if len(sp) != 1: nskip += 1; continue
             usplit = sp.pop()
-        rows.append(dict(id=u['unit_id'], pair_key=g, source='trainset', split=usplit, family=g, side=u['file_sha'], fn=u.get('fn'),
+        rows.append(dict(id=u['unit_id'], pair_key=g, source='trainset', split=usplit, family=family, side=u['file_sha'], fn=u.get('fn'),
                          anchor_line=u.get('anchor_line'), slice_lines=u.get('slice_lines'), slice_text=u['slice_text'], ts_labels=labs, ge08=u.get('ge08'), anchor_mode=u.get('anchor_mode'),
                          label='LAB' if labs else 'UNL', matched_id=None, primary=False)); nts += 1
     print('trainset units added', nts, ('release_v2 split honoured; ambiguous units dropped %d' % nskip) if TSV2 else '', flush=True)
 def ckey(r): return '%s|%s' % (r['pair_key'], r['side']) if r['source'] == 'u1_pair' else r['pair_key']
 def gkey(r): return r['pair_key']
-def gfam(r): return r['family'] if r['source'] == 'u1_pair' else ('u10:' + str(U10R.get(r['pair_key'], {}).get('component', r['pair_key'])))
+def gfam(r):
+    # legacy fold keys unless --strict-family-split-v11 (changing them for trainset rows would move most groups to other folds)
+    if r['source'] == 'u1_pair' or (r['source'] == 'trainset' and a.strict_family_split_v11): return r['family']
+    return 'u10:' + str(U10R.get(r['pair_key'], {}).get('component', r['pair_key']))
 def injected(r): return r['source'] != 'u1_pair' and U10R.get(r['pair_key'], {}).get('tier') == 'injected'
 if a.no_injected: rows = [r for r in rows if not injected(r)]
 # contradictory pairs: a POS slice whose matched after-slice has the SAME text (fix outside the slice text; 15% of U1 pairs) carries no
@@ -125,9 +136,18 @@ def enc(r):
             s, (ro, na) = _window(ids, [ro, na]); _enc[k] = (s, ro, na)
     return _enc[k]
 def unit_targets(r):
-    """list of (head, target) for the unit's own label."""
+    """list of (head,target[,weight]) cells for the unit's own label."""
     lab = r['label']; t = []
-    if r['source'] == 'trainset':   # labels only via own_fn_entry / anchored_inside (builder rule); HARDNEG = 0 on every head
+    if r['source'] == 'trainset':
+        if a.use_label_weights_v11 or a.separate_unchecked_call_v11:
+            from training_targets_v11 import trainset_unit_targets
+            return trainset_unit_targets(
+                r.get('ts_labels', []), CI, ANY,
+                use_label_weights=a.use_label_weights_v11,
+                separate_unchecked_call=a.separate_unchecked_call_v11,
+            )
+        # Frozen legacy policy: UncheckedCall is merged into UnusedReturn and
+        # stored confidence weights are ignored. Retained for reproducibility.
         for lb in r.get('ts_labels', []):
             c = CI.get('UnusedReturn' if lb.get('cls') == 'UncheckedCall' else lb.get('cls'))
             if lb.get('label') == 'POS':
@@ -205,7 +225,9 @@ def group_loss(g, rng):
     us = pick_units(g, rng); logit = m([enc(u) for u in us]).float(); idx = {u['id']: i for i, u in enumerate(us)}
     terms = []
     for i, u in enumerate(us):
-        for h, t in unit_targets(u): terms.append(F.binary_cross_entropy_with_logits(logit[i, h], torch.tensor(t, device=dev)))
+        for cell in unit_targets(u):
+            h, t = cell[:2]; w = cell[2] if len(cell) > 2 else 1.0
+            terms.append(w * F.binary_cross_entropy_with_logits(logit[i, h], torch.tensor(t, device=dev)))
     if a.w_rank:
         for i, u in enumerate(us):
             if u['source'] == 'u1_pair' and u['label'] == 'POS' and u.get('matched_id') in idx:
@@ -246,7 +268,11 @@ def per_class():
     from sklearn.metrics import roc_auc_score
     res = {}
     for c in CLS:
-        h = CI[c]; cc = lambda x: 'UnusedReturn' if x == 'UncheckedCall' else x
+        h = CI[c]
+        if a.separate_unchecked_call_v11:
+            cc = lambda x: x
+        else:
+            cc = lambda x: 'UnusedReturn' if x == 'UncheckedCall' else x
         P = [r['s'][h] for r in ROWS.values() if cc(r['cls']) == c and r['label'] == 'POS']
         N = [r['s'][h] for r in ROWS.values() if (cc(r['cls']) == c and r['label'] != 'POS') or r['cls'] == 'OtherLogic']
         if len(P) < 3 or len(N) < 3: res[c] = dict(n_pos=len(P), n_neg=len(N)); continue

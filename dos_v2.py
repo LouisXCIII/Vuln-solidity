@@ -42,7 +42,7 @@ ENABLED = os.environ.get('RULES_DOS_V2', '0') == '1'
 # GFB: dung dinh nghia (29/30) nhung KHONG phai lo hong cua chinh contract do: loi nam o ben GUI dung transfer()/send()
 # (ConsenSys Diligence 2019 "Stop using transfer()", EIP-1884); tren CGT DEV GFB ban 221/658 file -> giu hang C (ung vien).
 # Quyet dinh nay lay SAU khi xem CGT DEV (duoc phep: DEV), da khai bao trong CLASS_DOS.md.
-TIER_PROPOSED = {'DOS_D1': 'A', 'DOS_D2': 'B', 'DOS_D3': 'C', 'GAS_G126': 'C', 'GAS_G2': 'A', 'GAS_GFB': 'C', 'GAS_G1': 'B'}
+TIER_PROPOSED = {'DOS_D1': 'A', 'DOS_D1_LOOP_REVERT': 'C', 'DOS_D2': 'B', 'DOS_D3': 'C', 'GAS_G126': 'C', 'GAS_G2': 'A', 'GAS_GFB': 'C', 'GAS_G1': 'B'}
 # (2026-11-14, sau khi /tmp bi xoa) file nhan cham mu 345 muc da MAT -> precision mu khong con kiem chung duoc.
 # Theo chi dao giam doc: moi anchor V2 giu hang C (ung vien) cho den khi cham mu lai. TIER_PROPOSED chi de tham khao,
 # KHONG duoc noi vao code; doi TIER = TIER_PROPOSED chi sau khi co ket qua cham lai (n >= 30 / luat, file duoi /home).
@@ -58,12 +58,13 @@ TIER = {k: 'C' for k in TIER_PROPOSED}
 # Receivers that are msg.sender / tx.origin / this, a local derived from msg.sender, or a mapping read keyed by msg.sender are DOS_SELF
 # (the caller can only block itself) and never fire. Default off.
 RULES_V10 = os.environ.get('RULES_V10', '0') == '1'
+RULES_V11 = os.environ.get('RULES_V11', '0') == '1'
 for _p in ('DOS_V10_PUSH_USER', 'DOS_V10_PUSH_ADMIN', 'DOS_V10_PUSH_OTHER', 'DOS_V10_TOKEN_RCV'):
     TIER[_p] = 'C'
 _V10_ADMIN_NAME = re.compile(r'(?i)owner|admin|creator|dev|wallet|beneficiar|team|fee|treasur|organi[sz]er|vault|governance|manager|'
                              r'operator|developer|founder|platform|marketing|charity|house|bank|ceo|cfo|coo|reserve|recipient')
 _V10_TOKEN_XFER = re.compile(r'([A-Za-z_][\w\.\[\]\(\)]*?)\s*\.\s*(?:safeTransfer|transfer)\s*\(\s*([^,()]+?)\s*,')
-CLS = {'DOS_D1': 'DenialOfService', 'DOS_D2': 'DenialOfService', 'DOS_D3': 'DenialOfService',
+CLS = {'DOS_D1': 'DenialOfService', 'DOS_D1_LOOP_REVERT': 'DenialOfService', 'DOS_D2': 'DenialOfService', 'DOS_D3': 'DenialOfService',
        'DOS_V10_PUSH_USER': 'DenialOfService', 'DOS_V10_PUSH_ADMIN': 'DenialOfService', 'DOS_V10_PUSH_OTHER': 'DenialOfService',
        'DOS_V10_TOKEN_RCV': 'DenialOfService',
        'GAS_G126': 'GasException', 'GAS_G2': 'GasException', 'GAS_GFB': 'GasException', 'GAS_G1': 'GasException',
@@ -691,6 +692,17 @@ def detect_file(src, ctx=None):
                         add('DOS_D1', lp['bs'] + off, f, crit, meta=rcv)
                         d1_found = True
                         break
+                    # V11: SWC-113 also exists when a constructor/admin seeded
+                    # storage recipient list is processed atomically. A single
+                    # reverting recipient can block every other payment even if
+                    # arbitrary users cannot grow the list.
+                    if RULES_V11:
+                        storage_arrays = {a for a in arrs if a in ctx.arrays or a in ctx.mapping_arrays}
+                        single_iteration = bool(re.search(r'(?:<\s*2\b|<=\s*1\b)', lp['cond']))
+                        if storage_arrays and not single_iteration:
+                            add('DOS_D1_LOOP_REVERT', lp['bs'] + off, f, (), meta=rcv)
+                            d1_found = True
+                            break
             if not d2 and not d1_found and kind in ('STORAGE', 'COUNTER') and live and _costly_body(ctx, f, seg) and \
                     _state_changing(ctx, f, ctx.text[f['body_start']:f['end']]):
                 add('GAS_G1', lp['pos'], f, meta=name)

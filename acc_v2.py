@@ -39,6 +39,7 @@ import os
 import re
 
 ENABLED = os.environ.get('RULES_ACC_V2', '0') == '1'
+RULES_V11 = os.environ.get('RULES_V11', '0') == '1'
 # H14: ACC_DRAIN mu 1/30 (gan het la honeypot/do vui 'Try(string)' tra thuong co chu y) -> TAT, giong V4 ACC_014 (0/30)
 _DRAIN_ON = os.environ.get('V2_ACC_DRAIN', '0') == '1'
 # ACC_015 (msg.sender == tx.origin, chong contract): 0/30 theo SWC-115 -> KHONG BAO GIO la nhan duong. Theo chinh sach D24
@@ -51,9 +52,10 @@ try:
 except Exception:                                     # pragma: no cover
     _v4 = None
 
-V2_PIDS = frozenset({'ACC_INITLIB', 'ACC_SD', 'ACC_SDG', 'ACC_SEND', 'ACC_OWN', 'ACC_DLG', 'ACC_DRAIN', 'ACC_MINT', 'ACC_UPG', 'ACC_MODNOP', 'ACC_MODINV', 'ACC_SET'})
+V2_PIDS = frozenset({'ACC_INITLIB', 'ACC_SD', 'ACC_SDG', 'ACC_SEND', 'ACC_OWN', 'ACC_DLG', 'ACC_DRAIN', 'ACC_MINT', 'ACC_UPG', 'ACC_MODNOP', 'ACC_MODINV', 'ACC_SET', 'ACC_BALREV'})
 TIER = {'ACC_INITLIB': 'B', 'ACC_SD': 'A', 'ACC_SDG': 'C', 'ACC_SEND': 'B', 'ACC_OWN': 'A', 'ACC_DLG': 'A', 'ACC_UPG': 'A', 'ACC_MODNOP': 'A', 'ACC_MODINV': 'A',
-        'ACC_DRAIN': 'C', 'ACC_MINT': 'C', 'ACC_SET': 'C'}   # R6: ACC_MINT mu 43/59 = 0.73 -> ung vien C
+        'ACC_DRAIN': 'C', 'ACC_MINT': 'C', 'ACC_SET': 'C',
+        'ACC_BALREV': 'C'}   # R6: ACC_MINT mu 43/59 = 0.73 -> ung vien C; ACC_BALREV (RULES_V11): tier C, viet cho 1 ca SmartBugs (wallet_04), chua audit mu
 # (2026-12-08) RULES_V10=1 (pick_by_class/rules_v10/RULES_AccessControl.md), unguarded public/external non-view functions only
 # (function_guarded() already returned for guarded ones), all tier C until a human blind audit:
 #   ACC_V10_FROM      moves/burns/spends the assets of an address PARAMETER (transferFrom/_transfer/_burn/burnFrom first argument, or
@@ -447,6 +449,88 @@ def _is_attacker_value(val, params):
     return False
 
 
+def _balance_reversal_hits(func_source, info, header, body, params):
+    """V11 ACC_BALREV: reversed caller-balance guard plus payout and debit.
+
+    This is deliberately narrower than generic unprotected-withdrawal rules:
+    all three statements must use the same parameter, mapping slot and caller.
+    """
+    if not RULES_V11:
+        return []
+    # Checked subtraction rolls the whole transaction back on modern Solidity.
+    if info.minor is not None and info.minor >= 8 and not re.search(r'\bunchecked\s*\{', body):
+        return []
+    # A real inherited/local access modifier still protects the function. Do
+    # not let the balance predicate itself count as caller authorization.
+    for name in _v4.header_modifiers(header):
+        kind = info.modifier_kind(name)
+        if kind == 'guard' or (kind is None and _ACL_NAME.match(name) and not _NOT_ACL_NAME.match(name)):
+            return []
+    if re.search(r'msg\s*\.\s*sender\s*==\s*\w*(?:owner|admin|role)\w*|'
+                 r'\w*(?:owner|admin|role)\w*\s*==\s*msg\s*\.\s*sender', body, re.I):
+        return []
+
+    raw_lines = func_source.split('\n')
+    compact_body = re.sub(r'\s+', '', body)
+    out = []
+    for kw, cond, start, end in _conditions(body):
+        if kw not in ('require', 'assert'):
+            continue
+        cond0 = re.sub(r',\s*""\s*$', '', cond).strip()
+        amount = slot = None
+        m = re.fullmatch(r'\s*([A-Za-z_]\w*)\s*(?:>=|>)\s*([A-Za-z_]\w*\s*\[[^\]]*msg\s*\.\s*sender[^\]]*\])\s*', cond0)
+        if m:
+            amount, slot = m.group(1), m.group(2)
+        else:
+            m = re.fullmatch(r'\s*([A-Za-z_]\w*\s*\[[^\]]*msg\s*\.\s*sender[^\]]*\])\s*(?:<=|<)\s*([A-Za-z_]\w*)\s*', cond0)
+            if m:
+                slot, amount = m.group(1), m.group(2)
+        if not amount or amount not in params or not slot:
+            continue
+        cslot = re.sub(r'\s+', '', slot)
+        rest = re.sub(r'\s+', '', body[end:])
+        payout_patterns = (
+            r'(?:msg\.sender|payable\(msg\.sender\)|address\(msg\.sender\))\.(?:transfer|send)\(' + re.escape(amount) + r'\)',
+            r'(?:msg\.sender|payable\(msg\.sender\)|address\(msg\.sender\))\.call\.value\(' + re.escape(amount) + r'\)',
+            r'(?:msg\.sender|payable\(msg\.sender\)|address\(msg\.sender\))\.call\{[^}]*value:' + re.escape(amount) + r'[^}]*\}',
+        )
+        payout = next((re.search(p, rest) for p in payout_patterns if re.search(p, rest)), None)
+        if payout is None:
+            continue
+        before_payout = rest[:payout.start()]
+        if re.search(r'(?<![\w])' + re.escape(amount) + r'(?:=|\+=|-=|\*=|/=|\+\+|--)', before_payout):
+            continue
+        after_payout = rest[payout.end():]
+        if not re.search(re.escape(cslot) + r'-=' + re.escape(amount) + r'\b', after_payout):
+            continue
+        if re.search(re.escape(cslot) + r'>=' + re.escape(amount) + r'\b|' +
+                     re.escape(amount) + r'<=' + re.escape(cslot), compact_body[:end]):
+            continue
+        rel = body.count('\n', 0, start) + header.count('\n')
+        code = raw_lines[rel].strip() if 0 <= rel < len(raw_lines) else cond0
+        out.append((rel, _v4.strip_comment(code) or code, 'ACC_BALREV', 'A7'))
+    return out
+
+
+def balance_reversal_crit_rel(func_source):
+    """Header, reversed guard, payout and debit lines for ACC_BALREV slices."""
+    clean = _blank(func_source)
+    lines = clean.split('\n')
+    out = {0}
+    guard = next((i for i, line in enumerate(lines) if re.search(
+        r'(?:>=|>)\s*\w+\s*\[[^\]]*msg\s*\.\s*sender|'
+        r'\w+\s*\[[^\]]*msg\s*\.\s*sender[^\]]*\]\s*(?:<=|<)', line)), None)
+    if guard is not None:
+        out.add(guard)
+        for i in range(guard + 1, len(lines)):
+            if re.search(r'msg\s*\.\s*sender\s*\.\s*(?:transfer|send|call)\b', lines[i]):
+                out.add(i)
+            if re.search(r'\[[^\]]*msg\s*\.\s*sender[^\]]*\]\s*-=', lines[i]):
+                out.add(i)
+                break
+    return sorted(out)
+
+
 def detect(func_source, info):
     """-> [(rel_line, code, pid, subtype)] cho 1 ham (func_source tu header toi '}')."""
     t = _blank(func_source)
@@ -463,8 +547,9 @@ def detect(func_source, info):
         return []
     body = t[len(header):]
     params = {p for p in _v4._param_names(header) if p}
+    balrev = _balance_reversal_hits(func_source, info, header, body, params)
     if info.function_guarded(header, body, params):
-        return []
+        return balrev
     hmods = [n for n in _v4.header_modifiers(header)]
     # H10b: modifier chan khoi tao lai (initializer, only_uninitialized, notInitialized...) = chi chay 1 lan
     once_mod = any(re.search(r'(?i)initiali[sz]er|uninitiali[sz]ed|notInitiali[sz]ed|onlyInit|whenNotInit|beforeInit|^initer$|^notInited$|^onlyOnce$', n) for n in hmods)
@@ -486,8 +571,8 @@ def detect(func_source, info):
     elif no_vis and (info.minor is None or info.minor < 5):
         sub_extra = 'A5'
     lines = t.split('\n')
-    out = []
-    seen = set()
+    out = list(balrev)
+    seen = {(i, pid) for i, _code, pid, _sub in balrev}
 
     def add(i, pid, sub):
         nonlocal sub_extra
@@ -750,7 +835,8 @@ def txorigin_tier(line):
 DESC = {'ACC_INITLIB': 'Initializer of a never-initialized implementation/library (Parity 2017)', 'ACC_SD': 'Unprotected selfdestruct (SWC-106)', 'ACC_SEND': 'Fixed Ether amount sent to any caller (SWC-105)', 'ACC_SDG': 'Selfdestruct callable by anyone after a time/state condition', 'ACC_OWN': 'Unprotected owner/role write (SWC-105)',
         'ACC_DLG': 'Caller-controlled delegatecall without guard', 'ACC_DRAIN': 'Unprotected withdrawal of whole balance',
         'ACC_MINT': 'Unprotected mint', 'ACC_UPG': 'Unprotected implementation upgrade',
-        'ACC_MODNOP': 'Access modifier that does not revert', 'ACC_MODINV': 'Access modifier with inverted caller check', 'ACC_SET': 'Unprotected critical parameter setter'}
+        'ACC_MODNOP': 'Access modifier that does not revert', 'ACC_MODINV': 'Access modifier with inverted caller check', 'ACC_SET': 'Unprotected critical parameter setter',
+        'ACC_BALREV': 'Reversed caller-balance withdrawal guard'}
 
 
 def crit_rel(func_source):

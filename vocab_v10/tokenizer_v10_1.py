@@ -27,6 +27,7 @@ API
     ids, roles, names = enc.encode_text_span(lo, hi)
 """
 import os, re, json
+from numbers import Integral
 import load_tok as L
 from role_infer_v101 import occurrences, lex, ROLES, R as ROLE_ID
 
@@ -133,8 +134,27 @@ class V10Encoder:
                 self.lits.append((ln, t, nxt_t if nxt_t in NUM_UNITS else None))
         self.stats = dict(ident_aligned=0, ident_unaligned=0, lit_aligned=0, lit_unaligned=0)
 
+    def _validated_line_numbers(self, line_numbers):
+        try:
+            requested = list(line_numbers)
+        except TypeError as exc:
+            raise ValueError('line_numbers must be an iterable of 1-based integers') from exc
+        bad_types = [ln for ln in requested if isinstance(ln, bool) or not isinstance(ln, Integral)]
+        if bad_types:
+            raise ValueError('line_numbers contains non-integers: %r' % bad_types[:5])
+        normalized = sorted(set(int(ln) for ln in requested))
+        invalid = [ln for ln in normalized if ln < 1 or ln > len(self.lines)]
+        if invalid:
+            raise ValueError(
+                'line_numbers outside valid range 1..%d: %r' % (len(self.lines), invalid[:5])
+            )
+        return normalized
+
     def encode_lines(self, line_numbers):
-        line_numbers = list(line_numbers)
+        # Source-order normalization is required because declaration/literal
+        # occurrences are recorded in source order.  Duplicate lines must not
+        # duplicate the token stream or shift side-channel alignment.
+        line_numbers = self._validated_line_numbers(line_numbers)
         text = '\n'.join(self.lines[ln - 1] for ln in line_numbers)
         lnset = set(line_numbers)
         canon = list(self._canon.tokenize(text)); raw = list(self._raw.tokenize(text))
@@ -172,12 +192,16 @@ class V10Encoder:
         return ids, roles, names, toks
 
     def encode_text_span(self, lo, hi):
-        return self.encode_lines(range(lo, hi + 1))
+        if isinstance(lo, bool) or isinstance(hi, bool) or not isinstance(lo, Integral) or not isinstance(hi, Integral):
+            raise ValueError('lo and hi must be 1-based integers')
+        if lo > hi:
+            raise ValueError('lo must be <= hi')
+        return self.encode_lines(range(int(lo), int(hi) + 1))
 
     def encode(self, line_numbers):
         """all channels as a dict; 'keep' is the optional keep-name channel (0 unless V10_KEEPNAMES=1 and the canonical
         slot's raw name, leading '_' stripped, is in the keep-list; the id stays VAR_n/FUNC_n, so aliasing is unchanged)"""
-        line_numbers = list(line_numbers)
+        line_numbers = self._validated_line_numbers(line_numbers)
         ids, roles, names, toks = self.encode_lines(line_numbers)
         keep = [0] * len(ids)
         if FLAGS['V10_KEEPNAMES']:
@@ -188,13 +212,35 @@ class V10Encoder:
 
 
 def write_vocab(path):
-    meta = dict(V9['metadata']); meta.update(version='10.0-append', token_count=len(TOKEN10), max_index=max(TOKEN10.values()),
-                                             v10=dict(base='vocab_v9.json md5 8f47787d882160dfc92edfe2cbfc3b8e', first_new_id=4566,
-                                                      last_new_id=max(TOKEN10.values()), embedding_rows_needed=max(TOKEN10.values()) + 1,
-                                                      new_tokens=NEW_TOKENS, roles=ROLES, nameclasses=NAMECLASSES,
-                                                      flags=[f for f in FLAGS if f != 'V10_KEEPNAMES'], source='spec/domain lists only; no split was read to choose tokens'))
-    json.dump(dict(metadata=meta, TOKEN=TOKEN10, WAITING=V9['WAITING'], ROLES=ROLES, NAMECLASSES=NAMECLASSES,
-                   NAMECLASS_LEXICON=_LEX), open(path, 'w'), indent=1, ensure_ascii=False)
+    meta = dict(V9['metadata'])
+    meta.update(
+        version='10.1-append',
+        total_tokens=len(TOKEN10),
+        token_count=len(TOKEN10),
+        waiting_count=len(V9['WAITING']),
+        max_index=max(TOKEN10.values()),
+        v10=dict(
+            base='vocab_v9.json md5 8f47787d882160dfc92edfe2cbfc3b8e',
+            first_new_id=4566,
+            last_new_id=max(TOKEN10.values()),
+            embedding_rows_needed=max(TOKEN10.values()) + 1,
+            new_tokens=NEW_TOKENS,
+            roles=ROLES,
+            nameclasses=NAMECLASSES,
+            flags=[f for f in FLAGS if f != 'V10_KEEPNAMES'],
+            source='spec/domain lists only; no split was read to choose tokens',
+        ),
+    )
+    data = dict(
+        metadata=meta,
+        TOKEN=TOKEN10,
+        WAITING=V9['WAITING'],
+        ROLES=ROLES,
+        NAMECLASSES=NAMECLASSES,
+        NAMECLASS_LEXICON=_LEX,
+    )
+    with open(path, 'w', encoding='utf-8') as handle:
+        json.dump(data, handle, indent=1, ensure_ascii=False)
 
 
 if __name__ == '__main__':

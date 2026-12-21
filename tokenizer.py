@@ -187,6 +187,7 @@ V9_RESERVED_EXT = _os_keepops.environ.get('TOKENIZER_V9_RESERVED_EXT', '0') == '
 V9_PRESERVED_CANON = _os_keepops.environ.get('TOKENIZER_V9_PRESERVED_CANON', '0') == '1'
 V9_SEMANTIC_IDS = _os_keepops.environ.get('TOKENIZER_V9_SEMANTIC_IDS', '0') == '1'
 V9_MARKERS = _os_keepops.environ.get('TOKENIZER_V9_MARKERS', '0') == '1'
+CAP_V2 = _os_keepops.environ.get('TOKENIZER_CAP_V2', '0') == '1'   # encode()/encode_tokens() obey max_length incl. <sos>/<eos>
 V9_FROZEN = _os_keepops.environ.get('VOCAB_V9_FROZEN', '0') == '1'
 V9_SPLIT_PUNCT_SET = ('(', ')', '{', '}', '.', ';', ',')
 # Builtin Solidity/Yul (docs.soliditylang.org: Units and Global Variables; Yul EVM dialect)
@@ -451,19 +452,26 @@ def setup_logger():
     formatter = logging.Formatter(
         '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     )
-    os.makedirs("logs", exist_ok=True)
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    # File handler
-    file_handler = logging.FileHandler(
-        f"logs/tokenizer_v3_{timestamp}.log", 
-        encoding='utf-8'
-    )
-    file_handler.setFormatter(formatter)
+    log_dir = os.environ.get("TOKENIZER_LOG_DIR", "logs")
+    file_handler = None
+    try:
+        os.makedirs(log_dir, exist_ok=True)
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        file_handler = logging.FileHandler(
+            os.path.join(log_dir, f"tokenizer_v3_{timestamp}.log"),
+            encoding='utf-8'
+        )
+        file_handler.setFormatter(formatter)
+    except OSError:
+        # Kaggle inputs and packaged datasets are read-only. Tokenization must
+        # remain usable when file logging is unavailable.
+        file_handler = None
     # Console handler
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
     logger.handlers = []
-    logger.addHandler(file_handler)
+    if file_handler is not None:
+        logger.addHandler(file_handler)
     logger.addHandler(console_handler)
     return logger
 logger = setup_logger()
@@ -1134,13 +1142,33 @@ class SolidityTokenizer:
         """
         if max_length is None:
             max_length = self.config.max_length
-        # ---- CACHE CHECK ----
+        if isinstance(max_length, bool) or not isinstance(max_length, int) or max_length < 0:
+            raise ValueError("max_length must be a non-negative integer")
+        # Cache entries are length- and recipe-specific.  Hashing only the code
+        # returned a stale truncated sequence when callers requested another
+        # max_length, and mutable config fields could silently reuse old output.
         self.cache_stats['total_calls'] += 1
         processed_code = self.preprocessor.preprocess(code)
         code_hash = hashlib.md5(processed_code.encode('utf-8')).hexdigest()
-        if code_hash in self._token_cache:
+        cache_key = (
+            code_hash,
+            max_length,
+            bool(self.config.enable_identifier_canonicalization),
+            bool(self.config.enable_preprocessing),
+            bool(self.use_grouped_tokens),
+            FIX_V3,
+            KEEP_OPS,
+            KEEP_UNITS,
+            V9_SPLIT_PUNCT,
+            V9_NUM_BUCKETS,
+            V9_RESERVED_EXT,
+            V9_PRESERVED_CANON,
+            V9_SEMANTIC_IDS,
+            V9_MARKERS,
+        )
+        if cache_key in self._token_cache:
             self.cache_stats['hits'] += 1
-            return self._token_cache[code_hash]
+            return list(self._token_cache[cache_key])
         self.cache_stats['misses'] += 1
         # ---- TOKENIZE ----
         try:
@@ -1162,53 +1190,43 @@ class SolidityTokenizer:
             normalized_tokens = normalized_tokens[:max_length]
         self.stats['total_tokens_processed'] += len(normalized_tokens)
         # ---- SAVE TO CACHE (QUAN TRỌNG) ----
-        if len(processed_code) <= self.cache_size_limit:  
-            # Store in cache
-            self._token_cache[code_hash] = tuple(normalized_tokens)
+        if len(processed_code) <= self.cache_size_limit:
+            self._token_cache[cache_key] = tuple(normalized_tokens)
             self.cache_stats['size'] = len(self._token_cache)
-            # LRU eviction: remove oldest entry if cache too large
+            # Dict insertion order provides a small FIFO cache.  The name used
+            # to say LRU, but reads do not refresh insertion order.
             max_cache_entries = min(self.config.cache_size, 1000)
             if len(self._token_cache) > max_cache_entries:
-                # Remove first (oldest) entry
                 self._token_cache.pop(next(iter(self._token_cache)))
                 self.cache_stats['size'] = len(self._token_cache)
-            return list(self._token_cache[code_hash])
+            return list(self._token_cache[cache_key])
         return normalized_tokens
     def encode(self, code: str, add_special_tokens: bool = True) -> List[int]:
         self.logger.warning(
             "encode(code) is deprecated. "
             "Use tokenize() + encode_tokens() instead."
         )
-        """
-        Encode code to token indices with validation
-        """
-        tokens = self.tokenize(code)
-        # Get indices
-        indices = []
-        if add_special_tokens:
-            indices.append(self.vocab['<sos>'])
-        for token in tokens:
-            idx = self.get_or_create_token_index(token)
-            # Validate index
-            if self.config.enable_strict_validation:
-                if idx >= self.config.max_vocab_size:
-                    raise VocabOverflowError(
-                        f"Token '{token}' has index {idx} >= "
-                        f"max_vocab_size {self.config.max_vocab_size}"
-                    )
-            indices.append(idx)
-        if add_special_tokens:
-            indices.append(self.vocab['<eos>'])
-        return indices
+        # TOKENIZER_CAP_V2=1: Config.max_length is the final model sequence length, so space for <sos>/<eos>
+        # is reserved before tokenization. Off (default): legacy ids (content capped at max_length, then <sos>/<eos>).
+        special_count = 2 if add_special_tokens else 0
+        content_limit = self.config.max_length - special_count if CAP_V2 else self.config.max_length
+        if content_limit < 0:
+            raise ValueError("max_length is too small for requested special tokens")
+        tokens = self.tokenize(code, max_length=content_limit)
+        return self.encode_tokens(tokens, add_special_tokens=add_special_tokens)
+
     def encode_tokens(self, tokens: List[str], add_special_tokens: bool = True) -> List[int]:
         """
-        Encode pre-tokenized tokens to indices.
-        Args:
-            tokens: List of token strings
-            add_special_tokens: Whether to add <sos> and <eos> tokens
-        Returns:
-            List of token indices
+        Encode pre-tokenized tokens to indices. With TOKENIZER_CAP_V2=1, ``Config.max_length``
+        includes the optional <sos>/<eos> tokens and content is truncated before IDs are emitted.
         """
+        tokens = list(tokens)
+        if CAP_V2:
+            special_count = 2 if add_special_tokens else 0
+            content_limit = self.config.max_length - special_count
+            if content_limit < 0:
+                raise ValueError("max_length is too small for requested special tokens")
+            tokens = tokens[:content_limit]
         indices = []
         if add_special_tokens:
             indices.append(self.vocab['<sos>'])
@@ -1355,29 +1373,33 @@ class SolidityTokenizer:
             )
         self.logger.info("✓ Vocabulary validation passed")
     def analyze_coverage(self, sample_codes: List[str]) -> Dict:
-        """
-        Analyze tokenizer coverage on sample codes
-        """
+        """Measure coverage after token-to-ID mapping, not from raw strings."""
         self.logger.info("Analyzing tokenizer coverage...")
         total_tokens = 0
         unk_tokens = 0
         covered_tokens = set()
+        unknown_token_types = set()
         unique_tokens = set()
+        unk_id = self.vocab.get('<unk>', 1)
         for code in tqdm(sample_codes, desc="Analyzing coverage"):
             tokens = self.tokenize(code)
+            # read-only lookup: encode_tokens() can track/promote WAITING tokens and save the vocab
+            indices = [self.vocab.get(tok, unk_id) for tok in tokens]
             unique_tokens.update(tokens)
-            total_tokens += len(tokens)
-            for token in tokens:
-                if token in self.vocab:
-                    covered_tokens.add(token)
-                elif token == '<unk>':
+            total_tokens += len(indices)
+            for token, idx in zip(tokens, indices):
+                if idx == unk_id:
                     unk_tokens += 1
+                    unknown_token_types.add(token)
+                else:
+                    covered_tokens.add(token)
         coverage_rate = len(covered_tokens) / len(unique_tokens) * 100 if unique_tokens else 0
         unk_rate = unk_tokens / total_tokens * 100 if total_tokens else 0
         results = {
             'total_tokens': total_tokens,
             'unique_tokens': len(unique_tokens),
             'covered_tokens': len(covered_tokens),
+            'unknown_token_types': len(unknown_token_types),
             'coverage_rate': coverage_rate,
             'unk_tokens': unk_tokens,
             'unk_rate': unk_rate,
@@ -1481,82 +1503,70 @@ class SolidityTokenizer:
             'top_pending': vocab_stats['top_pending'][:5]
         }
     def validate_vocab_compatibility(self) -> bool:
-        """
-            Validate with safety checks
-        """
+        """Validate vocab structure and report real OK/WARN/ERROR counts."""
         self.logger.info("\n" + "="*80)
         self.logger.info("VALIDATING VOCAB COMPATIBILITY")
         self.logger.info("="*80)
-        #    Check if vocab is loaded
         if not self.vocab:
-            self.logger.warning("  Vocab not loaded yet, skipping validation")
-            return True
-        checks = []
-        # Check 1: Version
-        if hasattr(self, 'vocab_version'):
-            if '6.3' in str(self.vocab_version) or '7.0' in str(self.vocab_version):
-                checks.append(("", f"Vocab version {self.vocab_version}"))
-            else:
-                checks.append(("", f"Vocab version {self.vocab_version}"))
-        # Check 2: Token style (with existence check)
-        if hasattr(self, 'use_grouped_tokens'):
-            if self.use_grouped_tokens:
-                # Check if vocab has the tokens
-                has_ws = '<WS>' in self.vocab
-                has_punc = '<PUNC>' in self.vocab
-                if has_ws and has_punc:
-                    checks.append(("", "Grouped tokens (v6.3+) detected"))
-                elif has_ws:
-                    checks.append(("", "Partial grouped tokens (missing <PUNC>)"))
-                else:
-                    checks.append(("", "Grouped flag set but tokens missing!"))
-            else:
-                has_space = '<space>' in self.vocab or '<newline>' in self.vocab
-                if has_space:
-                    checks.append(("", "Individual tokens (old style) detected"))
-                else:
-                    checks.append(("", "No whitespace tokens found"))
-        # Check 3: WAITING strategy
-        if self.waiting_strategy is not None:
-            if self.waiting_strategy in ['frequency', 'sequential']:
-                checks.append(("", f"WAITING strategy: {self.waiting_strategy}"))
-            elif self.waiting_strategy == 'unknown':
-                checks.append(("", f"WAITING strategy not detected (using fallback)"))
-            else:
-                checks.append(("", f"Unknown WAITING strategy: {self.waiting_strategy}"))
-        # Check 4: WAITING buffer
-        if hasattr(self, 'waiting_tokens'):
-            count = len(self.waiting_tokens) if self.waiting_tokens else 0
-            if count > 0:
-                checks.append(("", f"WAITING buffer: {count:,} tokens"))
-            else:
-                checks.append(("", "WAITING buffer is empty"))
-        # Check 5: Placeholder start (with bounds check)
-        if hasattr(self, 'config') and hasattr(self, 'vocab'):
-            start = self.config.placeholder_start if hasattr(self.config, 'placeholder_start') else 0
-            vocab_size = len(self.vocab) if self.vocab else 0
-            if vocab_size == 0:
-                checks.append(("", "Vocab size is 0, cannot verify placeholder"))
-            elif start >= vocab_size:
-                checks.append(("", f"Placeholder start ({start:,}) after vocab ({vocab_size:,})"))
-            else:
-                checks.append(("", f"Placeholder overlap! Start: {start:,}, Vocab: {vocab_size:,}"))
-        # Print results
-        for status, message in checks:
-            self.logger.info(f"{status} {message}")
-        # Summary
-        failures = sum(1 for s, _ in checks if s == "")
-        warnings = sum(1 for s, _ in checks if s == "")
-        self.logger.info("="*80)
-        if failures > 0:
-            self.logger.error(f" VALIDATION FAILED ({failures} errors, {warnings} warnings)")
+            self.logger.error("Vocab is empty")
             return False
-        elif warnings > 0:
-            self.logger.warning(f"  VALIDATION PASSED WITH WARNINGS ({warnings})")
-            return True
+
+        checks = []
+        version = getattr(self, 'vocab_version', 'unknown')
+        checks.append(("WARN" if version in (None, 'unknown', 'error') else "OK",
+                       f"Vocab version: {version}"))
+
+        if getattr(self, 'use_grouped_tokens', False):
+            has_ws = '<WS>' in self.vocab
+            has_punc = '<PUNC>' in self.vocab
+            if has_ws and has_punc:
+                checks.append(("OK", "Grouped tokens detected"))
+            elif has_ws:
+                checks.append(("WARN", "Partial grouped tokens: <PUNC> is missing"))
+            else:
+                checks.append(("ERROR", "Grouped-token flag is set but <WS> is missing"))
         else:
-            self.logger.info(" VALIDATION PASSED")
-            return True
+            has_individual_ws = '<space>' in self.vocab or '<newline>' in self.vocab
+            checks.append(("OK" if has_individual_ws else "WARN",
+                           "Individual whitespace tokens detected" if has_individual_ws else
+                           "No individual whitespace tokens found"))
+
+        strategy = getattr(self, 'waiting_strategy', None)
+        if strategy in ('frequency', 'sequential'):
+            checks.append(("OK", f"WAITING strategy: {strategy}"))
+        elif strategy in (None, 'unknown'):
+            checks.append(("WARN", "WAITING strategy is not declared"))
+        else:
+            checks.append(("ERROR", f"Unknown WAITING strategy: {strategy}"))
+
+        waiting_count = len(getattr(self, 'waiting_tokens', {}) or {})
+        checks.append(("OK" if waiting_count else "WARN",
+                       f"WAITING buffer: {waiting_count:,} tokens" if waiting_count else
+                       "WAITING buffer is empty"))
+
+        if V9_FROZEN or getattr(self, 'vocab_readonly', False):
+            checks.append(("OK", "Vocab is read-only; placeholder allocation is disabled"))
+        else:
+            start = getattr(self.config, 'placeholder_start', 0)
+            max_token_id = max(self.vocab.values())
+            if start > max_token_id:
+                checks.append(("OK", f"Placeholder start {start:,} is after max token ID {max_token_id:,}"))
+            else:
+                checks.append(("ERROR", f"Placeholder start {start:,} overlaps token IDs through {max_token_id:,}"))
+
+        for status, message in checks:
+            self.logger.info(f"[{status}] {message}")
+        failures = sum(1 for status, _ in checks if status == "ERROR")
+        warnings = sum(1 for status, _ in checks if status == "WARN")
+        self.logger.info("="*80)
+        if failures:
+            self.logger.error(f"VALIDATION FAILED ({failures} errors, {warnings} warnings)")
+            return False
+        if warnings:
+            self.logger.warning(f"VALIDATION PASSED WITH WARNINGS ({warnings})")
+        else:
+            self.logger.info("VALIDATION PASSED")
+        return True
     def validate_vocab_persistence(self) -> bool:
         """
         Validate that promoted tokens are actually saved to disk.

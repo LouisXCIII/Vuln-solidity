@@ -26,15 +26,21 @@ def tier_of(srcs):
     return '?'
 def clean_row(r):
     """-> (clean_y[10], tier_w[10], flags) — nhãn sạch + weight theo tầng + cờ ca bị zero."""
-    y=r.get('y') or [0]*10; yw=r.get('y_weak') or [0]*10; pv=r.get('prov') or {}
+    y=r.get('y') or [0]*10; yw=r.get('y_weak') or [0]*10; base_w=r.get('w') or [0.0]*10; pv=r.get('prov') or {}
     era=str(r.get('pragma_era') or '')
     cy=list(y); w=[0.0]*10; flags=[]
     for c in range(10):
+        # y=0 with a positive primary weight is an explicit negative.  Its
+        # source policy is already represented by base_w; it normally has no
+        # positive provenance entry, so preserve it with an identity scale.
+        if y[c]==0 and base_w[c]>0:
+            w[c]=1.0; continue
         if not (y[c]==1 or yw[c]==1): continue
         s=pv.get(CL[c]) or []; s=[str(p).split(':')[0] for p in (s if isinstance(s,list) else [s])]
         t=tier_of(s); wt=TIER_W[t]
-        # RULE SAI RÕ: IntegerOU thời SafeMath (pragma>=0.8) -> zero (trình biên dịch tự check)
-        if c==0 and era>='0.8' and t in ('RULE','TOOL','?'):
+        # pragma_era is categorical. Only these two categories mean >=0.8;
+        # lexical comparison also matched '<0.4', 'none', and 'other'.
+        if c==0 and era in ('0.8','>0.8') and t in ('RULE','TOOL','?'):
             cy[c]=0; w[c]=0.0; flags.append('IntegerOU_safemath_zeroed'); continue
         # def_weak/raw_weak lọt vào confident -> hạ xuống weak-tier weight
         if y[c]==1 and t=='RULE' and all(x in {'def_weak','raw_weak'} for x in s):

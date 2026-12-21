@@ -1,7 +1,10 @@
 # Nap tokenizer cua dev_slicefix o che do CHI DOC (khong VocabUpdater, khong ghi vocab).
 import sys, os, logging
 SP=os.environ.get('SCRATCH', '/tmp/scratchpad')
-sys.path.insert(0, os.environ.get('TOKDIR', SP + '/dev_slicefix'))
+from pathlib import Path
+ROOT = str(Path(__file__).resolve().parents[2])   # dataset dir (has tokenizer.py)
+_dev = SP + '/dev_slicefix'
+sys.path.insert(0, os.environ.get('TOKDIR', _dev if os.access(_dev, os.R_OK) else ROOT))
 logging.disable(logging.CRITICAL)
 import tokenizer as tk
 def make(vocab=SP + '/vocab_agent/fixv3b_vocab_copy.json', canon=True):

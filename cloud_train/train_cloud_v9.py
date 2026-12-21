@@ -161,39 +161,62 @@ def predict(model, loader, device):
     return np.concatenate(P), np.concatenate(Y), np.concatenate(EV)
 
 
-def best_thresholds(prob, y):
-    """per-class threshold maximizing F1 on this (val) set."""
+def _validate_eval_arrays(prob, y, ev):
+    if prob.shape != y.shape or y.shape != ev.shape:
+        raise ValueError('prob, y, and ev must have identical shapes')
+    if prob.ndim != 2 or prob.shape[1] != len(CL10):
+        raise ValueError('prob, y, and ev must have shape (N, %d)' % len(CL10))
+    if not np.all((ev == 0) | (ev == 1)):
+        raise ValueError('ev must contain only 0/1 values')
+
+
+def best_thresholds(prob, y, ev):
+    """Fit per-class F1 thresholds only on evaluation-eligible validation cells."""
     from sklearn.metrics import precision_recall_curve
+    _validate_eval_arrays(prob, y, ev)
     ths = np.full(len(CL10), 0.5)
     for c in range(len(CL10)):
-        if y[:, c].sum() == 0:
+        keep = ev[:, c] == 1
+        yc = y[keep, c]
+        pc = prob[keep, c]
+        # A threshold cannot be identified from an empty or one-outcome class.
+        if not np.any(yc == 1) or not np.any(yc == 0):
             continue
-        pr, rc, t = precision_recall_curve(y[:, c], prob[:, c])
+        pr, rc, t = precision_recall_curve(yc, pc)
         f1 = 2 * pr * rc / (pr + rc + 1e-9)
         if len(t):
-            ths[c] = float(t[max(0, np.nanargmax(f1[:-1]))])
+            ths[c] = float(t[np.nanargmax(f1[:-1])])
     return ths
 
 
-def metrics(prob, y, ths):
+def metrics(prob, y, ths, ev):
     from sklearn.metrics import average_precision_score
+    _validate_eval_arrays(prob, y, ev)
+    if np.asarray(ths).shape != (len(CL10),):
+        raise ValueError('ths must have shape (%d,)' % len(CL10))
     out = {}
     f1s = []
     for c, name in enumerate(CL10):
-        pred = (prob[:, c] >= ths[c]).astype(int)
-        tp = int(((pred == 1) & (y[:, c] == 1)).sum()); fp = int(((pred == 1) & (y[:, c] == 0)).sum())
-        fn = int(((pred == 0) & (y[:, c] == 1)).sum()); tn = int(((pred == 0) & (y[:, c] == 0)).sum())
+        keep = ev[:, c] == 1
+        yc = y[keep, c]
+        pc = prob[keep, c]
+        pred = (pc >= ths[c]).astype(int)
+        tp = int(((pred == 1) & (yc == 1)).sum()); fp = int(((pred == 1) & (yc == 0)).sum())
+        fn = int(((pred == 0) & (yc == 1)).sum()); tn = int(((pred == 0) & (yc == 0)).sum())
         prec = tp / (tp + fp) if tp + fp else 0.0
         rec = tp / (tp + fn) if tp + fn else 0.0
         f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-        ap = float(average_precision_score(y[:, c], prob[:, c])) if y[:, c].sum() else float('nan')
+        n_pos = int((yc == 1).sum()); n_neg = int((yc == 0).sum())
+        ap = float(average_precision_score(yc, pc)) if n_pos and n_neg else float('nan')
         out[name] = dict(precision=round(prec, 4), recall=round(rec, 4), f1=round(f1, 4), ap=round(ap, 4),
-                         support_pos=int(y[:, c].sum()), tp=tp, fp=fp, fn=fn, tn=tn, threshold=round(float(ths[c]), 4),
+                         support_pos=n_pos, support_neg=n_neg, support_labeled=len(yc),
+                         tp=tp, fp=fp, fn=fn, tn=tn, threshold=round(float(ths[c]), 4),
                          exploratory=name in EXPLORATORY)
-        if name not in EXPLORATORY:
+        if name not in EXPLORATORY and len(yc):
             f1s.append(f1)
-    out['macro_f1_9'] = round(float(np.mean(f1s)), 4)
-    out['macro_ap_9'] = round(float(np.nanmean([out[CL10[i]]['ap'] for i in MACRO_IDX])), 4)
+    out['macro_f1_9'] = round(float(np.mean(f1s)), 4) if f1s else float('nan')
+    aps = [out[CL10[i]]['ap'] for i in MACRO_IDX if np.isfinite(out[CL10[i]]['ap'])]
+    out['macro_ap_9'] = round(float(np.mean(aps)), 4) if aps else float('nan')
     return out
 
 
@@ -246,8 +269,10 @@ def train_seed(args, seed, data):
                 print('[seed %d] ep %d step %d/%d  %.0f samp/s  (epoch eta %.0f min)'
                       % (seed, ep, nb, len(tl), sps, (len(tr) / max(sps, 1)) / 60), flush=True)
         vp, vy, vev = predict(model, vl, device)
-        ths = best_thresholds(vp, vy)
-        vm = metrics(vp, vy, ths)
+        ths = best_thresholds(vp, vy, vev)
+        vm = metrics(vp, vy, ths, vev)
+        if not np.isfinite(vm['macro_f1_9']):
+            raise RuntimeError('validation split has no evaluable non-exploratory labels')
         dt = (time.time() - t0) / 60
         print('[seed %d] ep %2d  loss %.4f  val macroF1 %.4f  (%.1f min)' % (seed, ep, run / max(nb, 1), vm['macro_f1_9'], dt), flush=True)
         if vm['macro_f1_9'] > best_f1:
@@ -268,7 +293,7 @@ def train_seed(args, seed, data):
     if best_state is not None:
         model.load_state_dict(best_state)
     tp_, ty_, tev_ = predict(model, el, device)
-    test_m = metrics(tp_, ty_, best_ths)
+    test_m = metrics(tp_, ty_, best_ths, tev_)
     os.makedirs(args.out, exist_ok=True)
     torch.save({'state_dict': best_state, 'cfg': vars(graph_cfg(args.max_len)), 'thresholds': best_ths.tolist(), 'seed': seed},
                os.path.join(args.out, 'best_graph_seed%d.pt' % seed))

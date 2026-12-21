@@ -21,7 +21,7 @@ ROLES = ['NONE', 'STATE', 'STATE_CONST', 'PARAM', 'LOCAL', 'RETURN_VAR', 'FUNC_P
          'ERROR', 'TYPE', 'MEMBER', 'UNKNOWN_IDENT']
 R = {n: i for i, n in enumerate(ROLES)}
 
-LEX = re.compile(r'''//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|0x[0-9a-fA-F]+|\d[\d_]*(?:\.\d+)?(?:e\d+)?|[A-Za-z_$][\w$]*|\n|\*\*=?|<<=?|>>=?|==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|\*=|/=|%=|\|=|&=|\^=|=>|:=|[^\sA-Za-z_0-9]''', re.S)
+LEX = re.compile(r'''//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|0x[0-9a-fA-F]+|\d[\d_]*(?:\.\d+)?(?:[eE]-?\d+)?|[A-Za-z_$][\w$]*|\n|\*\*=?|<<=?|>>=?|==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|\*=|/=|%=|\|=|&=|\^=|=>|:=|[^\sA-Za-z_0-9]''', re.S)
 CAPS = re.compile(r'^_*[A-Z][A-Z0-9_]*[A-Z0-9]$')   # ALL_CAPS (>= 2 chars) -> constant by convention
 ELEM = re.compile(r'^(?:u?int\d*|bytes\d*|address|bool|string|byte|fixed\w*|ufixed\w*|var)$')
 KW_STOP = {'function', 'modifier', 'event', 'error', 'struct', 'enum', 'using', 'constructor', 'fallback', 'receive', 'pragma',

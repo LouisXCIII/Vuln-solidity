@@ -72,6 +72,13 @@ class VocabUpdater:
                 raise ValueError("Vocab structure không đúng, cần có metadata, TOKEN, WAITING")
             # Load sections
             self.metadata = data['metadata']
+            persisted = self.metadata.get('updater_stats', {})
+            self.persisted_updater_stats = {
+                'tokens_promoted': int(persisted.get('tokens_promoted', 0) or 0),
+                'waiting_consumed': int(persisted.get('waiting_consumed', 0) or 0),
+                'update_count': int(persisted.get('update_count', 0) or 0),
+                'saves_performed': int(persisted.get('saves_performed', 0) or 0),
+            }
             self.token_to_id = data['TOKEN']
             self.waiting_to_id = data['WAITING']
             # Build reverse mapping
@@ -161,9 +168,12 @@ class VocabUpdater:
             return False, self.token_to_id[token]
         if not self.can_promote_token(token):
             return False, None
-        # Get first WAITING token
-        waiting_token = next(iter(self.waiting_to_id))
-        waiting_id = self.waiting_to_id[waiting_token]
+        # Consume the lowest WAITING ID deterministically.  Dict insertion
+        # order is an implementation detail of the artifact and must not make
+        # equal-frequency promotions produce different vocabularies.
+        waiting_token, waiting_id = min(
+            self.waiting_to_id.items(), key=lambda item: (item[1], item[0])
+        )
         # Remove from WAITING
         del self.waiting_to_id[waiting_token]
         # Add to TOKEN với cùng ID
@@ -200,8 +210,7 @@ class VocabUpdater:
         # Sort by frequency (descending)
         sorted_pending = sorted(
             self.pending_tokens,
-            key=lambda t: self.token_counts[t],
-            reverse=True
+            key=lambda t: (-self.token_counts[t], t)
         )
         if max_promotions:
             sorted_pending = sorted_pending[:max_promotions]
@@ -302,12 +311,13 @@ class VocabUpdater:
         # Add stats to metadata
         if 'updater_stats' not in self.metadata:
             self.metadata['updater_stats'] = {}
+        base_stats = getattr(self, 'persisted_updater_stats', {})
         self.metadata['updater_stats'].update({
-            'tokens_promoted': self.stats['tokens_promoted'],
-            'waiting_consumed': self.stats['waiting_consumed'],
-            'update_count': self.stats['update_count'] + 1,
+            'tokens_promoted': base_stats.get('tokens_promoted', 0) + self.stats['tokens_promoted'],
+            'waiting_consumed': base_stats.get('waiting_consumed', 0) + self.stats['waiting_consumed'],
+            'update_count': base_stats.get('update_count', 0) + self.stats['update_count'] + 1,
             'last_update': datetime.now().isoformat(),
-            'saves_performed': self.stats['saves_performed'] + 1,
+            'saves_performed': base_stats.get('saves_performed', 0) + self.stats['saves_performed'] + 1,
         })
         # Reconstruct data
         data = {
@@ -327,11 +337,10 @@ class VocabUpdater:
                 # Write to temp file
                 with os.fdopen(temp_fd, 'w', encoding='utf-8') as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
-                # Atomic rename (overwrites target)
-                # On Windows, need to remove target first
-                if self.vocab_path.exists():
-                    self.vocab_path.unlink()
-                Path(temp_path).rename(self.vocab_path)
+                # os.replace atomically replaces an existing file when source
+                # and destination are on the same filesystem.  Unlinking the
+                # target first created a crash window with no vocab file.
+                os.replace(temp_path, self.vocab_path)
                 # Update stats
                 self.stats['update_count'] += 1
                 self.stats['last_update'] = datetime.now().isoformat()
