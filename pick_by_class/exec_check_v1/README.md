@@ -77,6 +77,27 @@ Developed on folders 17, 18 and SmartBugs-wild; sample = the other 12 folders of
   undecided. 5 or more read the result in assembly (Compound's `doTransferIn`), so a rule for this case must look for `returndatasize`.
   At run time a token that returns false is ignored in exactly the same way whether or not the interface declares the bool.
 
+## Rule v13 as changed in PR 16 (6488085), same check (2026-12-22)
+| | same 7,448 files | 10 folders nobody had read (6,242 files compiled) |
+|---|---|---|
+| alerts (unique) | 1,838 | 904 |
+| IGNORED / DIFFERS / HANDLED | 1,592 / 76 / 6 | 771 / 37 / 3 |
+| not decided | 164 | 93 |
+| the bool is read | 0 | 0 |
+| wrong when read by Claude (failure reverts or is caught) | 4 or 5, all new alerts | 2, and 2 more depend on an old balance |
+
+- Against 0a1b009 on the same files: 2 alerts lost, both the known wrong ones; 30 gained. The wrong new ones are `DELTA_Limited_Staking` 619, 621,
+  633 and probably 606 (`require(balanceOf(..) == expected)` after the transfer), and `E4Lava` 567 (credit only when the balance reached 0).
+- Unseen folders: `UFT_Governance` 358 subtracts balances through a custom `sub256(..)`; `503b9580..` 486 is a `.call{value: msg.value}` followed by
+  `require(address(this).balance == 0)`. `SmartSwapV2` 1440 and 1498 check `balanceOf(this) >= amount` afterwards, which catches the failure only
+  if the contract held no tokens before. `RESULT_unused_return_pr16_unseen_2026-12-22.jsonl` has every site.
+- These 10 folders have now been read, so they are development data from here on.
+
+**Known limit of the check.** Balances start at 10^24 tokens and 10^20 wei. A later test of an absolute balance (`== 0`, `== expected`) is then false in
+both runs, is forced in both, and the check reports IGNORED or DIFFERS although a real failure would revert. A later `>= amount` is true in both
+runs for the same reason. Read by hand any alert with a balance test after the call. Claude did this by
+text search in both samples: the cases are the ones named above, and none is among the 1,650 decided alerts of the first table.
+
 ## What this proves
 | proves | does not prove |
 |---|---|
