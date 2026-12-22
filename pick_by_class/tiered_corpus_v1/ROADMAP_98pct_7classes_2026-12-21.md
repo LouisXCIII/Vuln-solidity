@@ -1,5 +1,8 @@
 # Roadmap → 98% family-wise on ~7 classes
 
+> **Corrected 2026-12-22.** No class has 245 independent clusters with confirmed labels (local count, 2026-12-22). The counts below are labelled families, not independent clusters or
+> alerts, so their "PASS" / "certify-track" marks do not hold. Recount: `../ai_verdicts_integerou_v1/README.md`.
+
 Classes in the simultaneous claim: DoS, TOD, UnusedReturn, DoSGas, Reentrancy, IntegerOU, CTU.
 **Certification threshold = Bonferroni over K classes in the claim, 0 FP, one-sided 95% LCB ≥ 0.98:**
 K=6 → **≥237** families · K=7 → **≥245** · K=10 → ≥263. Register the K you actually claim.

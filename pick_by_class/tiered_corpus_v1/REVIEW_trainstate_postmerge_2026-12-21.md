@@ -26,14 +26,15 @@ measured** training signal + abstain, and (b) enough **blind-holdout-eligible go
 ## Where certification actually stands (holdout-eligible, clone-free)
 - **IntegerOU 427 families, later counted as 186 independent clusters — does not reach 245**
   (corrected 2026-12-22; see "Correction: IntegerOU" in `REVIEW_postmerge_eligibility.md`).
-- **DoSGas 202 — short 43** → eTainter 28 + a few on-chain DoS victims closes it (achievable).
+- **DoSGas 202 families, later counted as 69 independent clusters** → not close to 245 (corrected
+  2026-12-22; see `../ai_verdicts_integerou_v1/README.md`).
 - **CTU 16 + 1,115 agent-gold clusters** → certifiable ONLY if human review promotes them (yours).
 - **DoS 112 / TOD 92 / UncheckedCall 52 / Reentrancy 34 / AC 23 / Timestamp 11** → clone-burned
   from the old corpora; **the only lever is fresh 2024+ on-chain victims** (lever C, approved).
 
 ## Honest bottom line
-Near-term, **no class certifies 0.98 for sure** (corrected 2026-12-22): IntegerOU is possible only as a
-single-class claim with confirmed labels, DoSGas needs more independent clusters, CTU needs review;
+Near-term, **no class certifies 0.98 for sure** (corrected 2026-12-22): IntegerOU and
+DoSGas lack independent clusters with labels that hold, CTU needs review;
 the other five rise only as the on-chain fetch delivers. That is **0 now, more only if
 those conditions are met** — still far more credible than a "0.98 on all 10" claim that
 no public data supports. The number is final only at the Phase-7 blind holdout, on the rebuilt set.
