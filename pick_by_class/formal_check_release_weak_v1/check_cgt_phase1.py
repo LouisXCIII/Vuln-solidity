@@ -13,7 +13,7 @@ Output: RESULT_cgt_phase1.json (summary) + cgt_phase1_hits.tsv (content, split r
 import os, re, sys, json, gzip, glob, tarfile, hashlib, collections
 import numpy as np
 D = '/home/deployer/Desktop/projectAI/buildVocab/trainning/dataset'; R = D + '/pick_by_class/release_weak_v1'
-OUT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get('CHECK_OUT') or os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D + '/pick_by_class/formal_check_mutation_v2'); import check_external_pool as CP
 BP = CP.BP
 MINTOK, DFMAX, JMIN = 40, 5, 0.5
@@ -38,6 +38,7 @@ def feats(src):
 def log(*a): print(*a, flush=True)
 
 plan = json.load(open(R + '/CGT_PHASE1_PLAN.json')); ELIG = set(plan['eligible'])
+if os.environ.get('ONLY_FAMS'): ELIG = set(json.load(open(os.environ['ONLY_FAMS'])))   # targeted re-check of a family subset
 anchors = [json.loads(l) for l in open(D + '/pick_by_class/tiered_corpus_v1/CGT_holdout_anchor_set.jsonl')]
 df = collections.Counter(); dfa = collections.Counter(); per = []; filen = {}; nosrc_elig = 0
 for a in anchors:
@@ -52,7 +53,7 @@ for a in anchors:
 # witness pool (cloud WITNESS_GOLD manifest): eligible families from WITNESS_PLAN.json; sources via the ML session's resolve()
 # (source lookup only, matching is ours); boilerplate DF within the witness pool, as its frozen rule.
 sys.path.insert(0, R); import holdout_clone_check as H
-WELIG = set(json.load(open(R + '/WITNESS_PLAN.json'))['eligible'])
+WELIG = set() if os.environ.get('ONLY_FAMS') else set(json.load(open(R + '/WITNESS_PLAN.json'))['eligible'])
 wit, _wst, _meta = H.resolve(); dfw = collections.Counter(); dfwa = collections.Counter(); wper = []
 for fam, src in wit:
     fs = feats(src)
@@ -131,6 +132,11 @@ for b in list(byname):
         src = CP.rd(s2p[mm.group(1)])
         for k in byname.pop(b): judge(k, src, 'topup')
 left = {b: ks for b, ks in byname.items() if ks}
+CMAP = json.load(open(R + '/CONTEST_CONTENT_MAP.json')) if os.path.exists(R + '/CONTEST_CONTENT_MAP.json') else {}   # ML session's content -> path (lookup only)
+for b in list(left):
+    for k in [k for k in left[b] if k in CMAP]:
+        p = CMAP[k] if os.path.isabs(CMAP[k]) else os.path.join(D, CMAP[k])
+        if os.path.exists(p): judge(k, CP.rd(p), 'contest'); left[b].remove(k)
 if left:
     for p in glob.glob(D + '/external_benchmarks/raw_downloads/audit_contests/**/*.sol', recursive=True):
         b = os.path.basename(p)
