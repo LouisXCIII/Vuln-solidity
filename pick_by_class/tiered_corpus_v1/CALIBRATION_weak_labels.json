@@ -1,0 +1,445 @@
+{
+ "AccessControl": {
+  "pos": 23,
+  "neg": 919,
+  "rules": {
+   "manticore": {
+    "tp": 0,
+    "fp": 2,
+    "tpr": 0.0,
+    "fpr": 0.002,
+    "fpr_hi95": 0.008,
+    "ppv@10": 0.0,
+    "ppv@5": 0.0,
+    "ppv@2": 0.0,
+    "ppv_conservative@5": 0.0
+   },
+   "mythril": {
+    "tp": 9,
+    "fp": 39,
+    "tpr": 0.391,
+    "fpr": 0.042,
+    "fpr_hi95": 0.057,
+    "ppv@10": 0.506,
+    "ppv@5": 0.327,
+    "ppv@2": 0.158,
+    "ppv_conservative@5": 0.264
+   },
+   "securify": {
+    "tp": 0,
+    "fp": 5,
+    "tpr": 0.0,
+    "fpr": 0.005,
+    "fpr_hi95": 0.013,
+    "ppv@10": 0.0,
+    "ppv@5": 0.0,
+    "ppv@2": 0.0,
+    "ppv_conservative@5": 0.0
+   },
+   "slither": {
+    "tp": 7,
+    "fp": 85,
+    "tpr": 0.304,
+    "fpr": 0.092,
+    "fpr_hi95": 0.113,
+    "ppv@10": 0.268,
+    "ppv@5": 0.148,
+    "ppv@2": 0.063,
+    "ppv_conservative@5": 0.124
+   },
+   "smartcheck": {
+    "tp": 10,
+    "fp": 7,
+    "tpr": 0.435,
+    "fpr": 0.008,
+    "fpr_hi95": 0.016,
+    "ppv@10": 0.864,
+    "ppv@5": 0.75,
+    "ppv@2": 0.538,
+    "ppv_conservative@5": 0.594
+   },
+   ">=2 tools": {
+    "tp": 6,
+    "fp": 24,
+    "tpr": 0.261,
+    "fpr": 0.026,
+    "fpr_hi95": 0.039,
+    "ppv@10": 0.526,
+    "ppv@5": 0.345,
+    "ppv@2": 0.169,
+    "ppv_conservative@5": 0.263
+   },
+   ">=3 tools": {
+    "tp": 2,
+    "fp": 4,
+    "tpr": 0.087,
+    "fpr": 0.004,
+    "fpr_hi95": 0.011,
+    "ppv@10": 0.689,
+    "ppv@5": 0.513,
+    "ppv@2": 0.29,
+    "ppv_conservative@5": 0.291
+   }
+  }
+ },
+ "DoS": {
+  "pos": 214,
+  "neg": 721,
+  "rules": {
+   "osiris": {
+    "tp": 10,
+    "fp": 76,
+    "tpr": 0.047,
+    "fpr": 0.105,
+    "fpr_hi95": 0.13,
+    "ppv@10": 0.047,
+    "ppv@5": 0.023,
+    "ppv@2": 0.009,
+    "ppv_conservative@5": 0.019
+   },
+   "oyente": {
+    "tp": 32,
+    "fp": 71,
+    "tpr": 0.15,
+    "fpr": 0.098,
+    "fpr_hi95": 0.122,
+    "ppv@10": 0.144,
+    "ppv@5": 0.074,
+    "ppv@2": 0.03,
+    "ppv_conservative@5": 0.06
+   },
+   "slither": {
+    "tp": 23,
+    "fp": 58,
+    "tpr": 0.107,
+    "fpr": 0.08,
+    "fpr_hi95": 0.103,
+    "ppv@10": 0.129,
+    "ppv@5": 0.066,
+    "ppv@2": 0.027,
+    "ppv_conservative@5": 0.052
+   },
+   "smartcheck": {
+    "tp": 57,
+    "fp": 224,
+    "tpr": 0.266,
+    "fpr": 0.311,
+    "fpr_hi95": 0.345,
+    "ppv@10": 0.087,
+    "ppv@5": 0.043,
+    "ppv@2": 0.017,
+    "ppv_conservative@5": 0.039
+   },
+   ">=2 tools": {
+    "tp": 26,
+    "fp": 97,
+    "tpr": 0.121,
+    "fpr": 0.135,
+    "fpr_hi95": 0.161,
+    "ppv@10": 0.091,
+    "ppv@5": 0.045,
+    "ppv@2": 0.018,
+    "ppv_conservative@5": 0.038
+   },
+   ">=3 tools": {
+    "tp": 5,
+    "fp": 39,
+    "tpr": 0.023,
+    "fpr": 0.054,
+    "fpr_hi95": 0.073,
+    "ppv@10": 0.046,
+    "ppv@5": 0.022,
+    "ppv@2": 0.009,
+    "ppv_conservative@5": 0.017
+   }
+  }
+ },
+ "IntegerOU": {
+  "pos": 402,
+  "neg": 112,
+  "rules": {
+   "mythril": {
+    "tp": 92,
+    "fp": 20,
+    "tpr": 0.229,
+    "fpr": 0.179,
+    "fpr_hi95": 0.26,
+    "ppv@10": 0.125,
+    "ppv@5": 0.063,
+    "ppv@2": 0.025,
+    "ppv_conservative@5": 0.044
+   },
+   "osiris": {
+    "tp": 166,
+    "fp": 6,
+    "tpr": 0.413,
+    "fpr": 0.054,
+    "fpr_hi95": 0.112,
+    "ppv@10": 0.461,
+    "ppv@5": 0.289,
+    "ppv@2": 0.136,
+    "ppv_conservative@5": 0.163
+   },
+   "oyente": {
+    "tp": 183,
+    "fp": 39,
+    "tpr": 0.455,
+    "fpr": 0.348,
+    "fpr_hi95": 0.44,
+    "ppv@10": 0.127,
+    "ppv@5": 0.064,
+    "ppv@2": 0.026,
+    "ppv_conservative@5": 0.052
+   },
+   "smartcheck": {
+    "tp": 166,
+    "fp": 0,
+    "tpr": 0.413,
+    "fpr": 0.0,
+    "fpr_hi95": 0.033,
+    "ppv@10": 1.0,
+    "ppv@5": 1.0,
+    "ppv@2": 1.0,
+    "ppv_conservative@5": 0.396
+   },
+   ">=2 tools": {
+    "tp": 182,
+    "fp": 22,
+    "tpr": 0.453,
+    "fpr": 0.196,
+    "fpr_hi95": 0.28,
+    "ppv@10": 0.204,
+    "ppv@5": 0.108,
+    "ppv@2": 0.045,
+    "ppv_conservative@5": 0.079
+   },
+   ">=3 tools": {
+    "tp": 93,
+    "fp": 3,
+    "tpr": 0.231,
+    "fpr": 0.027,
+    "fpr_hi95": 0.076,
+    "ppv@10": 0.49,
+    "ppv@5": 0.313,
+    "ppv@2": 0.15,
+    "ppv_conservative@5": 0.138
+   }
+  }
+ },
+ "Reentrancy": {
+  "pos": 136,
+  "neg": 781,
+  "rules": {
+   "honeybadger": {
+    "tp": 1,
+    "fp": 0,
+    "tpr": 0.007,
+    "fpr": 0.0,
+    "fpr_hi95": 0.005,
+    "ppv@10": 1.0,
+    "ppv@5": 1.0,
+    "ppv@2": 1.0,
+    "ppv_conservative@5": 0.073
+   },
+   "mythril": {
+    "tp": 31,
+    "fp": 61,
+    "tpr": 0.228,
+    "fpr": 0.078,
+    "fpr_hi95": 0.099,
+    "ppv@10": 0.245,
+    "ppv@5": 0.133,
+    "ppv@2": 0.056,
+    "ppv_conservative@5": 0.108
+   },
+   "osiris": {
+    "tp": 17,
+    "fp": 19,
+    "tpr": 0.125,
+    "fpr": 0.024,
+    "fpr_hi95": 0.038,
+    "ppv@10": 0.363,
+    "ppv@5": 0.213,
+    "ppv@2": 0.095,
+    "ppv_conservative@5": 0.149
+   },
+   "oyente": {
+    "tp": 12,
+    "fp": 12,
+    "tpr": 0.088,
+    "fpr": 0.015,
+    "fpr_hi95": 0.027,
+    "ppv@10": 0.39,
+    "ppv@5": 0.232,
+    "ppv@2": 0.105,
+    "ppv_conservative@5": 0.148
+   },
+   "securify": {
+    "tp": 16,
+    "fp": 101,
+    "tpr": 0.118,
+    "fpr": 0.129,
+    "fpr_hi95": 0.155,
+    "ppv@10": 0.092,
+    "ppv@5": 0.046,
+    "ppv@2": 0.018,
+    "ppv_conservative@5": 0.038
+   },
+   "slither": {
+    "tp": 36,
+    "fp": 126,
+    "tpr": 0.265,
+    "fpr": 0.161,
+    "fpr_hi95": 0.189,
+    "ppv@10": 0.154,
+    "ppv@5": 0.079,
+    "ppv@2": 0.032,
+    "ppv_conservative@5": 0.069
+   },
+   "smartcheck": {
+    "tp": 29,
+    "fp": 47,
+    "tpr": 0.213,
+    "fpr": 0.06,
+    "fpr_hi95": 0.079,
+    "ppv@10": 0.282,
+    "ppv@5": 0.157,
+    "ppv@2": 0.067,
+    "ppv_conservative@5": 0.124
+   },
+   ">=2 tools": {
+    "tp": 33,
+    "fp": 91,
+    "tpr": 0.243,
+    "fpr": 0.117,
+    "fpr_hi95": 0.141,
+    "ppv@10": 0.188,
+    "ppv@5": 0.099,
+    "ppv@2": 0.041,
+    "ppv_conservative@5": 0.083
+   },
+   ">=3 tools": {
+    "tp": 19,
+    "fp": 29,
+    "tpr": 0.14,
+    "fpr": 0.037,
+    "fpr_hi95": 0.053,
+    "ppv@10": 0.295,
+    "ppv@5": 0.165,
+    "ppv@2": 0.071,
+    "ppv_conservative@5": 0.122
+   }
+  }
+ },
+ "TOD": {
+  "pos": 305,
+  "neg": 294,
+  "rules": {
+   "mythril": {
+    "tp": 26,
+    "fp": 8,
+    "tpr": 0.085,
+    "fpr": 0.027,
+    "fpr_hi95": 0.053,
+    "ppv@10": 0.258,
+    "ppv@5": 0.142,
+    "ppv@2": 0.06,
+    "ppv_conservative@5": 0.078
+   },
+   "securify": {
+    "tp": 71,
+    "fp": 21,
+    "tpr": 0.233,
+    "fpr": 0.071,
+    "fpr_hi95": 0.107,
+    "ppv@10": 0.266,
+    "ppv@5": 0.146,
+    "ppv@2": 0.062,
+    "ppv_conservative@5": 0.103
+   },
+   ">=2 tools": {
+    "tp": 20,
+    "fp": 3,
+    "tpr": 0.066,
+    "fpr": 0.01,
+    "fpr_hi95": 0.03,
+    "ppv@10": 0.417,
+    "ppv@5": 0.253,
+    "ppv@2": 0.116,
+    "ppv_conservative@5": 0.105
+   }
+  }
+ },
+ "UnusedReturn": {
+  "pos": 208,
+  "neg": 753,
+  "rules": {
+   "mythril": {
+    "tp": 32,
+    "fp": 8,
+    "tpr": 0.154,
+    "fpr": 0.011,
+    "fpr_hi95": 0.021,
+    "ppv@10": 0.617,
+    "ppv@5": 0.433,
+    "ppv@2": 0.228,
+    "ppv_conservative@5": 0.28
+   },
+   "securify": {
+    "tp": 36,
+    "fp": 21,
+    "tpr": 0.173,
+    "fpr": 0.028,
+    "fpr_hi95": 0.042,
+    "ppv@10": 0.408,
+    "ppv@5": 0.246,
+    "ppv@2": 0.112,
+    "ppv_conservative@5": 0.177
+   },
+   "slither": {
+    "tp": 38,
+    "fp": 135,
+    "tpr": 0.183,
+    "fpr": 0.179,
+    "fpr_hi95": 0.208,
+    "ppv@10": 0.102,
+    "ppv@5": 0.051,
+    "ppv@2": 0.02,
+    "ppv_conservative@5": 0.044
+   },
+   "smartcheck": {
+    "tp": 125,
+    "fp": 155,
+    "tpr": 0.601,
+    "fpr": 0.206,
+    "fpr_hi95": 0.236,
+    "ppv@10": 0.245,
+    "ppv@5": 0.133,
+    "ppv@2": 0.056,
+    "ppv_conservative@5": 0.118
+   },
+   ">=2 tools": {
+    "tp": 45,
+    "fp": 32,
+    "tpr": 0.216,
+    "fpr": 0.042,
+    "fpr_hi95": 0.059,
+    "ppv@10": 0.361,
+    "ppv@5": 0.211,
+    "ppv@2": 0.094,
+    "ppv_conservative@5": 0.161
+   },
+   ">=3 tools": {
+    "tp": 18,
+    "fp": 5,
+    "tpr": 0.087,
+    "fpr": 0.007,
+    "fpr_hi95": 0.015,
+    "ppv@10": 0.592,
+    "ppv@5": 0.407,
+    "ppv@2": 0.21,
+    "ppv_conservative@5": 0.228
+   }
+  }
+ }
+}
