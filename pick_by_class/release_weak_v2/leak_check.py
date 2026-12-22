@@ -10,7 +10,9 @@ Checks
                      sequences shared by train and val. All must be 0.
   B  construction    per class: AUC of the training target predicted from construction features ONLY (edges / token_lines / line_order
                      present, slice_method, ast_mode, tokenization_source, which punctuation format the tokenizer produced).
-                     Group-disjoint 5-fold CV, 95 % CI by group bootstrap. No code content is used, so anything above 0.5 is leak.
+                     Group-disjoint 5-fold CV, 95 % CI by group bootstrap. Also reported: the AUC of each feature alone (which one leaks) and
+                     the AUC without enrich and mutant rows (what a rebuild cannot fix). slice_method follows the anchor type, and ast_mode
+                     the project's compiler, so a leak through them is not repaired by rebuilding the enrich rows.
                      PASS: CI upper <= --max-auc. FAIL: CI lower > --max-auc. Otherwise INCONCLUSIVE (too few groups to tell).
   C  one-sided cells per class: share of positive weight in (src_kind, anchor type) cells that hold no negative at all. In such a cell
                      "where the row came from" equals "vulnerable". FAIL above --max-one-sided. Rebuilding the slices does not fix this.
@@ -23,8 +25,10 @@ import argparse, collections, gzip, hashlib, json, os, sys
 import numpy as np
 
 CL10 = ['IntegerOU', 'DoS', 'Reentrancy', 'CallToUnknown', 'DoSGas', 'UncheckedCall', 'TOD', 'Timestamp', 'UnusedReturn', 'AccessControl']
-# vocab_v9 ids: merged punctuation <PAREN> <PUNC> <ARITH> <ASSIGN> <CMP> <BLOCK> (old tokenizer flags) vs ( ) { } . ; , (v9 flags); <unk>
-FORMAT_IDS = (5, 6, 7, 8, 9, 10, 4526, 4527, 4528, 4529, 4530, 4531, 4532, 1)
+# vocab_v9 ids. Only WHICH format occurs is used: a single id such as '.' would also say that the code makes a member call.
+MERGED_IDS = frozenset((5, 6, 7, 8, 9, 10))                              # <PAREN> <PUNC> <ARITH> <ASSIGN> <CMP> <BLOCK>: old tokenizer flags
+SPLIT_IDS = frozenset((4526, 4527, 4528, 4529, 4530, 4531, 4532))         # ( ) { } . ; ,: v9 flags
+PARTS = ('edges', 'token_lines', 'line_order', 'method', 'ast', 'source', 'fmt')
 ENRICH_KINDS = ('enrich', 'ctu_aec', 'topup_', 'mut_v5_')
 
 
@@ -54,7 +58,7 @@ def construction(r):
     e = r.get('edges')
     return ('edges:' + ('none' if e is None else 'some' if e else 'empty'), 'token_lines:%d' % (r.get('token_lines') is not None),
             'line_order:%d' % bool(r.get('line_order')), 'method:%s' % r.get('slice_method'), 'ast:%s' % r.get('ast_mode'),
-            'source:%s' % r.get('tokenization_source')) + tuple('fmt%d:%d' % (t, t in ids) for t in FORMAT_IDS)
+            'source:%s' % r.get('tokenization_source'), 'fmt:merged%d_split%d' % (bool(ids & MERGED_IDS), bool(ids & SPLIT_IDS)))
 
 
 def h01(*k):
@@ -86,6 +90,7 @@ def grouped_auc(X, y, groups, make, seed=0, boot=200):
     rng = np.random.default_rng(seed); G = g.max() + 1
     bs = [auc(y, s, np.bincount(rng.integers(0, G, G), minlength=G)[g].astype(float)) for _ in range(boot)]
     bs = [b for b in bs if b == b]
+    if not bs: return dict(auc=round(auc(y, s), 4))
     return dict(auc=round(auc(y, s), 4), lo=round(float(np.percentile(bs, 2.5)), 4), hi=round(float(np.percentile(bs, 97.5)), 4),
                 n_pos=int((y == 1).sum()), n_neg=int((y == 0).sum()), n_groups=int(G))
 
@@ -101,7 +106,7 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
     from sklearn.tree import DecisionTreeClassifier
     inv = collections.Counter(); seqs = {}; grp = {}
     per = {c: [] for c in range(10)}; cells = {c: collections.defaultdict(lambda: [0.0, 0.0]) for c in range(10)}
-    kind = {0: [], 1: []}; feats = {}; n = collections.Counter()
+    kind = {0: [], 1: []}; feats = {}; n = collections.Counter(); special = collections.defaultdict(collections.Counter)
     for sp in ('train', 'val'):
         p = os.path.join(data, sp + '.jsonl.gz')
         if not os.path.exists(p): continue
@@ -111,10 +116,14 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
             inv['enrich_rows_' + sp] += is_enrich(r); inv['mutant_rows_' + sp] += is_mutant(r)
             inv['token_lines_misaligned_' + sp] += r.get('token_lines') is not None and len(r['token_lines']) != len(r['indices'])
             if sp != split: continue
-            t = targets(r); g = str(r['group_id']); f = construction(r); f = feats.setdefault(f, len(feats))
+            t = targets(r); out = is_enrich(r) or is_mutant(r)
+            if out:
+                sk = '%s%s' % (r.get('src_kind'), ' [mutant]' if is_mutant(r) else ''); special[sk]['rows'] += 1
+                for c, y, _ in t: special[sk]['%s|%s' % (CL10[c], 'pos' if y else 'neg')] += 1
+            g = str(r['group_id']); f = construction(r); f = feats.setdefault(f, len(feats))
             a = r.get('anchor') or {}; cell = '%s|%s' % (r.get('src_kind'), a.get('vuln_type') if isinstance(a, dict) else a)
             for c, y, w in t:
-                per[c].append((y, g, f)); cells[c][cell][y] += w
+                per[c].append((y, g, f, out)); cells[c][cell][y] += w
             if any(y for _, y, _ in t):
                 o = int(is_enrich(r) or r.get('v2_origin') == 'regen')
                 kind[o].append((h01(seed, 'kind', g), g, np.unique(np.asarray(r['indices'], np.int32))))
@@ -126,15 +135,24 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
     for i, f in enumerate(F): M[i, [ix[x] for x in f]] = 1
     res = dict(data=os.path.abspath(data), split=split, rows=dict(n), limits=dict(max_auc=max_auc, max_one_sided=max_one_sided),
                invariants={k: int(v) for k, v in sorted(inv.items())}, classes={})
+    res['enrich_and_mutant_rows'] = {k: dict(v) for k, v in sorted(special.items())}
     res['invariants_verdict'] = 'PASS' if not any(inv.values()) else 'FAIL'
     for c in range(10):
         P = per[c]; d = res['classes'][CL10[c]] = {}
-        # sample whole groups, positives and negatives separately, so a rare class keeps all its rows
-        keep = []
-        for y in (0, 1):
-            q = sorted((h01(seed, c, p[1]), p[1], i) for i, p in enumerate(P) if p[0] == y); keep += [i for _, _, i in q[:cap]]
-        y = np.array([P[i][0] for i in keep], int); g = [P[i][1] for i in keep]; X = M[[P[i][2] for i in keep]] if keep else M[:0]
-        r = grouped_auc(X, y, g, lambda: DecisionTreeClassifier(min_samples_leaf=5, max_depth=8, random_state=seed), seed) if len(set(y)) == 2 else None
+        def sample(P):
+            # sample whole groups, positives and negatives separately, so a rare class keeps all its rows
+            keep = []
+            for y in (0, 1):
+                q = sorted((h01(seed, c, p[1]), p[1], i) for i, p in enumerate(P) if p[0] == y); keep += [i for _, _, i in q[:cap]]
+            return np.array([P[i][0] for i in keep], int), [P[i][1] for i in keep], M[[P[i][2] for i in keep]] if keep else M[:0]
+        tree = lambda: DecisionTreeClassifier(min_samples_leaf=5, max_depth=8, random_state=seed)
+        y, g, X = sample(P); r = grouped_auc(X, y, g, tree, seed) if len(set(y)) == 2 else None
+        if r:
+            d['by_feature'] = {}
+            for part in PARTS:
+                cols = [j for j, x in enumerate(names) if x.split(':')[0] == part]
+                if len(cols) > 1: d['by_feature'][part] = grouped_auc(X[:, cols], y, g, tree, seed, boot=0)['auc']
+        y2, g2, X2 = sample([p for p in P if not p[3]]); d['without_enrich'] = grouped_auc(X2, y2, g2, tree, seed) if len(set(y2)) == 2 else None
         d['construction'] = r or dict(auc=None, n_pos=int((y == 1).sum()), n_neg=int((y == 0).sum()))
         d['construction']['verdict'] = ('NOT_MEASURABLE' if r is None else 'PASS' if r['hi'] <= max_auc else 'FAIL' if r['lo'] > max_auc else 'INCONCLUSIVE')
         tot = sum(v[1] for v in cells[c].values()); one = {k: round(v[1], 2) for k, v in cells[c].items() if v[1] > 0 and v[0] == 0}
@@ -163,7 +181,13 @@ def main():
         b, o = d['construction'], d['one_sided']
         print('%-14s construction AUC %s [%s, %s] pos %d neg %d %-14s | one-sided %s %s' % (c, b.get('auc'), b.get('lo'), b.get('hi'), b['n_pos'], b['n_neg'],
               b['verdict'], o['share_of_positive_weight'], o['verdict']))
-    print('row kind (bag of tokens):', r['row_kind_bag_of_tokens']); print('VERDICT', r['verdict'])
+    print('\nwhich feature leaks (AUC of one feature alone) | AUC without enrich and mutant rows')
+    for c, d in r['classes'].items():
+        o = d['without_enrich']; print('%-14s %s | %s' % (c, ' '.join('%s %.3f' % x for x in sorted(d.get('by_feature', {}).items(), key=lambda x: -x[1]) if x[1] >= 0.52) or '-',
+              '%.3f [%.3f, %.3f] pos %d neg %d' % (o['auc'], o['lo'], o['hi'], o['n_pos'], o['n_neg']) if o else 'not measurable'))
+    print('\nenrich and mutant rows by src_kind')
+    for k, v in r['enrich_and_mutant_rows'].items(): print('  %s: %s' % (k, v))
+    print('\nrow kind (bag of tokens):', r['row_kind_bag_of_tokens']); print('VERDICT', r['verdict'])
     sys.exit({'PASS': 0, 'FAIL': 1, 'INCONCLUSIVE': 2}[r['verdict']])
 
 
