@@ -39,6 +39,14 @@ CASES = {
     'other_args':       ('game.transfer(a, v, v);', None),
     'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
     'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
+    'balance_helper':   ('uint b = balance(); token.transfer(a, v); uint c = balance(); total += c - b;', None),
+    'balance_sub':      ('uint b = token.balanceOf(a); token.transfer(a, v); uint c = token.balanceOf(a); total += sub(c, b);', None),
+    'balance_same_var': ('uint b = token.balanceOf(a); token.transfer(a, v); b = token.balanceOf(a) - b; total = b;', None),
+    'balance_unlinked': ('uint b = token.balanceOf(a); if (v > b) token.transfer(a, b); total = token.balanceOf(a);', BARE),
+    'parenthesised':    ('(token.transfer(a, v));', BARE),
+    'in_conditional':   ('v > 1 ? token.transfer(a, v) : token.transfer(a, 1);', BARE),
+    'in_and':           ('v > 1 && token.transfer(a, v);', BARE),
+    'left_of_and':      ('token.transfer(a, v) && v > 1;', None),
     'balance_before':   ('require(token.balanceOf(a) >= v); token.transfer(a, v);', BARE),
     'balance_after':    ('token.transfer(a, v); total = token.balanceOf(a);', BARE),
     'balance_of_other': ('uint b = token.balanceOf(msg.sender); token.transfer(a, v); total = token.balanceOf(a) - b;', BARE),
@@ -74,7 +82,8 @@ def source(version):
                       '%s Vault { function transfer(address a, uint v) %s; }' % (head, vis),
                       '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis),
                       'library L { function lib(Token token, address a, uint v) internal { token.transfer(a, v); } }',
-                      'contract C {', '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag; uint total;'] + fns + ['}', ''])
+                      'contract C {', '    function balance() internal returns (uint) { return token.balanceOf(address(this)); } function sub(uint x, uint y) internal returns (uint) { return x - y; }',
+                      '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag; uint total;'] + fns + ['}', ''])
 
 
 class Typed(unittest.TestCase):
@@ -126,6 +135,15 @@ class Typed(unittest.TestCase):
             os.chmod(path, 0o755)
             self.assertEqual({(0, 5, 16): path}, U.installed())
             self.assertEqual([], U.candidate_versions({'a.sol': 'pragma solidity =0.5.17;'}))
+
+    def test_several_spdx_lines_compile(self):
+        if max(U.installed(), default=(0, 0, 0)) < (0, 6, 8):
+            self.skipTest('no solc that refuses them')
+        spdx = '// SPDX-License-Identifier: MIT\n'
+        src = spdx + 'interface T { function transfer(address a, uint v) external returns (bool); }\n' + spdx + 'contract C {\n T t;\n function f(address a) external { t.transfer(a, 1); }\n}'
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual([(BARE, 6)], [(f['pid'], f['line']) for f in facts['t.sol']])
 
     def test_pragma_ranges(self):
         yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),

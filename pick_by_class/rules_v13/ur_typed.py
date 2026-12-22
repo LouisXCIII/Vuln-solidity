@@ -11,7 +11,7 @@ Here a call counts only if solc says that it returns a bool. Definition: A11 (PR
   RET_V13_SUCCESS_UNUSED  the bool of a low-level .call / .send stored in a local variable that is never read
 No finding (abstain): the source does not compile, solc < 0.4.12 (no typed compact AST), library code, modifiers, own token
 (this / address(this)), NFT-like receiver or argument names (as v12), try/catch, a result stored in a state or return variable,
-and `(, bytes memory r) = a.call(..)`.
+`(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and an ERC20 transfer whose effect on a balance is checked or credited.
 
 Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. On: the UnusedReturn pids come from this file only.
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -100,7 +100,12 @@ def candidate_versions(sources, compiler=None):
     return fit[:1] + fit[-1:] if len(fit) > 1 else fit
 
 
+_SPDX = re.compile(r'SPDX-License-Identifier:')
+
+
 def _solc(version, sources, remappings, timeout):
+    # solc >= 0.6.8 refuses a flattened file with several SPDX lines; the same length keeps the offsets
+    sources = {n: _SPDX.sub('SPDX-License-Identifier.', t) for n, t in sources.items()}
     req = {'language': 'Solidity', 'sources': {n: {'content': t} for n, t in sources.items()},
            'settings': {'remappings': list(remappings), 'outputSelection': {'*': {'': ['ast']}}}}
     try:
@@ -192,18 +197,63 @@ def _is_read(fn, var):
     return False
 
 
-def _balance_compared(fn, st, call, text):
-    """Is the same `token.balanceOf(x)` read before and after the transfer? Then a failed transfer shows up as an unchanged balance:
-    the function reverts or credits nothing, which the definition does not count ("calls whose failure reverts anyway")."""
+_COMPARE = {'-', '==', '!=', '<', '<=', '>', '>='}
+
+
+def _balance_compared(fn, st, call, text, helpers):
+    """Is one balance of the token read before and after the transfer, and are the two values subtracted or compared? Then a failed
+    transfer reverts or credits nothing, which the definition does not count ("calls whose failure reverts anyway").
+    A balance is `token.balanceOf(x)` on the same token text, or a call of a function in `helpers` (ids of functions that read one)."""
+    squeeze = lambda n: re.sub(r'\s+', '', text(n))
     start, length = map(int, st['src'].split(':')[:2])
-    token = re.sub(r'\s+', '', text(_callee(call)['expression']))
-    before, after = set(), set()
+    token = squeeze(_callee(call)['expression'])
+    reads = {}                                                              # id(node) -> (text of the read, 'before' / 'after')
     for n in _walk(fn['body']):
-        if n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'balanceOf':
-            if re.sub(r'\s+', '', text(_callee(n)['expression'])) == token:
-                at = int(n['src'].split(':')[0])
-                (before if at < start else after if at >= start + length else set()).add(re.sub(r'\s+', '', text(n)))
-    return bool(before & after)
+        if n['nodeType'] == 'FunctionCall':
+            c, at = _callee(n), int(n['src'].split(':')[0])
+            if (c.get('memberName') == 'balanceOf' and squeeze(c['expression']) == token) or c.get('referencedDeclaration') in helpers:
+                if not start <= at < start + length:
+                    reads[id(n)] = squeeze(n), 'before' if at < start else 'after'
+    for key in {k for k, _ in reads.values()}:
+        held = {'before': set(), 'after': set()}                            # local variables that hold the value
+
+        def has(n, when):
+            return any(reads.get(id(x)) == (key, when) or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in held[when])
+                       for x in _walk(n))
+
+        for n in _walk(fn['body']):
+            if n['nodeType'] == 'VariableDeclarationStatement' and len(n.get('declarations') or []) == 1 and n['declarations'][0]:
+                var, value = n['declarations'][0]['id'], n.get('initialValue')
+            elif n['nodeType'] == 'Assignment' and n.get('operator') == '=' and n['leftHandSide']['nodeType'] == 'Identifier':
+                var, value = n['leftHandSide'].get('referencedDeclaration'), n['rightHandSide']
+            else:
+                continue
+            for when in held:
+                if value and any(reads.get(id(x)) == (key, when) for x in _walk(value)):
+                    held[when].add(var)
+        for n in _walk(fn['body']):
+            sides = []
+            if n['nodeType'] == 'BinaryOperation' and n['operator'] in _COMPARE:
+                sides = [n['leftExpression'], n['rightExpression']]
+            elif n['nodeType'] == 'FunctionCall' and (_callee(n).get('memberName') or _callee(n).get('name')) == 'sub':
+                sides = [_callee(n).get('expression')] + n['arguments']
+            if any(has(x, 'before') and has(y, 'after') for x in sides for y in sides if x is not y):
+                return True
+    return False
+
+
+def _dropped(e):
+    """The calls whose value a bare expression statement drops: `f()`, `(f())`, `c ? f() : g()`, `c && f()`."""
+    if isinstance(e, dict):
+        if e['nodeType'] == 'TupleExpression' and len(e.get('components') or []) == 1:
+            yield from _dropped(e['components'][0])
+        elif e['nodeType'] == 'Conditional':
+            yield from _dropped(e['trueExpression'])
+            yield from _dropped(e['falseExpression'])
+        elif e['nodeType'] == 'BinaryOperation' and e['operator'] in ('&&', '||'):
+            yield from _dropped(e['rightExpression'])                       # the left bool decides whether the right side runs
+        else:
+            yield e
 
 
 def _stored_in(st, local):
@@ -229,6 +279,9 @@ def findings(ast, source):
         a, k = map(int, n['src'].split(':')[:2])
         return raw[a:a + k].decode('utf-8', 'replace')
 
+    helpers = {f['id'] for f in _walk(ast) if f['nodeType'] == 'FunctionDefinition' and f.get('body')
+               and any(n['nodeType'] == 'MemberAccess' and n.get('memberName') == 'balanceOf' for n in _walk(f['body']))
+               and re.search('balance', f.get('name') or '', re.I)}
     out = []
     for con in ast.get('nodes', []):
         if con.get('nodeType') != 'ContractDefinition' or con.get('contractKind') != 'contract':
@@ -240,18 +293,19 @@ def findings(ast, source):
             for st in _walk(fn['body']):
                 if st['nodeType'] not in ('ExpressionStatement', 'VariableDeclarationStatement'):
                     continue
-                pid = None
-                bare = _kind(st.get('expression'), text) if st['nodeType'] == 'ExpressionStatement' else None
-                if bare:
-                    pid = 'RET_V13_%s_BARE' % bare
+                if st['nodeType'] == 'ExpressionStatement':
+                    hits = [('BARE', k, c) for c in _dropped(st.get('expression')) for k in [_kind(c, text)] if k]
                 else:
+                    hits = []
+                if not hits:
                     call, var = _stored_in(st, local)
                     kind = _kind(call, text) if var is not None else None
                     if kind and not _is_read(fn, var):
-                        pid = 'RET_V13_ERC20_UNUSED' if kind == 'ERC20' else 'RET_V13_SUCCESS_UNUSED'
-                if pid and pid.startswith('RET_V13_ERC20') and _balance_compared(fn, st, st['expression'] if bare else call, text):
-                    pid = None
-                if pid:
+                        hits = [('UNUSED', kind, call)]
+                for how, kind, call in hits:
+                    if kind == 'ERC20' and _balance_compared(fn, st, call, text, helpers):
+                        continue
+                    pid = 'RET_V13_SUCCESS_UNUSED' if (how, kind) == ('UNUSED', 'CALL') else 'RET_V13_%s_%s' % (kind, how)
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],
                                     function=fn.get('name') or fn.get('kind') or ''))
     return out
