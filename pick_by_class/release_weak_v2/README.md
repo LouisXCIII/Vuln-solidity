@@ -26,8 +26,9 @@ Chạy thử một phần nhỏ: thêm `--pilot-per-class 5` vào `plan`. Kết 
 11.324 dòng enrich, 5.781 dòng mutant. FAIL: CallToUnknown 0,996, TOD 0,843, UnusedReturn 0,702, Reentrancy 0,695, UncheckedCall 0,665.
 Chưa kết luận: DoSGas 0,651, IntegerOU 0,594, DoS 0,569. Đạt: Timestamp 0,564, AccessControl 0,521. Phân biệt dòng enrich: 0,995.
 Ô không có mẫu âm: TOD 83 %, UnusedReturn 81 %, Reentrancy 33 %, các lớp khác dưới 7 %.
-Bản đầu tính sự có mặt của từng dấu câu, nên có thể đã tính nhầm một phần nội dung code (ví dụ dấu `.` của lời gọi) thành rò rỉ.
-Bản hiện tại chỉ xét kiểu dấu câu, và cho biết đặc trưng nào rò rỉ cùng AUC khi bỏ dòng enrich. Cần đo lại v1 bằng bản này.
+Bản đầu tính nhầm một phần nội dung code (dấu `.` của lời gọi) thành rò rỉ. Đo lại bằng bản đã sửa: FAIL CallToUnknown 0,997, TOD 0,806,
+Reentrancy 0,647. Chưa kết luận: UnusedReturn 0,616, DoSGas 0,599, UncheckedCall 0,575. Đạt: IntegerOU 0,568, Timestamp 0,514, DoS 0,511,
+AccessControl 0,475. Trong 5.781 dòng mutant có 5.217 dòng mang `src_kind` `ctu_aec` (2.670 mẫu dương CallToUnknown).
 
 ## Đọc kết quả `leak_check.py`
 | Mục | Đo gì | Đạt khi |

@@ -16,6 +16,8 @@ Checks
                      PASS: CI upper <= --max-auc. FAIL: CI lower > --max-auc. Otherwise INCONCLUSIVE (too few groups to tell).
   C  one-sided cells per class: share of positive weight in (src_kind, anchor type) cells that hold no negative at all. In such a cell
                      "where the row came from" equals "vulnerable". FAIL above --max-one-sided. Rebuilding the slices does not fix this.
+  S  source          per class: AUC of the target predicted from src_kind alone, and labelled rows per split. Information only. High means the
+                     positives come from their own sources: judge the model INSIDE those sources. No val positives = no threshold can be set.
   D  row kind        bag-of-token AUC, rebuilt/enrich rows vs corpus rows, on positives only (the test reported as 0.991 for v1).
                      Information only: after the rebuild the two sides still hold different projects, so 0.5 is not expected.
 
@@ -107,6 +109,7 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
     from sklearn.tree import DecisionTreeClassifier
     inv = collections.Counter(); seqs = {}; grp = {}
     per = {c: [] for c in range(10)}; cells = {c: collections.defaultdict(lambda: [0.0, 0.0]) for c in range(10)}
+    count = {sp: [[0, 0] for _ in range(10)] for sp in ('train', 'val')}
     kind = {0: [], 1: []}; feats = {}; n = collections.Counter(); special = collections.defaultdict(collections.Counter)
     for sp in ('train', 'val'):
         p = os.path.join(data, sp + '.jsonl.gz')
@@ -116,6 +119,7 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
             n[sp] += 1; seqs[sp].add(seq_hash(r['indices'])); grp[sp].add(str(r['group_id']))
             inv['enrich_rows_' + sp] += is_enrich(r); inv['mutant_rows_' + sp] += is_mutant(r)
             inv['token_lines_misaligned_' + sp] += r.get('token_lines') is not None and len(r['token_lines']) != len(r['indices'])
+            for c, y, _ in targets(r): count[sp][c][y] += 1
             if sp != split: continue
             t = targets(r); out = is_enrich(r) or is_mutant(r)
             if out:
@@ -124,7 +128,7 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
             g = str(r['group_id']); f = construction(r); f = feats.setdefault(f, len(feats))
             a = r.get('anchor') or {}; cell = '%s|%s' % (r.get('src_kind'), a.get('vuln_type') if isinstance(a, dict) else a)
             for c, y, w in t:
-                per[c].append((y, g, f, out)); cells[c][cell][y] += w
+                per[c].append((y, g, f, out, str(r.get('src_kind')))); cells[c][cell][y] += w
             if any(y for _, y, _ in t):
                 o = int(is_enrich(r) or r.get('v2_origin') == 'regen')
                 kind[o].append((h01(seed, 'kind', g), g, np.unique(np.asarray(r['indices'], np.int32))))
@@ -140,12 +144,15 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
     res['invariants_verdict'] = 'PASS' if not any(inv.values()) else 'FAIL'
     for c in range(10):
         P = per[c]; d = res['classes'][CL10[c]] = {}
-        def sample(P):
+        d['labelled_rows'] = {sp: dict(pos=count[sp][c][1], neg=count[sp][c][0]) for sp in count if n[sp]}
+        def sample(P, S=None):
             # sample whole groups, positives and negatives separately, so a rare class keeps all its rows
             keep = []
             for y in (0, 1):
                 q = sorted((h01(seed, c, p[1]), p[1], i) for i, p in enumerate(P) if p[0] == y); keep += [i for _, _, i in q[:cap]]
-            return np.array([P[i][0] for i in keep], int), [P[i][1] for i in keep], M[[P[i][2] for i in keep]] if keep else M[:0]
+            if S is not None: X = np.eye(len(S), dtype=np.float32)[[S[P[i][4]] for i in keep]] if keep else np.zeros((0, len(S)))
+            else: X = M[[P[i][2] for i in keep]] if keep else M[:0]
+            return np.array([P[i][0] for i in keep], int), [P[i][1] for i in keep], X
         tree = lambda: DecisionTreeClassifier(min_samples_leaf=5, max_depth=8, random_state=seed)
         y, g, X = sample(P); r = grouped_auc(X, y, g, tree, seed) if len(set(y)) == 2 else None
         if r:
@@ -153,6 +160,8 @@ def run(data, split='train', max_auc=0.60, max_one_sided=0.20, cap=20000, seed=0
             for part in PARTS:
                 cols = [j for j, x in enumerate(names) if x.split(':')[0] == part]
                 if len(cols) > 1: d['by_feature'][part] = grouped_auc(X[:, cols], y, g, tree, seed, boot=0)['auc']
+        S = {k: j for j, k in enumerate(sorted({p[4] for p in P}))}; ys, gs, Xs = sample(P, S)
+        d['source_only'] = grouped_auc(Xs, ys, gs, tree, seed, boot=0) if len(set(ys)) == 2 else None
         y2, g2, X2 = sample([p for p in P if not p[3]]); d['without_enrich'] = grouped_auc(X2, y2, g2, tree, seed) if len(set(y2)) == 2 else None
         d['construction'] = r or dict(auc=None, n_pos=int((y == 1).sum()), n_neg=int((y == 0).sum()))
         d['construction']['verdict'] = ('NOT_MEASURABLE' if r is None else 'PASS' if r['hi'] <= max_auc else 'FAIL' if r['lo'] > max_auc else 'INCONCLUSIVE')
@@ -186,6 +195,9 @@ def main():
     for c, d in r['classes'].items():
         o = d['without_enrich']; print('%-14s %s | %s' % (c, ' '.join('%s %.3f' % x for x in sorted(d.get('by_feature', {}).items(), key=lambda x: -x[1]) if x[1] >= 0.52) or '-',
               '%.3f [%.3f, %.3f] pos %d neg %d' % (o['auc'], o['lo'], o['hi'], o['n_pos'], o['n_neg']) if o else 'not measurable'))
+    print('\nAUC from the source name alone | labelled rows')
+    for c, d in r['classes'].items():
+        print('%-14s %s | %s' % (c, d['source_only'] and d['source_only']['auc'], '  '.join('%s pos %d neg %d' % (k, v['pos'], v['neg']) for k, v in d['labelled_rows'].items())))
     print('\nenrich and mutant rows by src_kind')
     for k, v in r['enrich_and_mutant_rows'].items(): print('  %s: %s' % (k, v))
     print('\nrow kind (bag of tokens):', r['row_kind_bag_of_tokens']); print('VERDICT', r['verdict'])

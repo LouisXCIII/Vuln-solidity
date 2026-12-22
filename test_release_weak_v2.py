@@ -111,6 +111,13 @@ class ReleaseWeakV2(unittest.TestCase):
         self.assertFalse(L.is_enrich(row(1, CTU, 1, src='ctu_aec'))); self.assertTrue(L.is_enrich(row(1, CTU, 1, src='ctu_aec', edges=None)))
         self.assertTrue(L.is_enrich(row(1, CTU, 1, enrich=True)))
 
+    def test_mixed_source_can_still_give_the_label_away(self):
+        rows = [row(i, CTU, 0) for i in range(900)] + [row(5000 + i, CTU, i % 2, src='ctu_aec') for i in range(200)]
+        os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows); B.write_gz(self.p('x', 'val.jsonl.gz'), [row(9000, CTU, 0)])
+        d = L.run(self.p('x'))['classes']['CallToUnknown']
+        self.assertEqual((d['construction']['auc'], d['one_sided']['share_of_positive_weight']), (0.5, 0.0)); self.assertGreater(d['source_only']['auc'], 0.9)
+        self.assertEqual(d['labelled_rows'], {'train': {'pos': 100, 'neg': 1000}, 'val': {'pos': 0, 'neg': 1}})
+
     def test_few_groups_is_not_a_pass(self):
         rows = [row(i, CTU, i % 2, group='q%d' % (i % 6), ast_mode=random.Random(i).choice(['full', 'parse_only'])) for i in range(60)]
         os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows)
