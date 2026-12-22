@@ -135,6 +135,22 @@ tokens. Under "calls whose failure reverts anyway" a reviewer may call these ale
 If all 28 count as wrong, the third sample is 778 of 806 right (96.5 %), below 98 %. The earlier statements "1,648 of 1,650", "2 wrong" and "1 wrong"
 count only faults visible inside the function. The text search gave 24 in the third sample: 1 false and 5 missed against reading by hand.
 
+## Rule v13 at 8f62702 (PR 20): silent when the next call needs the tokens (2026-12-22)
+- All files read so far, against 0ab89a1: nothing gained, 192 alerts lost (unique). 27 of the 28 above are gone; `ZapYveCrv` 808 stays. Claude read the
+  192 by what follows the call: about 16 are real cases that the rule now misses, because the next call only keeps books or uses another asset
+  (`BettingRouter` 1051, 1240, 1244, 1248; `TheAbyssDAICO` 996; `Market` 623; `LnLinearStaking` 1204; `DarknodeRegistry` 938; ...), or because an early
+  `return` is ignored (`W12Crowdsale` 261). This costs recall, not precision.
+- Fourth unseen sample (16 2c 2d 44 9a 9b ac c0 c1 e7; 10,501 files, 6,221 compiled): 774 alerts, 711 decided (IGNORED 673, DIFFERS 37, HANDLED 1) in
+  475 near-duplicate clusters, 133 reached without forcing. No bool is read. Later calls were checked by reading, because the stubs always succeed.
+  - Wrong, 1: `Wforcer` 18. `if (this.balance <= startBalance) revert();` after the call catches the failure.
+  - Borderline, 2: `UniV3Adapter` 664 pays inside a Uniswap callback, so the pool would revert; `MCDCreateTaker` 1499 sends collateral that the
+    flash-loan contract needs next.
+  - Right as read: 708 of 711 if the borderline ones count as wrong. One-sided 95 % lower bound on clusters: 98.4 % with 3 wrong, 99.0 % with 1.
+    This is Claude's reading of public files that may overlap D3, so it is not a certificate.
+- A function that only moves the tokens while its caller makes the later call: 0 cases among the 100 decided alerts in internal functions, apart
+  from the callback above. In the older files 5 alerts repay a loan or a swap inside a callback (`LQTYWBTCArb` 104, `flashIt` 228, `flashItGen` 220,
+  `FlashLoaner` 257, `SorbettoFragola` 2687).
+
 **Known limit of the check.** Balances start at 10^24 tokens and 10^20 wei. A later test of an absolute balance (`== 0`, `== expected`) is then false in
 both runs, is forced in both, and the check reports IGNORED or DIFFERS although a real failure would revert. A later `>= amount` is true in both
 runs for the same reason. Read by hand any alert with a balance test after the call. Claude did this by
