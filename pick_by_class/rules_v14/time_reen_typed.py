@@ -433,6 +433,7 @@ class Run:
             a, b = self.expr(e['leftExpression']), self.expr(e['rightExpression'])
             at = (a.at | b.at) - {ZERO}
             if e['operator'] == '%' and HTS in a.at: at |= {RNG}
+            if e['operator'] in ('<', '<=', '>', '>='): self.emit('CMP', e, a=a.at, b=b.at)
             if e['operator'] == '-': self.emit('SUB', e, a=a.at, b=b.at, checked=self.F.version >= (0, 8, 0) and not self.unchecked)
             if e['operator'] in ('==', '!='):
                 s = (a.at, b.at)
@@ -590,8 +591,9 @@ def _reentrancy(r):
             return not (mint and 'SENDER' not in keyed[-1:] and 'PARAM' not in keyed[-1:])
         if any(blocks(w) for w in before): continue
         if any(g['i'] > c['i'] and g['reverts'] and 'SELFCMP' in g['at'] and _compat(g['path'], c['path']) for g in conds): continue
+        sure = lambda b: set(b['path']) <= set(c['path']) or any(_MINTING.search(s) for s in b['stack'][1:])
         # the token id comes from a counter that is still old during the hook: the re-entered mint asks for the same id and reverts
-        if any(w['loc'] in _st(c.get('ids', ())) and not any(b['loc'] == w['loc'] for b in before) for w in after): continue
+        if any(w['loc'] in _st(c.get('ids', ())) and not any(b['loc'] == w['loc'] and sure(b) for b in before) for w in after): continue
         amount = _st(c['value'])
         hit = None
         for w in after:
@@ -608,6 +610,9 @@ def _reentrancy(r):
             if not keyed and not (w['op'] in ('=', 'delete') and not {a for a in w['at'] if isinstance(a, tuple)}): continue   # global counter
             minus = [s for s in ev if s['k'] == 'SUB' and c['i'] < s['i'] < w['i'] and L in _st(s['a'])]
             down = w['op'] in ('-=', '--') or bool(minus)
+            cmps = [x for x in ev if x['k'] == 'CMP' and x['i'] < c['i'] and L in _st(x['a'] | x['b'])]
+            if (w['op'] in ('+=', '++') or w['op'] == '=' and L in _st(w['at']) and not down) and cmps and all({ZERO} in (x['a'], x['b']) for x in cmps):
+                continue                                                                    # `L > 0` stays true when L grows
             fresh = bool(reads) or w['op'] in ('-=', '--')
             if down and fresh:
                 rechecked = any(g['k'] == 'COND' and g['reverts'] and c['i'] < g['i'] < w['i'] and L in _st(g['at']) for g in conds)
@@ -634,6 +639,11 @@ def _timestamp(r):
                 gates = {i for i, s in p['path']}
                 if any(e['k'] == 'COND' and RNG in e['at'] and e['i'] < p['i'] and (e['gate'] in gates or e['reverts'] and _compat(e['path'], p['path'])) for e in r.ev): why = 'gate'
             if why and any(e['k'] == 'COND' and OWNER in e['at'] and e['i'] < p['i'] and (e['reverts'] or e['gate'] in {i for i, s in p['path']}) for e in r.ev): why = None
+            if why:                                                             # a branch on a slot this call has just set to a constant
+                rel = {i for i, s in p['path']} | {i for e in r.ev if e['k'] == 'COND' and RNG in e['at'] and e['i'] < p['i'] for i, s in e['path']}
+                for g in r.ev:
+                    if g['k'] == 'COND' and g['gate'] in rel and any(w['k'] == 'WRITE' and w['i'] < g['i'] and w['op'] == '=' and w['loc'] in _st(g['at'])
+                                                                     and w['loc'][1] and not w['at'] - {ZERO} for w in r.ev): why = None
             if why:
                 at = p['target'] | p['amount']
                 return [dict(pid='TIME_V14_RANDOM_PAYOUT', node=p['node'], call_line=F.line(p['node']), why=why, sink=F.text(p['node'])[:200], src=sorted(a if isinstance(a, str) else 'ST:' + F.id[a[1][0]]['name'] for a in at),

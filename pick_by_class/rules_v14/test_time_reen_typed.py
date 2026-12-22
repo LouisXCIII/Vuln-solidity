@@ -45,6 +45,8 @@ contract A is N {
     function ok_refund(uint t) external payable { require(!used[t]); (bool k, ) = msg.sender.call{value: msg.value - 1}(""); require(k); used[t] = true; }
     function ok_cooldown() external { require(last[msg.sender] + 10 < block.timestamp); _safeMint(msg.sender, supply); last[msg.sender] = block.timestamp; }
     function ok_checked_again(uint t) external { require(!used[t]); (bool k, ) = msg.sender.call{value: 1}(""); require(k); require(!used[t]); used[t] = true; }
+    function ok_grows(address r) external payable { require(bal[r] > 0); _safeMint(msg.sender, supply); bal[r] += msg.value; }
+    function ok_same_id_skipped() external { require(!claimed[msg.sender]); if (manual == 9) manual++; _safeMint(msg.sender, manual); manual++; claimed[msg.sender] = true; }
     function ok_plain_mint() external { require(!claimed[msg.sender]); _mint(msg.sender, supply); claimed[msg.sender] = true; }
     function rnd(uint m) internal view returns (uint) { return uint(keccak256(abi.encodePacked(block.timestamp, msg.sender))) % m; }
     function bad_Timestamp_winner() external { uint w = rnd(players.length); payable(players[w]).transfer(address(this).balance); }
@@ -54,6 +56,9 @@ contract A is N {
     function ok_id() external { bytes32 id = keccak256(abi.encodePacked(block.timestamp)); payable(msg.sender).transfer(uint(id)); }
     function ok_owner_draw() external { require(msg.sender == owner); payable(players[rnd(players.length)]).transfer(1); }
     function ok_window() external { require(block.timestamp % 1 days < 3600); payable(msg.sender).transfer(1); }
+    function _pay() internal { if (last[msg.sender] == 0 && rnd(5) == 1) payable(msg.sender).transfer(1); }
+    function ok_branch_off() external { last[msg.sender] = 1; _pay(); }
+    function bad_Timestamp_branch_on() external { _pay(); }
     function ok_unused() external { fresh = rnd(7); }
 }
 '''
