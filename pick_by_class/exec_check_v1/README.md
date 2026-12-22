@@ -44,3 +44,54 @@ python3 -I approve_race_exec.py ALERTS.json OUT.json --solc-dir DIR
 ```
 Sources: smartbugs/smartbugs-wild and tintinweb/smart-contract-sanctuary-ethereum @ 015d010, folders
 17 18 26 30 37 63 7b 7f 85 86 8c a5 da ed of `contracts/mainnet` (random.Random(20261222)).
+
+# UnusedReturn: run each call twice (2026-12-22)
+
+`unused_return_exec.py` runs the function around each call site once with the call succeeding and once with it failing (ERC20 returns
+false and moves nothing; `.call` / `.send` returns false), with everything else equal, and compares the two. A third run returns false
+although the money moved, which tells whether anything reads the bool. `forced_evm.py` is the small interpreter behind it: it can take
+the other side of a branch to get past `onlyOwner`, a closed sale, and so on, and it counts how often it did.
+
+Rule tested: `rules_v13/ur_typed.py` as merged from PR 12 (0a1b009). The check was committed (43c9699) before the sample below was run.
+Developed on folders 17, 18 and SmartBugs-wild; sample = the other 12 folders of the sanctuary list above, 12,553 files with a candidate call.
+7,448 files compiled; most others import files that are not there. Functions are de-duplicated. `RESULT_unused_return_2026-12-22.jsonl` has every site.
+
+| v13 alerts (unique) | sites |
+|---|---|
+| failure leaves no trace (IGNORED) | 1,588 |
+| nothing reads the bool, but a later balance differs (DIFFERS) | 59 |
+| nothing reads the bool, but the transaction reverts later (HANDLED) | 3 |
+| the bool is read (rule plainly wrong) | **0** |
+| not decided (INCONCLUSIVE 159, CONSTRUCTOR 1) | 160 |
+
+- The 62 DIFFERS / HANDLED alerts were read one by one (by Claude, not by a person): 2 are wrong under "calls whose failure reverts
+  anyway", both `deposit` functions that compare balances through a helper (`balance()`, `_balance()`), which v13 does not follow. The rest
+  differ only because the money is still there, or because the run gave two tokens the same address.
+- So 1,648 of 1,650 decided alerts are right as a statement about the code, in 959 near-duplicate clusters (957 right; one-sided 95 % lower
+  bound 99.3 %).
+- Only 293 of the 1,650 were reached without forcing a branch.
+- v13 alerts on 87 functions that v12 misses, all confirmed. v12 alerts on 12 functions where every bool is read.
+- Missed by v13, bool unread: a call inside `c ? a : b`, `x && token.transfer()`, `(token.transfer());`, `try`, `if (a.send(v)) {}`,
+  `(, r) = a.call()`. The before/after balance exemption silences 32 sites with an unread bool, and only 7 of them revert.
+- `transfer` declared **without** a return value (open question, not counted above): 235 sites; 207 leave no trace, 9 revert, 6 differ, 13
+  undecided. 5 or more read the result in assembly (Compound's `doTransferIn`), so a rule for this case must look for `returndatasize`.
+  At run time a token that returns false is ignored in exactly the same way whether or not the interface declares the bool.
+
+## What this proves
+| proves | does not prove |
+|---|---|
+| nothing in the function reads the bool | that this token can return false at all (many revert instead) |
+| the transaction still completes when the call fails | that somebody can make it fail, or that money is lost |
+| the same for every caller path that was run | that a path reached by forcing branches can happen on chain |
+
+For a bare statement the first row is almost true by construction, so 99.9 % measures the rule against the code, not against a reviewer.
+It can replace reviewers for the question "is the bool dropped and does the call go on". It cannot replace them for "does this count as
+UnusedReturn", for the undecided alerts, or as the independent confirmation of the 98 % goal unless the owner first fixes that goal as a
+property of the code. The rows must not be counted as certification alerts: the folders may overlap Zellic D3.
+
+```
+SOLC_DIR=DIR python3 unused_return_exec.py FILES.txt OUT.jsonl          # DIR: solc-v0.8.28, ... ; needs eth-hash[pycryptodome]
+SOLC_DIR=DIR python3 test_unused_return_exec.py                         # also needs pyrevm, for the comparison
+```
+The interpreter was compared with revm on 5,127 calls to functions of 220 real files: 5,118 equal, 9 differ, all in functions that read the block
+time or number, which the two set differently.
