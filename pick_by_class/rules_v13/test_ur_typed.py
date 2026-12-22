@@ -37,6 +37,12 @@ CASES = {
     'own_token':        ('Token(address(this)).transfer(a, v);', None),
     'nft':              ('nft.transferFrom(msg.sender, a, v);', None),
     'other_args':       ('game.transfer(a, v, v);', None),
+    'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
+    'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
+    'balance_before':   ('require(token.balanceOf(a) >= v); token.transfer(a, v);', BARE),
+    'balance_after':    ('token.transfer(a, v); total = token.balanceOf(a);', BARE),
+    'balance_of_other': ('uint b = token.balanceOf(msg.sender); token.transfer(a, v); total = token.balanceOf(a) - b;', BARE),
+    'balance_of_token2': ('uint b = game.balanceOf(a); token.transfer(a, v); total = game.balanceOf(a) - b;', BARE),
     'send_bare':        ('PAY(a).send(v);', CALL),
     'send_unused':      ('bool ok = PAY(a).send(v);', SUCCESS),
     'send_required':    ('require(PAY(a).send(v));', None),
@@ -63,12 +69,12 @@ def source(version):
     vis = 'external' if kind != 'old' else 'public'
     head = 'interface' if kind != 'old' else 'contract'
     return '\n'.join(['pragma solidity ^%s;' % version, '// é: solc offsets count bytes, not characters',
-                      '%s Token { function transfer(address a, uint v) %s returns (bool); function transferFrom(address a, address b, uint v) %s returns (bool); }' % (head, vis, vis),
+                      '%s Token { function transfer(address a, uint v) %s returns (bool); function transferFrom(address a, address b, uint v) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis, vis),
                       '%s VoidToken { function transfer(address a, uint v) %s; function transferFrom(address a, address b, uint v) %s; }' % (head, vis, vis),
                       '%s Vault { function transfer(address a, uint v) %s; }' % (head, vis),
-                      '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); }' % (head, vis),
+                      '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis),
                       'library L { function lib(Token token, address a, uint v) internal { token.transfer(a, v); } }',
-                      'contract C {', '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag;'] + fns + ['}', ''])
+                      'contract C {', '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag; uint total;'] + fns + ['}', ''])
 
 
 class Typed(unittest.TestCase):

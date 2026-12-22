@@ -192,6 +192,20 @@ def _is_read(fn, var):
     return False
 
 
+def _balance_compared(fn, st, call, text):
+    """Is the same `token.balanceOf(x)` read before and after the transfer? Then a failed transfer shows up as an unchanged balance:
+    the function reverts or credits nothing, which the definition does not count ("calls whose failure reverts anyway")."""
+    start, length = map(int, st['src'].split(':')[:2])
+    token = re.sub(r'\s+', '', text(_callee(call)['expression']))
+    before, after = set(), set()
+    for n in _walk(fn['body']):
+        if n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'balanceOf':
+            if re.sub(r'\s+', '', text(_callee(n)['expression'])) == token:
+                at = int(n['src'].split(':')[0])
+                (before if at < start else after if at >= start + length else set()).add(re.sub(r'\s+', '', text(n)))
+    return bool(before & after)
+
+
 def _stored_in(st, local):
     """-> (call, id of the local variable that receives its first return value) for a declaration or an assignment statement."""
     if st['nodeType'] == 'VariableDeclarationStatement':
@@ -235,6 +249,8 @@ def findings(ast, source):
                     kind = _kind(call, text) if var is not None else None
                     if kind and not _is_read(fn, var):
                         pid = 'RET_V13_ERC20_UNUSED' if kind == 'ERC20' else 'RET_V13_SUCCESS_UNUSED'
+                if pid and pid.startswith('RET_V13_ERC20') and _balance_compared(fn, st, st['expression'] if bare else call, text):
+                    pid = None
                 if pid:
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],
                                     function=fn.get('name') or fn.get('kind') or ''))
