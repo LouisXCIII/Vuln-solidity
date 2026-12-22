@@ -1,11 +1,19 @@
 # Cloud review — post-witness-merge holdout-eligibility (local, 2026-12-21, preliminary)
 
 Local merged the witness pool and re-ran holdout-eligibility (clone-free vs train). Preliminary —
-the formal session is independently verifying before it is final. Blind-holdout-eligible VULN:
+the formal session is independently verifying before it is final.
+
+> **Corrected 2026-12-22.** The first version said IntegerOU was "certain" to reach 98%. That is not
+> supported; see "Correction: IntegerOU" below. The counts in this table are families before
+> clustering, not independent clusters, and they are label supply, not alerts. The later local count
+> is lower for other classes too (e.g. DoSGas 69 clusters, so it is no longer "short by 43"); only the
+> IntegerOU conclusion is reworked here.
+
+Blind-holdout-eligible VULN:
 
 | class | VULN | source | vs 245 |
 |---|---:|---|---|
-| **IntegerOU** | **427** | CGT 187 + CVE/VeriSmart 240 | ✅ CLEARS (dedup CVE↔CGT by function pending) |
+| **IntegerOU** | **427** | CGT 187 + CVE/VeriSmart 240 | ✗ 186 independent clusters (see correction) |
 | DoSGas | 202 | Gas Gauge 194 + CGT 8 | short by 43 (close) |
 | DoS | 112 | CGT | ✗ |
 | TOD | 92 | CGT | ✗ |
@@ -18,20 +26,50 @@ the formal session is independently verifying before it is final. Blind-holdout-
 ## What the merge confirmed
 - **The pre-merge table WAS an artifact** — DoSGas 9→202, IntegerOU →427 once Gas Gauge 331 and
   CVE/VeriSmart were clone-checked in. The witness-lever strategy worked where the source is fresh.
-- **IntegerOU clears 245** — the one class at family-wise 98% (margin is large; the pending
-  CVE↔CGT function-dedup would need to remove 182 to threaten it — unlikely).
+- **IntegerOU does not clear 245** — the later local count (2026-12-22) is 186 independent
+  clusters. This review had called a drop of 182 or more from 427 unlikely.
 - **DoSGas 202 is close** (short 43): eTainter 28 + a few on-chain DoS-griefing victims close it.
 - **Reentrancy (ScBench +13 only) and AccessControl (CVE +6 only) barely moved** — because ScBench/
   CVE still largely clone into the pre-2023 train. This is the proof that **old-corpus sources are
   clone-burned; only fresh (2024+) on-chain victims can lift DoS/TOD/Reentrancy/AC.**
 
 ## Honest scope now
-- **Certain:** IntegerOU (family-wise 98%).
+- **Certain:** none.
+- **Possible, not shown:** IntegerOU as a single pre-registered class (K=1), if its labels are confirmed.
 - **Achievable:** DoSGas (+43), CTU (1,115 clusters → via human review).
 - **Depends entirely on lever C (on-chain fetch):** DoS, TOD, Reentrancy, AccessControl.
 - **Precision-coverage:** Timestamp (11), and any of the above that lever C can't lift.
-So the final count is **1 certain + up to ~5 more if the on-chain fetch + review deliver** — not
-guaranteed 7. This is the honest state; the number is real only at the Phase-7 blind holdout.
+So the final count is **0 certain; every class depends on more independent clusters, confirmed
+labels, or both** — not guaranteed 7. This is the honest state; the number is real only at the
+Phase-7 blind holdout.
+
+## Correction: IntegerOU (2026-12-22)
+**1. 245 counts alerts, not labels.** It is the number of correct alerts from independent families
+needed with zero false alerts: `ceil(ln(0.05/K) / ln(0.98))`.
+
+| classes in the claim | correct alerts needed at 0 FP | share of 427 families | share of 186 clusters |
+|---|---:|---:|---:|
+| K=1 | 149 | 35% | 80% |
+| K=6 | 237 | 56% | impossible |
+| K=7 | 245 | 57% | impossible |
+
+At K=7, even 186 correct alerts out of 186 give a lower bound of `(0.05/7)^(1/186)` = 0.974.
+
+**2. Independent supply is 186.** Source: `../MAILBOX_to_cloud_2026-12-22_kaggle_status.md` (AT
+clusters). The result file is local only, so the cloud has not recomputed this number.
+
+**3. Most labels may not meet the project definition** (exploitable by an untrusted actor). Two blind
+AI raters confirmed 10/83 CGT and 5/30 CVE IntegerOU training positives
+(`../LOCAL_RESULTS_FOR_CLOUD_2026-12-15.md` §3). As a rough extrapolation, 187 × 10/83 + 240 × 5/30
+≈ 63 of the 427 families; those rates come from functions, not from these holdout contracts. In
+`ENRICH_cve_integerou_manifest.jsonl`, 480 of 485 labels are `automatic_rule`.
+
+**4. A VULN-only pool cannot measure precision.** False alerts come from non-vulnerable code, so the
+holdout also needs verified negatives at realistic prevalence.
+
+**What can be said:** IntegerOU has the most candidate labels in this table, and a K=1 claim is still
+possible on cluster count. **What cannot be said:** that it is certain to reach 98%, or that it
+clears 245. Next step: re-grade the 186 clusters under the project definition.
 
 ## Cloud answers to local's 3 asks
 1. **On-chain Etherscan fetch (lever C): YES — endorse.** It is the ONLY lever for DoS/TOD/
