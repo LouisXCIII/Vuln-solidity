@@ -15,14 +15,20 @@ class Rec(R.Run):
 def load(i):
     d=json.load(gzip.open('ast/'+i+'.json.gz')); src=open('norm/'+i+'.sol',encoding='utf-8',errors='replace').read()
     return R.File([d['ast']],[src],tuple(map(int,d['version'].split('.')))),d['version']
-def render(F,con,fn,version,cap=7000,ts=False):
-    r=Rec(F,con,fn); used=r.used[1:]
+def public(F,con):
+    return '// other public functions of the contract: '+', '.join(sorted({f.get('name') or 'receive' for f in R.entries(F,con)}))
+def render(F,con,fn,version,cap=7000,ts=False,via=None):
+    r=Rec(F,con,fn); used=r.used[1:]; evs=list(r.ev)
+    if via:                                                        # a second entry function that the alert depends on
+        g=next(f for f in R.entries(F,con) if f['src']==via)
+        if g is not fn:
+            q=Rec(F,con,g); evs+=q.ev; used+=[f for f in q.used if f not in used and f is not fn]
     vs=[]
-    for e in r.ev:
+    for e in evs:
         if 'loc' in e and e['loc'][0] not in vs: vs.append(e['loc'][0])
     # helpers that touch the relevant values first; pure library arithmetic last
     trivial=re.compile(r'^(add|sub|mul|div|mod|toString|current|increment|_msgSender|_msgData|sendValue)$')
-    out='pragma solidity %s;\n// state\n'%version+'\n'.join(F.text(F.id[v])+';' for v in vs[:25])+'\n\n// the function to judge (contract %s)\n'%con['name']+F.text(fn)+'\n\n// functions and modifiers it uses\n'
+    out='pragma solidity %s;\n// state\n'%version+'\n'.join(F.text(F.id[v])+';' for v in vs[:25])+'\n\n// the function to judge (contract %s)\n'%con['name']+F.text(fn)+'\n\n'+public(F,con)+'\n// functions and modifiers it uses\n'
     left=[]; T={id(f):re.sub(r'//[^\n]*|/\*[\s\S]*?\*/','',F.text(f)) for f in used}
     key={id(f) for f in used if re.search(r'\b(?:keccak256|sha3|sha256)\b',T[id(f)]) and re.search(r'timestamp|\bnow\b',T[id(f)])} if ts else set()
     for _ in range(9):
@@ -32,7 +38,7 @@ def render(F,con,fn,version,cap=7000,ts=False):
         t=F.text(f)
         if id(f) in key or len(out)+len(t)<cap: out+=t+'\n'
         else: left.append(f.get('name') or '?')
-    return re.sub(r'\n\s*\n+','\n',re.sub(r'//(?! (?:state|the fun|functions and))[^\n]*|/\*[\s\S]*?\*/','',out)),left,r
+    return re.sub(r'\n\s*\n+','\n',re.sub(r'//(?! (?:state|the fun|other public|functions and))[^\n]*|/\*[\s\S]*?\*/','',out)),left,r
 def find(F,h):
     con=next(c for c in F.top if c['name']==h['contract'])
     return con,next(f for f in R.entries(F,con) if f['src']==h['fsrc'])

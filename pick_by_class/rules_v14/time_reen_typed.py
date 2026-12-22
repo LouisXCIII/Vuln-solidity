@@ -755,7 +755,7 @@ def _chosen_target(r, slots):
                 if any(g['k'] == 'COND' and g['reverts'] and g['i'] > c['i'] and g['stack'][-1] not in _MATH and any(_covers(w['loc'], l) for l in _st(g['at'])) for g in ev): continue
                 return [dict(pid='REEN_V14_TARGET', node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(w['node']), check_line=F.line(p['node']),
                              slot=F.id[paid[0][0]]['name'] + ''.join('[%s]' % k if k[0] != '.' else k for k in paid[0][1]), op=w['op'], write_stack=w['stack'], gain='paid from the stale slot',
-                             paid=False, helper=F.id[c['fid']]['name'])]
+                             paid=False, via=next((slots[a[1][0], a[1][1][-1:]] for a in c['target'] if isinstance(a, tuple)), None), helper=F.id[c['fid']]['name'])]
     return []
 
 
@@ -779,7 +779,7 @@ def _balance_window(r, slots, others):
             for y in b:
                 if x['token'] != y['token']: continue
                 X, Y = 'OWNBAL:%d' % x['i'], 'OWNBAL:%d' % y['i']
-                why = who = None
+                why = who = via = None
                 locked = r.named_lock or any(w['k'] == 'WRITE' and w['i'] < c['i'] and any(w['loc'] in _st(g['at']) and g['reverts'] for g in pre) for w in ev)
                 if not locked and any(s['k'] == 'SUB' and Y in s['a'] and X in s['b'] for s in ev):
                     for w in ev:
@@ -787,23 +787,23 @@ def _balance_window(r, slots, others):
                     if any(p['k'] in ('PAY', 'LIBPAY') and p['asset'] != 'SELF' and p['i'] > y['i'] and Y in p['amount'] for p in ev): why = None      # paid out again: a swap
                 loan = c['how'] in ('TYPED', 'LOW') and any(p['k'] in ('PAY', 'LIBPAY') and p['i'] < c['i'] and p['node'] is not c['node'] and not p.get('pull') and p['target'] and p['target'] <= {SENDER, PARAM} and SENDER not in p.get('src', ()) and _compat(p['path'], c['path']) for p in ev)
                 if not why and loan and any(g['k'] == 'COND' and g['reverts'] and g['i'] > y['i'] and {X, Y} <= g['at'] for g in ev):
-                    for o in others(x['token'], locked): why, who = 'loan', o; break
+                    for via, who in others(x['token'], locked): why = 'loan'; break
                 if why:
                     return [dict(pid='REEN_V14_WINDOW', node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(who['node']), check_line=F.line(x['node']),
-                                 slot='own balance', op=why, write_stack=who['stack'], gain='deposit counted twice' if why == 'credit' else 'loan repaid by a deposit', paid=False, helper=F.id[c['fid']]['name'])]
+                                 slot='own balance', op=why, write_stack=who['stack'], gain='deposit counted twice' if why == 'credit' else 'loan repaid by a deposit', paid=False, via=via and via['src'], helper=F.id[c['fid']]['name'])]
     return []
 
 
 def _more(F, con, runs):
     """The two shapes that need the other entry functions of the contract."""
-    slots = set()
+    slots = {}
     for r in runs:
         if re.search(r'initiali[sz]|^_*init', (r.fn.get('name') or '') + ' '.join((m.get('modifierName') or {}).get('name') or '' for m in r.fn.get('modifiers') or []), re.I): continue
         for w in r.ev:
             if w['k'] != 'WRITE' or PARAM not in w['at'] or w['at'] - {PARAM}: continue
             pre = [g for g in r.ev if g['k'] == 'COND' and g['i'] < w['i'] and g['reverts'] and _compat(g['path'], w['path'])]
             if any('AUTH' in g['at'] for g in pre) or _role(r, w['i'], w['path']): continue
-            slots.add((w['loc'][0], w['loc'][1][-1:]))
+            slots.setdefault((w['loc'][0], w['loc'][1][-1:]), r.fn['src'])
 
     def others(token, locked):
         for r in runs:
@@ -813,7 +813,7 @@ def _more(F, con, runs):
                         p['asset'] == token or not p['asset'] or not token) or token is not None and p['k'] == 'XCALL' and p['how'] == 'LOW' and 'delegatecall' in F.text(p['node']) and (
                         re.match(r'(?:deposit|stake|join|bond|provide|addLiquidity)', r.fn.get('name') or '')):      # the pull is in a delegate that is not on the page
                     for w in r.ev:
-                        if _credits(w) and _compat(w['path'], p['path']): yield w; break
+                        if _credits(w) and _compat(w['path'], p['path']): yield r.fn, w; break
     for r in runs:
         for h in (_chosen_target(r, slots) or _balance_window(r, slots, others)): yield r, h
 
