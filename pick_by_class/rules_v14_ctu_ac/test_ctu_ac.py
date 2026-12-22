@@ -48,6 +48,7 @@ CASES = {
     'call_state':      ('function f(bytes calldata d) external { (bool s,) = router.call(d); require(s); }', []),
     'call_signed':     ('function f(address t, bytes calldata d, uint8 v, bytes32 r, bytes32 z) external { require(ecrecover(keccak256(d), v, r, z) == owner); (bool s,) = t.call(d); require(s); }', []),
     'call_simulated':  ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); s; revert("done"); }', []),
+    'delegate_simulated': ('function out(bytes memory b) internal pure { assembly { revert(add(b, 32), mload(b)) } } function f(address t, bytes calldata d) external { (, bytes memory r) = t.delegatecall(d); out(r); }', []),
     'delegate':        ('function f(address t, bytes calldata d) external { (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
     'delegate_owner':  ('function f(address t, bytes calldata d) external onlyOwner { (bool s,) = t.delegatecall(d); require(s); }', []),
     'delegate_registry': ('IR reg; function f(address t, bytes calldata d) external { require(reg.has(t)); (bool s,) = t.delegatecall(d); require(s); }', []),

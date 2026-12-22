@@ -162,11 +162,22 @@ class Walk:
         self.function(entry, None)
         for s in self.sinks:                                                # a check that fails later undoes the sink too
             s['conds'] += [a for i, c in enumerate(self.conds) if c and id(c) not in s['before'] for a in c]
-        last = ((entry.get('body') or {}).get('statements') or [None])[-1]
-        self.always_reverts = bool(last) and (                              # a simulation: nothing it does survives
-            last['nodeType'] == 'InlineAssembly' and re.fullmatch(r'assembly\s*(\([^)]*\)\s*)?\{[^{}]*\brevert\([^{}]*\}', self.u.text(last)) is not None
-            or last['nodeType'] in ('Throw', 'RevertStatement') or last['nodeType'] == 'ExpressionStatement'
-                                              and (last['expression'].get('expression') or {}).get('name') == 'revert')
+        self.always_reverts = self.reverts(entry)                           # a simulation: nothing it does survives
+
+    def reverts(self, f, depth=3):
+        """Is the last statement of f a revert, also through a helper that ends in one?"""
+        last = ((f.get('body') or {}).get('statements') or [None])[-1]
+        if not last:
+            return False
+        if last['nodeType'] == 'InlineAssembly':
+            return re.fullmatch(r'assembly\s*(\([^)]*\)\s*)?\{[^{}]*\brevert\([^{}]*\}', self.u.text(last)) is not None
+        if last['nodeType'] != 'ExpressionStatement':
+            return last['nodeType'] in ('Throw', 'RevertStatement')
+        called = last['expression'].get('expression') or {}
+        if called.get('name') == 'revert':
+            return True
+        g = self.leaf.resolve(called.get('referencedDeclaration')) if called.get('nodeType') == 'Identifier' and depth else None
+        return bool(g) and self.reverts(g, depth - 1)
 
     # ---- values --------------------------------------------------------------------------------------------------------------------
     def ev(self, e):
@@ -410,7 +421,7 @@ class Walk:
                 self.sink('TRANSFER_FROM', e, token=vals[0], frm=vals[1], to=vals[2], amount=vals[3], nodes=nodes)
                 self.ext_calls.append(('transferFrom', set().union(*vals)))
                 return set()
-            if re.search('isContract', f.get('name') or '', re.I):
+            if vals and re.match('_*is_?contract', f.get('name') or '', re.I):
                 return {'code:' + t for v in vals for t in v}
             return self.function(f, vals)
         base = self.ev(c['expression']) if c.get('nodeType') == 'MemberAccess' else self.ev(c)

@@ -12,6 +12,10 @@ which ecrecover also returns, so a signature check can look open.
   SPEND_APPROVAL  the token was asked for transferFrom(argument address, ...) by the contract
   ARB_CALL        the recorder at the target address was called by the contract with the stranger's first four bytes
   ARB_DELEGATECALL  code at the target address wrote to the contract's own storage
+  OPEN_SETTER, LONE_SETTER   a storage slot changed
+  OPEN_FIXED_MINT the balance of the stranger or of the argument address is higher
+  OPEN_APPROVE    the token was asked by the contract to approve the argument address
+  OPEN_SEND       the token was asked by the contract to transfer to the argument address or to the stranger
   TX_ORIGIN       a relay called by the stored address passes where a stranger with the same arguments is refused
 
   pip install pyrevm eth-abi "eth-hash[pycryptodome]"
@@ -39,6 +43,8 @@ MARK = bytes.fromhex('5ca1ab1e') + b'\x11' * 32
 RECORDER_CODE = bytes.fromhex('600435' '60003560e01c' '55' '33' '60003560e01c600101' '55' '602435' '60003560e01c600201' '55' '6001600052' '60206000f3')
 WRITER_CODE = bytes.fromhex('6001' '61dead' '55' '00')                       # storage[0xdead] = 1
 RELAY_CODE = bytes.fromhex('3660006000' '37' '60006000' '36' '60006000' '73' + SELF[2:] + '5af1' '600052' '60206000f3')     # forward, return success
+# what the contract asks of a token, seen from the token
+TOKEN_SIDE = {'ACC_V14_SPEND_APPROVAL': (), 'ACC_V15_OPEN_APPROVE': (0x095ea7b3, 0x39509351), 'ACC_V15_OPEN_SEND': (0xa9059cbb,)}
 FROM = (0x23b872dd, 0x42842e0e, 0xb88d4fde, 0xf242432a, 0x2eb2c2d6)          # transferFrom and the safeTransferFrom family
 
 
@@ -102,7 +108,7 @@ def run(source, pid, contract, function, only=None):
     for f in fns:
         types = [canonical(i) for i in f['inputs']]
         sel = keccak(('%s(%s)' % (function, ','.join(types))).encode())[:4]
-        fills = ['empty', 'owner', 'ones', 'rising', 'falling'] + ['recorder'] * (pid == 'ACC_V14_SPEND_APPROVAL')
+        fills = ['empty', 'owner', 'ones', 'rising', 'falling'] + ['recorder'] * (pid in TOKEN_SIDE)
         if pid == 'ACC_V14_TX_ORIGIN':                                      # the stored address in one slot at a time, also packed behind small values
             fills = ['owner'] + [(s, shift) for s in range(25) for shift in (0, 8, 16)]
         for number, fill, use_target in itertools.product((1000, 1, 0), fills, (False, True)):
@@ -121,7 +127,7 @@ def run(source, pid, contract, function, only=None):
                 put = lambda a, c: evm.insert_account_info(a, AccountInfo(balance=10 ** 20, nonce=1, code=c))
                 put(SELF, code), put(RECORDER, RECORDER_CODE), put(WRITER, WRITER_CODE), put(RELAY, RELAY_CODE)
                 for a in ARGS:
-                    put(a, RECORDER_CODE if pid == 'ACC_V14_SPEND_APPROVAL' else b'')
+                    put(a, RECORDER_CODE if pid in TOKEN_SIDE else b'')
                 [evm.set_balance(a, 10 ** 20) for a in (STRANGER, SECOND, OWNER)]
                 for s in range(SLOTS):
                     held = {'owner': word(OWNER), 'recorder': word(RECORDER), 'ones': 1, 'rising': (s + 1) * 10 ** 20,
@@ -172,6 +178,12 @@ def run(source, pid, contract, function, only=None):
                 seen = any(was == RICH and evm.storage(SELF, cell(*k)) < was for k, was in cells.items())
             elif pid == 'ACC_V14_OPEN_MINT':
                 seen = number == 1000 and any(evm.storage(SELF, cell(*k)) >= was + 900 for k, was in cells.items())
+            elif pid in ('ACC_V15_OPEN_SETTER', 'ACC_V15_LONE_SETTER'):
+                seen = before != [evm.storage(SELF, s) for s in range(SLOTS)]
+            elif pid == 'ACC_V15_OPEN_FIXED_MINT':
+                seen = any(evm.storage(SELF, cell(*k)) > was for k, was in cells.items())
+            elif TOKEN_SIDE.get(pid):
+                seen = any(evm.storage(a, k + 1) == word(SELF) and evm.storage(a, k) in map(word, ARGS + [STRANGER]) for a in ARGS + [RECORDER] for k in TOKEN_SIDE[pid])
             elif pid == 'ACC_V14_SPEND_APPROVAL':
                 seen = any(evm.storage(a, k + 1) == word(SELF) and evm.storage(a, k) in map(word, ARGS)
                            and evm.storage(a, k + 2) in map(word, ARGS + [STRANGER]) for a in ARGS + [RECORDER] for k in FROM)
