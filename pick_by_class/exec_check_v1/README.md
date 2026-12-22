@@ -151,6 +151,15 @@ count only faults visible inside the function. The text search gave 24 in the th
   from the callback above. In the older files 5 alerts repay a loan or a swap inside a callback (`LQTYWBTCArb` 104, `flashIt` 228, `flashItGen` 220,
   `FlashLoaner` 257, `SorbettoFragola` 2687).
 
+## Rule v13 at 4ae8fc8 (PR 20): only silences alerts of 8f62702 (2026-12-22)
+- All files read so far (14,187 files, 26,654 call sites, the same sites in both runs): nothing gained, 63 alerts lost, 39 unique. All 8 faults named
+  above are gone. Claude read the 39: 17 are right to drop, 7 are unsure (`ApeBot`, a bot that forwards any call), 15 are real cases now missed.
+- The 15 come from the callback exemption. It covers everything a callback runs, so fees and profits paid to an owner are silent too (`KashiFlash` 433,
+  `MCDSaverFlashLoan` 1369), also when the same helper is called from elsewhere (`TradingBot` 310). `ForeignOmnibridge` 2128 is silent only because the
+  internal function is named `_receiverCallback`.
+- On the fourth sample 771 of the 774 alerts remain, 708 decided in 472 clusters; the 3 dropped are the wrong one and the two borderline ones. The fix
+  was made after seeing them, so "0 wrong in 708" is not a measurement. The figures for 8f62702 stay the ones to quote.
+
 **Known limit of the check.** Balances start at 10^24 tokens and 10^20 wei. A later test of an absolute balance (`== 0`, `== expected`) is then false in
 both runs, is forced in both, and the check reports IGNORED or DIFFERS although a real failure would revert. A later `>= amount` is true in both
 runs for the same reason. Read by hand any alert with a balance test after the call. Claude did this by
