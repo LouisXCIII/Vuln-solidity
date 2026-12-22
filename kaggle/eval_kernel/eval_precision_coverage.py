@@ -107,8 +107,10 @@ def curve(fl, fy, n_points=200):
     for lv in LEVELS:
         ok = [r for r in rows if r['cp_lower'] >= lv]
         summary['cp>=%.2f' % lv] = (min(ok, key=lambda r: r['threshold']) if ok else 'not reached')
+        if neg == 0 or pos == 0:                       # no negatives -> FP impossible -> precision is not a measurement
+            summary['cp>=%.2f' % lv] = 'not measurable (%d pos / %d neg families)' % (pos, neg)
     step = max(1, len(rows) // n_points)
-    return dict(pos_families=pos, neg_families=neg, unreliable=pos < 30, summary=summary, table=rows[::step])
+    return dict(pos_families=pos, neg_families=neg, unreliable=pos < 30 or neg == 0, summary=summary, table=rows[::step])
 
 
 def main():
@@ -161,7 +163,7 @@ def main():
 
     res = dict(checkpoints=ck_info, val_path=os.path.basename(a.val), val_sha256=sha256(a.val), val_rows=len(ds),
                val_families=n_fam, limit=a.limit, scoring='raw FP32 logit, family = group_id, max over rows',
-               note='gold-only = rows with eval-eligible label for the class (ev==1); all-labels = weak reference only',
+               note='gold-only uses the per-row eval flag; in release_weak_v1 val that flag marks LLM-judge positives, not gold, and val has ~0 gold negatives, so gold-only is NOT a precision measurement. all-labels = agreement with weak labels only',
                classes={})
     allrows = np.ones(len(ds), bool)
     for c, name in enumerate(CL10):
@@ -187,7 +189,7 @@ def main():
             for lv in LEVELS:
                 s = v['summary']['cp>=%.2f' % lv]
                 cells.append('not reached' if isinstance(s, str) else '%.2f / %.3f / %d' % (s['threshold'], s['recall'], s['alerts']))
-            md.append('| %s | %s%s | %d | %d | %s |' % (name, view, ' (unreliable <30 pos)' if v['unreliable'] else '',
+            md.append('| %s | %s%s | %d | %d | %s |' % (name, view, ' (UNRELIABLE: <30 pos or 0 neg)' if v['unreliable'] else '',
                                                        v['pos_families'], v['neg_families'], ' | '.join(cells)))
     open(os.path.join(a.out, 'PRECISION_COVERAGE_current_model.md'), 'w').write('\n'.join(md) + '\n')
     print('\n'.join(md), flush=True)
