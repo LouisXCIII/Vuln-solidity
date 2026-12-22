@@ -1,0 +1,157 @@
+"""Tests for ur_typed.py on small hand-written contracts (no project data).
+  SOLC_DIR=~/.solcx python3 -I pick_by_class/rules_v13/test_ur_typed.py      # versions that are not installed are skipped"""
+import os
+import re
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ur_typed as U
+
+BARE, UNUSED, CALL, SUCCESS = U.PIDS
+# version: which syntax the generated contract uses
+SYNTAX = {'0.4.12': 'old', '0.4.18': 'old', '0.4.26': 'old', '0.5.17': 'mid', '0.6.12': 'new', '0.7.6': 'new', '0.8.0': 'new', '0.8.28': 'new'}
+
+# name: (body, expected pid or None). TOKEN returns bool, VOID and VAULT return nothing.
+CASES = {
+    'void_token':       ('voidToken.transfer(a, v);', None),
+    'void_from':        ('voidToken.transferFrom(msg.sender, a, v);', None),
+    'vault':            ('vault.transfer(a, v);', None),
+    'bare':             ('token.transfer(a, v);', BARE),
+    'bare_from':        ('token.transferFrom(msg.sender, a, v);', BARE),
+    'bare_cast':        ('Token(a).transfer(a, v);', BARE),
+    'bare_in_if':       ('if (v > 0) token.transfer(a, v);', BARE),
+    'bare_in_else':     ('if (v == 0) return; else token.transfer(a, v);', BARE),
+    'bare_in_for':      ('for (uint i = 0; i < v; i++) token.transfer(a, v);', BARE),
+    'stored_unused':    ('bool ok = token.transfer(a, v);', UNUSED),
+    'assigned_unused':  ('bool ok; ok = token.transfer(a, v);', UNUSED),
+    'stored_mentioned': ('bool ok = token.transfer(a, v); ok;', UNUSED),
+    'stored_required':  ('bool ok = token.transfer(a, v); require(ok);', None),
+    'assigned_checked': ('bool ok; ok = token.transfer(a, v); if (!ok) revert();', None),
+    'stored_in_asm':    ('bool ok = token.transfer(a, v); assembly { if iszero(ok) { revert(0, 0) } }', None),
+    'stored_in_state':  ('flag = token.transfer(a, v);', None),
+    'required':         ('require(token.transfer(a, v));', None),
+    'negated':          ('if (!token.transfer(a, v)) revert();', None),
+    'own_token':        ('Token(address(this)).transfer(a, v);', None),
+    'nft':              ('nft.transferFrom(msg.sender, a, v);', None),
+    'other_args':       ('game.transfer(a, v, v);', None),
+    'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
+    'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
+    'balance_helper':   ('uint b = balance(); token.transfer(a, v); uint c = balance(); total += c - b;', None),
+    'balance_sub':      ('uint b = token.balanceOf(a); token.transfer(a, v); uint c = token.balanceOf(a); total += sub(c, b);', None),
+    'balance_same_var': ('uint b = token.balanceOf(a); token.transfer(a, v); b = token.balanceOf(a) - b; total = b;', None),
+    'balance_unlinked': ('uint b = token.balanceOf(a); if (v > b) token.transfer(a, b); total = token.balanceOf(a);', BARE),
+    'parenthesised':    ('(token.transfer(a, v));', BARE),
+    'in_conditional':   ('v > 1 ? token.transfer(a, v) : token.transfer(a, 1);', BARE),
+    'in_and':           ('v > 1 && token.transfer(a, v);', BARE),
+    'left_of_and':      ('token.transfer(a, v) && v > 1;', None),
+    'balance_before':   ('require(token.balanceOf(a) >= v); token.transfer(a, v);', BARE),
+    'balance_after':    ('token.transfer(a, v); total = token.balanceOf(a);', BARE),
+    'balance_of_other': ('uint b = token.balanceOf(msg.sender); token.transfer(a, v); total = token.balanceOf(a) - b;', BARE),
+    'balance_of_token2': ('uint b = game.balanceOf(a); token.transfer(a, v); total = game.balanceOf(a) - b;', BARE),
+    'send_bare':        ('PAY(a).send(v);', CALL),
+    'send_unused':      ('bool ok = PAY(a).send(v);', SUCCESS),
+    'send_required':    ('require(PAY(a).send(v));', None),
+    'ether_transfer':   ('PAY(a).transfer(v);', None),
+    'call_bare':        ('a.CALL;', CALL),
+    'call_unused':      ('BOOL = a.CALL;', SUCCESS),
+    'call_required':    ('BOOL = a.CALL; require(ok);', None),
+    'comment_only':     ('/* token.transfer(a, v); */ v;', None),
+}
+
+
+def source(version):
+    kind = SYNTAX[version]
+    pay = 'address' if kind == 'old' else 'address(uint160' if kind == 'mid' else 'payable'
+    call = {'old': 'call.value(v)()', 'mid': 'call.value(v)("")', 'new': 'call{value: v}("")'}[kind]
+    ret = 'bool ok' if kind == 'old' else '(bool ok, )'
+    fns = []
+    for name, (body, _) in CASES.items():
+        if kind == 'old' and name == 'stored_in_asm':
+            body = body.replace('if iszero(ok) { revert(0, 0) }', 'pop(ok)')
+        body = body.replace('BOOL', ret).replace('CALL', call)
+        body = re.sub(r'PAY\((\w+)\)', lambda m: 'address(uint160(%s))' % m.group(1) if kind == 'mid' else pay + '(' + m.group(1) + ')', body)
+        fns.append('    function t_%s(address a, uint v) public { %s }' % (name, body))
+    vis = 'external' if kind != 'old' else 'public'
+    head = 'interface' if kind != 'old' else 'contract'
+    return '\n'.join(['pragma solidity ^%s;' % version, '// é: solc offsets count bytes, not characters',
+                      '%s Token { function transfer(address a, uint v) %s returns (bool); function transferFrom(address a, address b, uint v) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis, vis),
+                      '%s VoidToken { function transfer(address a, uint v) %s; function transferFrom(address a, address b, uint v) %s; }' % (head, vis, vis),
+                      '%s Vault { function transfer(address a, uint v) %s; }' % (head, vis),
+                      '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis),
+                      'library L { function lib(Token token, address a, uint v) internal { token.transfer(a, v); } }',
+                      'contract C {', '    function balance() internal returns (uint) { return token.balanceOf(address(this)); } function sub(uint x, uint y) internal returns (uint) { return x - y; }',
+                      '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag; uint total;'] + fns + ['}', ''])
+
+
+class Typed(unittest.TestCase):
+    def test_every_case_on_every_version(self):
+        for version in SYNTAX:
+            with self.subTest(version=version):
+                if tuple(map(int, version.split('.'))) not in U.installed():
+                    self.skipTest('solc %s not in %s' % (version, U.SOLC_DIR))
+                src = source(version)
+                facts, status = U.analyze({'t.sol': src}, compiler=version)
+                self.assertEqual('ok ' + version, status)
+                got = {f['function']: f['pid'] for f in facts['t.sol']}
+                self.assertEqual({'t_' + k: p for k, (_, p) in CASES.items() if p}, got)
+                lines = src.split('\n')
+                for f in facts['t.sol']:
+                    self.assertIn('function %s(' % f['function'], lines[f['line'] - 1])
+
+    def test_v12_faults_that_motivated_this_rule(self):
+        fires = lambda name: 'RET_V12_ERC20_BARE' in U.V12.detect('function f(address a, uint v) public { %s }' % CASES[name][0])
+        self.assertTrue(fires('void_token'))
+        self.assertTrue(fires('vault'))
+        self.assertFalse(fires('bare_in_if'))
+        self.assertFalse(fires('stored_unused'))
+
+    def test_flag_off_is_v12(self):
+        for body, _ in CASES.values():
+            code = 'function f(address a, uint v) public { %s }' % body
+            self.assertEqual(U.V12.detect(code), U.detect(code, on=False))
+        self.assertNotIn('RULES_V13_UR', os.environ)
+        self.assertFalse(U.enabled())
+
+    def test_flag_on_abstains_without_types_and_keeps_tod(self):
+        code = 'function approve(address s, uint v) public { _approve(msg.sender, s, v); token.transfer(s, v); }'
+        self.assertEqual(['TOD_V12_APPROVE_RACE'], U.detect(code, None, on=True))
+        self.assertEqual(['RET_V13_ERC20_BARE', 'TOD_V12_APPROVE_RACE'], U.detect(code, [{'pid': BARE}], on=True))
+
+    def test_source_that_does_not_compile_gives_no_facts(self):
+        if not U.installed():
+            self.skipTest('no solc')
+        facts, status = U.analyze({'t.sol': 'contract C { Missing m; }'})
+        self.assertIsNone(facts)
+        self.assertFalse(status.startswith('ok'))
+
+    def test_binaries_are_keyed_by_the_version_they_report(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(U, 'SOLC_DIR', d):
+            path = os.path.join(d, 'solc-v0.5.17')
+            with open(path, 'w') as f:
+                f.write('#!/bin/sh\necho "Version: 0.5.16+commit.9c3226ce.Linux.g++"\n')
+            os.chmod(path, 0o755)
+            self.assertEqual({(0, 5, 16): path}, U.installed())
+            self.assertEqual([], U.candidate_versions({'a.sol': 'pragma solidity =0.5.17;'}))
+
+    def test_several_spdx_lines_compile(self):
+        if max(U.installed(), default=(0, 0, 0)) < (0, 6, 8):
+            self.skipTest('no solc that refuses them')
+        spdx = '// SPDX-License-Identifier: MIT\n'
+        src = spdx + 'interface T { function transfer(address a, uint v) external returns (bool); }\n' + spdx + 'contract C {\n T t;\n function f(address a) external { t.transfer(a, 1); }\n}'
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual([(BARE, 6)], [(f['pid'], f['line']) for f in facts['t.sol']])
+
+    def test_pragma_ranges(self):
+        yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),
+               ('^0.5.0 || ^0.6.0', (0, 6, 12)), ('~0.8.4', (0, 8, 9)), ('>= 0.8', (0, 8, 1)), ('^0.8', (0, 8, 3)), ('*', (0, 8, 1))]
+        no = [('^0.8.4', (0, 8, 0)), ('^0.4.18', (0, 5, 17)), ('0.8.17', (0, 8, 28)), ('>=0.6.0 <0.8.0', (0, 8, 0))]
+        for spec, v in yes: self.assertTrue(U._satisfies(v, spec), spec)
+        for spec, v in no: self.assertFalse(U._satisfies(v, spec), spec)
+
+
+if __name__ == '__main__':
+    unittest.main()
