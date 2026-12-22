@@ -67,6 +67,11 @@ CASES = {
     'balance_got_enough': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) >= b + v);', None),
     'call_payer_kept':  ('uint b = address(this).balance; a.CALL; require(address(this).balance >= b - v);', CALL),
     'call_payer_income': ('uint b = address(this).balance; a.CALL; if (address(this).balance - b > 0) total = v;', CALL),
+    'call_payer_same': ('uint b = address(this).balance; a.CALL; if (address(this).balance <= b) revert();', None),
+    'call_payer_moved': ('uint b = address(this).balance; a.CALL; require(address(this).balance != b);', None),
+    'call_payer_above': ('uint b = address(this).balance; a.CALL; require(address(this).balance >= b);', CALL),
+    'call_payer_summed': ('uint b = address(this).balance; a.CALL; require(address(this).balance > b - v);', CALL),
+    'call_before_reused': ('uint b = address(this).balance; b = b - v; a.CALL; require(address(this).balance > b);', CALL),
     'stored_in_parens': ('bool ok = token.transfer(a, v); (ok);', UNUSED),
     'parenthesised':    ('(token.transfer(a, v));', BARE),
     'in_conditional':   ('v > 1 ? token.transfer(a, v) : token.transfer(a, 1);', BARE),
@@ -104,6 +109,8 @@ LATER = {
     'pair_burn':        ('OUT pair.burn(a);', False),
     'pair_cast':        ('address p = address(pair); token.transferFrom(msg.sender, p, v); Pair(p).swap(0, 1, a);', False),
     'pair_given':       ('OUT pair.credit(v);', False),
+    'flash_loan':       ('OUT dex.flashLoan(address(pair), v);', False),
+    'flash_loan_other': ('OUT dex.flashLoan(a, v);', True),
     'other_order':      ('dex.swapExact(v, 1, a); IN', True),
     'one_arm':          ('IN if (v > 9) dex.swapExact(v, 1, a);', True),
     'other_arm':        ('if (v > 9) { IN } else { dex.deposit(v); }', True),
@@ -134,7 +141,7 @@ def later_source(version):
     return '\n'.join(['pragma solidity ^%s;' % version,
                       '%s Token { %s }' % (head, ' '.join([fn('transfer(address a, uint v)', b), fn('transferFrom(address a, address b, uint v)', b), fn('approve(address a, uint v)', b),
                                                            fn('mint(address a, uint v)'), fn('withdraw(uint v)'), fn('balanceOf(address a)', ' ' + view + ' returns (uint)')])),
-                      '%s Dex { %s }' % (head, ' '.join([fn('swapExact(uint v, uint m, address a)'), fn('deposit(uint v)'), fn('burn(address a)'), fn('quote(uint v)', ' ' + view + ' returns (uint)')])),
+                      '%s Dex { %s }' % (head, ' '.join([fn('swapExact(uint v, uint m, address a)'), fn('deposit(uint v)'), fn('burn(address a)'), fn('flashLoan(address a, uint v)'), fn('quote(uint v)', ' ' + view + ' returns (uint)')])),
                       '%s Pair { %s }' % (head, ' '.join([fn('swap(uint x, uint y, address a)'), fn('burn(address a)'), fn('credit(uint v)')])),
                       'contract C {', '    Token token; Token shares; Dex dex; Pair pair; uint total;',
                       '    function inner(uint x) internal { inner2(x); }', '    function inner2(uint y) internal { dex.deposit(y); }'] + fns + ['}', ''])
@@ -188,6 +195,21 @@ class Typed(unittest.TestCase):
                 self.assertEqual('ok ' + version, status)
                 got = {f['function'] for f in facts['t.sol'] if f['pid'] == BARE}
                 self.assertEqual({'t_' + k for k, (_, reported) in LATER.items() if reported}, got)
+
+    def test_payment_inside_a_callback(self):
+        if not U.installed():
+            self.skipTest('no solc')
+        src = """interface T { function transfer(address a, uint v) external returns (bool); }
+contract C {
+  T t;
+  function uniswapV3SwapCallback(uint v) public { pay(v); }
+  function uniswapV2Call(uint v) public { t.transfer(msg.sender, v); }
+  function pay(uint v) internal { t.transfer(msg.sender, v); }
+  function withdraw(uint v) public { t.transfer(msg.sender, v); }
+}"""
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual(['withdraw'], [f['function'] for f in facts['t.sol']])
 
     def test_try_and_router_swap(self):
         if max(U.installed(), default=(0, 0, 0)) < (0, 6, 0):

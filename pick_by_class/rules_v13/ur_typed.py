@@ -13,7 +13,7 @@ No finding (abstain): the source does not compile, solc < 0.4.12 (no typed compa
 (this / address(this)), NFT-like receiver or argument names (as v12), try/catch, a result stored in a state or return variable,
 `(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and a call whose effect on a balance is tested
 afterwards or credited as measured (_balance_tested), or followed by assembly that reads returndata, or by a call that cannot
-work without the tokens (_Need).
+work without the tokens (_Need), or a payment inside the callback of a pool or a flash loan (_repays).
 
 Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. On: the UnusedReturn pids come from this file only.
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -267,7 +267,8 @@ def _balance_tested(fn, st, call, kind, text, helpers):
     leaves the receiver with too little and the payer with too much, so only these count:
       - what the receiver gained (after - before) or the payer lost (before - after);
       - a balance read after the call and tested in require / assert / if: `== x`; or, where a false test reverts, a lower bound on
-        the receiver's balance or an upper bound on the payer's; or `after > before` of the receiver, `after < before` of the payer.
+        the receiver's balance or an upper bound on the payer's; or a strict test (<, >, !=) of any account against its own balance
+        before the call, because a failed call leaves the two equal.
     `== x` does not count when the balance was already read again after the call and that value sets the amount of a transfer before
     the test: the later transfers then move whatever the failed call left behind.
     ERC20: `token.balanceOf(x)` on the same token text, or a call of a function in `helpers` (ids of functions that read one).
@@ -296,8 +297,13 @@ def _balance_tested(fn, st, call, kind, text, helpers):
             reads[id(n)] = squeeze(n), 'before' if at < start else 'after', of
     for key, of in {(k, a) for k, _, a in reads.values()}:
         held = {'before': set(), 'after': set()}                            # local variables that hold the value
+        exact = {'before': set(), 'after': set()}                           # those that are never assigned anything else
         source = {}                                                         # variable -> ids of the reads it was assigned from
         is_read = lambda x, when: reads.get(id(x), ('', ''))[:2] == (key, when)
+
+        def is_value(n, when):                                              # exactly the balance, not a sum or a difference with it
+            n = _bare_cast(n)
+            return is_read(n, when) or (n['nodeType'] == 'Identifier' and n.get('referencedDeclaration') in exact[when])
 
         def has(n, when):
             return any(is_read(x, when) or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in held[when]) for x in _walk(n))
@@ -309,6 +315,9 @@ def _balance_tested(fn, st, call, kind, text, helpers):
                 if found:
                     held[when].add(var)
                     source.setdefault(var, set()).update(map(id, found))
+        for when in held:
+            exact[when] = {v for v in held[when] if all(value is None or is_read(_bare_cast(value), when)
+                                                        for var, value in map(_assigned, _walk(fn['body'])) if var == v)}
         for n in _walk(fn['body']):
             if n['nodeType'] == 'BinaryOperation' and n['operator'] == '-':
                 sides = [n['leftExpression'], n['rightExpression']]
@@ -331,6 +340,8 @@ def _balance_tested(fn, st, call, kind, text, helpers):
                     own = {id(x) for x in _walk(bal)}.union(*(source.get(x.get('referencedDeclaration'), ()) for x in _walk(bal)))
                     if not any(id(x) in reads and id(x) not in own and is_read(x, 'after') and _feeds_transfer(fn, x, end) for x in _walk(fn['body'])):
                         return True
+                elif o in ('<', '>', '!=') and is_value(bal, 'after') and is_value(other, 'before'):
+                    return True
                 elif (reverts and squeeze(other) != '0' or o in ('>', '<') and has(other, 'before')) and (
                         o in ('>', '>=') and of == account(receiver) or o in ('<', '<=') and of == account(payer)):
                     return True
@@ -365,7 +376,8 @@ class _Need:
     is then the check ("calls whose failure reverts anyway"), unless enough tokens were already held, which one function cannot tell.
       - tokens sent to this contract: a later external call that is given the amount (router.swap(x, ..), vault.deposit(x),
         weth.withdraw(x)) or the measured balance, a checked transfer of the same token, or a checked `.call(data)`;
-      - tokens sent to another contract: a later burn / mint / swap / deposit on that contract, or a call of it that is given the amount.
+      - tokens sent to another contract: a later burn / mint / swap / deposit on that contract, a call of it that is given the amount,
+        or a flash loan that names it as the borrower (pool.flashLoan(it, ..) calls it next).
     Internal functions that are given the amount or the receiver are followed. A call inside `try`, a view call, an approval and
     `other.mint(user, x)` (which issues something else) do not count, nor does a call that only some paths reach."""
 
@@ -508,7 +520,8 @@ class _Need:
             if re.search(r' (?:view|pure|constant)\b', kind) or _NO_PULL.match(name):
                 return False
             if env['receiver'] is not None:
-                return self.is_(base, env['receiver']) and (given or bool(_USES_HELD.match(name)))
+                return self.is_(base, env['receiver']) and (given or bool(_USES_HELD.match(name))) \
+                    or 'flash' in name.lower() and any(self.is_(a, env['receiver']) for a in args)
             return given and not (name.lower().startswith('mint') and len(args) > 1 and not self.is_(base, env['token']))
         callee = self.fns.get(c.get('referencedDeclaration'))
         if callee is None or depth == 0:
@@ -536,6 +549,21 @@ class _Need:
         """Uniswap's _swap(amounts, path, to): it computes the first pair again and calls pair.swap, which fails without the input."""
         return any(n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'swap'
                    and ' external' in ((_callee(n).get('typeDescriptions') or {}).get('typeString') or '') for n in _walk(callee['body']))
+
+
+_CALLBACK = re.compile(r'Callback$|^\w*(?:V2|swap|pancake)Call$|^(?:executeOperation|callFunction|onFlashLoan|receiveFlashLoan)$', re.I)
+
+
+def _repays(ast):
+    """Ids of the callbacks of a pool or a flash loan and of the functions they call: the pool checks that it was paid and reverts."""
+    fns = {f['id']: f for f in _walk(ast) if f['nodeType'] == 'FunctionDefinition' and f.get('body')}
+    todo, seen = [i for i, f in fns.items() if _CALLBACK.search(f.get('name') or '')], set()
+    while todo:
+        i = todo.pop()
+        if i in fns and i not in seen:
+            seen.add(i)
+            todo += [_callee(n).get('referencedDeclaration') for n in _walk(fns[i]['body']) if n['nodeType'] == 'FunctionCall']
+    return seen
 
 
 def _dropped(e):
@@ -579,12 +607,13 @@ def findings(ast, source):
                and any(n['nodeType'] == 'MemberAccess' and n.get('memberName') == 'balanceOf' for n in _walk(f['body']))
                and re.search('balance', f.get('name') or '', re.I)}
     needed_later = _Need({f['id']: f for f in _walk(ast) if f['nodeType'] == 'FunctionDefinition' and f.get('body')}, text)
+    repays = _repays(ast)
     out = []
     for con in ast.get('nodes', []):
         if con.get('nodeType') != 'ContractDefinition' or con.get('contractKind') != 'contract':
             continue
         for fn in con.get('nodes', []):
-            if fn.get('nodeType') != 'FunctionDefinition' or not fn.get('body'):
+            if fn.get('nodeType') != 'FunctionDefinition' or not fn.get('body') or fn['id'] in repays:
                 continue
             local = {n['id'] for n in _walk(fn['body']) if n['nodeType'] == 'VariableDeclaration'}
             for st in _walk(fn['body']):
