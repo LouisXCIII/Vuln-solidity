@@ -25,7 +25,7 @@ bc7e58fdf9516d5b  ./build_dataset_v6.py
 77cae88178da67c2  ./cloud_train/dry_load.py
 f1aa3cdbc5f2a486  ./cloud_train/ensemble_v9.py
 6da930da22d60cef  ./cloud_train/memguard.py
-959ea434bb7c7558  ./cloud_train/train_cloud_v9.py
+e6eaa992fc48891a  ./cloud_train/train_cloud_v9.py
 24e12e08aea3d37d  ./cloud_train/verify_compact.py
 2040700a8bc340af  ./comment_lexer.py
 51aa4b35b7b33286  ./compare_models.py
@@ -135,6 +135,7 @@ e30a7448a4321c83  ./pick_by_class/formal_check_mutation_v2/zellic_fn_hits.py
 9f642a1e64eeb173  ./pick_by_class/formal_check_release_v2/check_release_v2.py
 99c84b6e0c98c5da  ./pick_by_class/formal_check_release_weak_v1/check_cgt_phase1.py
 0aa80a99be10509e  ./pick_by_class/formal_check_release_weak_v1/check_release_weak_v1.py
+5317ffe8db419139  ./pick_by_class/formal_check_release_weak_v1/combined_pass.py
 7ab61743a3adf1c1  ./pick_by_class/formal_check_release_weak_v1/holdout_independence.py
 63d22eb1ee2fe43e  ./pick_by_class/formal_check_v1/dedup_benchmarks_v1.py
 ca9a9e9fa5a550a7  ./pick_by_class/formal_check_v1/formal_check.py
