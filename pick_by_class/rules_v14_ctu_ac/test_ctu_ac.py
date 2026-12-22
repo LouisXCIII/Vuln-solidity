@@ -32,6 +32,7 @@ contract C {
 }'''
 CALL, DELEG, AUTH, KILL, SPEND, BURN, MINT, ORIGIN = ('CTU_V14_ARB_CALL', 'CTU_V14_ARB_DELEGATECALL', 'ACC_V14_AUTH_WRITE', 'ACC_V14_SELFDESTRUCT',
                                                      'ACC_V14_SPEND_APPROVAL', 'ACC_V14_BURN_OTHERS', 'ACC_V14_OPEN_MINT', 'ACC_V14_TX_ORIGIN')
+OZ5 = 'struct S { uint64 _initialized; bool _initializing; address own; } function _st() private pure returns (S storage $) { assembly { $.slot := 0x1234 } } modifier init5() { S storage $ = _st(); bool top = !$._initializing; uint64 n = $._initialized; bool first = n == 0 && top; bool build = n == 1 && address(this).code.length == 0; if (!first && !build) { revert(); } $._initialized = 1; _; } '
 # name: (function f, expected pids)
 CASES = {
     'call':            ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); require(s); }', [CALL]),
@@ -70,6 +71,14 @@ CASES = {
     'owner_guarded':   ('function f(address a) external onlyOwner { owner = a; }', []),
     'owner_claim':     ('function f() external { require(msg.sender == pending); owner = msg.sender; }', []),
     'owner_init':      ('function f(address a) external initializer { owner = a; }', []),
+    'owner_init_oz5':  (OZ5 + 'function f(address a) external init5 { owner = a; }', []),
+    'owner_init_oz4':  ('uint8 _initialized; function f(address a) external { require(_initialized < 1); _initialized = 1; owner = a; }', []),
+    'call_lock_oz5':   ('struct S { uint _status; } uint constant ENTERED = 2; function _st() private pure returns (S storage $) { assembly { $.slot := 0x1234 } } modifier once5() { S storage $ = _st(); if ($._status == ENTERED) revert(); $._status = ENTERED; _; $._status = 1; } '
+                        'function f(address t, bytes calldata d) external once5 { (bool s,) = t.call(d); require(s); }', [CALL]),
+    'call_selector':   ('function f(address t, bytes calldata d) external { bytes4 g = bytes4(d[:4]); if (g != IT.transfer.selector) { revert(); } (bool s,) = t.call(d); require(s); }', []),
+    'call_only_try':   ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); if (s) { revert("yes"); } else { revert("no"); } }', []),
+    'call_during':     ('uint swapStatus; function go() external { swapStatus = 1; swapStatus = 0; } function f(address t, bytes calldata d) external { require(swapStatus == 1); totalSupply = 1; (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
+    'kill_during':     ('uint swapStatus; function go() external { swapStatus = 1; swapStatus = 0; } function f(address payable a) external { require(swapStatus == 1); selfdestruct(a); }', []),
     'owner_init_late': ('function f(address a) external { owner = a; require(!done); done = true; }', []),
     'owner_if_zero':   ('function f(address a) external { require(owner == address(0)); owner = a; }', []),
     'kill':            ('function f(address payable a) external { selfdestruct(a); }', [KILL]),

@@ -167,8 +167,15 @@ class Walk:
     def reverts(self, f, depth=3):
         """Is the last statement of f a revert, also through a helper that ends in one?"""
         last = ((f.get('body') or {}).get('statements') or [None])[-1]
+        return self.ends(last, depth)
+
+    def ends(self, last, depth):
         if not last:
             return False
+        if last['nodeType'] in ('Block', 'UncheckedBlock'):
+            return self.ends((last.get('statements') or [None])[-1], depth)
+        if last['nodeType'] == 'IfStatement':
+            return self.ends(last['trueBody'], depth) and self.ends(last.get('falseBody'), depth)
         if last['nodeType'] == 'InlineAssembly':
             return re.fullmatch(r'assembly\s*(\([^)]*\)\s*)?\{[^{}]*\brevert\([^{}]*\}', self.u.text(last)) is not None
         if last['nodeType'] != 'ExpressionStatement':
@@ -592,7 +599,7 @@ class Walk:
         for r in st.get('externalReferences') or []:
             for x in ([r] if 'declaration' in r else list(r.values())):
                 if isinstance(x, dict) and x.get('declaration') in self.env:
-                    if re.search(r'\b(%s)\s*:=' % '|'.join(re.escape(k) for k in (r if 'declaration' not in r else {self.u.text(dict(src=x['src'])): 0})) , text):
+                    if re.search(r'(?<![\w$.])(%s)(?:\.slot|\.offset|_slot)?\s*:=' % '|'.join(re.escape(k) for k in (r if 'declaration' not in r else {self.u.text(dict(src=x['src'])): 0})) , text):
                         self.env[x['declaration']] |= {'asm'}
 
 

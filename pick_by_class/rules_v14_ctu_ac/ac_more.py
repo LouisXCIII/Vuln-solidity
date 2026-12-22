@@ -143,6 +143,7 @@ def findings(unit):
             pays = any(s['kind'] == 'TRANSFER_FROM' and 'sender' in s['frm'] for s in sinks) or any('value' in a[1] for s in sinks for a in s['conds'])
             downs = any(s['kind'] == 'WRITE' and s['keys'] and T.direction(s['node']) < 0 for s in sinks)
             callback = name in _CALLBACK
+            free_call = free_call or any(n['nodeType'] == 'InlineAssembly' and re.search(r'\bcall\s*\(', unit.text(n)) for n in F._walk(w.entry.get('body') or {}))
             asks = any(s['kind'] == 'EXTERNAL' and s['name'] not in F._TOKEN_CALLS and any(x & {'sender', 'origin'} for x in s['args'] + [s['target']]) for s in sinks)
             if callback:
                 _callback(leaf, w, add)
@@ -151,7 +152,7 @@ def findings(unit):
                 if s['kind'] == 'APPROVE' and s['to'] == {'param'} and not (free_call or pays or downs or asks or w.sender_uses) and _opened(leaf, w, s) and (auth or books) \
                         and not (name == 'approve' and any(n in ('transferFrom', 'ownerOf') for n, _ in leaf.fns)):     # a front for a token
                     add('ACC_V15_OPEN_APPROVE', w, s, token=sorted(s['token']), amount=sorted(s['amount']))
-                if s['kind'] == 'SEND' and s['to'] in ({'param'}, {'sender'}) and s['amount'] == {'param'} and auth and not (free_call or pays or downs or asks or w.sender_uses) \
+                if s['kind'] == 'SEND' and not name.lower().endswith('callback') and s['to'] in ({'param'}, {'sender'}) and s['amount'] == {'param'} and auth and not (free_call or pays or downs or asks or w.sender_uses) \
                         and 'TRANSFER_FROM' not in kinds and s['token'] <= {'state', 'param'} and _opened(leaf, w, s) \
                         and not any(x['kind'] == 'EXTERNAL' and x['name'] not in _READ | _APPROVE | _SEND for x in sinks):     # the tokens were just bought
                     add('ACC_V15_OPEN_SEND', w, s, token=sorted(s['token']), to=sorted(s['to']))
@@ -250,6 +251,10 @@ def _callback(leaf, w, add):
     acts = [s for s in acts if any('param' in x for x in [s.get('to') or set(), s.get('target') or set(), s.get('token') or set(), s.get('frm') or set()] + (s.get('args') or []))]
     if not acts or w.always_reverts:
         return
+    if all(s['kind'] == 'LOW' and 'delegate' in s['low'] and 'param' not in s['target'] for s in acts):
+        return                                                              # the checks may be in the code that is delegated to
+    if all(s['kind'] == 'APPROVE' or s['kind'] == 'EXTERNAL' and s['name'] in _APPROVE for s in acts) and not any('param' in s['to'] for s in acts if s['kind'] == 'APPROVE'):
+        return                                                              # it only lets the fixed lender take its loan back
     name = w.entry['name']
     conds = [a for s in w.sinks for a in s['conds'] if {'sender', 'origin', 'state', 'sig', 'asm', 'unknown'} & a[1] or any(t.endswith(':sender') for t in a[1])]
     looks = any({'sender', 'origin', 'unknown', 'asm', 'sig', 'hash'} & a[1] or any(t.endswith(':sender') for t in a[1]) for a in conds) or w.sender_uses \
@@ -262,7 +267,7 @@ def _callback(leaf, w, add):
     if name not in _LOAN:
         return
     checks = [a for a in conds if 'sender' in a[1]]
-    if not checks or any({'unknown', 'sig', 'origin'} & a[1] for a in conds):
+    if not checks or any({'unknown', 'sig', 'origin'} & a[1] or {'hash', 'state'} <= a[1] and 'sender' not in a[1] for a in conds):
         return
     raw = [a for s in w.sinks for a in s['raw_conds']]
     start = _LOAN[name]

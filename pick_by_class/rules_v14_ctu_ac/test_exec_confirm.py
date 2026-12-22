@@ -17,6 +17,7 @@ BLIND = {'call_signed',                                                      # o
          'spend_facade',                                                     # the effect is real; the rule abstains on token wrappers
          'delegate_own_reg',                                                 # the stranger never deploys a registry that answers true
          'init_facet', 'auth_status',                                        # initializers: open once, the rule abstains; not called f
+         'call_during', 'kill_during',                                       # open only while go() runs, which one call cannot show
          'mint_from_pot'}                                                    # the effect is real; the pot pays for it
 
 

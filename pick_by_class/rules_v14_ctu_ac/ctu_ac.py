@@ -32,9 +32,11 @@ CLASS = {
     'ACC_V14_AUTH_WRITE': 'AccessControl', 'ACC_V14_SELFDESTRUCT': 'AccessControl', 'ACC_V14_SPEND_APPROVAL': 'AccessControl',
     'ACC_V14_BURN_OTHERS': 'AccessControl', 'ACC_V14_OPEN_MINT': 'AccessControl', 'ACC_V14_TX_ORIGIN': 'AccessControl',
 }
-_TEST = re.compile(r'^(?:test|mock)|(?:test|mock)s?$|faucet|testnet|harness$|^\$', re.I)
+_TEST = re.compile(r'^(?:test|mock)|(?:test|mock)s?$|faucet|testnet|echidna|tester$|testv?\d+$|harness$|^\$', re.I)
 _TEST_FN = re.compile(r'(?:for|only)_?tests?$|^test_?[A-Z]', re.I)
 _LOCK = re.compile(r'reentr|locked|_lock|lock_|^lock$|status|mutex|entered|guardcounter|paused|stopped|halted', re.I)
+_PAUSE = re.compile(r'paused|stopped|halted', re.I)
+_INIT = re.compile(r'^_*(is_?)?(re)?init(iali[sz]ed|iali[sz]ing|ed)?(version)?$', re.I)
 
 
 def enabled():
@@ -74,6 +76,9 @@ def judge(leaf, atom):
         return 'open' if fixed else 'guard'                                 # `return false;` never lets anybody pass
     if any(t.startswith('code:') for t in tags):
         return 'open' if not tags & {'state', 'ext', 'unknown', 'sig', 'hash', 'asm'} else 'guard'
+    names = [n.get('name') or n.get('memberName') or '' for n in F._walk(e) if n['nodeType'] in ('Identifier', 'MemberAccess')]
+    if 'asm' in tags and tags <= {'asm', 'state'} and any(_LOCK.search(n) for n in names):
+        return 'lock'                                                       # OpenZeppelin 5 keeps the lock behind a storage pointer set in assembly
     if tags & {'sig', 'hash', 'asm', 'unknown', 'asks'}:
         return 'guard'
     if 'ext' in tags and not tags & {'sender', 'origin'}:
@@ -118,7 +123,7 @@ def run_once(leaf, w, e):
     for n in F._walk(e):
         ref = n.get('referencedDeclaration')
         if n['nodeType'] == 'Identifier' and ref in w.writes and ref in leaf.state:
-            if not numeric(leaf.state[ref]) or e.get('operator') in ('==', '!='):
+            if not numeric(leaf.state[ref]) or e.get('operator') in ('==', '!=') or _INIT.match(leaf.state[ref]['name']):
                 return True
     return False
 
@@ -130,11 +135,26 @@ def shuts(leaf, w, e):
     return len(writes) == 1 and run_once(leaf, w, e)
 
 
+def must_be_on(leaf, w, e):
+    """`require(_swapStatus == IN_PROGRESS)` in a function that never sets it: open only while another function of the contract runs."""
+    refs = {n.get('referencedDeclaration') for n in F._walk(e) if n['nodeType'] == 'Identifier'} & set(leaf.state)
+    refs = {r for r in refs if not leaf.state[r].get('constant')}
+    return bool(refs) and not refs & set(w.writes) and not any(_PAUSE.search(leaf.state[r]['name']) for r in refs)
+
+
+def picks_selector(atom):
+    """`bytes4(data[:4]) == IERC20Permit.permit.selector`: the caller does not choose the function that is called."""
+    e = atom[0]
+    return e.get('nodeType') == 'BinaryOperation' and e['operator'] in ('==', '!=') and 'param' in atom[1] and F.tid(e['leftExpression']) == F.tid(e['rightExpression']) == 't_bytes4'
+
+
 def path(leaf, w, s):
     """The set of verdicts on every condition that sink s depends on."""
     out = set()
     for a in s['conds']:
         v = judge(leaf, a)
+        if v == 'lock' and must_be_on(leaf, w, a[0]):
+            v = 'state'
         out.add('once' if v == 'state' and run_once(leaf, w, a[0]) or v == 'lock' and shuts(leaf, w, a[0]) else v)
     for name, tags in s['ext_before']:
         if name not in F._TOKEN_CALLS and tags & {'sender', 'origin', 'unknown'}:
@@ -246,6 +266,7 @@ def findings(unit):
             asks = any(s['kind'] == 'EXTERNAL' and s['name'] not in ('transferFrom', 'safeTransferFrom') and any(t & {'sender', 'origin'} for t in s['args']) for s in w.sinks)
             senderish = sender_index or asks or any({'sender', 'origin'} & set(a[1]) and judge(leaf, a) != 'open' for s in w.sinks for a in s['conds'])
             outside = any(s['kind'] in ('EXTERNAL', 'LOW', 'TRANSFER_FROM') for s in w.sinks)
+            signed = any(s['kind'] == 'EXTERNAL' and re.search('permit', s['name'] or '', re.I) and any('hash' in t for t in s['args']) for s in w.sinks)   # the holder signed this order
             pays = any(s['kind'] == 'TRANSFER_FROM' and s['frm'] == {'sender'} for s in w.sinks)   # the role is bought with the caller's own token
             ledger_moves = [(direction(s['node']), s) for s in w.sinks if s['kind'] == 'WRITE' and s['var'] in books and s['keys']]
             spends = any(s['kind'] == 'WRITE' and s['var'] not in books and direction(s['node']) < 0 for s in w.sinks)
@@ -260,12 +281,12 @@ def findings(unit):
                     if s['low'] != 'barecall':
                         if {f['id'] for f in leaf.entries} - delegating:    # else there is nothing here but the delegatecall
                             add('CTU_V14_ARB_DELEGATECALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']])
-                    elif (books or pulls) and s['args'] and 'param' in s['args'][0] and not s['args'][0] & {'selector', 'state', 'ext', 'unknown', 'asm'}:
+                    elif (books or pulls) and not any(picks_selector(a) for a in s['conds']) and s['args'] and 'param' in s['args'][0] and not s['args'][0] & {'selector', 'state', 'ext', 'unknown', 'asm'}:
                         add('CTU_V14_ARB_CALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']], pulls=pulls, token=bool(books))
                 elif k == 'SELFDESTRUCT' and auth and p <= {'open', 'lock'} and not any('block' in a[1] for a in s['conds']):
                     add('ACC_V14_SELFDESTRUCT', w, s, path=sorted(p), to=[sorted(a) for a in s['args']])
                 elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and s['amount'] <= {'param'} \
-                        and not senderish and not facade:
+                        and not senderish and not facade and not signed:
                     add('ACC_V14_SPEND_APPROVAL', w, s, path=sorted(p), token=sorted(s['token']), to=sorted(s['to']), amount=sorted(s['amount']))
                 elif k == 'WRITE' and s['var'] in auth and not s['path'] and not re.search('lock', leaf.state[s['var']]['name'], re.I) and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
                     add('ACC_V14_AUTH_WRITE', w, s, path=sorted(p), var=leaf.state[s['var']]['name'], guards=sorted(x or '' for x in auth[s['var']]), value=sorted(s['tags']))
