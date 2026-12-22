@@ -1,0 +1,92 @@
+{
+ "cls": "UnusedReturn",
+ "parameters": {
+  "cls": "UnusedReturn",
+  "max_atoms": 4,
+  "min_fam": 5,
+  "min_prec": 0.97,
+  "max_rules": 12,
+  "cal": 0.95
+ },
+ "open_weight": 0.5,
+ "learned_from": 8675,
+ "cover": [
+  {
+   "id": "ur_00",
+   "all": [
+    "C:no:after_cond:ext",
+    "C:use:statement"
+   ],
+   "discover": [
+    1299.025036075036,
+    1304.025036075036
+   ],
+   "calibrate": [
+    892.5916666666667,
+    895.5916666666667
+   ],
+   "keep": true
+  }
+ ],
+ "main": [
+  {
+   "id": "LS1_0391eb82ab1e0920d1a5",
+   "all": [
+    "C:no:after_cond:sender",
+    "C:use:statement"
+   ],
+   "calibrate": [
+    927,
+    11
+   ],
+   "lcb": 0.9633272888649238
+  },
+  {
+   "id": "LS1_36ba93fa59df227f20e9",
+   "all": [
+    "C:use:statement"
+   ],
+   "calibrate": [
+    951,
+    12
+   ],
+   "lcb": 0.9627259611728598
+  },
+  {
+   "id": "LS1_4c8fa7e14a00b41b40f3",
+   "all": [
+    "C:no:after_cond:ext",
+    "C:use:statement"
+   ],
+   "calibrate": [
+    917,
+    3
+   ],
+   "lcb": 0.9763934458558449
+  },
+  {
+   "id": "LS1_a870e5e8716a7c00353a",
+   "all": [
+    "C:no:after_cond:param",
+    "C:use:statement"
+   ],
+   "calibrate": [
+    903,
+    4
+   ],
+   "lcb": 0.9741867923156561
+  },
+  {
+   "id": "LS1_dde92e5b34769b37379e",
+   "all": [
+    "C:no:after_ext",
+    "C:use:statement"
+   ],
+   "calibrate": [
+    826,
+    1
+   ],
+   "lcb": 0.9781069983480942
+  }
+ ]
+}
