@@ -30,6 +30,9 @@ contract A is N {
     mapping(address => bool) minter; mapping(address => uint) last; address owner; address[] players; uint manual; bool once; uint fresh; uint gasCap; mapping(address => uint) isController;
     function bad_Reentrancy_limit(uint n) external { require(minted[msg.sender] + n <= 2); for (uint i; i < n; i++) _safeMint(msg.sender, supply + 1); minted[msg.sender] += n; }
     function bad_Reentrancy_claim() external { require(!claimed[msg.sender], "x"); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
+    function bad_Reentrancy_signed(bytes32 h, uint8 v, bytes32 x, bytes32 y) external { require(ecrecover(keccak256(abi.encode(msg.sender, h)), v, x, y) == owner); require(!claimed[msg.sender], "x"); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
+    function _may(address a) internal view returns (bool) { if (claimed[a]) return false; return true; }
+    function bad_Reentrancy_answer() external { require(_may(msg.sender)); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
     function bad_Reentrancy_ticket(uint t) external { require(!used[t], "x"); _safeMint(msg.sender, supply); used[t] = true; }
     function bad_Reentrancy_cached(uint a) external { uint q = bal[msg.sender]; require(q >= a); (bool k, ) = msg.sender.call{value: a}(""); require(k); bal[msg.sender] = q - a; }
     function bad_Reentrancy_library() external { uint q = bal[msg.sender]; payable(msg.sender).sendValue(q); bal[msg.sender] = 0; }
@@ -68,6 +71,45 @@ contract A is N {
     function ok_unused() external { fresh = rnd(7); }
 }
 '''
+TARGET = '''pragma solidity 0.8.19;
+interface IERC20 { function transfer(address, uint) external returns (bool); function transferFrom(address, address, uint) external returns (bool); function balanceOf(address) external view returns (uint); }
+interface INFT { function safeTransferFrom(address, address, uint) external; }
+interface ICall { function onFlash(uint) external; }
+contract Market {
+    struct Deal { address seller; address bidder; uint bid; uint pot; } mapping(address => mapping(uint => Deal)) deals; mapping(address => bool) approvedNft; mapping(uint => address) tokenOf; mapping(uint => uint) eth; address owner; address fixedNft;
+    function open(address nft, uint id) external { deals[nft][id].seller = msg.sender; }
+    function setToken(uint id, address t) external { tokenOf[id] = t; }
+    function setFixed(address t) external { require(msg.sender == owner); fixedNft = t; }
+    function bid(address nft, uint id) external payable { deals[nft][id].bidder = msg.sender; deals[nft][id].bid = msg.value; }
+    function bad_Reentrancy_cancel(address nft, uint id) external { Deal storage d = deals[nft][id]; require(d.seller == msg.sender); payable(d.bidder).transfer(d.bid); INFT(nft).safeTransferFrom(address(this), d.seller, id); d.bid = 0; d.seller = address(0); }
+    function bad_Reentrancy_copy(address nft, uint id) external { Deal memory d = deals[nft][id]; INFT(nft).safeTransferFrom(address(this), d.bidder, id); payable(d.seller).transfer(d.bid); delete deals[nft][id]; }
+    function bad_Reentrancy_stored(uint id) external { require(eth[id] > 0); payable(msg.sender).transfer(eth[id]); IERC20(tokenOf[id]).transfer(msg.sender, 1); delete eth[id]; }
+    function ok_cleared_first(address nft, uint id) external { Deal memory d = deals[nft][id]; delete deals[nft][id]; INFT(nft).safeTransferFrom(address(this), d.bidder, id); payable(d.seller).transfer(d.bid); }
+    function ok_read_after(address nft, uint id) external { INFT(nft).safeTransferFrom(address(this), msg.sender, id); payable(deals[nft][id].seller).transfer(deals[nft][id].bid); delete deals[nft][id]; }
+    function ok_approved(address nft, uint id) external { require(approvedNft[nft]); Deal memory d = deals[nft][id]; INFT(nft).safeTransferFrom(address(this), d.bidder, id); payable(d.seller).transfer(d.bid); delete deals[nft][id]; }
+    function ok_bought(address nft, uint id) external payable { Deal memory d = deals[nft][id]; require(msg.value == d.bid); INFT(nft).safeTransferFrom(address(this), msg.sender, id); payable(d.seller).transfer(d.bid); delete deals[nft][id]; }
+    function ok_fixed(uint id) external { require(eth[id] > 0); payable(msg.sender).transfer(eth[id]); INFT(fixedNft).safeTransferFrom(address(this), msg.sender, id); delete eth[id]; }
+}
+contract Pool {
+    IERC20 token; mapping(address => uint) shares; uint s = 1; uint calls;
+    modifier nonReentrant() { require(s == 1); s = 2; _; s = 1; }
+    function deposit(uint a) external { token.transferFrom(msg.sender, address(this), a); shares[msg.sender] += a; }
+    function bad_Reentrancy_flash(uint a) external { uint b = token.balanceOf(address(this)); token.transfer(msg.sender, a); ICall(msg.sender).onFlash(a); require(token.balanceOf(address(this)) >= b); }
+    function bad_Reentrancy_received(address t) external { uint b = token.balanceOf(address(this)); ICall(t).onFlash(1); uint c = token.balanceOf(address(this)); shares[msg.sender] += c - b; }
+    function ok_swap(address t) external { uint b = token.balanceOf(address(this)); ICall(t).onFlash(1); uint c = token.balanceOf(address(this)) - b; token.transfer(msg.sender, c); }
+    function ok_own_token() external { uint b = token.balanceOf(address(this)); token.transferFrom(msg.sender, address(this), 5); shares[msg.sender] += token.balanceOf(address(this)) - b; }
+}
+contract PoolLocked {
+    IERC20 token; mapping(address => uint) shares; uint s = 1;
+    modifier nonReentrant() { require(s == 1); s = 2; _; s = 1; }
+    function deposit(uint a) external nonReentrant { token.transferFrom(msg.sender, address(this), a); shares[msg.sender] += a; }
+    function ok_flash_locked(uint a) external nonReentrant { uint b = token.balanceOf(address(this)); token.transfer(msg.sender, a); ICall(msg.sender).onFlash(a); require(token.balanceOf(address(this)) >= b); }
+}
+contract Lender {
+    IERC20 token;
+    function ok_flash_no_deposit(uint a) external { uint b = token.balanceOf(address(this)); token.transfer(msg.sender, a); ICall(msg.sender).onFlash(a); require(token.balanceOf(address(this)) >= b); }
+}
+'''
 OLD = '''pragma solidity ^0.4.19;
 contract L { function AddMessage(address a, uint v) public; }
 contract B {
@@ -85,12 +127,17 @@ contract B {
 
 def main():
     wrong = 0
-    for src in (NEW, OLD):
+    for src in (NEW, TARGET, OLD):
         facts, status = R.analyze({'a.sol': src})
         assert facts is not None, status
         got = {}
         for f in facts:
             got.setdefault(f['function'], set()).add(R.PIDS[f['pid']])
+        LIMIT = {'bad_Reentrancy_limit', 'bad_Reentrancy_claim', 'bad_Reentrancy_answer'}                        # only passes a per-address limit
+        for f in facts:
+            if f['function'].startswith('bad_Re') and (f['pid'] == 'REEN_V14_LIMIT') != (f['function'] in LIMIT):
+                wrong += 1
+                print('WRONG TIER', f['function'], f['pid'])
         for name in re.findall(r'function ((?:bad|ok)_\w+)', src):
             want = {name.split('_')[1]} if name.startswith('bad_') else set()
             if got.get(name, set()) != want:

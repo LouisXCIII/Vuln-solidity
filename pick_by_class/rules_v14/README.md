@@ -8,7 +8,8 @@ Research rule by Claude, off by default (`RULES_V14_TR=0`), not wired into the a
 | `reen_exec.py` | runs one alerted Reentrancy function: does a second entry at the moment of the call pass the same checks? |
 | `RESULT_fresh_2026-12-22.jsonl` | every graded alert: file, function, both graders' verdicts and reasons, EVM verdict; no source |
 | `RESULT_round2_2026-12-22.jsonl`, `PREREG_round2.md`, `measure/` | round 2: every graded alert, the protocol, the scripts as they were run (paths of the cloud machine) |
-| `test_time_reen_typed.py` | 42 hand-written functions (16 that must alert, 26 that must not) |
+| `incident_split.json` | DeFiHackLabs incidents: 12 + 12 read (development), 44 held back unread for the next recall test |
+| `test_time_reen_typed.py` | 58 hand-written functions (23 that must alert, 35 that must not) |
 
 ## The shapes
 - `TIME_V14_RANDOM_PAYOUT`: a hash over `block.timestamp` is reduced with `%`, and the result decides who is paid, how much, which token is
@@ -18,6 +19,12 @@ Research rule by Claude, off by default (`RULES_V14_TR=0`), not wired into the a
   fails, `tx.origin == msg.sender`, owner or role only, ERC721A's own re-entry check, `balance -= x` under checked arithmetic (the outer
   subtraction reverts), an id taken from a counter that is still old (the same id cannot be minted twice), refunds, cooldowns, a
   slot checked again after the call, honeypots that log to an outside contract.
+- `REEN_V14_LIMIT` (new): the same as HOOK, but the second entry only passes a limit per address, which more addresses would pass too. Kept apart so that it can be
+  counted or switched off alone. HypeBears and CreatureToadz (real attacks) show that this kind is exploited, so it is not silenced.
+- `REEN_V14_TARGET` (new): a contract chosen by the caller (a parameter, or a slot anybody can fill) is called while the slot that another payment of the same
+  function comes from is not cleared yet. SpankChain. Not: listed or approved targets, purchases the caller pays for, amounts read again after the call.
+- `REEN_V14_WINDOW` (new): the contract compares its own balance before and after a call to the caller's contract. Either a deposit made inside the call also repays
+  the loan (DFX), or the difference is credited twice. Not: when both functions share a lock, a version counter is compared, or the money is paid out again.
 
 ## Fixed before the test sample was opened
 - Development data: smart-contract-sanctuary-ethereum @ 015d010, `contracts/mainnet` folders 00 to 2f. Every Reentrancy alert there and about
@@ -108,7 +115,7 @@ Both graders also said what an outsider gets. Among the confirmed alerts:
   hook. **It is a precise filter for a narrow shape, not a detector for these classes.**
 - LuckyTiger (2022, random payout) was missed because of a bug, see below. Victims in held-back folders were not opened.
 
-## Changed after round 2 (this version, not measured on new data)
+## Changed after round 2 (276c84e, not measured on new data)
 - Silent when the caller needs a stored role (hasRole, `isController[msg.sender]`), and when the call has a gas limit that is not a known number.
 - A result returned from inside a random branch now counts as random, and comparing with `x.selector` is no longer read as an owner check. That bug hid
   LuckyTiger and 31 other alerts. 12 of the 32 new alerts were read by Claude and look right.
@@ -116,8 +123,49 @@ Both graders also said what an outsider gets. Among the confirmed alerts:
   sample that would be 185 / 187 and 45 / 45. **Development numbers, not results.**
 - Still unopened: Ethereum e0 to ff, BSC 20 to ff (about 318,000 files). The new alerts of this version have to be measured there.
 
+## Known attacks: why the rule was silent, and what changed (this version, not measured on new data)
+All of this is development work: the rule was changed after reading these incidents, so they can no longer measure recall. Reading and judging by Claude (AI).
+
+| incident (source read) | why 276c84e was silent | now |
+|---|---|---|
+| LuckyTiger | rule bug, fixed in 276c84e | caught |
+| Unicly PointFarm | `isContract` in assembly and SafeMath's own checks were read as protection | caught |
+| SpankChain | call to a token the attacker chose | caught (TARGET) |
+| DFX `flash` | deposit during the flash loan satisfies the balance check | caught (WINDOW) |
+| HypeBears, CreatureToadz | a check inside a helper that returns true / false was lost; a balance limit was taken as protection although the token can be moved away in the hook | caught (HOOK, LIMIT) |
+| NFTTrader | the counterparty is changed through another function during the NFT hook | no: rare, needs a rule of its own |
+| EarningFarm | lock on `withdraw`, but the share token stays transferable | no: rare |
+| N00d | shares minted before an ERC777 `transferFrom`; the token type is not in the source, and A23 calls a fixed token SAFE | no |
+| Visor | the caller names a contract that is trusted to have paid | no: CallToUnknown rather than Reentrancy |
+| RariCapital, Revest, Arcadia | state or hook in another contract | no |
+| Sturdy | read-only re-entry through a price oracle | no |
+
+Of the 12 incidents known only from the attack code, BarleyFinance and Grim have the WINDOW shape and Lendf.Me and Bacon need an ERC777 token; the others are mostly
+cross-contract. NBL (`withdrawNft`, the NFT leaves before the stake is cleared) is the best candidate for another shape: a second entry needs the NFT back in the contract first, so
+it was left out.
+
+**Attacker gain on the 47 alerts of round 2** (graders' answers against the rule's tier; the tiers were tuned on them):
+
+| graders say | main tier | LIMIT tier | silent |
+|---|---|---|---|
+| both: real value (23) | 23 | 0 | 0 |
+| split (6) | 2 | 4 | 0 |
+| both: only a per-address limit (16) | 2 | 14 | 0 |
+| not confirmed (2) | 0 | 0 | 2 |
+
+**On all development contracts:** 1,003 unique alerts before (rule as of round 2), 1,428 now: 55 lost, 480 gained. The gain is 449 Reentrancy (314 main, 135 LIMIT) and 31
+Timestamp, nearly all Reentrancy from the assembly `isContract` bug. Most lost ones are functions only a role can call; the bug was that `return true` under a role check looked unconditional.
+Claude read 30 of the main-tier gains drawn at random: 29 look right, 1 gives the attacker nothing (the amount was free to choose anyway).
+
+**The two new shapes are rare:** 300,832 files, 5,863 with a candidate function, 10 alerts in 8 contracts. All 10 were read and look right, after about 45 wrong ones were removed by
+narrowing the rule on the same files. So this is no precision estimate.
+
+**Recall sets** (old benchmarks): one reentrancy contract more than before (SpankChain), so 16 of 64; randomness 1 of 8, time 1 of 5.
+
+**Before anyone quotes this version** it has to be frozen and graded on Ethereum e0 to ff and BSC 20 to ff, and its recall measured on the 44 held-back incidents.
+
 ## Limits
-- Most Reentrancy alerts are mint or claim limits that a contract can pass through the ERC721 / ERC1155 receiver hook. Cross-contract and read-only re-entry
+- Most Reentrancy alerts are mint or claim checks passed again through the ERC721 / ERC1155 receiver hook. Cross-contract and read-only re-entry
   are out of reach.
 - The Timestamp class is only "time as randomness". Exact equality and short windows are not covered.
 - The test folders may overlap Zellic D3 and other sealed sets. Do not count these rows for certification or train on them before a check.

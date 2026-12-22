@@ -13,12 +13,14 @@ Flag RULES_V14_TR (default 0). Off: detect() returns []. Nothing here is wired i
   facts, status = analyze({'a.sol': source})     # [finding, ...] or (None, reason) = abstain; solc binaries as in rules_v13/ur_typed.py
   facts = findings([ast], [source], (0, 8, 19))  # from compact ASTs
 """
+import hashlib
 import os
 import re
 import sys
 
-SENDER, PARAM, TS, HTS, RNG, VALUE, XRET, SIZE, ORIGIN, ZERO, OWNER = 'SENDER', 'PARAM', 'TS', 'HTS', 'RNG', 'VALUE', 'XRET', 'CODESIZE', 'ORIGIN', 'ZERO', 'OWNER'
-PIDS = {'TIME_V14_RANDOM_PAYOUT': 'Timestamp', 'REEN_V14_VALUE': 'Reentrancy', 'REEN_V14_HOOK': 'Reentrancy'}
+SENDER, PARAM, TS, HTS, RNG, VALUE, XRET, SIZE, ORIGIN, ZERO, OWNER, ASKED = 'SENDER', 'PARAM', 'TS', 'HTS', 'RNG', 'VALUE', 'XRET', 'CODESIZE', 'ORIGIN', 'ZERO', 'OWNER', 'ASKED'     # ASKED: another contract was asked about the caller
+PIDS = {'TIME_V14_RANDOM_PAYOUT': 'Timestamp', 'REEN_V14_VALUE': 'Reentrancy', 'REEN_V14_HOOK': 'Reentrancy', 'REEN_V14_LIMIT': 'Reentrancy', 'REEN_V14_TARGET': 'Reentrancy', 'REEN_V14_WINDOW': 'Reentrancy'}
+_MATH = {'add', 'mul', 'div', 'mod', 'tryAdd', 'tryMul', 'mulDiv'}                # overflow checks: no storage write makes them fail on purpose
 _HOOKS = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived'}
 _LOCK = re.compile(r'reentran|mutex|lock', re.I)
 _ROLE = re.compile(r'role|controller|admin|owner|operator|minter|permission|authori[sz]ed|manager|keeper|members', re.I)
@@ -240,7 +242,11 @@ class Run:
         if t == 'Return':
             if s.get('expression'):
                 v = self.expr(s['expression'])
-                self.returns[-1] |= v.at | self._ctl()
+                at = v.at | self._ctl()
+                if not at - {ZERO} and _type(s['expression']).startswith(('bool', 'tuple(bool', 'int_const')):     # `return true` under a check: the answer is the check
+                    for g in self.ev:
+                        if g['k'] == 'COND' and g['fid'] == self.stack[-1]['id'] and {(g['gate'], 1), (g['gate'], 0)} & set(self.path): at |= g['at']
+                self.returns[-1] |= at
                 self._retloc = v.loc
             return True
         if t in ('Break', 'Continue'):
@@ -301,7 +307,7 @@ class Run:
             for x in s.get('externalReferences') or []:
                 for r in ([x] if 'declaration' in x else x.values()):
                     d = r.get('declaration') if isinstance(r, dict) else None
-                    if d in self.env: self.env[d] = Val(self.env[d].at | at | {'ASM'})
+                    if d in self.env: self.env[d] = Val(self.env[d].at | at | ({'ASM'} if re.search(r'\b(?:ext\w+|origin|caller|sload|\w*call|create2?|codesize|gas)\b', txt) else set()))     # hashing or slicing in assembly tells nothing about the caller
             return False
         return False
 
@@ -339,7 +345,8 @@ class Run:
     def _key(self, v):
         at = v.at - {ZERO}
         if at == {SENDER}: return 'SENDER'
-        return '|'.join(sorted(a if isinstance(a, str) else 'ST:%s' % (a[1],) for a in at)) or 'CONST'
+        k = '|'.join(sorted(a if isinstance(a, str) else 'ST:%s' % (a[1],) for a in at)) or 'CONST'
+        return k if len(k) < 400 else k[:300] + hashlib.md5(k.encode()).hexdigest()               # nested keys would grow without limit
 
     def _assign(self, lhs, v, op, node):
         t = lhs['nodeType']
@@ -386,6 +393,14 @@ class Run:
         if t == 'FunctionCall': return self.expr(e).loc
         return None
 
+    def _is_this(self, e):
+        while e.get('nodeType') == 'FunctionCall' and e.get('kind') == 'typeConversion' and len(e.get('arguments') or []) == 1: e = e['arguments'][0]
+        return e.get('nodeType') == 'Identifier' and e.get('name') == 'this'
+
+    def _own_balance(self, e, token):
+        """The contract reads its own balance (token None = ether); the atom names this one reading."""
+        return {'OWNBAL:%d' % self.emit('OWNBAL', e, token=token)['i']}
+
     # -- expressions
     def expr(self, e):
         if not e: return NONE
@@ -414,7 +429,8 @@ class Run:
             loc = self.place(e) if re.match(r'struct ', _type(b)) else None
             if loc is not None: return self._read(loc, e)
             v = self.expr(b)
-            if m == 'balance' and re.match(r'address', _type(b)): return Val(v.at | {'BAL'})
+            if m == 'balance' and re.match(r'address', _type(b)):
+                return Val(v.at | {'BAL'} | (self._own_balance(e, None) if self._is_this(b) else set()))
             return Val(v.at)
         if t == 'IndexAccess':
             loc = self.place(e)
@@ -439,7 +455,7 @@ class Run:
             if e['operator'] == '-': self.emit('SUB', e, a=a.at, b=b.at, checked=self.F.version >= (0, 8, 0) and not self.unchecked)
             if e['operator'] in ('==', '!='):
                 s = (a.at, b.at)
-                if any(SENDER in x and x <= {SENDER} for x in s):
+                if any(SENDER in x and x <= {SENDER} for x in s) and not _type(e['leftExpression']).startswith(('bytes', 'uint', 'bool')):     # a hash of the caller is a proof, not a role
                     o = s[1] if s[0] == {SENDER} else s[0]
                     if ORIGIN in o: at |= {'EOA'}
                     elif any(isinstance(y, tuple) for y in o) or XRET in o or not o:
@@ -496,13 +512,13 @@ class Run:
             at = frozenset().union(*[v.at for v in vs]) if vs else frozenset()
             if k.startswith('abi'): return Val(at)
             if k in ('send', 'transfer'):
-                self.emit('PAY', e, target=tv.at, amount=at)
+                self.emit('PAY', e, target=tv.at, amount=at, asset='ETH')
                 return Val({XRET})
             vv = self.expr(value) if value else NONE
             g = self.F.text(gas) if gas else ''
             capped = bool(int(g) <= 10000 if re.fullmatch(r'\d+', g) else g and not re.search(r'gasleft|msg\.gas', g))   # a gas limit that is not on the page: abstain
             if k in ('barecall', 'bare') and value and vv.at != {ZERO}:
-                self.emit('PAY', e, target=tv.at, amount=vv.at)
+                self.emit('PAY', e, target=tv.at, amount=vv.at, asset='ETH')
                 self.emit('XCALL', e, how='VALUE', target=tv.at, value=vv.at, capped=capped)
             else:
                 self.emit('XCALL', e, how='LOW', target=tv.at, value=frozenset(), capped=capped)
@@ -518,7 +534,10 @@ class Run:
             vs += [self.expr(a) for a in args]
             f = self.resolve(d, sup)
             if name and _PAYS.match(name) and not lib:
-                self.emit('PAY', e, target=vs[0].at if vs else frozenset(), amount=frozenset().union(*[v.at for v in vs]) if vs else frozenset())
+                self.emit('PAY', e, target=vs[0].at if vs else frozenset(), amount=frozenset().union(*[v.at for v in vs]) if vs else frozenset(), asset='SELF')
+            if lib and name in ('safeTransfer', 'safeTransferFrom') and len(vs) >= 3:
+                i = 2 if name == 'safeTransferFrom' and len(vs) > 3 else 1
+                self.emit('LIBPAY', e, target=vs[i].at, amount=vs[-1].at, asset=vs[0].at, src=vs[1].at if i == 2 else frozenset(), pull=i == 2 and SENDER in vs[1].at and self._is_this(args[-2]))
             r = self.call_fn(f, vs)
             if name and re.search(r'iscontract', name, re.I): r = Val(r.at | {SIZE})
             return r
@@ -531,13 +550,17 @@ class Run:
         if not view and ('external' in _type(c) or tid.startswith('t_function_external')):
             if name in ('transfer', 'transferFrom', 'safeTransfer', 'safeTransferFrom', 'mint', 'safeMint'):
                 i = 1 if name.endswith('From') and len(vs) > 1 else 0
-                self.emit('PAY', e, target=vs[i].at if vs else frozenset(), amount=frozenset().union(*[v.at for v in vs]) if vs else frozenset())
+                self.emit('PAY', e, target=vs[i].at if vs else frozenset(), amount=frozenset().union(*[v.at for v in vs]) if vs else frozenset(), asset=tv.at,
+                          src=vs[0].at if i else frozenset(), sum=vs[-1].at if vs else frozenset(), pull=i == 1 and SENDER in vs[0].at and self._is_this(args[1]))
             self.emit('XCALL', e, how='HOOK' if name in _HOOKS else 'TYPED', target=tv.at, value=frozenset(), capped=False, name=name,
                       ids=vs[2].at if name == 'onERC721Received' and len(vs) > 2 else frozenset())
         elif view and name in _HOOKS:
             self.emit('XCALL', e, how='LOW', target=tv.at, value=frozenset(), capped=False, name=name)
         at = {XRET}
+        if view and name == 'balanceOf' and len(args) == 1 and self._is_this(args[0]): at |= self._own_balance(e, tv.at)
         if view: at |= tv.at & {SENDER}
+        if view and any(SENDER in v.at for v in vs) and name != 'allowance' and not (name == 'balanceOf' and len(vs) == 1 and re.search(r'20|WETH|token', _type(base), re.I)):
+            at.add(ASKED)
         return Val(at)
 
     def place_ok(self, b):
@@ -566,6 +589,32 @@ def _role(r, upto, path):
     return False
 
 
+def _paid(ev, c):
+    """Slots that the amount of a payment on the path of call `c` was computed from."""
+    return {l for p in ev if p['k'] == 'PAY' and _compat(p['path'], c['path']) for l in _st(p['amount'])}
+
+
+def _gain(r, pre, c, w, amount):
+    """Why a second entry gives the caller something that using more addresses would not; '' = it only passes a per-address limit."""
+    L = w['loc']
+    if c['how'] == 'VALUE': return 'ETH'
+    if L in amount: return 'paid from the stale slot'
+    keyed = [k for k in L[1] if k[0] != '.']
+    if not keyed: return 'limit for everybody'
+    if 'SENDER' not in keyed and not (c['target'] == {PARAM} and keyed == ['PARAM'] and _type(r.F.id[L[0]]).startswith('mapping(address ')): return 'ticket'
+    if w['op'] in ('delete', '-=', '--') or w['at'] == {ZERO} or re.search(r'=\s*false$', r.F.text(w['node'])): return 'grant used up'
+    wrote = {e['loc'] for e in r.ev if e['k'] == 'WRITE'}
+    if any(e['k'] == 'COND' and e['i'] < c['i'] and SENDER in e['at'] and _compat(e['path'], c['path']) and re.search(r'verif|proof|signature|recover', r.F.text(e['node']), re.I) for e in r.ev):
+        return 'entitlement of this caller'
+    for g in pre:
+        if ASKED in g['at']: return 'entitlement of this caller'
+        if not g['reverts'] and not _st(g['at']): continue
+        other = {l for l in _st(g['at']) if l != L}
+        if SENDER in g['at'] and SIZE not in g['at'] and (other or {XRET, 'ecrecover'} & g['at']): return 'entitlement of this caller'
+        if any('SENDER' in l[1] and l not in wrote for l in other): return 'entitlement of this caller'
+    return ''
+
+
 def _loop_again(g, pre):
     return any(g['node'] is x['node'] for x in pre)
 
@@ -582,8 +631,9 @@ def _reentrancy(r):
         # honeypots log to an outside contract that reverts for everyone but the owner; what a stored contract does here is unknown
         if c['how'] == 'VALUE' and any(e['k'] == 'XCALL' and e['how'] == 'TYPED' and _st(e['target']) and _compat(e['path'], c['path']) for e in ev): continue
         gates = {i for i, s in c['path']}
-        pre = [g for g in conds if g['i'] < c['i'] and _compat(g['path'], c['path']) and (g['reverts'] or g['gate'] in gates)]
-        if any({'EOA', 'AUTH', 'ASM'} & g['at'] for g in pre): continue
+        pre = [g for g in conds if g['i'] < c['i'] and g['stack'][-1] not in _MATH and _compat(g['path'], c['path']) and (g['reverts'] or g['gate'] in gates)]
+        # isContract(to) written in assembly opens the hook branch; only as a revert condition does it keep contracts out
+        if any({'EOA', 'AUTH'} & g['at'] or 'ASM' in g['at'] and 'ecrecover' not in g['at'] and not (SIZE in g['at'] and not g['reverts']) for g in pre): continue
         if any(SIZE in g['at'] and SENDER in g['at'] and g['reverts'] for g in pre): continue
         before = [w for w in writes if w['i'] < c['i'] and _compat(w['path'], c['path'])]
         after = [w for w in writes if w['i'] > c['i'] and _compat(w['path'], c['path'])]
@@ -593,17 +643,24 @@ def _reentrancy(r):
             for l in _st(g['at']): guard.setdefault(l, g)
         # a bool keyed by the caller that must be set and is not consumed here = a role
         wrote = {w['loc'] for w in writes}
-        role = [l for l in guard if l[1][-1:] == ('SENDER',) and (re.search(r'\bbool\b', _type(F.id[l[0]])) or '.members' in l[1]) and l not in wrote and guard[l]['reverts']]
+        role = [l for l in guard if l[1][-1:] == ('SENDER',) and (re.search(r'\bbool\b', _type(F.id[l[0]])) or '.members' in l[1]) and l not in wrote and guard[l]['reverts'] and not _st(guard[l]['at']) & wrote]
         if role or _role(r, c['i'], c['path']): continue
         # some other check that the re-entered call would fail
+        movable = any(f.get('name') in ('transferFrom', 'safeTransferFrom') for f in entries(F, r.con))
+
         def blocks(w):
             if w['loc'] not in guard: return False
+            if guard[w['loc']]['stack'][-1] == 'sub' and w['at'] and w['at'] <= {TS, 'block.number'}: return False     # last = now: now - last stays valid
+            if guard[w['loc']]['stack'][-1] == 'sub' and (w['op'] in ('+=', '++') or w['loc'] in _st(w['at'])):          # acc += x keeps acc - debt valid
+                if not any(s['k'] == 'SUB' and s['i'] < w['i'] and w['loc'] in _st(s['a']) for s in ev) and not any(
+                        s['k'] == 'SUB' and s['i'] > guard[w['loc']]['i'] and w['loc'] in _st(s['b']) for s in ev): return False
             mint = any(_MINTING.search(s) for s in w['stack'][1:])
+            if mint and re.fullmatch(r'_?balances?(?:Of)?', F.id[w['loc'][0]]['name']) and movable: return False       # the caller moves the token away inside the hook
             keyed = [k for k in w['loc'][1] if not k.startswith('.')]
             if not keyed: return not (mint or w['op'] in ('++', '+=', 'push'))
             return not (mint and 'SENDER' not in keyed[-1:] and 'PARAM' not in keyed[-1:])
         if any(blocks(w) for w in before): continue
-        if any(g['i'] > c['i'] and g['reverts'] and 'SELFCMP' in g['at'] and _compat(g['path'], c['path']) for g in conds): continue
+        if any(g['i'] > c['i'] and g['reverts'] and 'SELFCMP' in g['at'] and g['stack'][-1] not in _MATH and _compat(g['path'], c['path']) for g in conds): continue
         sure = lambda b: set(b['path']) <= set(c['path']) or any(_MINTING.search(s) for s in b['stack'][1:])
         # the token id comes from a counter that is still old during the hook: the re-entered mint asks for the same id and reverts
         if any(w['loc'] in _st(c.get('ids', ())) and not any(b['loc'] == w['loc'] and sure(b) for b in before) for w in after): continue
@@ -638,9 +695,127 @@ def _reentrancy(r):
         g = guard.get(L)
         out.append(dict(pid='REEN_V14_' + c['how'], node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(w['node']), check_line=F.line(g['node']) if g else None,
                         slot=F.id[L[0]]['name'] + ''.join('[%s]' % k if k[0] != '.' else k for k in L[1]), op=w['op'], write_stack=w['stack'],
-                        paid=any(VALUE in x['at'] and x['reverts'] for x in pre), helper=F.id[c['fid']]['name']))
+                        gain=_gain(r, pre, c, w, amount | _paid(ev, c)), paid=any(VALUE in x['at'] and x['reverts'] for x in pre), helper=F.id[c['fid']]['name']))
         break
     return out
+
+
+def _covers(w, l):
+    """A write to slot `w` clears slot `l` (the same slot, or the struct that holds it)."""
+    return w[0] == l[0] and l[1][:len(w[1])] == w[1]
+
+
+def _attackers(r, c, open_slots):
+    """The called contract is chosen by the caller: a parameter, the caller, or a slot that anybody can fill with a parameter."""
+    at = c['target']
+    return bool(at) and all(a in (SENDER, PARAM) or isinstance(a, tuple) and (a[1][0], a[1][1][-1:]) in open_slots for a in at)
+
+
+def _listed(r, pre):
+    """The parameter must be on a list that the contract keeps (approvedTargets[target], listedTokens[token].state): it is not the caller's own contract."""
+    return any(l[1][:1] == ('PARAM',) and (re.match(r'mapping\(address => bool\)', _type(r.F.id[l[0]])) or re.search(r'listed|approv|allow|support|white|valid|enabled|trusted', r.F.id[l[0]]['name'], re.I))
+               for g in pre if g['reverts'] for l in _st(g['at']))
+
+
+def _version_lock(r, c):
+    """`require(copy.calls == state.calls)` after the call: any entry made inside it changes the counter."""
+    return any(g['k'] == 'COND' and g['i'] > c['i'] and g['reverts'] and '==' in r.F.text(g['node']) and any(a[0] == b[0] and a != b for a in _st(g['at']) for b in _st(g['at'])) for g in r.ev)
+
+
+def _open(e, pre):
+    """No caller check and no 'not a contract' check before event `e`."""
+    party = lambda g: _st(g['at']) and all(l[1] and l[1][0] not in ('SENDER', 'CONST') for l in _st(g['at']))       # msg.sender == deals[id].seller: anybody can own a deal
+    return not any('EOA' in g['at'] or 'AUTH' in g['at'] and not party(g) or SIZE in g['at'] and SENDER in g['at'] and g['reverts'] for g in pre)
+
+
+def _chosen_target(r, slots):
+    """REEN_V14_TARGET: a contract chosen by the caller is called while the slot that another payment of the function comes from is not cleared yet."""
+    F, ev = r.F, r.ev
+    if r.named_lock: return []
+    for c in ev:
+        if c['k'] != 'XCALL' or c['capped'] or c['how'] not in ('TYPED', 'LOW') or not _attackers(r, c, slots): continue
+        pre = [g for g in ev if g['k'] == 'COND' and g['i'] < c['i'] and _compat(g['path'], c['path']) and (g['reverts'] or g['gate'] in {i for i, s in c['path']})]
+        if not _open(c, pre) or _listed(r, pre) or _role(r, c['i'], c['path']): continue
+        writes = [w for w in ev if w['k'] == 'WRITE' and _compat(w['path'], c['path'])]
+        checked = {l for g in pre if g['stack'][-1] not in _MATH for l in _st(g['at'])}
+        if any(w['i'] < c['i'] and any(_covers(w['loc'], l) for l in checked) for w in writes): continue       # a check that the re-entered call fails
+        # the caller pays for every entry: a purchase, not a payout
+        if any(SENDER in p.get('src', ()) and _compat(p['path'], c['path']) and not (p['asset'] and _attackers(r, dict(target=p['asset']), slots)) for p in ev if p['k'] in ('PAY', 'LIBPAY')): continue
+        bought = {l for g in ev if g['k'] == 'COND' and VALUE in g['at'] and g['reverts'] and _compat(g['path'], c['path']) for l in _st(g['at'])}
+        for w in writes:
+            if w['i'] < c['i'] or w['op'] not in ('delete', '=') or w['op'] == '=' and w['at'] - {ZERO} or not [k for k in w['loc'][1] if k[0] != '.']: continue
+            if any(_covers(w['loc'], l) for l in bought): continue
+            for p in ev:
+                if p['k'] not in ('PAY', 'LIBPAY') or p['node'] is c['node'] or p['asset'] == 'SELF' or not _compat(p['path'], c['path']): continue
+                if p['asset'] != 'ETH' and (p.get('pull') or not p['asset'] or p['asset'] & {PARAM, SENDER} or _attackers(r, dict(target=p['asset']), slots)): continue
+                paid = [l for l in _st(p.get('sum', p['amount'])) if _covers(w['loc'], l)]
+                if p['i'] > c['i']:                                             # read again after the call = already cleared by the nested entry
+                    paid = [l for l in paid if not any(x['k'] == 'READ' and x['loc'] == l and c['i'] < x['i'] < p['i'] for x in ev)]
+                if not paid or any(v['i'] < c['i'] and _covers(v['loc'], l) for l in paid for v in writes): continue
+                if any(g['k'] == 'COND' and g['reverts'] and g['i'] > c['i'] and g['stack'][-1] not in _MATH and any(_covers(w['loc'], l) for l in _st(g['at'])) for g in ev): continue
+                return [dict(pid='REEN_V14_TARGET', node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(w['node']), check_line=F.line(p['node']),
+                             slot=F.id[paid[0][0]]['name'] + ''.join('[%s]' % k if k[0] != '.' else k for k in paid[0][1]), op=w['op'], write_stack=w['stack'], gain='paid from the stale slot',
+                             paid=False, helper=F.id[c['fid']]['name'])]
+    return []
+
+
+def _credits(e):
+    """The event gives somebody a claim: `+=` on a slot keyed by a user, or an internal mint."""
+    if e['k'] == 'PAY': return e['asset'] == 'SELF' and re.search('mint', (e['node'].get('expression') or {}).get('name') or '', re.I) is not None
+    return e['k'] == 'WRITE' and any(k in ('SENDER', 'PARAM') for k in e['loc'][1]) and e['op'] in ('+=', '=')
+
+
+def _balance_window(r, slots, others):
+    """REEN_V14_WINDOW: the contract's own balance is read before and after a call to a contract that the caller chooses.
+    credit: the difference is credited, so a nested deposit is counted twice; loan: a deposit made inside the call also satisfies the balance check."""
+    F, ev = r.F, r.ev
+    for c in ev:
+        if c['k'] != 'XCALL' or c['capped'] or not _attackers(r, c, ()): continue
+        pre = [g for g in ev if g['k'] == 'COND' and g['i'] < c['i'] and _compat(g['path'], c['path'])]
+        if not _open(c, pre) or _listed(r, pre) or _version_lock(r, c) or _role(r, c['i'], c['path']): continue
+        a = [e for e in ev if e['k'] == 'OWNBAL' and e['i'] < c['i'] and _compat(e['path'], c['path']) and not (e['token'] and _attackers(r, dict(target=e['token']), slots))]
+        b = [e for e in ev if e['k'] == 'OWNBAL' and e['i'] > c['i'] and _compat(e['path'], c['path'])]
+        for x in a:
+            for y in b:
+                if x['token'] != y['token']: continue
+                X, Y = 'OWNBAL:%d' % x['i'], 'OWNBAL:%d' % y['i']
+                why = who = None
+                locked = r.named_lock or any(w['k'] == 'WRITE' and w['i'] < c['i'] and any(w['loc'] in _st(g['at']) and g['reverts'] for g in pre) for w in ev)
+                if not locked and any(s['k'] == 'SUB' and Y in s['a'] and X in s['b'] for s in ev):
+                    for w in ev:
+                        if w['i'] > y['i'] and _credits(w) and Y in (w['at'] if w['k'] == 'WRITE' else w['amount']): why, who = 'credit', w
+                    if any(p['k'] in ('PAY', 'LIBPAY') and p['asset'] != 'SELF' and p['i'] > y['i'] and Y in p['amount'] for p in ev): why = None      # paid out again: a swap
+                loan = c['how'] in ('TYPED', 'LOW') and any(p['k'] in ('PAY', 'LIBPAY') and p['i'] < c['i'] and p['node'] is not c['node'] and not p.get('pull') and p['target'] and p['target'] <= {SENDER, PARAM} and SENDER not in p.get('src', ()) and _compat(p['path'], c['path']) for p in ev)
+                if not why and loan and any(g['k'] == 'COND' and g['reverts'] and g['i'] > y['i'] and {X, Y} <= g['at'] for g in ev):
+                    for o in others(x['token'], locked): why, who = 'loan', o; break
+                if why:
+                    return [dict(pid='REEN_V14_WINDOW', node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(who['node']), check_line=F.line(x['node']),
+                                 slot='own balance', op=why, write_stack=who['stack'], gain='deposit counted twice' if why == 'credit' else 'loan repaid by a deposit', paid=False, helper=F.id[c['fid']]['name'])]
+    return []
+
+
+def _more(F, con, runs):
+    """The two shapes that need the other entry functions of the contract."""
+    slots = set()
+    for r in runs:
+        if re.search(r'initiali[sz]|^_*init', (r.fn.get('name') or '') + ' '.join((m.get('modifierName') or {}).get('name') or '' for m in r.fn.get('modifiers') or []), re.I): continue
+        for w in r.ev:
+            if w['k'] != 'WRITE' or PARAM not in w['at'] or w['at'] - {PARAM}: continue
+            pre = [g for g in r.ev if g['k'] == 'COND' and g['i'] < w['i'] and g['reverts'] and _compat(g['path'], w['path'])]
+            if any('AUTH' in g['at'] for g in pre) or _role(r, w['i'], w['path']): continue
+            slots.add((w['loc'][0], w['loc'][1][-1:]))
+
+    def others(token, locked):
+        for r in runs:
+            if r.named_lock and locked or any('AUTH' in g['at'] and g['reverts'] for g in r.ev if g['k'] == 'COND'): continue
+            for p in r.ev:
+                if token is None and p['k'] == 'WRITE' and VALUE in p['at'] and _credits(p) or token is not None and p['k'] in ('PAY', 'LIBPAY') and p.get('pull') and (
+                        p['asset'] == token or not p['asset'] or not token) or token is not None and p['k'] == 'XCALL' and p['how'] == 'LOW' and 'delegatecall' in F.text(p['node']) and (
+                        re.match(r'(?:deposit|stake|join|bond|provide|addLiquidity)', r.fn.get('name') or '')):      # the pull is in a delegate that is not on the page
+                    for w in r.ev:
+                        if _credits(w) and _compat(w['path'], p['path']): yield w; break
+    for r in runs:
+        for h in (_chosen_target(r, slots) or _balance_window(r, slots, others)): yield r, h
 
 
 def _timestamp(r):
@@ -680,6 +855,7 @@ def findings(asts, sources, version, want=('Timestamp', 'Reentrancy'), only=None
     """asts, sources: one entry per file of the same compilation. A function that cannot be followed gives nothing; `errors` collects why."""
     F, out, seen = File(asts, sources, version), [], set()
     for con in F.top:
+        runs = []
         for f in entries(F, con):
             if only and f.get('name') not in only: continue
             try:
@@ -689,14 +865,15 @@ def findings(asts, sources, version, want=('Timestamp', 'Reentrancy'), only=None
             except Exception as x:
                 if errors is None: raise
                 errors.append('%s.%s %s %s' % (con['name'], f.get('name'), type(x).__name__, x)); continue
-            hits = (_reentrancy(r) if 'Reentrancy' in want else []) + (_timestamp(r) if 'Timestamp' in want else [])
-            for h in hits:
-                k = (h['pid'], f['id'])
-                if k in seen: continue
-                seen.add(k)
-                h.pop('node')
-                out.append(dict(h, contract=con['name'], function=f.get('name') or f.get('kind') or 'fallback', line=F.line(f), fsrc=f['src'],
-                                nparams=len(_params(f))))
+            runs.append(r)
+        hits = [(r, h) for r in runs for h in (_reentrancy(r) if 'Reentrancy' in want else []) + (_timestamp(r) if 'Timestamp' in want else [])]
+        for r, h in hits + (list(_more(F, con, runs)) if 'Reentrancy' in want else []):
+            f, k = r.fn, (h['pid'], r.fn['id'])
+            if h.get('gain') == '': h['pid'], h['gain'] = 'REEN_V14_LIMIT', 'more than the limit of one address'; k = (h['pid'], r.fn['id'])
+            if k in seen: continue
+            seen.add(k)
+            h.pop('node')
+            out.append(dict(h, contract=con['name'], function=f.get('name') or f.get('kind') or 'fallback', line=F.line(f), fsrc=f['src'], nparams=len(_params(f))))
     return out
 
 
