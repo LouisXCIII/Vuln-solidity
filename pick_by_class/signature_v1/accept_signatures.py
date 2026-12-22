@@ -2,7 +2,7 @@
 
 1. prepare   Keep only rows whose label came from somewhere other than our own rules, and remove rule atoms (R:, RK:) from the features.
              A signature trained on labels made by rule X, with "rule X fired" as a feature, scores near 100 % by repeating rule X.
-2. (train with learned_signature_v1.trainer, patched: signature_v1_trainer_fix.patch; it uses folds 0-2 only)
+2. (train with learned_signature_v1.trainer as on main since 322a706; the version in the zip needs signature_v1_trainer_fix.patch; it uses folds 0-2 only)
 3. gate      Judge each signature on folds the trainer never read. One family = one vote, right only if all its fired rows are positive.
              ACCEPT if the one-sided lower bound (5 % shared by all signatures of the class) reaches --min-lcb, no single label source
              carries the result, and it finds enough families that the current weak labels miss. The bound must also hold on those new

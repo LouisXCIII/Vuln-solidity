@@ -1,5 +1,5 @@
-"""Synthetic tests: python3 test_accept_signatures.py. With PIPELINE_DIR=<folder holding the patched learned_signature_v1> also runs end to end."""
-import json, os, random, subprocess, sys, tempfile, unittest
+"""Synthetic tests: python3 test_accept_signatures.py. With PIPELINE_DIR=<folder holding learned_signature_v1, such as the repository root> also runs end to end."""
+import hashlib, json, os, random, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import accept_signatures as A
@@ -45,7 +45,7 @@ class T(unittest.TestCase):
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as d:
             p = lambda x: os.path.join(d, x); env = dict(os.environ, PYTHONPATH=os.pathsep.join([HERE, os.environ['PIPELINE_DIR']]))
-            A.write(p('rows.jsonl.gz'), [dict(r, id='%s-%d' % (r['id'], f)) for f in range(5) for r in rows(60, 1, fold=f)])
+            A.write(p('rows.jsonl.gz'), [dict(r, id='%s-%d' % (r['id'], f), content_sha256=hashlib.sha256(('%s-%d' % (r['id'], f)).encode()).hexdigest()) for f in range(5) for r in rows(60, 1, fold=f)])
             with open(p('reg.json'), 'w') as f: json.dump({'version': 'protected-registry-v1', 'registry_id': 't', 'identities': {'family': ['zz']}, 'sources': []}, f)
             run = lambda *a: subprocess.run([sys.executable, '-m', *a], env=env, cwd=d, check=True, capture_output=True, text=True).stdout
             run('accept_signatures', 'prepare', '--rows', p('rows.jsonl.gz'), '--tiers', 'gold', '--out', p('clean.jsonl.gz'))

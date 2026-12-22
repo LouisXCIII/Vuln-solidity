@@ -67,7 +67,7 @@ Developed on folders 17, 18 and SmartBugs-wild; sample = the other 12 folders of
 - The 62 DIFFERS / HANDLED alerts were read one by one (by Claude, not by a person): 2 are wrong under "calls whose failure reverts
   anyway", both `deposit` functions that compare balances through a helper (`balance()`, `_balance()`), which v13 does not follow. The rest
   differ only because the money is still there, or because the run gave two tokens the same address.
-- So 1,648 of 1,650 decided alerts are right as a statement about the code, in 959 near-duplicate clusters (957 right; one-sided 95 % lower
+- So 1,648 of 1,650 decided alerts are right as a statement about the function alone (see the gap described further down), in 959 near-duplicate clusters (957 right; one-sided 95 % lower
   bound 99.3 %).
 - Only 293 of the 1,650 were reached without forcing a branch.
 - v13 alerts on 87 functions that v12 misses, all confirmed. v12 alerts on 12 functions where every bool is read.
@@ -113,6 +113,28 @@ Developed on folders 17, 18 and SmartBugs-wild; sample = the other 12 folders of
 - Missed before and after: `MarshelleInu` 2241 and 2265 (`success` is read, but only after another call has overwritten it), `VRFCoordinator` 1086
   (`(success);`). `RESULT_unused_return_59bbc6c_unseen2_2026-12-22.jsonl` has every site of the second sample. It is development data now.
 
+## Rule v13 at 0ab89a1 (PR 20), same check (2026-12-22)
+- All files read so far, against 59bbc6c: 1 alert lost (`ERC20_Asset_Pool` 248, correct) and 9 gained. Six gained ones are real: `DELTA_Limited_Staking`
+  606, `USDCReceiver` 727, `xlCHI` 1623, `FLOKITAMAInu` 687, `VRFCoordinator` 1086, `RBXStakeManager` 374. The other three belong to the
+  group below: `BundleExecutor` 97, `FlashBotsMultiCall` 62, `DELTA_Rebasing_L..` 1533.
+- Third unseen sample (1f 2f 51 bd c9 cd d8 e4 e9 fb; 10,270 files, 6,101 compiled): 873 alerts, 806 decided (IGNORED 788, DIFFERS 18) in 536
+  near-duplicate clusters, 132 reached without forcing. No alert is wrong because of a test inside the function. `MigrateERC20` 290 is marked as read
+  only because the run returned too short an array. `RESULT_unused_return_0ab89a1_unseen3_2026-12-22.jsonl` has every site.
+
+**Failures that another contract would catch: a gap in every count above.** The check replaces other contracts with stubs that always succeed. So it
+misses the case where the tokens are needed right after: `token.transferFrom(user, this, x); router.swap..(x, ..)`, or
+`pair.transferFrom(user, pair, x); pair.burn(to)`. If the transfer failed, the next call would normally revert, unless the contract already held enough
+tokens. Under "calls whose failure reverts anyway" a reviewer may call these alerts wrong.
+| sample | decided alerts | of this kind |
+|---|---|---|
+| third unseen (read by hand) | 806 | 28, in 25 clusters |
+| second unseen (text search only) | 817 | about 38 |
+| first unseen (text search only) | 807 | about 16 |
+| the 7,448 files (text search only) | 1,668 | about 51 |
+
+If all 28 count as wrong, the third sample is 778 of 806 right (96.5 %), below 98 %. The earlier statements "1,648 of 1,650", "2 wrong" and "1 wrong"
+count only faults visible inside the function. The text search gave 24 in the third sample: 1 false and 5 missed against reading by hand.
+
 **Known limit of the check.** Balances start at 10^24 tokens and 10^20 wei. A later test of an absolute balance (`== 0`, `== expected`) is then false in
 both runs, is forced in both, and the check reports IGNORED or DIFFERS although a real failure would revert. A later `>= amount` is true in both
 runs for the same reason. Read by hand any alert with a balance test after the call. Claude did this by
@@ -122,7 +144,7 @@ text search in both samples: the cases are the ones named above, and none is amo
 | proves | does not prove |
 |---|---|
 | nothing in the function reads the bool | that this token can return false at all (many revert instead) |
-| the transaction still completes when the call fails | that somebody can make it fail, or that money is lost |
+| the transaction still completes when the call fails, if every other contract it calls succeeds | that somebody can make it fail, or that money is lost |
 | the same for every caller path that was run | that a path reached by forcing branches can happen on chain |
 
 For a bare statement the first row is almost true by construction, so 99.9 % measures the rule against the code, not against a reviewer.
