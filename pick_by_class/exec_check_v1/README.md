@@ -84,14 +84,34 @@ Developed on folders 17, 18 and SmartBugs-wild; sample = the other 12 folders of
 | IGNORED / DIFFERS / HANDLED | 1,592 / 76 / 6 | 771 / 37 / 3 |
 | not decided | 164 | 93 |
 | the bool is read | 0 | 0 |
-| wrong when read by Claude (failure reverts or is caught) | 4 or 5, all new alerts | 2, and 2 more depend on an old balance |
+| wrong when read by Claude (failure reverts or is caught) | 4, all new alerts | 2, and 2 more depend on an old balance |
 
-- Against 0a1b009 on the same files: 2 alerts lost, both the known wrong ones; 30 gained. The wrong new ones are `DELTA_Limited_Staking` 619, 621,
-  633 and probably 606 (`require(balanceOf(..) == expected)` after the transfer), and `E4Lava` 567 (credit only when the balance reached 0).
+- Against 0a1b009 on the same files: 2 alerts lost, both the known wrong ones; 30 gained. The wrong new ones are `DELTA_Limited_Staking` 619, 621
+  and 633 (`require(balanceOf(..) == expected)` after the transfer), and `E4Lava` 567 (credit only when the balance reached 0).
 - Unseen folders: `UFT_Governance` 358 subtracts balances through a custom `sub256(..)`; `503b9580..` 486 is a `.call{value: msg.value}` followed by
   `require(address(this).balance == 0)`. `SmartSwapV2` 1440 and 1498 check `balanceOf(this) >= amount` afterwards, which catches the failure only
   if the contract held no tokens before. `RESULT_unused_return_pr16_unseen_2026-12-22.jsonl` has every site.
 - These 10 folders have now been read, so they are development data from here on.
+
+## Rule v13 after the balance-test fix (59bbc6c), same check (2026-12-22)
+| | same 7,448 files | last 10 folders | 10 more unread folders (10,405 files, 6,323 compiled) |
+|---|---|---|---|
+| alerts (unique) | 1,831 | 900 | 915 |
+| IGNORED / DIFFERS / HANDLED | 1,591 / 73 / 4 | 768 / 36 / 3 | 780 / 36 / 1 |
+| not decided | 163 | 93 | 98 |
+| the bool is read | 0 | 0 | 1 |
+
+- Second unseen sample (05 19 27 42 57 83 ba c3 cb f0): 817 decided alerts in 516 near-duplicate clusters, 184 reached without forcing. One is
+  wrong when read by Claude: `ERC20_Asset_Pool` 248 reads the result in assembly (`returndatasize()`, `returndatacopy`) and then requires it. The run
+  also marks `ConvertPortal` 366 as read; the source does not read it, the run returned too short an array. `FCORE` 2616 is borderline: a
+  failed transfer probably makes the Uniswap `mint` that follows revert.
+- Correctly dropped: `DELTA_Limited_Staking` 619, 621, 633, `E4Lava` 567, `UFT_Governance` 358, `503b9580..` 486.
+- Dropped although the failure goes unnoticed (real cases now missed): `USDCReceiver` 727 and `xlCHI` 1623 (`require(address(this).balance >=
+  balanceBefore - amount)` is also true when nothing was sent), `FLOKITAMAInu` 687 (`balance - initial > 0` with the first read before a
+  swap), `DELTA_Limited_Staking` 606 (the balance is read again after the call and later amounts follow from it, so `== expected` still holds).
+- Dropped, open: `SmartSwapV2` 1440, 1498 and `BatonFarm` 3480 test a lower bound on the receiver's balance, which tokens already there can meet.
+- Missed before and after: `MarshelleInu` 2241 and 2265 (`success` is read, but only after another call has overwritten it), `VRFCoordinator` 1086
+  (`(success);`). `RESULT_unused_return_59bbc6c_unseen2_2026-12-22.jsonl` has every site of the second sample. It is development data now.
 
 **Known limit of the check.** Balances start at 10^24 tokens and 10^20 wei. A later test of an absolute balance (`== 0`, `== expected`) is then false in
 both runs, is forced in both, and the check reports IGNORED or DIFFERS although a real failure would revert. A later `>= amount` is true in both

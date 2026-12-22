@@ -5,13 +5,15 @@
 2. (train with learned_signature_v1.trainer, patched: signature_v1_trainer_fix.patch; it uses folds 0-2 only)
 3. gate      Judge each signature on folds the trainer never read. One family = one vote, right only if all its fired rows are positive.
              ACCEPT if the one-sided lower bound (5 % shared by all signatures of the class) reaches --min-lcb, no single label source
-             carries the result, and it finds enough families that the current weak labels miss. weight = that lower bound.
+             carries the result, and it finds enough families that the current weak labels miss. The bound must also hold on those new
+             families alone: rows sent to a judge because a rule fired only show how good that rule is. weight = the smaller bound.
              Anything else gets weight 0. A signature that does not fire says nothing: never write a negative label from it.
 
   python3 -m accept_signatures prepare --rows signature_rows.jsonl.gz --tiers TIER [TIER ...] --out rows_clean.jsonl.gz
   python3 -m accept_signatures gate --rows rows_clean.jsonl.gz --bank signature_bank.json --out signature_gate.json
 Run with PYTHONPATH holding both this folder and the folder that contains learned_signature_v1/.
-Row fields used beyond the trainer's own: label_tier, label_source, and weak_label (1 if a current rule already labels the row positive).
+Row fields used beyond the trainer's own: label_tier, label_source, and weak_label (1 if any current rule fires on the row, or the row was
+sent to its judge because a rule fired).
 """
 import argparse, collections, gzip, json, math
 
@@ -79,6 +81,10 @@ def gate(rows, signatures, folds=(3, 4), min_lcb=0.80, min_new=0.10):
                 if w and sum(w.values()) / len(w) < min_lcb: why.append('precision %.2f without source %s' % (sum(w.values()) / len(w), s))
         if any('weak_label' not in r for r in fired): why.append('weak_label missing, so repetition of current labels is unknown')
         elif new < min_new: why.append('repeats current labels: only %.0f%% of families are new' % (100 * new))
+        else:                                                                           # rows picked because a rule fired can hide a bad signature
+            w = votes([r for r in fired if not r['weak_label']]); lcb_new = lower_bound(sum(w.values()), len(w), alpha)
+            lcb = min(lcb, lcb_new)
+            if lcb_new < min_lcb: why.append('lower bound %.3f < %.2f where no current rule fires (%d/%d families)' % (lcb_new, min_lcb, sum(w.values()), len(w)))
         out.append(dict(signature_id=sid, class_id=cls, families=n, right=right, lower_bound=round(lcb, 4), new_share=round(new, 3),
                         accept=not why, weight=0.0 if why else round(lcb, 3), why=why))
     return out

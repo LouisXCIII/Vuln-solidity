@@ -30,6 +30,10 @@ class T(unittest.TestCase):
     def test_clones_are_one_vote(self): self.assertFalse(self.one(rows(8, 1, clones=20))['accept'])
     def test_wrong(self): self.assertFalse(self.one(rows(200, .7))['accept'])
     def test_repeats_rules(self): self.assertIn('repeats', ' '.join(self.one(rows(40, 1, weak=lambda i: 1))['why']))
+    def test_rows_picked_by_a_rule(self):
+        hits = rows(300, 1, weak=lambda i: 1); others = [dict(r, family='o' + r['family']) for r in rows(60, .5, seed=1)]
+        self.assertIn('where no current rule fires', ' '.join(self.one(hits + others)['why']))
+
     def test_one_sided_source(self): self.assertIn('without negatives', ' '.join(self.one(rows(40, 1, source=lambda i: 'abz'[i % 3]))['why']))
     def test_trainer_folds_do_not_count(self): self.assertEqual(0, self.one(rows(40, 1, fold=2))['families'])
 
