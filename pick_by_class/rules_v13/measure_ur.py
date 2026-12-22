@@ -3,7 +3,9 @@
 Reads the answered v7 and v8 kits and the wave-3 labels (AI raters, definition A11), compiles the D2 contract behind each item and
 prints, per set, the alerts of both rules on VULN and SAFE items and how often v13 abstains. All three sets have been scored before,
 so the numbers are DEVELOPMENT numbers, not a certificate. It opens nothing under zellic_d3 / zellic_d4 and no protected set.
-  python3 -I pick_by_class/rules_v13/measure_ur.py [--data DATASET_DIR] [--solc-dir ~/.solcx] [--jobs 4]
+  python3 -I pick_by_class/rules_v13/measure_ur.py [--data DATASET_DIR] [--solc-dir ~/.solcx] [--jobs 4] [--show]
+--show also prints the code and the compiler's types of every item to look at: v12 alerts that v13 drops, v13 alerts on SAFE
+items, VULN items without a v13 alert, and items that do not compile.
 Writes out/ur_v13_items.tsv (ids, labels, decisions; no source code) and out/ur_v13_summary.json.
 """
 import argparse
@@ -119,9 +121,28 @@ def function_end(src, name, ls):
     return None
 
 
+def show(kind, name, row, label, p12, p13, status, root):
+    print('\n## %s | %s | %s | v12 %s | v13 %s | %s | %s' % (kind, name, label, p12, p13, status, row))
+    sid, fname_, ls = row.split(':', 1)[1].rsplit(':', 2)
+    folder, f = sid.split('|', 1); fname, idx = f.rsplit('#', 1); ls = int(ls)
+    files, compiler, remap = load_unit(os.path.join(root, folder, fname))
+    path, src = files[int(idx)]; end = function_end(src, fname_, ls)
+    print('\n'.join(src.split('\n')[ls - 1:end]))
+    if not status.startswith('ok'):
+        print('   pragmas %s, solc tried %s' % (sorted({m for _, t in files for m in re.findall(r'pragma\s+solidity\s+([^;]+);', t)}), U.candidate_versions(dict(files), compiler)))
+        return
+    ast = U._solc(tuple(map(int, status.split()[1].split('.'))), dict(files), remap, 120)[0][path]; raw = src.encode('utf-8', 'replace')
+    for n in U._walk(ast):
+        c = U._callee(n) if n['nodeType'] == 'FunctionCall' else {}
+        line = raw.count(b'\n', 0, int(n['src'].split(':')[0])) + 1
+        if ls <= line <= end and c.get('memberName') in ('transfer', 'transferFrom', 'send', 'call'):
+            print('   type, line %d: .%s is %s' % (line - ls + 1, c['memberName'], c['typeDescriptions'].get('typeString')))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=DATA); ap.add_argument('--solc-dir', default=U.SOLC_DIR); ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--show', action='store_true')
     a = ap.parse_args()
     U.SOLC_DIR = os.path.expanduser(a.solc_dir)
     if not U.installed():
@@ -139,7 +160,7 @@ def main():
         for part in pool.imap_unordered(job, [k + (v,) for k, v in sorted(units.items())]):
             res.update({r: (p12, p13, st) for r, p12, p13, st in part})
     out = os.path.join(HERE, 'out'); os.makedirs(out, exist_ok=True)
-    summary = {}
+    summary, looks = {}, []
     with open(os.path.join(out, 'ur_v13_items.tsv'), 'w') as fo:
         fo.write('set\trow_id\tstratum\tlabel\tv12\tv13\tcompile\n')
         for name, L in sets.items():
@@ -153,6 +174,10 @@ def main():
                 c[y] += 1; c['compiled'] += ok; why['ok' if ok else st] += 1
                 c['v12_' + y] += bool(p12); c['v13_' + y] += bool(p13)
                 c['v12_compiled_' + y] += bool(p12) and ok
+                kind = ('NOT COMPILED' if not ok else 'DROPPED' if p12 and not p13 else 'SAFE ALERT' if p13 and y == 'SAFE' else
+                        'MISSED' if y == 'VULN' and not p13 else None)
+                if a.show and kind:
+                    looks.append((kind, name, row, y, p12, p13, st, root))
                 c['dropped_' + y] += bool(p12) and not p13 and ok; c['added_' + y] += bool(p13) and not p12
             summary[name] = dict(c, compile_status=dict(why))
             pr = lambda k: '%d right, %d wrong' % (c[k + '_VULN'], c[k + '_SAFE'])
@@ -163,6 +188,8 @@ def main():
             print('  removed by v13 (compiled) %d VULN, %d SAFE; added by v13 %d VULN, %d SAFE' % (c['dropped_VULN'], c['dropped_SAFE'], c['added_VULN'], c['added_SAFE']))
             print('  compile', dict(why))
     json.dump(summary, open(os.path.join(out, 'ur_v13_summary.json'), 'w'), indent=1)
+    for x in looks:
+        show(*x)
 
 
 if __name__ == '__main__':

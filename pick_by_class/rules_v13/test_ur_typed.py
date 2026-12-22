@@ -3,7 +3,9 @@
 import os
 import re
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ur_typed as U
@@ -35,6 +37,12 @@ CASES = {
     'own_token':        ('Token(address(this)).transfer(a, v);', None),
     'nft':              ('nft.transferFrom(msg.sender, a, v);', None),
     'other_args':       ('game.transfer(a, v, v);', None),
+    'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
+    'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
+    'balance_before':   ('require(token.balanceOf(a) >= v); token.transfer(a, v);', BARE),
+    'balance_after':    ('token.transfer(a, v); total = token.balanceOf(a);', BARE),
+    'balance_of_other': ('uint b = token.balanceOf(msg.sender); token.transfer(a, v); total = token.balanceOf(a) - b;', BARE),
+    'balance_of_token2': ('uint b = game.balanceOf(a); token.transfer(a, v); total = game.balanceOf(a) - b;', BARE),
     'send_bare':        ('PAY(a).send(v);', CALL),
     'send_unused':      ('bool ok = PAY(a).send(v);', SUCCESS),
     'send_required':    ('require(PAY(a).send(v));', None),
@@ -61,12 +69,12 @@ def source(version):
     vis = 'external' if kind != 'old' else 'public'
     head = 'interface' if kind != 'old' else 'contract'
     return '\n'.join(['pragma solidity ^%s;' % version, '// é: solc offsets count bytes, not characters',
-                      '%s Token { function transfer(address a, uint v) %s returns (bool); function transferFrom(address a, address b, uint v) %s returns (bool); }' % (head, vis, vis),
+                      '%s Token { function transfer(address a, uint v) %s returns (bool); function transferFrom(address a, address b, uint v) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis, vis),
                       '%s VoidToken { function transfer(address a, uint v) %s; function transferFrom(address a, address b, uint v) %s; }' % (head, vis, vis),
                       '%s Vault { function transfer(address a, uint v) %s; }' % (head, vis),
-                      '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); }' % (head, vis),
+                      '%s Game { function transfer(address a, uint v, uint w) %s returns (bool); function balanceOf(address a) %s returns (uint); }' % (head, vis, vis),
                       'library L { function lib(Token token, address a, uint v) internal { token.transfer(a, v); } }',
-                      'contract C {', '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag;'] + fns + ['}', ''])
+                      'contract C {', '    Token token; VoidToken voidToken; Vault vault; Game game; Token nft; bool flag; uint total;'] + fns + ['}', ''])
 
 
 class Typed(unittest.TestCase):
@@ -109,6 +117,15 @@ class Typed(unittest.TestCase):
         facts, status = U.analyze({'t.sol': 'contract C { Missing m; }'})
         self.assertIsNone(facts)
         self.assertFalse(status.startswith('ok'))
+
+    def test_binaries_are_keyed_by_the_version_they_report(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(U, 'SOLC_DIR', d):
+            path = os.path.join(d, 'solc-v0.5.17')
+            with open(path, 'w') as f:
+                f.write('#!/bin/sh\necho "Version: 0.5.16+commit.9c3226ce.Linux.g++"\n')
+            os.chmod(path, 0o755)
+            self.assertEqual({(0, 5, 16): path}, U.installed())
+            self.assertEqual([], U.candidate_versions({'a.sol': 'pragma solidity =0.5.17;'}))
 
     def test_pragma_ranges(self):
         yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),

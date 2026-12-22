@@ -17,6 +17,7 @@ Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. O
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
   detect(code, in_lines(facts['a.sol'], ls, le))    # code = text of the function on lines ls..le; facts None = abstain
 """
+import functools
 import json
 import os
 import re
@@ -44,12 +45,24 @@ def enabled():
 
 # ---- compiling -------------------------------------------------------------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
+def _real_version(path):
+    """The version a binary reports. File names can lie: one machine's solc-v0.5.17 is 0.5.16 (PREREG_mutation_v5)."""
+    try:
+        r = subprocess.run([path, '--version'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r'Version: (\d+)\.(\d+)\.(\d+)', r.stdout.decode('utf-8', 'replace'))
+    return tuple(map(int, m.groups())) if m else None
+
+
 def installed():
+    """{version: path} for every binary in SOLC_DIR, by the version it reports."""
     out = {}
-    for f in (os.listdir(SOLC_DIR) if os.path.isdir(SOLC_DIR) else []):
-        m = re.fullmatch(r'solc-v(\d+)\.(\d+)\.(\d+)', f)
-        if m and tuple(map(int, m.groups())) >= MIN_SOLC:
-            out[tuple(map(int, m.groups()))] = os.path.join(SOLC_DIR, f)
+    for f in sorted(os.listdir(SOLC_DIR) if os.path.isdir(SOLC_DIR) else []):
+        v = _real_version(os.path.join(SOLC_DIR, f)) if re.fullmatch(r'solc-v\d+\.\d+\.\d+', f) else None
+        if v and v >= MIN_SOLC:
+            out[v] = os.path.join(SOLC_DIR, f)
     return out
 
 
@@ -179,6 +192,20 @@ def _is_read(fn, var):
     return False
 
 
+def _balance_compared(fn, st, call, text):
+    """Is the same `token.balanceOf(x)` read before and after the transfer? Then a failed transfer shows up as an unchanged balance:
+    the function reverts or credits nothing, which the definition does not count ("calls whose failure reverts anyway")."""
+    start, length = map(int, st['src'].split(':')[:2])
+    token = re.sub(r'\s+', '', text(_callee(call)['expression']))
+    before, after = set(), set()
+    for n in _walk(fn['body']):
+        if n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'balanceOf':
+            if re.sub(r'\s+', '', text(_callee(n)['expression'])) == token:
+                at = int(n['src'].split(':')[0])
+                (before if at < start else after if at >= start + length else set()).add(re.sub(r'\s+', '', text(n)))
+    return bool(before & after)
+
+
 def _stored_in(st, local):
     """-> (call, id of the local variable that receives its first return value) for a declaration or an assignment statement."""
     if st['nodeType'] == 'VariableDeclarationStatement':
@@ -222,6 +249,8 @@ def findings(ast, source):
                     kind = _kind(call, text) if var is not None else None
                     if kind and not _is_read(fn, var):
                         pid = 'RET_V13_ERC20_UNUSED' if kind == 'ERC20' else 'RET_V13_SUCCESS_UNUSED'
+                if pid and pid.startswith('RET_V13_ERC20') and _balance_compared(fn, st, st['expression'] if bare else call, text):
+                    pid = None
                 if pid:
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],
                                     function=fn.get('name') or fn.get('kind') or ''))
