@@ -44,8 +44,8 @@ class ReleaseWeakV2(unittest.TestCase):
 
     def tearDown(self): self.t.cleanup()
 
-    def plan(self):
-        return B.plan(argparse.Namespace(v1=self.p('v1'), work=self.p('w'), sources=[self.p('src')], source_map=None, map_root='.'))
+    def plan(self, pilot=0):
+        return B.plan(argparse.Namespace(v1=self.p('v1'), work=self.p('w'), sources=[self.p('src')], source_map=None, map_root='.', pilot_per_class=pilot))
 
     def fake_run(self, ids=None, break_file=None, shift=True):
         """stands in for the corpus pipeline: staged file with shifted lines, CSV, hints and slice records"""
@@ -88,6 +88,35 @@ class ReleaseWeakV2(unittest.TestCase):
             if i % 2 and i % 10 < 5: r['ast_mode'] = 'parse_only'
         os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows); d = L.run(self.p('x'))['classes']['CallToUnknown']['construction']
         self.assertEqual(d['verdict'], 'FAIL'); self.assertGreater(d['auc'], 0.65)
+
+    def test_member_call_is_content_not_construction(self):
+        rows = [row(i, CTU, i % 2, group='q%d' % i) for i in range(600)]
+        for i, r in enumerate(rows):
+            if i % 2: r['indices'].append(4530); r['token_lines'].append(1)      # '.' only in positives
+        os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows)
+        self.assertEqual(L.run(self.p('x'))['classes']['CallToUnknown']['construction']['auc'], 0.5)
+
+    def test_attribution_and_what_a_rebuild_cannot_fix(self):
+        rows = [row(i, CTU, i % 2, group='q%d' % i, ast_mode='parse_only' if i % 2 and i % 4 == 1 else 'full') for i in range(600)]
+        rows += [row(2000 + i, CTU, 1, enrich=True, src='ctu_aec', ast_mode='full') for i in range(300)] + [row(9000, CTU, 1, enrich=True, src='mut_v5_ct')]
+        os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows); r = L.run(self.p('x')); d = r['classes']['CallToUnknown']
+        self.assertGreater(d['by_feature']['edges'], 0.7); self.assertAlmostEqual(d['without_enrich']['auc'], 0.75, delta=0.03); self.assertEqual(d['without_enrich']['n_pos'], 300)
+        self.assertEqual(r['enrich_and_mutant_rows']['mut_v5_ct [mutant]'], {'rows': 1, 'CallToUnknown|pos': 1})
+
+    def test_pilot_takes_a_fixed_small_part(self):
+        self.assertEqual(self.plan(pilot=5)['stats']['PILOT_rows'], 5); a = sorted(os.listdir(self.p('w', 'src')))
+        self.plan(pilot=5); self.assertEqual(a, sorted(os.listdir(self.p('w', 'src'))))
+
+    def test_rows_rebuilt_by_another_builder_are_not_enrich(self):
+        self.assertFalse(L.is_enrich(row(1, CTU, 1, src='ctu_aec'))); self.assertTrue(L.is_enrich(row(1, CTU, 1, src='ctu_aec', edges=None)))
+        self.assertTrue(L.is_enrich(row(1, CTU, 1, enrich=True)))
+
+    def test_mixed_source_can_still_give_the_label_away(self):
+        rows = [row(i, CTU, 0) for i in range(900)] + [row(5000 + i, CTU, i % 2, src='ctu_aec') for i in range(200)]
+        os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows); B.write_gz(self.p('x', 'val.jsonl.gz'), [row(9000, CTU, 0)])
+        d = L.run(self.p('x'))['classes']['CallToUnknown']
+        self.assertEqual((d['construction']['auc'], d['one_sided']['share_of_positive_weight']), (0.5, 0.0)); self.assertGreater(d['source_only']['auc'], 0.9)
+        self.assertEqual(d['labelled_rows'], {'train': {'pos': 100, 'neg': 1000}, 'val': {'pos': 0, 'neg': 1}})
 
     def test_few_groups_is_not_a_pass(self):
         rows = [row(i, CTU, i % 2, group='q%d' % (i % 6), ast_mode=random.Random(i).choice(['full', 'parse_only'])) for i in range(60)]

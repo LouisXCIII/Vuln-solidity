@@ -115,6 +115,12 @@ def plan(a):
         st['enrich_rows'] += 1; r.pop('edges', None); r.pop('token_lines', None); r.pop('indices', None); rows.append(r)
     st['enrich_rows_val'] = sum(LC.is_enrich(r) for r in LC.rows_of(a.v1 + '/val.jsonl.gz'))
     if st['enrich_rows_val']: raise SystemExit('val holds %d enrich rows; this builder copies val unchanged. Stop.' % st['enrich_rows_val'])
+    if a.pilot_per_class:                                                 # the same few files per class on every run; never use the result for training
+        files = collections.defaultdict(set)
+        for r in rows:
+            for c, y, _ in LC.targets(r): files[c, y].add((LC.h01('pilot', r['content_sha256']), r['content_sha256']))
+        pick = {s for v in files.values() for _, s in sorted(v)[:a.pilot_per_class]}; rows = [r for r in rows if r['content_sha256'] in pick]
+        st['PILOT_rows'] = len(rows)
     need = {r['file_name'] for r in rows}; idx = collections.defaultdict(set)
     if a.source_map:
         with open(a.source_map, newline='') as f:
@@ -283,6 +289,7 @@ def main():
     ap = argparse.ArgumentParser(); s = ap.add_subparsers(dest='cmd', required=True)
     p = s.add_parser('plan'); p.add_argument('--v1', required=True); p.add_argument('--work', required=True); p.add_argument('--sources', nargs='+', required=True)
     p.add_argument('--source-map'); p.add_argument('--map-root', default='.')
+    p.add_argument('--pilot-per-class', type=int, default=0, help='small part: N files per class with positives and N with negatives')
     p = s.add_parser('assemble')
     for k in ('v1', 'work', 'run', 'staged', 'out'): p.add_argument('--' + k, required=True)
     a = ap.parse_args(); (plan if a.cmd == 'plan' else assemble)(a)
