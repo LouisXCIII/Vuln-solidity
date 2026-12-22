@@ -20,6 +20,11 @@ rest was split by hash.
 
 Held compiles file by file at 66 of 126 files; many of its addresses are several files of one source and must be compiled together first.
 
+Leak to report beside any held recall figure (told by the CTU/AC thread, 2026-12-22): its bulk scans ran the CTU/AC rules (v14 and an
+early v15) over 14 held files without filtering by address. None gave an alert and none was opened: tecraspace, umbrella-network,
+rari-capital-fei-protocol, inversefinance, jay, dexible, revertfinance, paraspace-nft, mimspell, uwerx, zunamiprotocol, orbitchain,
+socketgateway, gain. Measure held only once all rule threads are frozen.
+
 HELD: do not open those files, PoCs or write-ups while changing rules. Only compilation was run on them. Use once, for recall of RULES.
 Not usable to score the model: the trainset takes DeFiHackLabs before 2025 as positives. Rules v10/v11 were studied on pre-2025 incidents too,
 so held is not clean for them.
