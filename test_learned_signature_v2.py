@@ -55,6 +55,18 @@ class TrainerV2(unittest.TestCase):
         data = rows(1, 600, MISSING_GUARD); pair = lambda f: dict(data[0], id='p%d' % f, family='p%d' % f, fold=f)
         self.assertEqual([train(data, registry(), pairs=[pair(f)])[1]['parameters']['pair_rows'] for f in range(5)], [1, 1, 0, 0, 0])
 
+    def test_undecided_rows_correct_the_search(self):
+        """The runner gives no label where a helper checks the caller. Only the undecided rows show that `sink without guard` is not enough."""
+        data = rows(1, 600, MISSING_GUARD); alert = lambda bank, *f: any(fires(s, f) for s in bank)
+        blind = lambda *f, folds=range(5): [dict(r, id='u' + r['id'], label=None, family='u' + r['family'], features=list(f), content_sha256='u' + r['content_sha256'])
+                                            for r in data if r['label'] == 1 and r['fold'] in folds]
+        self.assertTrue(alert(train(data, registry())[0], 'C:sink', 'C:helper'))
+        self.assertFalse(alert(train(data, registry(), undecided=blind('C:sink', 'C:helper'))[0], 'C:sink', 'C:helper'))
+        bank, rep = train(data, registry(), undecided=blind('C:sink', folds=(2, 3, 4)) + [dict(r, id='v' + r['id'], family='v' + r['family'], content_sha256='v' + r['content_sha256'])
+                                                                                       for r in blind('C:sink', folds=(2, 3, 4))])
+        self.assertFalse(alert(bank, 'C:sink'))                                              # most alerts undecided: the bound speaks for the smaller part
+        self.assertTrue(any(t['calibrated'] and not t['accepted'] for t in rep['classes']['Reentrancy']['tested']))
+
     def test_noise_is_not_accepted(self):
         for seed in range(5):
             self.assertEqual(train(rows(seed, 300, lambda R, s, g: R.random() < .7), registry())[0], [])

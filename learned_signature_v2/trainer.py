@@ -7,8 +7,12 @@ What v2 does:
      `shortlist` signatures per class, each explaining families the earlier ones miss;
      Then every condition has to earn its place (`simplify`): it is dropped unless the rows it keeps out are mostly wrong. Rows from
      version pairs (--pairs: a function before and after a fix, label 1 / 0) take part here, and only those of the discovery folds;
+     Rows whose run gave no label (--undecided, label null) count as wrong here. Without them the search is blind to everything the
+     runner cannot decide, and those are not a random part: a guard it cannot get past leaves no label, so `no check seen` looks clean;
   2. calibration folds 2-4 together, read once: only the shortlist is tested, so the 5 % is shared by at most `shortlist` hypotheses,
      with the exact binomial bound. Five hypotheses need 21 clean families in total, one needs 14. weight = the bound;
+     The undecided families it fires on are counted beside that. More than `max_undecided` of all the fired ones: not accepted, because
+     the bound then speaks for the smaller part only;
   3. a signature must beat its class: where most families are positive anyway, precision alone shows nothing;
   4. optional --audit folds, taken away from calibration: the bound must hold there again. That asks for the same families twice.
 Nothing learned on folds 2+ flows back into 1. A signature that does not fire says nothing (never a negative label).
@@ -127,12 +131,12 @@ def simplify(tables, conj, target):
 
 def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(0, 1), calibration=(2, 3, 4), audit=(), max_all=3, max_none=2,
           beam=12, min_discovery_families=8, slack=0.15, min_atom_families=4,
-          pairs=(), simpler=True):
+          pairs=(), simpler=True, undecided=(), max_undecided=0.5):
     rows = [_row(r) for r in rows]; check_folds(rows)
     if len(set(discovery) | set(calibration) | set(audit)) != len(discovery) + len(calibration) + len(audit): raise ValueError('folds overlap')
     clean = lambda rs: [r for r in rs if has_match_identity(r) and not registry.hits(r)]
     usable, pairs = clean(rows), [r for r in clean(map(_row, pairs)) if r['fold'] in discovery]
-    check_folds(usable + pairs)
+    unknown = clean(_row(dict(r, label=0)) for r in undecided); check_folds(usable + pairs + unknown)
     report, bank = dict(input_rows=len(rows), usable_rows=len(usable), classes={}), []
     for cls in ALLOWED_CLASSES:
         part = lambda folds: [r for r in usable if r['class_id'] == cls and r['fold'] in folds]
@@ -142,7 +146,9 @@ def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(
         if not d or not c: continue
         count = collections.Counter(a for f, a in {(r['family'], a) for r in d for a in r['features']})
         n_fam = len({r['family'] for r in d}); names = sorted(a for a, k in count.items() if min_atom_families <= k)
-        D, C, U = Table(d, names), Table(c, names), Table(u, names)
+        open_rows = lambda folds: [r for r in unknown if r['class_id'] == cls and r['fold'] in folds]
+        D, C, U = Table(d + open_rows(discovery), names), Table(c, names), Table(u, names)
+        C_open = Table(c + open_rows(calibration), names)
         found = shortlist(D, names, shortlist_size, max_all, max_none, beam, min_discovery_families, target - slack)
         if simpler:
             tables = [D, Table([r for r in pairs if r['class_id'] == cls], names)]
@@ -154,13 +160,16 @@ def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(
                 right, n, _ = table.votes(table.fires(conj)); b_right, b_n = table.base()
                 res[key] = dict(right=right, families=n, bound=round(lower_bound(right, n, alpha / share), 4) if n else 0.0, base=round(b_right / b_n, 4) if b_n else 0.0)
             ok = lambda k: res[k]['bound'] >= target and res[k]['bound'] > res[k]['base']
-            res['calibrated'], res['accepted'] = ok('calibration'), ok('calibration') and (not audit or ok('audit'))
+            sure = {r['family'] for r, hit in zip(c, C.fires(conj)) if hit}
+            left = {r['family'] for r, hit in zip(c + open_rows(calibration), C_open.fires(conj)) if hit} - sure
+            res['undecided_families'] = len(left); clear = len(left) <= max_undecided * len(sure | left)
+            res['calibrated'], res['accepted'] = ok('calibration'), ok('calibration') and clear and (not audit or ok('audit'))
             res['weight'] = round(min(res['calibration']['bound'], res['audit']['bound'] if audit else 1.0, 0.94), 3) if res['accepted'] else 0.0
             info['tested'].append(res)
             if res['accepted']:
                 bank.append(dict(signature_id='LS2_' + sha256_json(dict({'class': cls}, **show))[:20], class_id=cls, weight=res['weight'], **show))
     report['parameters'] = dict(target=target, shortlist=shortlist_size, alpha=alpha, discovery=list(discovery), calibration=list(calibration), audit=list(audit),
-                                max_all=max_all, max_none=max_none, beam=beam, simpler=simpler, pair_rows=len(pairs), min_discovery_families=min_discovery_families, slack=slack)
+                                max_all=max_all, max_none=max_none, beam=beam, simpler=simpler, undecided_rows=len(unknown), max_undecided=max_undecided, pair_rows=len(pairs), min_discovery_families=min_discovery_families, slack=slack)
     return bank, report
 
 
@@ -174,10 +183,11 @@ def main():
     ap.add_argument('--output', type=Path, required=True); ap.add_argument('--target', type=float, default=0.80); ap.add_argument('--shortlist', type=int, default=5)
     ap.add_argument('--audit', type=int, nargs='*', default=[])
     ap.add_argument('--pairs', type=Path, help='rows of functions before (label 1) and after (label 0) a fix')
+    ap.add_argument('--undecided', type=Path, help='rows whose label could not be found out')
     a = ap.parse_args(); registry = ProtectedRegistry.load(a.protected_registry)
     bank, report = train(read_jsonl(a.input), registry, a.target, a.shortlist, calibration=tuple(f for f in (2, 3, 4) if f not in a.audit), audit=tuple(a.audit),
-                         pairs=read_jsonl(a.pairs) if a.pairs else ())
-    out = dict(version='signature-bank-v2.1', use='weak positive training labels only', input_sha256=sha256_file(a.input), registry_id=registry.registry_id, signatures=bank, report=report)
+                         pairs=read_jsonl(a.pairs) if a.pairs else (), undecided=read_jsonl(a.undecided) if a.undecided else ())
+    out = dict(version='signature-bank-v2.2', use='weak positive training labels only', input_sha256=sha256_file(a.input), registry_id=registry.registry_id, signatures=bank, report=report)
     a.output.write_text(json.dumps(out, indent=1, sort_keys=True) + '\n'); print(len(bank), 'signatures accepted')
 
 

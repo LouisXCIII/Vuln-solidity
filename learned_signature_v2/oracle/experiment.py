@@ -34,7 +34,7 @@ def load(pool, files):
         for k, r in enumerate(d['rows']):
             counts[r['class_id'], str(r['label'])] += 1
             key, fold = (r['class_id'], r['fn_hash'], tuple(r['atoms_typed'])), int(hashlib.sha256(d['scope'].encode()).hexdigest(), 16) % 5
-            if r['label'] is None: undecided.setdefault(key, dict(r, family=d['scope'], fold=fold)); continue
+            if r['label'] is None: undecided.setdefault(key, dict(r, file=d['file'], family=d['scope'], fold=fold)); continue
             if key in kept: counts[r['class_id'], 'copy'] += 1; continue
             name, path = re.match(r'(@?[^@]+@[^/]+)/(.*)', d['file']).groups(); n, v = name.rsplit('@', 1)
             g = grams(L.strip(pool.load(pool.index[n][v])['sol'][path]), r['line'])

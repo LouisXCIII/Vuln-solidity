@@ -18,8 +18,9 @@ usage: label_by_running.py PACKAGES OUT.jsonl --solc DIR --wrapper solc/wrapper.
 """
 import argparse, collections, glob, gzip, hashlib, itertools, json, os, posixpath, re, signal, subprocess, sys, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))]
 import atoms as T
+from learned_signature_v2 import guard_atoms as G
 
 SKIP = re.compile(r'(^|/)(test|tests|mocks?|interfaces?|node_modules|forge-std|scripts?|echidna|certora|examples?)/|\.t\.sol$|\.s\.sol$|(^|/)\w*(Mock|Test|Harness)\w*\.sol$', re.I)
 COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|(//[^\n]*|/\*(?s:.*?)\*/)')
@@ -367,7 +368,7 @@ def rows_of(X, R, main, sources, r):
                 if ONLY and cls not in ONLY: continue
                 try: label, res = job()
                 except (ValueError, OverflowError, TypeError) as e: label, res = None, 'NO_ARGUMENTS'
-                atoms = T.function_atoms(world, fn, con)
+                atoms = T.function_atoms(world, fn, con) | G.guard_atoms(world, fn, con)
                 if cls == 'Reentrancy' and label == 1 and 'C:cond_state_bool_by_sender' in atoms: label, res = None, 'NEEDS_ROLE'      # the storage we chose gave the outsider a role
                 yield dict(base(con, fn, fn), class_id=cls, label=label, res=res, rule=None, atoms_typed=sorted(atoms))
 
