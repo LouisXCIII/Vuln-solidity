@@ -1,0 +1,51 @@
+--- a/learned_signature_v1/trainer.py	2026-12-22 10:04:33.877784266 +0000
++++ b/learned_signature_v1/trainer.py	2026-12-22 10:16:32.720978119 +0000
+@@ -7,6 +7,7 @@
+ import math
+ from collections import Counter, defaultdict
+ from pathlib import Path
++from statistics import NormalDist
+ from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
+ 
+ from .schema import (
+@@ -46,6 +47,14 @@
+     return max(0.0, (centre - margin) / denominator)
+ 
+ 
++def family_votes(fired: Sequence[Mapping[str, Any]]) -> Tuple[int, int]:
++    """(families where every fired row is positive, families fired). Rows of one family are clones, not independent evidence."""
++    correct: Dict[str, bool] = {}
++    for row in fired:
++        correct[row["family"]] = correct.get(row["family"], True) and row["label"] == 1
++    return sum(correct.values()), len(correct)
++
++
+ def safe_atom(atom: object, class_id: str) -> bool:
+     if not isinstance(atom, str) or not atom.strip():
+         return False
+@@ -186,6 +195,8 @@
+             max_atoms_per_class=max_atoms_per_class,
+         )
+         accepted = []
++        # One-sided 5% error shared by every conjunction tried for this class, so trying more does not let noise through.
++        z = max(1.96, NormalDist().inv_cdf(1.0 - 0.05 / max(1, len(candidates))))
+         for atoms in candidates:
+             d_fire = [row for row in discovery if _fires(atoms, row)]
+             d_pos = sum(row["label"] for row in d_fire)
+@@ -193,12 +204,11 @@
+             if d_pos < min_discovery_pos:
+                 continue
+             c_fire = [row for row in calibration if _fires(atoms, row)]
+-            tp = sum(row["label"] for row in c_fire)
+-            fp = len(c_fire) - tp
+-            support = len(c_fire)
+-            families = len({row["family"] for row in c_fire})
++            tp, families = family_votes(c_fire)
++            fp = families - tp
++            support = families
+             precision = tp / support if support else 0.0
+-            lcb = wilson_lcb(tp, support)
++            lcb = wilson_lcb(tp, support, z)
+             if support < min_calibration_support or families < min_calibration_families or lcb < target_lcb:
+                 continue
+             signature_id = "LS1_" + sha256_json({"class": class_id, "all": atoms})[:20]

@@ -57,3 +57,10 @@ Known overlap (2026-12-18): release_v2 trainset rows hitting this registry are t
 | contest family | 1 | 14 |
 
 The trainer abstains on these rows automatically. The D3 overlap also matters for gate_v3, where D3 is the H1 holdout.
+
+# Using learned signatures as weak labels (2026-12-22)
+
+`accept_signatures.py` decides which signatures may add labels and with what weight; the header explains the rule. Order: apply
+`signature_v1_trainer_fix.patch` in the pipeline folder, `prepare`, train, `gate`. Why `prepare` is needed: on synthetic rows labelled by an old
+rule that is right 12 % of the time, the patched trainer still accepts the signature "that rule fired" with a claimed bound of 0.98.
+Accepted signatures give weak training labels only. They never give a negative label and never count towards the 98 % goal.
