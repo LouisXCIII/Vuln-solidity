@@ -38,8 +38,8 @@ or ran a rule (`split_sourcify.jsonl`: chain id, address, compiler, sha256 of th
 
 A new incident in the family of an old one keeps its side. Kinship = same project, same address, or at least half of the own functions
 shared; functions seen under a library path, or in more than 20 incidents, do not count. The first version of this rule lacked the library
-part and joined 58 incidents to both sides through boilerplate; it was changed before any source was read. Dev is NOT labelled yet: none of
-the results below cover it. The same HELD rule applies.
+part and joined 58 incidents to both sides through boilerplate; it was changed before any source was read. The same HELD rule applies.
+Sourcify gives the implementation a proxy points to NOW: some are later, patched versions, and those incidents are marked `extern`.
 
 ## Dev result (AI labels by Claude, one reader, not human-checked)
 
@@ -63,6 +63,34 @@ Versions: rules_v14 @ 276c84e, rules_v14_ctu_ac @ be6911e, rules_v13 @ 4ae8fc8. 
 folder it had read (`seen_by_rule_authors`). Some class choices are open: a caller-supplied contract whose answer is trusted (Visor, TempleDAO, Olympus, Exactly) fits neither
 CallToUnknown nor AccessControl exactly. UnusedReturn alerts appear in 21 of 71 incidents, in the attacked function in 9, never as the cause.
 One v14 alert is wrong: CoW `simulateDelegatecallInternal` always reverts after the delegatecall.
+
+## Dev result, second batch (172 incidents; AI labels by Claude, one reader, not human-checked)
+
+Labels (`labels_sourcify.py`, sha256 a206ad11...) were written before the alerts were looked at. 195 of 196 contracts compile with the
+verified settings (the other is Vyper). Victim functions were read for incidents in the 10 classes; most out-of-scope rows rest on the PoC.
+
+| | incidents |
+|---|---:|
+| defect outside the 10 classes | 78 |
+| defect in one of the 10 classes, in the source we hold | 58 |
+| defect in another contract, behind a proxy, or only a patched version found | 34 |
+| unclear | 2 |
+
+| class | batch 1 | batch 2 | both | caught |
+|---|---:|---:|---:|---:|
+| AccessControl | 12 | 27 | 39 | 5 |
+| Reentrancy | 10 | 8 | 18 | 1 |
+| TOD | 2 | 16 | 18 | no rule run |
+| CallToUnknown | 5 | 2 | 7 | 1 |
+| IntegerOU | 0 | 4 | 4 | no rule run |
+| Timestamp | 1 | 0 | 1 | 1 |
+| DoS | 0 | 1 | 1 | no rule run |
+| UnusedReturn, UncheckedCall, DoSGas | 0 | 0 | 0 | |
+
+Caught in batch 2: melo and AK1111 (open mint), Yodl (spends approvals), Defiway (uuid marked after the call). BabyDoge appears twice
+(same contract). Shezmu `mint` is missed only because the contract is called MockERC20 and the rule skips Mock* names. The Timestamp alert on
+NORMIE is doubtful: the random number only moves the size of a fee swap. `dev_labels_sourcify.jsonl` has one row per incident.
+Order: fetch_sourcify, split_sourcify, run_sourcify dev, labels_sourcify, table_sourcify; why_sourcify prints what the CTU/AC walk sees.
 
 ## CVE
 
