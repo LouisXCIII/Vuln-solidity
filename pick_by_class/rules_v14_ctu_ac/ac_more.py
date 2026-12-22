@@ -134,9 +134,11 @@ def findings(unit):
                             fn_file=fname, fn_line=fline, fn_id=w.entry['id'], sink_fn=s['fn'].get('name'), evidence=ev))
 
         for w in walks:
+            if T._TEST_FN.search(w.entry.get('name') or ''):
+                continue
             name, sinks = w.entry.get('name') or '', w.sinks
             kinds = {s['kind'] for s in sinks}
-            free_call = any(s['kind'] == 'LOW' and 'param' in s['target'] and s['low'].startswith('bare')
+            free_call = any(s['kind'] == 'LOW' and s['low'].startswith('bare') and ('param' in s['target'] or any('param' in a for a in s['args']))
                             or s['kind'] == 'EXTERNAL' and s['name'] not in _READ | _APPROVE | _SEND | {'transferFrom', 'safeTransferFrom'} and 'param' in s['target'] for s in sinks)
             pays = any(s['kind'] == 'TRANSFER_FROM' and 'sender' in s['frm'] for s in sinks) or any('value' in a[1] for s in sinks for a in s['conds'])
             downs = any(s['kind'] == 'WRITE' and s['keys'] and T.direction(s['node']) < 0 for s in sinks)
@@ -153,7 +155,7 @@ def findings(unit):
                         and 'TRANSFER_FROM' not in kinds and s['token'] <= {'state', 'param'} and _opened(leaf, w, s) \
                         and not any(x['kind'] == 'EXTERNAL' and x['name'] not in _READ | _APPROVE | _SEND for x in sinks):     # the tokens were just bought
                     add('ACC_V15_OPEN_SEND', w, s, token=sorted(s['token']), to=sorted(s['to']))
-                if s['kind'] == 'EXTERNAL' and re.match('swapExact', s['name'] or '') and s['args'] and s['args'][0] == {'param'} and auth and 'TRANSFER_FROM' not in kinds \
+                if s['kind'] == 'EXTERNAL' and re.match('swapExact(?!ETH|AVAX|BNB|MATIC)', s['name'] or '') and s['args'] and s['args'][0] == {'param'} and auth and 'TRANSFER_FROM' not in kinds \
                         and any(t == {'param'} and F.tid(n).startswith('t_address') for t, n in zip(s['args'], s['node'].get('arguments') or [])) \
                         and s['target'] == {'state'} and not (free_call or pays or downs or asks or w.sender_uses) and _opened(leaf, w, s):
                     add('ACC_V15_OPEN_SEND', w, s, through=s['name'])
@@ -224,8 +226,27 @@ def _pull(leaf, w, s, add):
         add('ACC_V15_PULL_FROM', w, s, path=sorted(p), gains=[sorted(g) for g in good][:3])
 
 
+def _sets(x):
+    return [] if x is None else [x] if isinstance(x, set) else list(x)
+
+
+def _cleared(leaf):
+    """Names of the variables and struct members that some function deletes or sets to zero."""
+    out = set()
+    for f in leaf.fns.values():
+        for n in F._walk(f['body']):
+            e = None
+            if n['nodeType'] == 'UnaryOperation' and n.get('operator') == 'delete':
+                e = n['subExpression']
+            elif n['nodeType'] == 'Assignment' and T.is_zero(n['rightHandSide']):
+                e = n['leftHandSide']
+            if e:
+                out.add(e.get('memberName') or e.get('name'))
+    return out - {None}
+
+
 def _callback(leaf, w, add):
-    acts = [s for s in w.sinks if s['kind'] in ('APPROVE', 'SEND', 'TRANSFER_FROM', 'LOW') or s['kind'] == 'EXTERNAL' and s['name'] not in _READ and 'view' not in F.tstr(F.callee(s['node'])[0])]
+    acts = [s for s in w.sinks if s['kind'] in ('APPROVE', 'SEND', 'TRANSFER_FROM', 'LOW') or s['kind'] == 'EXTERNAL' and s['name'] not in _READ | {'permit'} and 'view' not in F.tstr(F.callee(s['node'])[0])]
     acts = [s for s in acts if any('param' in x for x in [s.get('to') or set(), s.get('target') or set(), s.get('token') or set(), s.get('frm') or set()] + (s.get('args') or []))]
     if not acts or w.always_reverts:
         return
@@ -247,6 +268,10 @@ def _callback(leaf, w, add):
     start = _LOAN[name]
     if start is not None and any('p:%d' % start in t for a in raw for t in a[1]):
         return
+    if start is not None and any('p:%d' % start in x for s in w.sinks for k in ('target', 'to', 'frm', 'args', 'keys') for x in _sets(s['raw'].get(k))):
+        return                                                              # it acts for the one who started the loan
+    if _cleared(leaf) & {n.get('memberName') or n.get('name') for a in checks for n in F._walk(a[0]) if n['nodeType'] in ('Identifier', 'MemberAccess')} - {'msg', 'sender', None}:
+        return                                                              # the expected caller is set for one loan and wiped after it
     if any('state' in a[1] and not {'sender', 'param', 'ext'} & a[1] for a in conds):
         return                                                              # a flag that the function that starts the loan may have set
     params = F.params_of(w.entry)

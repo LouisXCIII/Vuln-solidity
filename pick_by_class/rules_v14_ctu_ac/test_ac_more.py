@@ -12,7 +12,7 @@ import test_ctu_ac as T
 SRC = '''pragma solidity ^0.8.0;
 interface IT { function transferFrom(address f, address t, uint v) external returns (bool); function allowance(address o, address s) external view returns (uint);
   function approve(address s, uint v) external returns (bool); function balanceOf(address a) external view returns (uint); function transfer(address t, uint v) external returns (bool); }
-interface IPool { function deposit(uint v) external; function flash(uint v) external; function swapExactIn(uint v, uint m, address to) external; }
+interface IPool { function deposit(uint v) external; function flash(uint v) external; function swapExactIn(uint v, uint m, address to) external; function swapExactETHForTokens(uint m, address to) external payable; }
 library S { function safeApprove(IT t, address s, uint v) internal { require(t.approve(s, v)); } }
 contract C {
   using S for IT;
@@ -49,6 +49,10 @@ CASES = {
     'loan_flag':        (LOAN % 'require(msg.sender == address(pool)); require(busy);', None),
     'setter':           ('function setPrice(uint v) external { price = v; }', 'OPEN_SETTER'),
     'setter_owner':     ('function setPrice(uint v) external onlyOwner { price = v; }', None),
+    'send_swap_eth':    ('function f(address a, uint m) external payable { pool.swapExactETHForTokens{value: msg.value}(m, a); }', None),
+    'approve_fill':     ('function f(address s, uint v, bytes calldata d) external { token.approve(s, v); (bool ok,) = address(pool).call(d); require(ok); }', None),
+    'loan_for_starter': ('function executeOperation(address t, uint v, uint fee, address start, bytes calldata d) external { require(msg.sender == address(pool)); (address m, uint n) = abi.decode(d, (address, uint)); IT(m).transferFrom(start, address(this), n); IPool(m).deposit(n); }', None),
+    'loan_expected':    ('address expected; function go(address p) external onlyOwner { expected = p; } function executeOperation(address t, uint v, uint fee, address start, bytes calldata d) external { require(msg.sender == expected); delete expected; (address m, uint n) = abi.decode(d, (address, uint)); IPool(m).deposit(n); }', None),
     'setter_named_check': ('function enforceIsContractOwner() internal view { require(msg.sender == owner); } function setPrice(uint v) external { enforceIsContractOwner(); price = v; }', None),
     'setter_unused':    ('function setUnused(uint v) external { unused = v; }', None),
     'setter_own_entry': ('function setShare(uint v) external { shares[msg.sender] = v; }', None),

@@ -32,7 +32,8 @@ CLASS = {
     'ACC_V14_AUTH_WRITE': 'AccessControl', 'ACC_V14_SELFDESTRUCT': 'AccessControl', 'ACC_V14_SPEND_APPROVAL': 'AccessControl',
     'ACC_V14_BURN_OTHERS': 'AccessControl', 'ACC_V14_OPEN_MINT': 'AccessControl', 'ACC_V14_TX_ORIGIN': 'AccessControl',
 }
-_TEST = re.compile(r'^(?:test|mock)|(?:test|mock)s?$|faucet|testnet', re.I)
+_TEST = re.compile(r'^(?:test|mock)|(?:test|mock)s?$|faucet|testnet|harness$|^\$', re.I)
+_TEST_FN = re.compile(r'(?:for|only)_?tests?$|^test_?[A-Z]', re.I)
 _LOCK = re.compile(r'reentr|locked|_lock|lock_|^lock$|status|mutex|entered|guardcounter|paused|stopped|halted', re.I)
 
 
@@ -68,6 +69,9 @@ def judge(leaf, atom):
     """'open' (anybody passes), 'state' (depends only on stored state), 'balance' (needs a sender balance), else 'guard'."""
     e, tags, left, right = atom
     tags = set(tags)
+    fixed = None if e.get('nodeType') == 'Literal' else constant(leaf, e)    # `if (bad) assert(false);` is a plain revert
+    if fixed is not None:
+        return 'open' if fixed else 'guard'                                 # `return false;` never lets anybody pass
     if any(t.startswith('code:') for t in tags):
         return 'open' if not tags & {'state', 'ext', 'unknown', 'sig', 'hash', 'asm'} else 'guard'
     if tags & {'sig', 'hash', 'asm', 'unknown', 'asks'}:
@@ -93,6 +97,22 @@ def judge(leaf, atom):
     return 'open'
 
 
+def constant(leaf, e, depth=3):
+    """True / False when e is a literal, or a call of an own function that only returns one; else None."""
+    e = F.unwrap(e) or {}
+    if e.get('nodeType') == 'Literal' and e.get('kind') == 'bool':
+        return e.get('value') == 'true'
+    if e.get('nodeType') == 'UnaryOperation' and e.get('operator') == '!':
+        v = constant(leaf, e['subExpression'], depth)
+        return None if v is None else not v
+    if depth and e.get('nodeType') == 'FunctionCall' and F.callee(e)[0].get('nodeType') == 'Identifier':
+        f = leaf.resolve(F.callee(e)[0].get('referencedDeclaration'))
+        body = ((f or {}).get('body') or {}).get('statements') or []
+        if len(body) == 1 and body[0]['nodeType'] == 'Return' and body[0].get('expression') and not (f.get('modifiers') or []):
+            return constant(leaf, body[0]['expression'], depth - 1)
+    return None
+
+
 def run_once(leaf, w, e):
     """Does the function itself change what this condition on stored state tests (`require(!done); done = true;`)?"""
     for n in F._walk(e):
@@ -103,12 +123,19 @@ def run_once(leaf, w, e):
     return False
 
 
+def shuts(leaf, w, e):
+    """`require(status == 0); status = 1;`: named like a lock, but the function never opens it again, so it is an initializer."""
+    refs = {n.get('referencedDeclaration') for n in F._walk(e) if n['nodeType'] == 'Identifier'} & set(leaf.state)
+    writes = [s['var'] for s in w.sinks if s['kind'] == 'WRITE' and s['var'] in refs]
+    return len(writes) == 1 and run_once(leaf, w, e)
+
+
 def path(leaf, w, s):
     """The set of verdicts on every condition that sink s depends on."""
     out = set()
     for a in s['conds']:
         v = judge(leaf, a)
-        out.add('once' if v == 'state' and run_once(leaf, w, a[0]) else v)
+        out.add('once' if v == 'state' and run_once(leaf, w, a[0]) or v == 'lock' and shuts(leaf, w, a[0]) else v)
     for name, tags in s['ext_before']:
         if name not in F._TOKEN_CALLS and tags & {'sender', 'origin', 'unknown'}:
             out.add('guard')                                                # another contract saw the caller and may have reverted
@@ -221,13 +248,15 @@ def findings(unit):
             outside = any(s['kind'] in ('EXTERNAL', 'LOW', 'TRANSFER_FROM') for s in w.sinks)
             pays = any(s['kind'] == 'TRANSFER_FROM' and s['frm'] == {'sender'} for s in w.sinks)   # the role is bought with the caller's own token
             ledger_moves = [(direction(s['node']), s) for s in w.sinks if s['kind'] == 'WRITE' and s['var'] in books and s['keys']]
-            spends = any(s['kind'] == 'WRITE' and s['var'] not in books and s['keys'] and direction(s['node']) < 0 for s in w.sinks)
+            spends = any(s['kind'] == 'WRITE' and s['var'] not in books and direction(s['node']) < 0 for s in w.sinks)
+            if _TEST_FN.search(w.entry.get('name') or ''):
+                continue
             for s in w.sinks:
                 p = path(leaf, w, s)
                 k = s['kind']
                 if p & {'guard', 'once'} or w.always_reverts:
                     continue
-                if k == 'LOW' and s['target'] == {'param'} and s['low'] in ('barecall', 'baredelegatecall', 'barecallcode'):
+                if k == 'LOW' and s['target'] == {'param'} and not ('state' in p and re.match('_*init', w.entry.get('name') or '', re.I)) and s['low'] in ('barecall', 'baredelegatecall', 'barecallcode'):
                     if s['low'] != 'barecall':
                         if {f['id'] for f in leaf.entries} - delegating:    # else there is nothing here but the delegatecall
                             add('CTU_V14_ARB_DELEGATECALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']])
@@ -238,7 +267,7 @@ def findings(unit):
                 elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and s['amount'] <= {'param'} \
                         and not senderish and not facade:
                     add('ACC_V14_SPEND_APPROVAL', w, s, path=sorted(p), token=sorted(s['token']), to=sorted(s['to']), amount=sorted(s['amount']))
-                elif k == 'WRITE' and s['var'] in auth and not s['path'] and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
+                elif k == 'WRITE' and s['var'] in auth and not s['path'] and not re.search('lock', leaf.state[s['var']]['name'], re.I) and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
                     add('ACC_V14_AUTH_WRITE', w, s, path=sorted(p), var=leaf.state[s['var']]['name'], guards=sorted(x or '' for x in auth[s['var']]), value=sorted(s['tags']))
                 elif k == 'WRITE' and s['var'] in books and s['keys'] and not senderish and not nft and not outside:
                     d = direction(s['node'])
@@ -250,7 +279,9 @@ def findings(unit):
             effects = [s for s in w.sinks if s['kind'] in ('WRITE', 'LOW', 'SELFDESTRUCT', 'EXTERNAL', 'TRANSFER_FROM')]
             for term in list(origin_checks(leaf, w))[:1]:
                 other = [a for s in effects for a in s['conds'] if judge(leaf, a) == 'guard' and id(a[0]) not in {id(n) for n in F._walk(term)}]
-                if effects and not other and not sender_index:
+                inside = {id(n) for n in F._walk(term)}
+                free = [s for s in effects if s['kind'] == 'WRITE' and not any(inside & {id(n) for n in F._walk(a[0])} for a in s['conds'])]
+                if effects and not other and not sender_index and not free:  # free: the function also works for others
                     add('ACC_V14_TX_ORIGIN', w, dict(effects[0], node=term), cond=unit.text(term))
     return out
 
