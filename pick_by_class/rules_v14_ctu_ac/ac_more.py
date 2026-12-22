@@ -24,6 +24,7 @@ import ctu_ac as T
 PIDS = ('ACC_V15_OPEN_APPROVE', 'ACC_V15_PULL_FROM', 'ACC_V15_OPEN_SEND', 'ACC_V15_CALLBACK_CALLER', 'ACC_V15_CALLBACK_START',
         'ACC_V15_OPEN_SETTER', 'ACC_V15_LONE_SETTER', 'ACC_V15_OPEN_FIXED_MINT', 'ACC_V15_NFT_TAKE')
 CLASS = {p: 'AccessControl' for p in PIDS}
+WEAK = {'ACC_V15_OPEN_FIXED_MINT'}         # 0 of 3 confirmed on sample 4 (free tokens by design): reported by analyze(), never by detect()
 _APPROVE = {'approve', 'safeApprove', 'forceApprove', 'safeIncreaseAllowance', 'increaseAllowance', 'safeApproveMax'}
 _SEND = {'transfer', 'safeTransfer'}
 _READ = {'balanceOf', 'allowance', 'decimals', 'totalSupply', 'ownerOf'}
@@ -271,4 +272,4 @@ def detect(facts, ls, le, on=None):
     """As ctu_ac.detect, behind RULES_V15_AC."""
     if not (enabled() if on is None else on):
         return []
-    return sorted({f['pid'] for f in facts or [] if ls <= f['fn_line'] <= le})
+    return sorted({f['pid'] for f in facts or [] if ls <= f['fn_line'] <= le and f['pid'] not in WEAK})

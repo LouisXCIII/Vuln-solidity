@@ -84,6 +84,8 @@ class Cases(unittest.TestCase):
         facts = M.analyze({'t.sol': source(CASES['send'][0])})[0]['t.sol']
         self.assertEqual([], M.detect(facts, 1, 999))
         self.assertEqual([NAMES['OPEN_SEND']], M.detect(facts, 1, 999, on=True))
+        weak = M.analyze({'t.sol': source(CASES['fixed_mint'][0])})[0]['t.sol']
+        self.assertEqual([1, []], [len(weak), M.detect(weak, 1, 999, on=True)])
 
 
 if __name__ == '__main__':
