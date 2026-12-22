@@ -37,7 +37,7 @@ simple functions, and simple functions are the unguarded ones. **Never quote a p
 
 ## Result: searching for a storage in which Reentrancy can be decided: not worth it
 `--repair-reentrancy` changes the storage slots a function reads until the outsider gets control (at most 14 steps, 2 s for each setup). Stopped after
-56 of 320 planned files: of 182 undecided functions it decided one, as negative. The first run left 4,028 of 4,337 functions undecided.
+59 of 320 planned files: of 187 undecided functions it decided one, as negative. The first run left 4,028 of 4,337 functions undecided.
 
 ## What the labels mean
 A run label proves a property of the code (the failed call goes unnoticed, a stranger can write the owner), not that it is a vulnerability.
