@@ -3,7 +3,9 @@
 import os
 import re
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ur_typed as U
@@ -109,6 +111,15 @@ class Typed(unittest.TestCase):
         facts, status = U.analyze({'t.sol': 'contract C { Missing m; }'})
         self.assertIsNone(facts)
         self.assertFalse(status.startswith('ok'))
+
+    def test_binaries_are_keyed_by_the_version_they_report(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(U, 'SOLC_DIR', d):
+            path = os.path.join(d, 'solc-v0.5.17')
+            with open(path, 'w') as f:
+                f.write('#!/bin/sh\necho "Version: 0.5.16+commit.9c3226ce.Linux.g++"\n')
+            os.chmod(path, 0o755)
+            self.assertEqual({(0, 5, 16): path}, U.installed())
+            self.assertEqual([], U.candidate_versions({'a.sol': 'pragma solidity =0.5.17;'}))
 
     def test_pragma_ranges(self):
         yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),

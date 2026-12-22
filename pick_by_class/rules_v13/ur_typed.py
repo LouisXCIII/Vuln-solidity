@@ -17,6 +17,7 @@ Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. O
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
   detect(code, in_lines(facts['a.sol'], ls, le))    # code = text of the function on lines ls..le; facts None = abstain
 """
+import functools
 import json
 import os
 import re
@@ -44,12 +45,24 @@ def enabled():
 
 # ---- compiling -------------------------------------------------------------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
+def _real_version(path):
+    """The version a binary reports. File names can lie: one machine's solc-v0.5.17 is 0.5.16 (PREREG_mutation_v5)."""
+    try:
+        r = subprocess.run([path, '--version'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r'Version: (\d+)\.(\d+)\.(\d+)', r.stdout.decode('utf-8', 'replace'))
+    return tuple(map(int, m.groups())) if m else None
+
+
 def installed():
+    """{version: path} for every binary in SOLC_DIR, by the version it reports."""
     out = {}
-    for f in (os.listdir(SOLC_DIR) if os.path.isdir(SOLC_DIR) else []):
-        m = re.fullmatch(r'solc-v(\d+)\.(\d+)\.(\d+)', f)
-        if m and tuple(map(int, m.groups())) >= MIN_SOLC:
-            out[tuple(map(int, m.groups()))] = os.path.join(SOLC_DIR, f)
+    for f in sorted(os.listdir(SOLC_DIR) if os.path.isdir(SOLC_DIR) else []):
+        v = _real_version(os.path.join(SOLC_DIR, f)) if re.fullmatch(r'solc-v\d+\.\d+\.\d+', f) else None
+        if v and v >= MIN_SOLC:
+            out[v] = os.path.join(SOLC_DIR, f)
     return out
 
 

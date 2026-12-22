@@ -59,8 +59,11 @@ class Measure(unittest.TestCase):
             for n in (1, 2):
                 write(os.path.join(lab, 'v8/kit/answers_rater%d.tsv' % n), 'item\tverdict\n' + ''.join('%s\t%s\n' % (r[0], r[2]) for r in rows))
             code = 'import sys; sys.path.insert(0, %r); import measure_ur as M; M.HERE = %r; M.main()' % (HERE, d)
-            r = subprocess.run([sys.executable, '-I', '-c', code, '--data', d, '--solc-dir', U.SOLC_DIR, '--jobs', '2'], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, '-I', '-c', code, '--data', d, '--solc-dir', U.SOLC_DIR, '--jobs', '2', '--show'], capture_output=True, text=True)
             self.assertEqual(0, r.returncode, r.stderr)
+            self.assertIn('## DROPPED | v8 | SAFE', r.stdout)
+            self.assertIn('.transfer is function (address,uint256) external\n', r.stdout)
+            self.assertIn('## NOT COMPILED | v8 | VULN', r.stdout)
             with open(os.path.join(d, 'out/ur_v13_summary.json')) as f: s = json.load(f)
         self.assertEqual(1, s['wave3 (design)']['v13_VULN'])                 # import resolved through the remapping
         v8 = s['v8']
