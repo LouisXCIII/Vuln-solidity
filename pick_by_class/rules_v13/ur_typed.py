@@ -11,7 +11,8 @@ Here a call counts only if solc says that it returns a bool. Definition: A11 (PR
   RET_V13_SUCCESS_UNUSED  the bool of a low-level .call / .send stored in a local variable that is never read
 No finding (abstain): the source does not compile, solc < 0.4.12 (no typed compact AST), library code, modifiers, own token
 (this / address(this)), NFT-like receiver or argument names (as v12), try/catch, a result stored in a state or return variable,
-`(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and an ERC20 transfer whose effect on a balance is checked or credited.
+`(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and a call whose effect on a balance is tested
+afterwards or credited as measured (_balance_tested).
 
 Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. On: the UnusedReturn pids come from this file only.
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -198,28 +199,77 @@ def _is_read(fn, var):
 
 
 _COMPARE = {'-', '==', '!=', '<', '<=', '>', '>='}
+_FLIP = {'<': '>', '<=': '>=', '>': '<', '>=': '<=', '==': '==', '!=': '!='}
+_NEGATE = {'<': '>=', '<=': '>', '>': '<=', '>=': '<', '==': '!=', '!=': '=='}
+_SUBTRACTS = re.compile(r'^_*(?:safe_?)?(?:sub(?:tract)?|minus|diff(?:erence)?)(?:_?u?int)?\d*$', re.I)      # sub, sub256, safeSub, ...
 
 
-def _balance_compared(fn, st, call, text, helpers):
-    """Is one balance of the token read before and after the transfer, and are the two values subtracted or compared? Then a failed
-    transfer reverts or credits nothing, which the definition does not count ("calls whose failure reverts anyway").
-    A balance is `token.balanceOf(x)` on the same token text, or a call of a function in `helpers` (ids of functions that read one)."""
-    squeeze = lambda n: re.sub(r'\s+', '', text(n))
-    start, length = map(int, st['src'].split(':')[:2])
-    token = squeeze(_callee(call)['expression'])
-    reads = {}                                                              # id(node) -> (text of the read, 'before' / 'after')
+def _only_reverts(st):
+    body = st.get('statements') or [] if st and st['nodeType'] in ('Block', 'UncheckedBlock') else [st] if st else []
+    if len(body) != 1:
+        return False
+    if body[0]['nodeType'] in ('Throw', 'RevertStatement'):
+        return True
+    return body[0]['nodeType'] == 'ExpressionStatement' and (body[0]['expression'].get('expression') or {}).get('name') == 'revert'
+
+
+def _conditions(fn):
+    """(comparison, operator that holds when the function goes on, does a false comparison revert?) for require, assert and if."""
+    def parts(e, op):
+        if e['nodeType'] == 'TupleExpression' and len(e.get('components') or []) == 1:
+            yield from parts(e['components'][0], op)
+        elif e['nodeType'] == 'BinaryOperation' and e['operator'] == op:
+            yield from parts(e['leftExpression'], op)
+            yield from parts(e['rightExpression'], op)
+        elif e['nodeType'] == 'BinaryOperation' and e['operator'] in _FLIP:
+            yield e
+
     for n in _walk(fn['body']):
-        if n['nodeType'] == 'FunctionCall':
-            c, at = _callee(n), int(n['src'].split(':')[0])
-            if (c.get('memberName') == 'balanceOf' and squeeze(c['expression']) == token) or c.get('referencedDeclaration') in helpers:
-                if not start <= at < start + length:
-                    reads[id(n)] = squeeze(n), 'before' if at < start else 'after'
-    for key in {k for k, _ in reads.values()}:
+        if n['nodeType'] == 'FunctionCall' and (n.get('expression') or {}).get('name') in ('require', 'assert') and n['arguments']:
+            for c in parts(n['arguments'][0], '&&'):
+                yield c, c['operator'], True
+        elif n['nodeType'] == 'IfStatement':
+            reverts = _only_reverts(n['trueBody'])
+            for c in parts(n['condition'], '||' if reverts else '&&'):
+                yield c, _NEGATE[c['operator']] if reverts else c['operator'], reverts
+
+
+def _balance_tested(fn, st, call, kind, text, helpers):
+    """Does the function look at a balance after the call in a way that catches a failure? Then a failed call reverts or credits
+    nothing, which the definition does not count ("calls whose failure reverts anyway", "goes on as if it succeeded"). Either
+      - one balance read before and after the call, the two values subtracted or compared, or
+      - a balance read after the call and tested in require / assert / if: `== x`, or, where a false test reverts, a lower bound on
+        the receiver's balance or an upper bound on the payer's. A lower bound on the payer's balance does not catch anything.
+    ERC20: `token.balanceOf(x)` on the same token text, or a call of a function in `helpers` (ids of functions that read one).
+    CALL: `x.balance` of an address."""
+    squeeze = lambda n: re.sub(r'\s+', '', text(n))
+    account = lambda t: re.sub(r'^(?:(?:address|payable|uint160)\()+|\)+$', '', t)
+    start, length = map(int, st['src'].split(':')[:2])
+    target, args = squeeze(_callee(call)['expression']), call['arguments']
+    if kind == 'ERC20':
+        payer, receiver = ('this', squeeze(args[0])) if len(args) == 2 else (squeeze(args[0]), squeeze(args[1]))
+    else:
+        payer, receiver = 'this', target
+    reads = {}                                                              # id(node) -> (text of the read, 'before' / 'after', account)
+    for n in _walk(fn['body']):
+        at, of = int(n['src'].split(':')[0]), None
+        if kind == 'ERC20' and n['nodeType'] == 'FunctionCall':
+            c = _callee(n)
+            if c.get('memberName') == 'balanceOf' and squeeze(c['expression']) == target and n['arguments']:
+                of = account(squeeze(n['arguments'][0]))
+            elif c.get('referencedDeclaration') in helpers:
+                of = 'this'
+        elif kind == 'CALL' and n['nodeType'] == 'MemberAccess' and n.get('memberName') == 'balance':
+            if re.match(r't_(?:address|contract)', (n['expression'].get('typeDescriptions') or {}).get('typeIdentifier') or ''):
+                of = account(squeeze(n['expression']))
+        if of is not None and not start <= at < start + length:
+            reads[id(n)] = squeeze(n), 'before' if at < start else 'after', of
+    for key, of in {(k, a) for k, _, a in reads.values()}:
         held = {'before': set(), 'after': set()}                            # local variables that hold the value
+        is_read = lambda x, when: reads.get(id(x), ('', ''))[:2] == (key, when)
 
         def has(n, when):
-            return any(reads.get(id(x)) == (key, when) or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in held[when])
-                       for x in _walk(n))
+            return any(is_read(x, when) or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in held[when]) for x in _walk(n))
 
         for n in _walk(fn['body']):
             if n['nodeType'] == 'VariableDeclarationStatement' and len(n.get('declarations') or []) == 1 and n['declarations'][0]:
@@ -229,16 +279,25 @@ def _balance_compared(fn, st, call, text, helpers):
             else:
                 continue
             for when in held:
-                if value and any(reads.get(id(x)) == (key, when) for x in _walk(value)):
+                if value and any(is_read(x, when) for x in _walk(value)):
                     held[when].add(var)
         for n in _walk(fn['body']):
             sides = []
             if n['nodeType'] == 'BinaryOperation' and n['operator'] in _COMPARE:
                 sides = [n['leftExpression'], n['rightExpression']]
-            elif n['nodeType'] == 'FunctionCall' and (_callee(n).get('memberName') or _callee(n).get('name')) == 'sub':
+            elif n['nodeType'] == 'FunctionCall' and _SUBTRACTS.match(_callee(n).get('memberName') or _callee(n).get('name') or ''):
                 sides = [_callee(n).get('expression')] + n['arguments']
             if any(has(x, 'before') and has(y, 'after') for x in sides for y in sides if x is not y):
                 return True
+        for c, op, reverts in _conditions(fn):
+            if int(c['src'].split(':')[0]) < start:
+                continue
+            for bal, other, o in ((c['leftExpression'], c['rightExpression'], op), (c['rightExpression'], c['leftExpression'], _FLIP[op])):
+                if not has(bal, 'after'):
+                    continue
+                if o == '==' or reverts and squeeze(other) != '0' and (
+                        o in ('>', '>=') and of == account(receiver) or o in ('<', '<=') and of == account(payer)):
+                    return True
     return False
 
 
@@ -303,7 +362,7 @@ def findings(ast, source):
                     if kind and not _is_read(fn, var):
                         hits = [('UNUSED', kind, call)]
                 for how, kind, call in hits:
-                    if kind == 'ERC20' and _balance_compared(fn, st, call, text, helpers):
+                    if _balance_tested(fn, st, call, kind, text, helpers):
                         continue
                     pid = 'RET_V13_SUCCESS_UNUSED' if (how, kind) == ('UNUSED', 'CALL') else 'RET_V13_%s_%s' % (kind, how)
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],
