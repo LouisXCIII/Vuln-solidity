@@ -20,14 +20,14 @@ contract N {
     function _safeMint(address t, uint id) internal virtual { _mint(t, id); require(_chk(t, id)); }
     function _chk(address t, uint id) private returns (bool) {
         if (t.isContract()) { try IERC721Receiver(t).onERC721Received(msg.sender, address(0), id, "") returns (bytes4 r) {
-            return r == IERC721Receiver.onERC721Received.selector; } catch { revert(); } }
+            return r == IERC721Receiver(t).onERC721Received.selector; } catch { revert(); } }
         return true;
     }
 }
 contract A is N {
     using Address for address payable;
     mapping(address => uint) minted; mapping(address => uint) bal; mapping(address => bool) claimed; mapping(uint => bool) used;
-    mapping(address => bool) minter; mapping(address => uint) last; address owner; address[] players; uint manual; bool once; uint fresh;
+    mapping(address => bool) minter; mapping(address => uint) last; address owner; address[] players; uint manual; bool once; uint fresh; uint gasCap; mapping(address => uint) isController;
     function bad_Reentrancy_limit(uint n) external { require(minted[msg.sender] + n <= 2); for (uint i; i < n; i++) _safeMint(msg.sender, supply + 1); minted[msg.sender] += n; }
     function bad_Reentrancy_claim() external { require(!claimed[msg.sender], "x"); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
     function bad_Reentrancy_ticket(uint t) external { require(!used[t], "x"); _safeMint(msg.sender, supply); used[t] = true; }
@@ -39,6 +39,9 @@ contract A is N {
     function ok_no_contracts() external { require(tx.origin == msg.sender); require(!claimed[msg.sender], "x"); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
     function ok_owner() external { require(owner == msg.sender); require(!claimed[msg.sender], "x"); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
     function ok_role(uint t) external { require(minter[msg.sender]); require(!used[t], "x"); _safeMint(msg.sender, supply); used[t] = true; }
+    function ok_stored_role() external { require(isController[msg.sender] == 1); require(!claimed[msg.sender]); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
+    function ok_stored_gas() external { uint q = bal[msg.sender]; (bool k, ) = msg.sender.call{value: q, gas: gasCap}(""); require(k); bal[msg.sender] = 0; }
+    function bad_Reentrancy_gasleft() external { uint q = bal[msg.sender]; (bool k, ) = msg.sender.call{value: q, gas: gasleft()}(""); require(k); bal[msg.sender] = 0; }
     function ok_checked_subtraction(uint a) external { require(bal[msg.sender] >= a); (bool k, ) = msg.sender.call{value: a}(""); require(k); bal[msg.sender] -= a; }
     function ok_same_id() external { require(!claimed[msg.sender]); _safeMint(msg.sender, manual); claimed[msg.sender] = true; manual++; }
     function ok_other_check() external { require(balanceOf(msg.sender) == 0); require(!claimed[msg.sender]); _safeMint(msg.sender, supply); claimed[msg.sender] = true; }
@@ -53,6 +56,9 @@ contract A is N {
     function bad_Timestamp_gate() external payable { if (rnd(2) == 0) payable(msg.sender).transfer(2 * msg.value); }
     function bad_Timestamp_amount() external payable { uint p; if (rnd(100) < 10) p = 5; else p = 1; payable(msg.sender).transfer(p); }
     function bad_Timestamp_token() external { _mint(msg.sender, rnd(10000)); }
+    function ok_controller_id() external { require(isController[msg.sender] == 1); _mint(msg.sender, rnd(10000)); }
+    function _luck() private returns (bool) { if (rnd(2) == 0) { return once = false; } else { return once = true; } }
+    function bad_Timestamp_after_hook() external { _safeMint(msg.sender, supply); bool w = _luck(); if (w) payable(msg.sender).transfer(1); }
     function ok_id() external { bytes32 id = keccak256(abi.encodePacked(block.timestamp)); payable(msg.sender).transfer(uint(id)); }
     function ok_owner_draw() external { require(msg.sender == owner); payable(players[rnd(players.length)]).transfer(1); }
     function ok_window() external { require(block.timestamp % 1 days < 3600); payable(msg.sender).transfer(1); }

@@ -21,6 +21,7 @@ SENDER, PARAM, TS, HTS, RNG, VALUE, XRET, SIZE, ORIGIN, ZERO, OWNER = 'SENDER', 
 PIDS = {'TIME_V14_RANDOM_PAYOUT': 'Timestamp', 'REEN_V14_VALUE': 'Reentrancy', 'REEN_V14_HOOK': 'Reentrancy'}
 _HOOKS = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived'}
 _LOCK = re.compile(r'reentran|mutex|lock', re.I)
+_ROLE = re.compile(r'role|controller|admin|owner|operator|minter|permission|authori[sz]ed|manager|keeper|members', re.I)
 _MINTING = re.compile(r'mint|_beforeTokenTransfer|_afterTokenTransfer|_update|_addToken|_transfer', re.I)
 _PAYS = re.compile(r'^_?_?(?:safe)?(?:mint|transfer)(?:From|To|Token|Tokens|NFT)?$', re.I)
 _HASH = ('keccak256', 'sha3', 'sha256', 'ripemd160')
@@ -239,7 +240,7 @@ class Run:
         if t == 'Return':
             if s.get('expression'):
                 v = self.expr(s['expression'])
-                self.returns[-1] |= v.at
+                self.returns[-1] |= v.at | self._ctl()
                 self._retloc = v.loc
             return True
         if t in ('Break', 'Continue'):
@@ -400,6 +401,7 @@ class Run:
             return self.env.get(e.get('referencedDeclaration'), NONE)
         if t == 'MemberAccess':
             b, m = e['expression'], e.get('memberName')
+            if m == 'selector': return NONE
             if b['nodeType'] == 'Identifier' and self.F.id.get(b.get('referencedDeclaration')) is None:
                 k = (b.get('name'), m)
                 if k == ('msg', 'sender'): return Val({SENDER})
@@ -498,7 +500,7 @@ class Run:
                 return Val({XRET})
             vv = self.expr(value) if value else NONE
             g = self.F.text(gas) if gas else ''
-            capped = bool(re.fullmatch(r'\d+', g) and int(g) <= 10000)
+            capped = bool(int(g) <= 10000 if re.fullmatch(r'\d+', g) else g and not re.search(r'gasleft|msg\.gas', g))   # a gas limit that is not on the page: abstain
             if k in ('barecall', 'bare') and value and vv.at != {ZERO}:
                 self.emit('PAY', e, target=tv.at, amount=vv.at)
                 self.emit('XCALL', e, how='VALUE', target=tv.at, value=vv.at, capped=capped)
@@ -553,6 +555,17 @@ def _st(at):
     return {a[1] for a in at if isinstance(a, tuple)}
 
 
+def _role(r, upto, path):
+    """A check before event `upto` that only a caller with a stored role passes (hasRole, isController[msg.sender], owner())."""
+    wrote = {e['loc'] for e in r.ev if e['k'] == 'WRITE'}
+    for e in r.ev[:upto]:
+        if e['k'] != 'COND' or not e['reverts'] or not _compat(e['path'], path): continue
+        for l in _st(e['at']) - wrote:
+            if re.search(r'approv|allowance', r.F.id[l[0]]['name'], re.I): continue
+            if ('SENDER' in l[1] or 'AUTH' in e['at'] and not l[1]) and _ROLE.search(r.F.id[l[0]]['name'] + ' '.join(k for k in l[1] if k[0] == '.')): return True
+    return False
+
+
 def _loop_again(g, pre):
     return any(g['node'] is x['node'] for x in pre)
 
@@ -581,7 +594,7 @@ def _reentrancy(r):
         # a bool keyed by the caller that must be set and is not consumed here = a role
         wrote = {w['loc'] for w in writes}
         role = [l for l in guard if l[1][-1:] == ('SENDER',) and (re.search(r'\bbool\b', _type(F.id[l[0]])) or '.members' in l[1]) and l not in wrote and guard[l]['reverts']]
-        if role: continue
+        if role or _role(r, c['i'], c['path']): continue
         # some other check that the re-entered call would fail
         def blocks(w):
             if w['loc'] not in guard: return False
@@ -639,6 +652,7 @@ def _timestamp(r):
                 gates = {i for i, s in p['path']}
                 if any(e['k'] == 'COND' and RNG in e['at'] and e['i'] < p['i'] and (e['gate'] in gates or e['reverts'] and _compat(e['path'], p['path'])) for e in r.ev): why = 'gate'
             if why and any(e['k'] == 'COND' and OWNER in e['at'] and e['i'] < p['i'] and (e['reverts'] or e['gate'] in {i for i, s in p['path']}) for e in r.ev): why = None
+            if why and _role(r, p['i'], p['path']): why = None
             if why:                                                             # a branch on a slot this call has just set to a constant
                 rel = {i for i, s in p['path']} | {i for e in r.ev if e['k'] == 'COND' and RNG in e['at'] and e['i'] < p['i'] for i, s in e['path']}
                 for g in r.ev:
