@@ -24,6 +24,23 @@ HELD: do not open those files, PoCs or write-ups while changing rules. Only comp
 Not usable to score the model: the trainset takes DeFiHackLabs before 2025 as positives. Rules v10/v11 were studied on pre-2025 incidents too,
 so held is not clean for them.
 
+## Second batch: source from Sourcify (split only, nothing read)
+
+`fetch_sourcify.py` found verified source for 308 more incidents before 2025, so 429 of 608 now have victim source. 77 of 409 addresses
+asked for are not on Sourcify; 48 contracts behind proxies were added as `implementation`. `split_sourcify.py` then split them before anyone read the source
+or ran a rule (`split_sourcify.jsonl`: chain id, address, compiler, sha256 of the sources; no contract code).
+
+| | incidents | families |
+|---|---:|---:|
+| dev | 172 | 139 |
+| held | 132 | 115 |
+| excluded (family linked to both sides) | 4 | 2 |
+
+A new incident in the family of an old one keeps its side. Kinship = same project, same address, or at least half of the own functions
+shared; functions seen under a library path, or in more than 20 incidents, do not count. The first version of this rule lacked the library
+part and joined 58 incidents to both sides through boilerplate; it was changed before any source was read. Dev is NOT labelled yet: none of
+the results below cover it. The same HELD rule applies.
+
 ## Dev result (AI labels by Claude, one reader, not human-checked)
 
 | | incidents |
