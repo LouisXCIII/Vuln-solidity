@@ -10,6 +10,7 @@ Research rule by Claude, off by default (`RULES_V14_TR=0`), not wired into the a
 | `RESULT_round2_2026-12-22.jsonl`, `PREREG_round2.md`, `measure/` | round 2: every graded alert, the protocol, the scripts as they were run (paths of the cloud machine) |
 | `incident_split.json` | DeFiHackLabs incidents: 12 + 12 read (development), 44 held back unread for the next recall test |
 | `PREREG_round3.md`, `RESULT_round3_2026-12-22.jsonl` | round 3: the protocol and every sampled alert with the verdicts it got |
+| `PREREG_round4.md`, `RESULT_round4_2026-12-22.jsonl` | round 4: the same for the corrected rule |
 | `test_time_reen_typed.py` | 58 hand-written functions (23 that must alert, 35 that must not) |
 
 ## The shapes
@@ -193,7 +194,41 @@ Errors to fix next (nothing was changed after the data was opened):
 | `c150`, `c264`, `c052`, `c068` | the random number cannot change the outcome (always true, or only an id), or that branch reverts |
 | `c238`, `c220` | UNSURE: the answer depends on functions that were not shown |
 
-Still unopened: Ethereum f8 to ff, Polygon 60 to ff, BSC 20 to ff. Recall is to be measured once on the held-back incidents, across all rules.
+Unopened at the end of round 3: Ethereum f8 to ff, Polygon 60 to ff, BSC 20 to ff. Recall is to be measured once on the held-back incidents, across all rules.
+
+## Round 4: the corrected rule (a8fcd3b) on contracts nobody here had opened
+Protocol fixed first: `PREREG_round4.md`, which also lists the six corrections. Ethereum f8 to fb, Polygon 60 to af and BSC 20 to 2f: 73,260 files, 6,701 with a candidate function,
+6,219 compiled. 7 files of held-back incidents were removed by address first. 177 alerts were sampled, one per new cluster: 100 of 145 for Timestamp, and all 56 and 21 for Reentrancy.
+
+| group | right / graded by both | lower bound (95 %, one-sided) | both graders: real value for an outsider |
+|---|---|---|---|
+| Timestamp | 96 / 100 (96.0 %) | 91.1 % | 87 of 100 |
+| Reentrancy, main | 53 / 56 (94.6 %) | 86.7 % | 48 of 56 (86 %) |
+| Reentrancy, limit | 19 / 21 (90.5 %) | 72.9 % | 4 of 21 |
+
+**98 % is not reached in any group, and the corrections did not measurably raise the precision:** the numbers are the same as in round 3 within the error. The errors that were fixed did not come
+back, except one more form of the same-id mint (`k146`), but new one-off errors took their place. By AI grading (Opus, Sonnet). Per chain (Ethereum, Polygon, BSC): Timestamp 7 / 7, 66 / 69, 23 / 24; main 1 / 1, 43 / 46, 9 / 9;
+limit 3 / 3, 16 / 17, 0 / 1.
+
+- All 28 batches were answered, so every alert has two graders. **Round 3 still has 41 alerts with one grader only** (17 Timestamp, 15 main, 9 limit); with those counted as wrong, round 3 is
+  129 / 150, 81 / 101 and 38 / 50.
+- Decoys: Opus 0 of 107 SAFE and 0 of 62 VULN wrong; Sonnet 2 and 1. No SAFE decoy fooled both (bound 2.8 %). The decoys do not have the extra writer functions that the alert pages show.
+- The groups are small: even without a single error, 56 alerts would only give a lower bound of 94.8 %.
+
+Not confirmed (nothing was changed after the data was opened):
+
+| alerts | what the rule misses |
+|---|---|
+| `k039`, `k149` (same project; graders disagree) | a signature must come from `msg.sender` itself, so an ordinary contract cannot be the caller; an account with delegated code (EIP-7702) could |
+| `k035` | the supply is raised in `_beforeTokenTransfer`, and the late write is only a status |
+| `k146` | the id is the constant 1, so the re-entered mint reverts |
+| `k000` | two conditions on `msg.value` contradict each other: the function always reverts |
+| `k032` | the random addresses only pass the tokens on to the real receiver |
+| `k051` (disagree) | the random id is chosen in a function that only a trusted caller can use |
+| `k060` | the draw is only reached when all tickets belong to the caller |
+| `k142` (disagree) | `blockhash(block.timestamp - 1)` is always zero |
+
+Still unopened: Ethereum fc to ff, Polygon b0 to ff, BSC 30 to ff. Recall is to be measured once on the held-back incidents, across all rules.
 
 ## Limits
 - Most Reentrancy alerts are mint or claim checks passed again through the ERC721 / ERC1155 receiver hook. Cross-contract and read-only re-entry

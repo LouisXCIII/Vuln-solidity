@@ -23,4 +23,4 @@ for cls in 'TR':
             out.append(dict(x,cls={'T':'Timestamp','R':'Reentrancy'}[cls],tier=t,page=p,left=left,ext=facts.ext(F,con,fn),size=len(g[k])))
 random.Random(7).shuffle(out)
 json.dump(out,open(sys.argv[1],'w')); print('not shown in full:',sum(bool(x['left']) for x in out),'tokens',sum(len(x['page']) for x in out)//4,'max',max(len(x['page']) for x in out))
-open('alerts_v4.jsonl','w').write('\n'.join(json.dumps(dict(id='d%03d'%i,**{'class':x['cls']},code=x['page'],context=line(x['page'])+(' Not shown: '+', '.join(x['left']) if x['left'] else ''))) for i,x in enumerate(out))+'\n')
+open('alerts_v4.jsonl','w').write('\n'.join(json.dumps(dict(id='k%03d'%i,**{'class':x['cls']},code=x['page'],context=line(x['page'])+(' Not shown: '+', '.join(x['left']) if x['left'] else ''))) for i,x in enumerate(out))+'\n')
