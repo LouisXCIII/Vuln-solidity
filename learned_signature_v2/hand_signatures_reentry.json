@@ -1,26 +1,36 @@
 {
- "note": "Two Reentrancy signatures written by hand (Claude, 2026-12-22) from the version pairs; they fire on 8 of 8 real pairs before the fix, on none after it, and on none of the other pairs that compiled. That is development data. Committed before any other file was scored. A row of R:lock only says a lock is there.",
+ "note": "Second version (Claude, 2026-12-22), after reading the 14 alerts of the first one on npm files (RESULT_hand_signatures_reentry.json, first version in d2e8c3a). Functions for the owner or a role only are left out. Committed before any deployed contract was opened.",
  "signatures": [
   {
-   "signature_id": "HS3_REEN_CHECK_CALL_WRITE",
+   "signature_id": "HS4_REEN_CHECK_CALL_WRITE",
    "class_id": "Reentrancy",
-   "says": "a stored flag is tested, control goes to an address and with data the caller chose, then the flag is set; no lock",
+   "says": "a stored flag is tested, control goes to an address and with data the caller chose, then the flag is set; no lock; the caller is not checked, the called address is not on a stored list",
    "all": [
     "R:check_call_write"
    ],
    "none": [
-    "R:lock"
+    "R:lock",
+    "R:target_vetted",
+    "R:role_only",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:calls_unwritten_function"
    ]
   },
   {
-   "signature_id": "HS3_REEN_BALANCE_GAP",
+   "signature_id": "HS4_REEN_BALANCE_GAP",
    "class_id": "Reentrancy",
-   "says": "a balance gain is measured across a call the caller chose; no lock",
+   "says": "a balance gain is measured across a call the caller chose; no lock; the caller is not checked, the called address is not on a stored list",
    "all": [
     "R:balance_gap"
    ],
    "none": [
-    "R:lock"
+    "R:lock",
+    "R:target_vetted",
+    "R:role_only",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:calls_unwritten_function"
    ]
   }
  ]
