@@ -1,0 +1,5 @@
+const fs=require('fs'),wrapper=require('/home/user/work/node/node_modules/solc/wrapper');const js=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(JSON.parse);const S={};
+const out=fs.openSync(process.argv[3],'w');
+for(const j of js.sort((a,b)=>a.version<b.version?-1:1)){if(!S[j.version]){for(const k in S)delete S[k];S[j.version]=wrapper(require('/home/user/work/solc/soljson-'+j.version+'.js'))}
+ try{const o=JSON.parse(S[j.version].compile(JSON.stringify({language:'Solidity',sources:{'a.sol':{content:fs.readFileSync(j.path,'utf8').replace(/SPDX-License-Identifier:/g,'SPDX-License-Identifier.')}},settings:{optimizer:{enabled:false},outputSelection:{'a.sol':{[j.contract]:['abi','evm.deployedBytecode.object','evm.deployedBytecode.sourceMap','evm.methodIdentifiers']}}}})));
+ const c=o.contracts['a.sol'][j.contract];fs.writeSync(out,JSON.stringify({key:j.key,abi:c.abi,code:c.evm.deployedBytecode.object,map:c.evm.deployedBytecode.sourceMap,ids:c.evm.methodIdentifiers})+'\n')}catch(e){fs.writeSync(out,JSON.stringify({key:j.key,err:String(e).slice(0,100)})+'\n')}}

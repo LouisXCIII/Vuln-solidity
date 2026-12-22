@@ -62,6 +62,7 @@ CASES = {
     'timer_from_pair':  ('function f(address a, address b, uint v) public { bal[a] = bal[a] - 0; if (a == king) last[b] = now; bal[b] += 0 * v; }', []),
     'timer_seconds':    ('mapping(address => uint) hot; function g() public { require(now >= hot[msg.sender] + 30); hot[msg.sender] = now; } function f(address a) public { hot[a] = now; }', []),
     'timer_until':      ('mapping(address => uint) hot; function g() public { require(now >= hot[msg.sender]); hot[msg.sender] = now; } function f(address a) public { hot[a] = now + 30 days; }', [TIMER]),
+    'timer_allowance':  ('function f(address a, uint v) public { require(v > 0 && allowed[a][msg.sender] >= v); allowed[a][msg.sender] -= v; last[a] = now; }', []),
     'timer_own':        ('function f() public { last[msg.sender] = now; }', []),
     'timer_owner':      ('function f(address a) public { require(msg.sender == owner); last[a] = now; }', []),
 }

@@ -22,6 +22,8 @@ If a class has fewer clusters, all of them are graded and the small number is re
 - Decoys: at least 30 % of all items, at least 61 SAFE and 30 VULN, from the development folders, with an answer that does not come from an
   AI grader: an overflow confirmed by running the byte code; z3 proof that no wrap is possible; a repaired copy of a real alert; payments whose
   only receiver is the caller or the caller's own list; development alerts of the DoS shapes (compiler tree plus Claude's reading, named as such).
+  Built before the freeze: 119 decoys, 73 SAFE and 46 VULN (`measure/decoys_with_answers.jsonl`, never shown to a grader). If the sample is so
+  large that 119 is less than 30 %, the sample is cut at the end of its random order.
 - The kit's rule stands: a grader that misses more than 10 % of the decoys on a side, or a bound on shared misses above 10 %, makes the round
   **not valid**, whatever the alerts say. A decoy is only taken out if its recorded answer is shown wrong by a mechanical test.
 - Reported per class: right / total, one-sided 95 % lower bound (Clopper-Pearson), and every alert that was not confirmed. "At least 98 %" is only

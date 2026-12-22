@@ -20,6 +20,12 @@ _SAFE = re.compile(r'^_?(?:safe|try)?_?(add|sub|mul|div|mod|plus|minus|times|mul
 _SAFE2 = re.compile(r'^(?:safe|checked)(add|sub|mul|div)|^(add|sub|mul|div)\w{0,5}$', re.I)
 
 
+def noop(st):
+    """`{ revert; }` without parentheses compiles and does nothing."""
+    body = st.get('statements') or [] if st['nodeType'] == 'Block' else [st]
+    return all(b['nodeType'] == 'ExpressionStatement' and b['expression']['nodeType'] == 'Identifier' for b in body)
+
+
 class Revert(Exception):
     pass
 
@@ -908,6 +914,8 @@ class Exec:
             if F._only_reverts(s['trueBody']):
                 self.cond(z3.Not(c))
                 self.stmt(s.get('falseBody'), rest)
+            elif not s.get('falseBody') and noop(s['trueBody']):
+                pass
             elif self.branch(c):
                 self.stmt(s['trueBody'], rest)
             else:

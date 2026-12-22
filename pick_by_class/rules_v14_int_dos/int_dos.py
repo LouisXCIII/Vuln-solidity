@@ -583,6 +583,8 @@ def findings(unit, version, fresh=None):
                                         k = re.match(r'S:\w+\[(P:\w+)\]', q['loc'])
                                         if k and x2.types.get(k[1], '').startswith('address'):
                                             free = [z3.BitVec(k[1], W) != SENDER, z3.BitVec('V:value', W) == 0]
+                                            deal = {o for c2 in p2.cons + list(p2.defs.values()) for o in names(c2) if o[:2] == 'S:' and k[1] in o and 'W:sender' in o}
+                                            free += [z3.Not(z3.Bool(o)) if x2.types.get(o) == 'bool' else z3.BitVec(o, W) == 0 for o in deal]    # no allowance from the victim
                                             if possible(p2, p2.w, free) is not None:
                                                 add('DOS_V14_TIMER', f2, q['node'], slot=q['loc'], blocks=f.get('name'), cond=str(c)[:200])
     return out
