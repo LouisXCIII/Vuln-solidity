@@ -18,6 +18,7 @@ from ur_typed import _only_reverts, _solc, _walk, candidate_versions            
 MAX_DEPTH, MAX_NODES = 10, 60000
 _TOKEN_CALLS = {'transferFrom', 'transfer', 'balanceOf', 'approve', 'allowance', 'decimals', 'safeTransferFrom', 'safeTransfer',
                 'safeApprove', 'forceApprove', 'deposit', 'withdraw', 'totalSupply', 'ownerOf'}
+_FROM_TO = re.compile(r'function \(address(?: payable)?,address(?: payable)?,uint256(?:\[\][a-z ]*)?(?:,uint256(?:\[\][a-z ]*)?)?(?:,bytes[a-z ]*)?\)')
 _EXIT = {'Return', 'Throw', 'RevertStatement', 'Break', 'Continue'}
 _CMP = {'==', '!=', '<', '<=', '>', '>='}
 
@@ -185,6 +186,8 @@ class Walk:
             base, idx = self.ev(e['baseExpression']), self.ev(e.get('indexExpression'))
             if idx & {'sender', 'origin', 'unknown'}:
                 self.sender_uses.append(('index', e))
+            if not idx and strip_tuple(e['baseExpression']).get('nodeType') == 'IndexAccess' and tid(e['baseExpression']).startswith('t_mapping'):
+                self.sender_uses.append(('consent', e))                     # allowed[from][0x0]: the holder agreed that anybody may do it
             return base | (idx if 'state' in base or idx & {'sender', 'origin', 'state', 'ext'} else set())
         if t == 'IndexRangeAccess':
             return self.ev(e['baseExpression'])
@@ -412,7 +415,7 @@ class Walk:
         base = self.ev(c['expression']) if c.get('nodeType') == 'MemberAccess' else self.ev(c)
         vals = [self.ev(a) for a in args]
         if external:
-            if name in ('transferFrom', 'safeTransferFrom') and len(vals) >= 3:
+            if name in ('transferFrom', 'safeTransferFrom') and len(vals) >= 3 and _FROM_TO.match(tstr(c)):
                 self.sink('TRANSFER_FROM', e, token=base, frm=vals[0], to=vals[1], amount=vals[2], nodes=[c['expression']] + list(args))
             self.sink('EXTERNAL', e, name=name, target=base, args=vals)
             self.ext_calls.append((name, set().union(base, *vals)))

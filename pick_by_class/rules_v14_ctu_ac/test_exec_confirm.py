@@ -13,7 +13,8 @@ try:
 except ImportError:
     E = None
 PID = {'call': T.CALL, 'delegate': T.DELEG, 'owner': T.AUTH, 'kill': T.KILL, 'spend': T.SPEND, 'burn': T.BURN, 'mint': T.MINT, 'origin': T.ORIGIN}
-BLIND = {'call_signed'}                                                     # owner = 0 in empty storage, and ecrecover returns 0
+BLIND = {'call_signed',                                                      # owner = 0 in empty storage, and ecrecover returns 0
+         'spend_facade'}                                                     # the effect is real; the rule abstains on token wrappers
 
 
 @unittest.skipIf(E is None or not [v for v in T.installed() if (0, 8, 0) <= v < (0, 9, 0)], 'needs pyrevm, eth-abi, eth-hash and solc 0.8')

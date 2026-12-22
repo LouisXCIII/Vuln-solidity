@@ -11,6 +11,7 @@ from ur_typed import installed
 TOKEN = '''
 interface IT { function transferFrom(address f, address t, uint v) external returns (bool); function allowance(address o, address s) external view returns (uint);
   function balanceOf(address a) external view returns (uint); function transfer(address t, uint v) external returns (bool); }
+interface IP { function transferFrom(address t, address f, address b, uint v) external; }
 contract C {
   address owner; address pending; bool done; bool paused; uint lock; address router; IT token; mapping(address => bool) ok; address[] list;
   mapping(address => uint) public balanceOf; mapping(address => mapping(address => uint)) allowed; uint totalSupply; bytes32 root;
@@ -74,6 +75,10 @@ CASES = {
     'mint_paid':       ('function f() external payable { balanceOf[msg.sender] += msg.value; }', []),
     'mint_deposit':    ('function f(uint v) external { require(token.transferFrom(msg.sender, address(this), v)); balanceOf[msg.sender] += v; }', []),
     'mint_transfer':   ('function f(address a, uint v) external { balanceOf[msg.sender] -= v; balanceOf[a] += v; }', []),
+    'mint_claim':      ('mapping(address => uint) due; function f(address a, uint v) external { due[a] -= v; balanceOf[a] += v; }', []),
+    'burn_consent':    ('function f(address a, uint v) external { require(allowed[a][address(0)] >= v); balanceOf[a] -= v; }', []),
+    'spend_facade':    ('function transferFrom(address a, address b, uint v) external { require(a != b); } function f(address a, address b, uint v) external { token.transferFrom(a, b, v); }', []),
+    'spend_proxy4':    ('IP proxy; function f(address t, address b, uint v) external { proxy.transferFrom(t, msg.sender, b, v); }', []),
     'mint_fixed':      ('function f() external { balanceOf[msg.sender] += 100; }', []),
     'origin':          ('function f(uint v) external { require(tx.origin == owner); totalSupply = v; }', [ORIGIN]),
     'origin_or':       ('function f(uint v) external { require(msg.sender == router || tx.origin == owner); totalSupply = v; }', [ORIGIN]),

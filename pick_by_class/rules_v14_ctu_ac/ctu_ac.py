@@ -8,9 +8,11 @@ between the caller and the sink is one that anybody can satisfy; anything the wa
   CTU_V14_ARB_DELEGATECALL  delegatecall / callcode to an address that the caller gives
   ACC_V14_AUTH_WRITE        anybody can overwrite an address that msg.sender is compared with elsewhere; not run-once initializers
   ACC_V14_SELFDESTRUCT      anybody can destroy a contract that has a caller check elsewhere
-  ACC_V14_SPEND_APPROVAL    transferFrom(from, to, ..) on another token, from chosen by the caller, to = caller or chosen by the caller
+  ACC_V14_SPEND_APPROVAL    transferFrom(from, to, ..) on another token, from chosen by the caller, to = caller or chosen by the caller;
+                            not in contracts that are tokens or token wrappers themselves
   ACC_V14_BURN_OTHERS       the balance of an address that the caller chooses goes down, and nothing looks at who is calling
-  ACC_V14_OPEN_MINT         a balance goes up by an amount that the caller chooses, nothing is paid and no balance goes down
+  ACC_V14_OPEN_MINT         a balance goes up by an amount that the caller chooses, nothing is paid and no balance or
+                            entitlement goes down
   ACC_V14_TX_ORIGIN         tx.origin == stored address is accepted as authorization (SWC-115)
 No finding (abstain): the source does not compile, solc < 0.4.12, libraries, abstract or inherited contracts, contracts called Test* /
 Mock* / *Faucet*, first-caller-wins initializers, functions that always revert, arbitrary calls in contracts without tokens or approvals.
@@ -198,6 +200,8 @@ def findings(unit):
         if _TEST.search(con['name']):
             continue
         auth = auth_vars(leaf, walks)
+        facade = any(name in ('transferFrom', 'safeTransferFrom') for name, _ in leaf.fns)
+        delegating = {w.entry['id'] for w in walks for s in w.sinks if s['kind'] == 'LOW' and s['low'] in ('baredelegatecall', 'barecallcode')}
         nft = ('ownerOf', ('uint256',)) in leaf.fns
         books = ledgers(leaf)
         pulls = sorted({w.entry.get('name') or '' for w in walks for s in w.sinks if s['kind'] == 'TRANSFER_FROM' and s['frm'] & {'sender', 'param'}})
@@ -209,11 +213,12 @@ def findings(unit):
                             fn_file=fname, fn_line=fline, fn_id=w.entry['id'], sink_fn=s['fn'].get('name'), evidence=ev))
 
         for w in walks:
-            sender_index = any(k in ('index', 'assembly') for k, _ in w.sender_uses)
+            sender_index = bool(w.sender_uses)
             asks = any(s['kind'] == 'EXTERNAL' and s['name'] not in ('transferFrom', 'safeTransferFrom') and any(t & {'sender', 'origin'} for t in s['args']) for s in w.sinks)
             senderish = sender_index or asks or any({'sender', 'origin'} & set(a[1]) and judge(leaf, a) != 'open' for s in w.sinks for a in s['conds'])
             outside = any(s['kind'] in ('EXTERNAL', 'LOW', 'TRANSFER_FROM') for s in w.sinks)
             ledger_moves = [(direction(s['node']), s) for s in w.sinks if s['kind'] == 'WRITE' and s['var'] in books and s['keys']]
+            spends = any(s['kind'] == 'WRITE' and s['var'] not in books and s['keys'] and direction(s['node']) < 0 for s in w.sinks)
             for s in w.sinks:
                 p = path(leaf, w, s)
                 k = s['kind']
@@ -221,13 +226,14 @@ def findings(unit):
                     continue
                 if k == 'LOW' and s['target'] == {'param'} and s['low'] in ('barecall', 'baredelegatecall', 'barecallcode'):
                     if s['low'] != 'barecall':
-                        add('CTU_V14_ARB_DELEGATECALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']])
+                        if {f['id'] for f in leaf.entries} - delegating:    # else there is nothing here but the delegatecall
+                            add('CTU_V14_ARB_DELEGATECALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']])
                     elif (books or pulls) and s['args'] and 'param' in s['args'][0] and not s['args'][0] & {'selector', 'state', 'ext', 'unknown', 'asm'}:
                         add('CTU_V14_ARB_CALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']], pulls=pulls, token=bool(books))
                 elif k == 'SELFDESTRUCT' and auth and p <= {'open', 'lock'}:
                     add('ACC_V14_SELFDESTRUCT', w, s, path=sorted(p), to=[sorted(a) for a in s['args']])
-                elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and not senderish \
-                        and F.signature(w.entry) != ('transferFrom', ('address', 'address', 'uint256')):
+                elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and s['amount'] <= {'param'} \
+                        and not senderish and not facade:
                     add('ACC_V14_SPEND_APPROVAL', w, s, path=sorted(p), token=sorted(s['token']), to=sorted(s['to']), amount=sorted(s['amount']))
                 elif k == 'WRITE' and s['var'] in auth and not s['path'] and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'}:
                     add('ACC_V14_AUTH_WRITE', w, s, path=sorted(p), var=leaf.state[s['var']]['name'], guards=sorted(x or '' for x in auth[s['var']]), value=sorted(s['tags']))
@@ -235,7 +241,7 @@ def findings(unit):
                     d = direction(s['node'])
                     if d < 0 and s['keys'][0] == {'param'}:
                         add('ACC_V14_BURN_OTHERS', w, s, path=sorted(p), ups=[sorted(x['keys'][0]) for y, x in ledger_moves if y > 0])
-                    elif d > 0 and s['keys'][0] and s['keys'][0] <= {'param', 'sender'} and s['amount'] == {'param'} and not any(y < 0 for y, _ in ledger_moves):
+                    elif d > 0 and s['keys'][0] and s['keys'][0] <= {'param', 'sender'} and s['amount'] == {'param'} and not any(y < 0 for y, _ in ledger_moves) and not spends:
                         if not w.ext_calls and not any('value' in a[1] for x in w.sinks for a in x['conds']) and 'value' not in s['tags']:
                             add('ACC_V14_OPEN_MINT', w, s, path=sorted(p), tags=sorted(s['tags']))
             effects = [s for s in w.sinks if s['kind'] in ('WRITE', 'LOW', 'SELFDESTRUCT', 'EXTERNAL', 'TRANSFER_FROM')]
