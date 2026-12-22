@@ -1,5 +1,9 @@
 # Final per-class support + scope recommendation — 2026-12-21
 
+> **Corrected 2026-12-22.** The 342 DoSGas positives are 128 independent clusters at most, 10 by AI verdicts under the runbook
+> rule. The counts below are labelled families, not independent clusters or
+> alerts, so their "PASS" / "certify-track" marks do not hold. Recount: `../ai_verdicts_integerou_v1/README.md`.
+
 Consolidates the whole sourcing/adjudication effort. **These are TRAIN/GOLD support numbers (a
 necessary condition), NOT a precision result.** Actual certification is the blind-holdout
 alert-family count at 0 FP, run once by the local agent. Certification thresholds (one-sided

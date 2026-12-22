@@ -1,5 +1,9 @@
 # Rare-class support after local adjudication + dedup — 2026-12-18
 
+> **Corrected 2026-12-22.** The "backbone recovered" update on DoSGas (331) does not hold: 110 independent clusters, 4 by AI
+> verdicts under the runbook rule. The counts below are labelled families, not independent clusters or
+> alerts, so their "PASS" / "certify-track" marks do not hold. Recount: `../ai_verdicts_integerou_v1/README.md`.
+
 Results reported by the local agent (NOT yet pushed to this branch). **Label tier = "agent-gold"**
 (two Opus raters blind-score independently, Sonnet adjudicates disagreements) — this is NOT the
 non-LLM gold the runbooks require. To become true GOLD, the VULN samples need **human review**.

@@ -6,15 +6,15 @@ the formal session is independently verifying before it is final.
 > **Corrected 2026-12-22.** The first version said IntegerOU was "certain" to reach 98%. That is not
 > supported; see "Correction: IntegerOU" below. The counts in this table are families before
 > clustering, not independent clusters, and they are label supply, not alerts. The later local count
-> is lower for other classes too (e.g. DoSGas 69 clusters, so it is no longer "short by 43"); only the
-> IntegerOU conclusion is reworked here.
+> is lower for other classes too. Recount of all classes and AI re-check of the IntegerOU labels:
+> `../ai_verdicts_integerou_v1/README.md`.
 
 Blind-holdout-eligible VULN:
 
 | class | VULN | source | vs 245 |
 |---|---:|---|---|
 | **IntegerOU** | **427** | CGT 187 + CVE/VeriSmart 240 | ✗ 186 independent clusters (see correction) |
-| DoSGas | 202 | Gas Gauge 194 + CGT 8 | short by 43 (close) |
+| DoSGas | 202 | Gas Gauge 194 + CGT 8 | ✗ 69 independent clusters |
 | DoS | 112 | CGT | ✗ |
 | TOD | 92 | CGT | ✗ |
 | UncheckedCall | 52 | CGT | ✗ |
@@ -28,15 +28,17 @@ Blind-holdout-eligible VULN:
   CVE/VeriSmart were clone-checked in. The witness-lever strategy worked where the source is fresh.
 - **IntegerOU does not clear 245** — the later local count (2026-12-22) is 186 independent
   clusters. This review had called a drop of 182 or more from 427 unlikely.
-- **DoSGas 202 is close** (short 43): eTainter 28 + a few on-chain DoS-griefing victims close it.
+- **DoSGas is not close**: 202 families are 69 independent clusters, and the whole public pool has 128
+  (Gas Gauge 110). By AI verdicts only 10 clusters meet the runbook rule. See `../ai_verdicts_integerou_v1/README.md`.
 - **Reentrancy (ScBench +13 only) and AccessControl (CVE +6 only) barely moved** — because ScBench/
   CVE still largely clone into the pre-2023 train. This is the proof that **old-corpus sources are
   clone-burned; only fresh (2024+) on-chain victims can lift DoS/TOD/Reentrancy/AC.**
 
 ## Honest scope now
 - **Certain:** none.
-- **Possible, not shown:** IntegerOU as a single pre-registered class (K=1), if its labels are confirmed.
-- **Achievable:** DoSGas (+43), CTU (1,115 clusters → via human review).
+- **Unlikely with the current sources:** IntegerOU even as a single class (K=1), see the label re-check
+  below; DoSGas.
+- **Achievable:** CTU (1,115 clusters → via human review).
 - **Depends entirely on lever C (on-chain fetch):** DoS, TOD, Reentrancy, AccessControl.
 - **Precision-coverage:** Timestamp (11), and any of the above that lever C can't lift.
 So the final count is **0 certain; every class depends on more independent clusters, confirmed
@@ -67,9 +69,13 @@ AI raters confirmed 10/83 CGT and 5/30 CVE IntegerOU training positives
 **4. A VULN-only pool cannot measure precision.** False alerts come from non-vulnerable code, so the
 holdout also needs verified negatives at realistic prevalence.
 
-**What can be said:** IntegerOU has the most candidate labels in this table, and a K=1 claim is still
-possible on cluster count. **What cannot be said:** that it is certain to reach 98%, or that it
-clears 245. Next step: re-grade the 186 clusters under the project definition.
+**What can be said:** IntegerOU has the most candidate labels in this table, and 186
+clusters would be enough for K=1 if the labels held. **What cannot be said:** that it is certain to reach 98%, or that it
+clears 245.
+
+**5. Label re-check (AI verdicts, not human labels).** Over the whole public pool (536 clusters), at most
+about 75 clusters could meet the project definition, and 24 were judged VULN. That is below the 149
+needed for K=1. Details and limits: `../ai_verdicts_integerou_v1/README.md`.
 
 ## Cloud answers to local's 3 asks
 1. **On-chain Etherscan fetch (lever C): YES — endorse.** It is the ONLY lever for DoS/TOD/
