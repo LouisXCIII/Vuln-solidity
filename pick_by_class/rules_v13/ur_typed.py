@@ -12,7 +12,8 @@ Here a call counts only if solc says that it returns a bool. Definition: A11 (PR
 No finding (abstain): the source does not compile, solc < 0.4.12 (no typed compact AST), library code, modifiers, own token
 (this / address(this)), NFT-like receiver or argument names (as v12), try/catch, a result stored in a state or return variable,
 `(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and a call whose effect on a balance is tested
-afterwards or credited as measured (_balance_tested), or followed by assembly that reads returndata.
+afterwards or credited as measured (_balance_tested), or followed by assembly that reads returndata, or by a call that cannot
+work without the tokens (_Need).
 
 Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. On: the UnusedReturn pids come from this file only.
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -343,6 +344,200 @@ def _returndata_read(fn, st, text):
                for n in _walk(fn['body']))
 
 
+_NO_PULL = re.compile(r'^(?:approve|increaseAllowance|decreaseAllowance|allowance|permit|safeApprove|forceApprove|notify\w*|emit\w*|log\w*)$')
+_USES_HELD = re.compile(r'^(?:burn|mint|swap|deposit|stake|sell|buy|redeem|withdraw|supply|addLiquidity|removeLiquidity|exchange)', re.I)
+_UINT = re.compile(r'^t_(?:uint|array\$_t_uint)')
+
+
+def _bare_cast(e):
+    """The expression inside T(e), address(e), payable(e) and (e)."""
+    while True:
+        if e.get('nodeType') == 'FunctionCall' and e.get('kind') == 'typeConversion' and len(e.get('arguments') or []) == 1:
+            e = e['arguments'][0]
+        elif e.get('nodeType') == 'TupleExpression' and len(e.get('components') or []) == 1 and e['components'][0]:
+            e = e['components'][0]
+        else:
+            return e
+
+
+class _Need:
+    """Does the function, on every path after a dropped ERC20 transfer, make a call that needs the tokens to have arrived? Its revert
+    is then the check ("calls whose failure reverts anyway"), unless enough tokens were already held, which one function cannot tell.
+      - tokens sent to this contract: a later external call that is given the amount (router.swap(x, ..), vault.deposit(x),
+        weth.withdraw(x)) or the measured balance, a checked transfer of the same token, or a checked `.call(data)`;
+      - tokens sent to another contract: a later burn / mint / swap / deposit on that contract, or a call of it that is given the amount.
+    Internal functions that are given the amount or the receiver are followed. A call inside `try`, a view call, an approval and
+    `other.mint(user, x)` (which issues something else) do not count, nor does a call that only some paths reach."""
+
+    def __init__(self, fns, text):
+        self.fns, self.squeeze = fns, lambda n: re.sub(r'\s+', '', text(n))
+
+    def __call__(self, fn, st, call):
+        args = call['arguments']
+        payer_is_this = len(args) == 2
+        receiver, amount = _bare_cast(args[-2]), args[-1]
+        token = _bare_cast(_callee(call)['expression'])
+        ids = {n.get('referencedDeclaration') for n in _walk(amount) if n['nodeType'] == 'Identifier'
+               and _UINT.match((n.get('typeDescriptions') or {}).get('typeIdentifier') or '')}
+        same = {self.squeeze(amount)} if amount['nodeType'] not in ('Identifier', 'Literal') else set()
+        to_this = _is_self(receiver)
+        if to_this and payer_is_this:
+            return False
+        env = dict(ids=ids, same=same, token=self.names(token), receiver=None if to_this else self.names(receiver))
+        env = self.spread(fn, env)
+        return self.after(fn['body'], st, fn, env, 4)
+
+    def names(self, e):
+        """The texts and declarations that mean the same address as `e`."""
+        return {self.squeeze(e)} | ({e['referencedDeclaration']} if e['nodeType'] == 'Identifier' and e.get('referencedDeclaration') else set())
+
+    def is_(self, e, names):
+        return bool(names) and bool(self.names(_bare_cast(e)) & names)
+
+    def has_amount(self, e, env):
+        for n in _walk(e):
+            if n['nodeType'] == 'Identifier' and n.get('referencedDeclaration') in env['ids'] or self.squeeze(n) in env['same']:
+                return True
+            if env['receiver'] is None and n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'balanceOf' \
+                    and self.is_(_callee(n)['expression'], env['token']) and n['arguments'] and _is_self(n['arguments'][0]):
+                return True
+        return False
+
+    def spread(self, fn, env):
+        """Follow the amount, the token and the receiver through assignments to local variables."""
+        env = dict(env, ids=set(env['ids']), token=set(env['token']), receiver=env['receiver'] and set(env['receiver']))
+        size = None
+        while size != (size := (len(env['ids']), len(env['token']), len(env['receiver'] or ()))):
+            for n in _walk(fn['body']):
+                if n['nodeType'] == 'VariableDeclarationStatement':
+                    targets, value = [d['id'] for d in n.get('declarations') or [] if d], n.get('initialValue')
+                elif n['nodeType'] == 'Assignment':
+                    lhs = n['leftHandSide']
+                    targets = [x.get('referencedDeclaration') for x in ((lhs.get('components') or []) if lhs['nodeType'] == 'TupleExpression' else [lhs])
+                               if x and x['nodeType'] == 'Identifier']
+                    value = n['rightHandSide']
+                else:
+                    continue
+                if not value:
+                    continue
+                if self.has_amount(value, env):
+                    env['ids'].update(targets)
+                if len(targets) == 1:
+                    for k in ('token', 'receiver'):
+                        if self.is_(value, env[k]):
+                            env[k].update(targets)
+        return env
+
+    def after(self, block, st, fn, env, depth):
+        """Do the statements that run after `st` in `block`, or after the block, need the tokens?"""
+        def rest(n):                                                        # None: st is not in n; else: is the need met after st?
+            if n is st:
+                return False
+            if isinstance(n, list):
+                for k, x in enumerate(n):
+                    got = rest(x)
+                    if got is not None:
+                        return got or any(self.must(y, fn, env, depth) for y in n[k + 1:])
+                return None
+            if isinstance(n, dict):
+                for k, v in n.items():
+                    if k != 'typeDescriptions' and isinstance(v, (dict, list)):
+                        got = rest(v)
+                        if got is not None:
+                            return got
+            return None
+        return bool(rest(block))
+
+    def must(self, n, fn, env, depth):
+        """Does every path through `n` make a call that needs the tokens (or revert)?"""
+        again = lambda x: self.must(x, fn, env, depth)
+        if isinstance(n, list):
+            return any(again(x) for x in n)
+        if not isinstance(n, dict) or 'nodeType' not in n:
+            return False
+        kind = n['nodeType']
+        if kind == 'IfStatement':
+            return again(n['condition']) or bool(n.get('falseBody')) and again(n['trueBody']) and again(n['falseBody'])
+        if kind == 'Conditional':
+            return again(n['condition']) or again(n['trueExpression']) and again(n['falseExpression'])
+        if kind == 'BinaryOperation' and n['operator'] in ('&&', '||'):
+            return again(n['leftExpression'])
+        if kind == 'TryStatement':
+            return all(again(c.get('block')) for c in n['clauses'])
+        if kind in ('RevertStatement', 'Throw', 'EmitStatement', 'InlineAssembly'):
+            return kind in ('RevertStatement', 'Throw')
+        if kind in ('ExpressionStatement', 'VariableDeclarationStatement') and self.unchecked(n, fn):
+            return False
+        if kind == 'FunctionCall' and self.needs(n, env, depth):
+            return True
+        return any(again(v) for k, v in n.items() if k != 'typeDescriptions' and isinstance(v, (dict, list)))
+
+    def unchecked(self, st, fn):
+        """A statement that drops the bool of a low-level call or of an ERC20 transfer: its failure stops nothing."""
+        silent = lambda c: isinstance(c, dict) and c.get('nodeType') == 'FunctionCall' and (
+            _LOW_LEVEL.match(((c.get('expression') or {}).get('typeDescriptions') or {}).get('typeIdentifier') or '')
+            or any(p.match((_callee(c).get('typeDescriptions') or {}).get('typeString') or '') and _callee(c).get('memberName') == k for k, p in _ERC20.items()))
+        if st['nodeType'] == 'ExpressionStatement' and any(silent(c) for c in _dropped(st.get('expression'))):
+            return True
+        call, var = _stored_in(st, {n['id'] for n in _walk(fn['body']) if n['nodeType'] == 'VariableDeclaration'})
+        if st['nodeType'] == 'VariableDeclarationStatement':
+            return silent(call) and (var is None or not _is_read(fn, var))
+        return var is not None and silent(call) and not _is_read(fn, var)
+
+    def needs(self, n, env, depth):
+        if n.get('kind') != 'functionCall':
+            return False
+        c, args = _callee(n), n.get('arguments') or []
+        name = c.get('memberName') or c.get('name') or ''
+        base = c.get('expression') if c.get('nodeType') == 'MemberAccess' else None
+        kind = (c.get('typeDescriptions') or {}).get('typeString') or ''
+        given = any(self.has_amount(a, env) for a in args)
+        if name == 'revert' and base is None:
+            return True
+        if _LOW_LEVEL.match(((n['expression'].get('typeDescriptions')) or {}).get('typeIdentifier') or ''):
+            return env['receiver'] is None and name == 'call' and any(self.squeeze(a) not in ('""', "''", 'newbytes(0)') for a in args)
+        if name in ('transfer', 'transferFrom', 'safeTransfer', 'safeTransferFrom') and (base is not None or args):
+            library = bool(args) and self.is_(args[0], env['token'])        # SafeERC20.safeTransfer(token, to, x)
+            if library or base is not None and self.is_(base, env['token']):
+                rest = args[1:] if library else args
+                from_this = 'From' not in name or bool(rest) and _is_self(rest[0])
+                return env['receiver'] is None and from_this and given
+            if name.startswith('safe') or ' external' in kind:
+                return False
+        if base is not None and ' external' in kind:
+            if re.search(r' (?:view|pure|constant)\b', kind) or _NO_PULL.match(name):
+                return False
+            if env['receiver'] is not None:
+                return self.is_(base, env['receiver']) and (given or bool(_USES_HELD.match(name)))
+            return given and not (name.lower().startswith('mint') and len(args) > 1 and not self.is_(base, env['token']))
+        callee = self.fns.get(c.get('referencedDeclaration'))
+        if callee is None or depth == 0:
+            return False
+        params = callee['parameters']['parameters']
+        if len(params) == len(args) + 1 and base is not None:
+            args = [base] + args                                            # using L for T: x.f(y) is f(x, y)
+        if len(params) != len(args) or n.get('names'):
+            return False
+        inner = dict(env, ids=set(env['ids']), token=set(env['token']), receiver=env['receiver'] and set(env['receiver']))
+        for p, a in zip(params, args):
+            if self.has_amount(a, env):
+                inner['ids'].add(p['id'])
+            for k in ('token', 'receiver'):
+                if self.is_(a, env[k]):
+                    inner[k].add(p['id'])
+        if inner['ids'] == env['ids'] and inner['receiver'] == env['receiver']:
+            return False
+        if env['receiver'] is not None and given and self.pair_swap(callee):
+            return True
+        return self.must(callee['body'], callee, self.spread(callee, inner), depth - 1)
+
+    @staticmethod
+    def pair_swap(callee):
+        """Uniswap's _swap(amounts, path, to): it computes the first pair again and calls pair.swap, which fails without the input."""
+        return any(n['nodeType'] == 'FunctionCall' and _callee(n).get('memberName') == 'swap'
+                   and ' external' in ((_callee(n).get('typeDescriptions') or {}).get('typeString') or '') for n in _walk(callee['body']))
+
+
 def _dropped(e):
     """The calls whose value a bare expression statement drops: `f()`, `(f())`, `c ? f() : g()`, `c && f()`."""
     if isinstance(e, dict):
@@ -383,6 +578,7 @@ def findings(ast, source):
     helpers = {f['id'] for f in _walk(ast) if f['nodeType'] == 'FunctionDefinition' and f.get('body')
                and any(n['nodeType'] == 'MemberAccess' and n.get('memberName') == 'balanceOf' for n in _walk(f['body']))
                and re.search('balance', f.get('name') or '', re.I)}
+    needed_later = _Need({f['id']: f for f in _walk(ast) if f['nodeType'] == 'FunctionDefinition' and f.get('body')}, text)
     out = []
     for con in ast.get('nodes', []):
         if con.get('nodeType') != 'ContractDefinition' or con.get('contractKind') != 'contract':
@@ -404,7 +600,8 @@ def findings(ast, source):
                     if kind and not _is_read(fn, var):
                         hits = [('UNUSED', kind, call)]
                 for how, kind, call in hits:
-                    if _balance_tested(fn, st, call, kind, text, helpers) or _returndata_read(fn, st, text):
+                    if _balance_tested(fn, st, call, kind, text, helpers) or _returndata_read(fn, st, text) \
+                            or kind == 'ERC20' and needed_later(fn, st, call):
                         continue
                     pid = 'RET_V13_SUCCESS_UNUSED' if (how, kind) == ('UNUSED', 'CALL') else 'RET_V13_%s_%s' % (kind, how)
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],
