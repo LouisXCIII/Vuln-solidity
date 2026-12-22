@@ -1,0 +1,27 @@
+{
+ "note": "Two Reentrancy signatures written by hand (Claude, 2026-12-22) from the version pairs; they fire on 8 of 8 real pairs before the fix, on none after it, and on none of the other pairs that compiled. That is development data. Committed before any other file was scored. A row of R:lock only says a lock is there.",
+ "signatures": [
+  {
+   "signature_id": "HS3_REEN_CHECK_CALL_WRITE",
+   "class_id": "Reentrancy",
+   "says": "a stored flag is tested, control goes to an address and with data the caller chose, then the flag is set; no lock",
+   "all": [
+    "R:check_call_write"
+   ],
+   "none": [
+    "R:lock"
+   ]
+  },
+  {
+   "signature_id": "HS3_REEN_BALANCE_GAP",
+   "class_id": "Reentrancy",
+   "says": "a balance gain is measured across a call the caller chose; no lock",
+   "all": [
+    "R:balance_gap"
+   ],
+   "none": [
+    "R:lock"
+   ]
+  }
+ ]
+}
