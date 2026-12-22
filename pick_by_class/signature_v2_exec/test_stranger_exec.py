@@ -1,6 +1,12 @@
-import sys,os; sys.path.insert(0,'/tmp/s'); import stranger_exec as S
-S._init('/tmp/pr20c/pick_by_class/rules_v13')
-T='''pragma solidity ^0.8.0;
+"""Functions with a known answer for stranger_exec.py. Needs pyrevm, eth-abi and SOLC_DIR; run: python3 -m pytest test_stranger_exec.py"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import stranger_exec as S
+
+SRC = '''pragma solidity ^0.8.0;
 contract T { address public owner; mapping(address=>bool) admin; mapping(address=>uint) public balanceOf; address fee; bool on; uint price;
  constructor(){owner=msg.sender; balanceOf[msg.sender]=1e24;}
  modifier only(){require(msg.sender==owner||admin[msg.sender]);_;}
@@ -24,5 +30,20 @@ contract T { address public owner; mapping(address=>bool) admin; mapping(address
  function wrap(address t,uint v) public {I(t).transferFrom(msg.sender,address(this),v);balanceOf[msg.sender]+=v;}
 }
 interface I{function transferFrom(address,address,uint) external returns(bool);}'''
-open('T.sol','w').write(T)
-for r in S.check_file('T.sol'): print(r.get('function'),r['res'],r.get('effects'),r.get('how'))
+
+EFFECT = {'bad_setOwner': 'AUTH', 'bad_addAdmin': 'AUTH', 'bad_withdraw': 'ETHER', 'bad_kill': 'ETHER', 'bad_burn': 'LOSS', 'bad_mint': 'MINT'}
+GUARDED = {'setOwner', 'withdraw', 'kill', 'mint'}
+NO_EFFECT = {'setFee', 'setPrice', 'sweep', 'burn', 'faucet', 'wrap', 'init'}                 # OPEN or INIT: nothing gained, never read as "safe"
+
+
+def test_known_functions(tmp_path):
+    f = tmp_path / 'T.sol'
+    f.write_text(SRC)
+    S._init(os.path.join(HERE, '..', 'rules_v13'))
+    r = {x['function']: x for x in S.check_file(str(f)) if 'function' in x}
+    for n, e in EFFECT.items():
+        assert r[n]['res'] == 'EFFECT' and e in r[n]['effects'], (n, r[n]['res'], r[n].get('effects'))
+    for n in GUARDED:
+        assert r[n]['res'] == 'GUARDED', (n, r[n]['res'])
+    for n in NO_EFFECT:
+        assert r[n]['res'] not in ('EFFECT', 'GUARDED'), (n, r[n]['res'])
