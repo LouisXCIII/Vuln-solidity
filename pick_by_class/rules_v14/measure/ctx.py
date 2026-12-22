@@ -17,7 +17,7 @@ def load(i):
     return R.File([d['ast']],[src],tuple(map(int,d['version'].split('.')))),d['version']
 def public(F,con):
     return '// other public functions of the contract: '+', '.join(sorted({f.get('name') or 'receive' for f in R.entries(F,con)}))
-def render(F,con,fn,version,cap=7000,ts=False,via=None):
+def render(F,con,fn,version,cap=7000,ts=False,via=None,slot=None):
     r=Rec(F,con,fn); used=r.used[1:]; evs=list(r.ev)
     if via:                                                        # a second entry function that the alert depends on
         g=next(f for f in R.entries(F,con) if f['src']==via)
@@ -38,6 +38,17 @@ def render(F,con,fn,version,cap=7000,ts=False,via=None):
         t=F.text(f)
         if id(f) in key or len(out)+len(t)<cap: out+=t+'\n'
         else: left.append(f.get('name') or '?')
+    if slot:                                                       # round 4: other public functions that write the slots of the alert (round 3 lost two items for want of them)
+        names={m for m in re.findall(r'[A-Za-z_]\w*',re.sub(r'\[.*','',slot))}|{F.id[l[0]]['name'] for e in evs if e['k']=='COND' for l in R._st(e['at']) if l[1]}; more=[]
+        for f in R.entries(F,con):
+            if f is fn or f in used or re.fullmatch(r'(?:safe)?(?:batch)?transfer(?:From)?|safeBatchTransferFrom|approve|setApprovalForAll|burn\w*|permit',f.get('name') or '',re.I): continue
+            try: q=R.Run(F,con,f)
+            except Exception: continue
+            if any(e['k']=='WRITE' and F.id[e['loc'][0]]['name'] in names for e in q.ev): more.append(F.text(f))
+        more.sort(key=len); keep=[]
+        for t in more:
+            if len(keep)<5 and sum(map(len,keep))+len(t)<5000: keep.append(t)
+        if keep: out+='// other public functions that change the same state (their helpers are not shown)\n'+'\n'.join(keep)+'\n'
     return re.sub(r'\n\s*\n+','\n',re.sub(r'//(?! (?:state|the fun|other public|functions and))[^\n]*|/\*[\s\S]*?\*/','',out)),left,r
 def find(F,h):
     con=next(c for c in F.top if c['name']==h['contract'])

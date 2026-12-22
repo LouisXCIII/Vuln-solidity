@@ -110,6 +110,37 @@ contract Lender {
     function ok_flash_no_deposit(uint a) external { uint b = token.balanceOf(address(this)); token.transfer(msg.sender, a); ICall(msg.sender).onFlash(a); require(token.balanceOf(address(this)) >= b); }
 }
 '''
+ROUND3 = '''pragma solidity 0.8.19;
+interface IRec { function onERC721Received(address, address, uint, bytes calldata) external returns (bytes4); }
+interface IRec1155 { function onERC1155Received(address, address, uint, uint, bytes calldata) external returns (bytes4); }
+interface IERC20 { function transfer(address, uint) external returns (bool); }
+contract Ids {
+    mapping(uint => address) owners; mapping(address => bool) used; mapping(uint => uint) nextOf; uint total; mapping(address => uint) level; address vault;
+    mapping(uint => uint) left; mapping(uint => bool) open; mapping(uint => uint) wave; mapping(uint => bytes32) tickets; IERC20 token;
+    function transferFrom(address, address b, uint i) external { require(owners[i] == msg.sender); owners[i] = b; }
+    function _safeMint(address to, uint id) internal { require(owners[id] == address(0)); owners[id] = to; total++; if (to.code.length > 0) require(IRec(to).onERC721Received(msg.sender, address(0), id, '') == 0x150b7a02); }
+    function ok_id_same_block() external { require(!used[msg.sender]); _safeMint(msg.sender, uint(keccak256(abi.encode(block.number))) % 100); used[msg.sender] = true; }
+    function ok_id_in_slot(uint c) external { require(open[c]); _safeMint(msg.sender, nextOf[c]); open[c] = false; }
+    function bad_Reentrancy_id_moves(uint c) external { require(!used[msg.sender]); nextOf[c]++; _safeMint(msg.sender, nextOf[c]); used[msg.sender] = true; }
+    function bad_Reentrancy_id_searched() external {
+        require(!used[msg.sender]); uint id = 0; while (owners[id] != address(0)) id++;
+        _safeMint(msg.sender, id); used[msg.sender] = true;
+    }
+    function ok_stock_checked(uint k, uint q) external { require(open[k] && left[k] >= q); _safeMint(msg.sender, total + 1); left[k] -= q; if (left[k] == 0) open[k] = false; }
+    function ok_caller_level(address to) external { require(level[msg.sender] > 4 && !used[to]); _safeMint(to, total + 1); used[to] = true; }
+    function ok_hash_of_draw() external { uint r = uint(keccak256(abi.encode(block.timestamp))) % 100; tickets[total] = keccak256(abi.encode(r)); if (tickets[total] != 0) token.transfer(msg.sender, 5); }
+    function bad_Timestamp_draw_again() external { uint r = uint(keccak256(abi.encode(block.timestamp))) % 100; r = uint(keccak256(abi.encode(r))) % 6; if (r == 5) token.transfer(msg.sender, 5); }
+}
+contract Supply1155 {
+    mapping(uint => uint) supply; mapping(uint => uint) cap; mapping(uint => bool) active; mapping(uint => mapping(address => uint)) bal;
+    function _one(uint x) internal pure returns (uint[] memory a) { a = new uint[](1); a[0] = x; }
+    function _beforeTokenTransfer(uint[] memory ids, uint[] memory n) internal { for (uint i = 0; i < ids.length; ++i) supply[ids[i]] += n[i]; }
+    function _hook(address to, uint id, uint n) internal { bal[id][to] += n; if (to.code.length > 0) require(IRec1155(to).onERC1155Received(msg.sender, address(0), id, n, '') == 0xf23a6e61); }
+    function _mint(address to, uint id, uint n) internal { _beforeTokenTransfer(_one(id), _one(n)); _hook(to, id, n); }
+    function ok_supply_raised(uint id, uint n) external { require(supply[id] + n <= cap[id]); require(active[id]); _mint(msg.sender, id, n); if (supply[id] == cap[id]) active[id] = false; }
+    function bad_Reentrancy_supply_late(uint id, uint n) external { require(supply[id] + n <= cap[id]); _hook(msg.sender, id, n); supply[id] = supply[id] + n; }
+}
+'''
 OLD = '''pragma solidity ^0.4.19;
 contract L { function AddMessage(address a, uint v) public; }
 contract B {
@@ -127,13 +158,13 @@ contract B {
 
 def main():
     wrong = 0
-    for src in (NEW, TARGET, OLD):
+    for src in (NEW, TARGET, ROUND3, OLD):
         facts, status = R.analyze({'a.sol': src})
         assert facts is not None, status
         got = {}
         for f in facts:
             got.setdefault(f['function'], set()).add(R.PIDS[f['pid']])
-        LIMIT = {'bad_Reentrancy_limit', 'bad_Reentrancy_claim', 'bad_Reentrancy_answer'}                        # only passes a per-address limit
+        LIMIT = {'bad_Reentrancy_limit', 'bad_Reentrancy_claim', 'bad_Reentrancy_answer', 'bad_Reentrancy_id_moves', 'bad_Reentrancy_id_searched'}                        # only passes a per-address limit
         for f in facts:
             if f['function'].startswith('bad_Re') and (f['pid'] == 'REEN_V14_LIMIT') != (f['function'] in LIMIT):
                 wrong += 1

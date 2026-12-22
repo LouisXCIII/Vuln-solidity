@@ -23,7 +23,7 @@ PIDS = {'TIME_V14_RANDOM_PAYOUT': 'Timestamp', 'REEN_V14_VALUE': 'Reentrancy', '
 _MATH = {'add', 'mul', 'div', 'mod', 'tryAdd', 'tryMul', 'mulDiv'}                # overflow checks: no storage write makes them fail on purpose
 _HOOKS = {'onERC721Received', 'onERC1155Received', 'onERC1155BatchReceived'}
 _LOCK = re.compile(r'reentran|mutex|lock', re.I)
-_ROLE = re.compile(r'role|controller|admin|owner|operator|minter|permission|authori[sz]ed|manager|keeper|members', re.I)
+_ROLE = re.compile(r'role|controller|admin|owner|operator|minter|permission|authori[sz]ed|manager|keeper|members|level|rank', re.I)
 _MINTING = re.compile(r'mint|_beforeTokenTransfer|_afterTokenTransfer|_update|_addToken|_transfer', re.I)
 _PAYS = re.compile(r'^_?_?(?:safe)?(?:mint|transfer)(?:From|To|Token|Tokens|NFT)?$', re.I)
 _HASH = ('keccak256', 'sha3', 'sha256', 'ripemd160')
@@ -489,7 +489,7 @@ class Run:
         if c['nodeType'] == 'Identifier' and d is None:
             vs = [self.expr(a) for a in args]
             at = frozenset().union(*[v.at for v in vs]) if vs else frozenset()
-            if name in _HASH: return Val(at | ({HTS} if TS in at else set()))
+            if name in _HASH: return Val(at - {RNG} | ({HTS} if at & {TS, RNG} else set()))       # hashing a draw again gives an id, not a draw, until % follows
             if name in ('require', 'assert'):
                 self.emit('COND', args[0] if args else e, at=vs[0].at if vs else at, reverts=True, gate=None)
                 return NONE
@@ -497,7 +497,7 @@ class Run:
             return Val(at)
         if re.match(r't_function_(?:keccak256|sha3|sha256|ripemd160)', tid):
             at = frozenset().union(*[self.expr(a).at for a in args])
-            return Val(at | ({HTS} if TS in at else set()))
+            return Val(at - {RNG} | ({HTS} if at & {TS, RNG} else set()))
         base = c.get('expression') if c['nodeType'] == 'MemberAccess' else None
         low = re.match(r't_function_(barecall|bare|baredelegatecall|barestaticcall|send|transfer|arraypush|arraypop|abi\w+|setvalue|setgas)', tid)
         if low:
@@ -585,7 +585,7 @@ def _role(r, upto, path):
         if e['k'] != 'COND' or not e['reverts'] or not _compat(e['path'], path): continue
         for l in _st(e['at']) - wrote:
             if re.search(r'approv|allowance', r.F.id[l[0]]['name'], re.I): continue
-            if ('SENDER' in l[1] or 'AUTH' in e['at'] and not l[1]) and _ROLE.search(r.F.id[l[0]]['name'] + ' '.join(k for k in l[1] if k[0] == '.')): return True
+            if (any(k == 'SENDER' or re.fullmatch(r"ST:\(\d+, \('SENDER',\)\)", k) for k in l[1]) or 'AUTH' in e['at'] and not l[1]) and _ROLE.search(r.F.id[l[0]]['name'] + ' '.join(k for k in l[1] if k[0] == '.')): return True
     return False
 
 
@@ -613,6 +613,20 @@ def _gain(r, pre, c, w, amount):
         if SENDER in g['at'] and SIZE not in g['at'] and (other or {XRET, 'ecrecover'} & g['at']): return 'entitlement of this caller'
         if any('SENDER' in l[1] and l not in wrote for l in other): return 'entitlement of this caller'
     return ''
+
+
+def _same_id(r, c, before, L):
+    """The re-entered ERC721 mint asks for the id that exists by now: nothing the id was computed from has changed since the first entry began."""
+    ids = c.get('ids', frozenset())
+    if not ids - {ZERO} or {PARAM, XRET, ASKED, VALUE} & ids: return False
+    moved, mine = {w['loc'] for w in before}, ' '.join(L[1])
+    for g in r.ev[:c['i']]:                                                 # a loop that looks for a free id finds another one
+        if g['k'] == 'COND' and not g['reverts'] and {l[0] for l in _st(g['at'])} & {m[0] for m in moved} and re.search(r'\b(?:while|for)\b', r.F.text(r.F.id[g['fid']])): return False
+    for l in _st(ids):
+        keys = ' '.join(l[1])
+        if not (l[1] and l[1][-1][0] == '.') and re.search(r'\[\]' if l[1] else r'\[\]|struct', _type(r.F.id[l[0]]).split('=>')[-1]): return False     # a list may grow inside a library
+        if any(l[0] == m[0] or re.search(r'\b%d\b' % m[0], keys) for m in moved) or 'PARAM' in keys and 'PARAM' not in mine: return False
+    return True
 
 
 def _loop_again(g, pre):
@@ -671,6 +685,12 @@ def _reentrancy(r):
             if L not in guard and L not in amount: continue
             if any(b['loc'] == L for b in before): continue
             keyed = [k for k in L[1] if k[0] != '.']
+            if _same_id(r, c, before, L): continue
+            # a switch turned off once the supply is used up, and the supply is raised before the hook; _supply[ids[i]] is _supply[id] sent through a memory array
+            if w['op'] == '=' and L[1] == ('PARAM',) and any(b['op'] == '+=' and b['loc'][1] in (('PARAM',), ('PARAM|XRET',)) and (b['loc'][0], ('PARAM',)) in guard and any(
+                    g['k'] == 'COND' and g['gate'] in {i for i, s in w['path']} and (b['loc'][0], ('PARAM',)) in _st(g['at']) for g in ev) for b in before): continue
+            # the stock of this item is counted down under checked arithmetic: the over-mint reverts at the end
+            if 'SENDER' not in keyed and any(v['i'] > c['i'] and v['op'] in ('-=', '--') and v['checked'] and v['loc'] != L and v['loc'][1][:1] == L[1][:1] and keyed and v['loc'] in guard and _compat(v['path'], c['path']) for v in after): continue
             if any(g['i'] > c['i'] and g['reverts'] and L in _st(g['at']) and _compat(g['path'], c['path']) and not _loop_again(g, pre) for g in conds) \
                     and not (w['op'] in ('-=', '--') or L in _st(w['at'])): continue        # checked again after the call (timelocks)
             if c.get('ids', frozenset()) - {ZERO} == {PARAM} and 'SENDER' not in keyed: continue                  # the same id cannot be minted twice
@@ -713,7 +733,7 @@ def _attackers(r, c, open_slots):
 
 def _listed(r, pre):
     """The parameter must be on a list that the contract keeps (approvedTargets[target], listedTokens[token].state): it is not the caller's own contract."""
-    return any(l[1][:1] == ('PARAM',) and (re.match(r'mapping\(address => bool\)', _type(r.F.id[l[0]])) or re.search(r'listed|approv|allow|support|white|valid|enabled|trusted', r.F.id[l[0]]['name'], re.I))
+    return any(l[1][:1] == ('PARAM',) and (re.match(r'mapping\(address => bool\)', _type(r.F.id[l[0]])) or re.search(r'listed|approv|allow|support|white|valid|enabled|trusted|registered|collections?$', r.F.id[l[0]]['name'], re.I))
                for g in pre if g['reverts'] for l in _st(g['at']))
 
 
@@ -728,7 +748,7 @@ def _open(e, pre):
     return not any('EOA' in g['at'] or 'AUTH' in g['at'] and not party(g) or SIZE in g['at'] and SENDER in g['at'] and g['reverts'] for g in pre)
 
 
-def _chosen_target(r, slots):
+def _chosen_target(r, slots, runs=()):
     """REEN_V14_TARGET: a contract chosen by the caller is called while the slot that another payment of the function comes from is not cleared yet."""
     F, ev = r.F, r.ev
     if r.named_lock: return []
@@ -752,6 +772,9 @@ def _chosen_target(r, slots):
                 if p['i'] > c['i']:                                             # read again after the call = already cleared by the nested entry
                     paid = [l for l in paid if not any(x['k'] == 'READ' and x['loc'] == l and c['i'] < x['i'] < p['i'] for x in ev)]
                 if not paid or any(v['i'] < c['i'] and _covers(v['loc'], l) for l in paid for v in writes): continue
+                # every function that opens such a deal asks for a listed contract
+                fill = [(q, v) for q in runs if q is not r for v in q.ev if v['k'] == 'WRITE' and v['loc'][0] == paid[0][0] and v['at'] & {PARAM, SENDER, VALUE}]
+                if fill and c['target'] <= {PARAM} and all(_listed(q, [g for g in q.ev[:v['i']] if g['k'] == 'COND']) for q, v in fill): continue
                 if any(g['k'] == 'COND' and g['reverts'] and g['i'] > c['i'] and g['stack'][-1] not in _MATH and any(_covers(w['loc'], l) for l in _st(g['at'])) for g in ev): continue
                 return [dict(pid='REEN_V14_TARGET', node=c['node'], call_src=c['node']['src'], call_line=F.line(c['node']), write_line=F.line(w['node']), check_line=F.line(p['node']),
                              slot=F.id[paid[0][0]]['name'] + ''.join('[%s]' % k if k[0] != '.' else k for k in paid[0][1]), op=w['op'], write_stack=w['stack'], gain='paid from the stale slot',
@@ -815,7 +838,7 @@ def _more(F, con, runs):
                     for w in r.ev:
                         if _credits(w) and _compat(w['path'], p['path']): yield r.fn, w; break
     for r in runs:
-        for h in (_chosen_target(r, slots) or _balance_window(r, slots, others)): yield r, h
+        for h in (_chosen_target(r, slots, runs) or _balance_window(r, slots, others)): yield r, h
 
 
 def _timestamp(r):
