@@ -1,0 +1,38 @@
+{
+ "Reentrancy": {
+  "threshold": 0.938,
+  "weight": 0.387,
+  "contracts": 135,
+  "families": 135
+ },
+ "AccessControl": {
+  "threshold": 0.894,
+  "weight": 0.484,
+  "contracts": 388,
+  "families": 388
+ },
+ "IntegerOU": {
+  "threshold": 0.837,
+  "weight": 0.421,
+  "contracts": 6825,
+  "families": 6825
+ },
+ "DoS": {
+  "threshold": 0.886,
+  "weight": 0.336,
+  "contracts": 190,
+  "families": 190
+ },
+ "UnusedReturn": {
+  "threshold": 0.937,
+  "weight": 0.547,
+  "contracts": 208,
+  "families": 208
+ },
+ "TOD": {
+  "threshold": 0.836,
+  "weight": 0.38,
+  "contracts": 2537,
+  "families": 2537
+ }
+}

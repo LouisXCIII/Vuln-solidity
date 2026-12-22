@@ -1,0 +1,72 @@
+{
+ "AccessControl|TX-Origin": {
+  "pos": 4,
+  "neg": 109,
+  "tp": 3,
+  "fp": 5,
+  "tpr": 0.75,
+  "fpr": 0.046,
+  "ppv5": 0.463,
+  "cons5": 0.277
+ },
+ "DoS|DOS": {
+  "pos": 24,
+  "neg": 88,
+  "tp": 5,
+  "fp": 9,
+  "tpr": 0.208,
+  "fpr": 0.102,
+  "ppv5": 0.097,
+  "cons5": 0.057
+ },
+ "DoS|LE": {
+  "pos": 24,
+  "neg": 88,
+  "tp": 1,
+  "fp": 13,
+  "tpr": 0.042,
+  "fpr": 0.148,
+  "ppv5": 0.015,
+  "cons5": 0.009
+ },
+ "IntegerOU|ARTHM": {
+  "pos": 37,
+  "neg": 11,
+  "tp": 34,
+  "fp": 6,
+  "tpr": 0.919,
+  "fpr": 0.545,
+  "ppv5": 0.081,
+  "cons5": 0.058
+ },
+ "Reentrancy|RENT": {
+  "pos": 21,
+  "neg": 90,
+  "tp": 15,
+  "fp": 53,
+  "tpr": 0.714,
+  "fpr": 0.589,
+  "ppv5": 0.06,
+  "cons5": 0.052
+ },
+ "TOD|TimeO": {
+  "pos": 24,
+  "neg": 34,
+  "tp": 6,
+  "fp": 3,
+  "tpr": 0.25,
+  "fpr": 0.088,
+  "ppv5": 0.13,
+  "cons5": 0.054
+ },
+ "UncheckedCall|UE": {
+  "pos": 20,
+  "neg": 95,
+  "tp": 17,
+  "fp": 14,
+  "tpr": 0.85,
+  "fpr": 0.147,
+  "ppv5": 0.233,
+  "cons5": 0.161
+ }
+}
