@@ -1,0 +1,13 @@
+{
+  "id": "KAGGLE_USERNAME/vulnsol-eval-precision-coverage",
+  "title": "vulnsol-eval-precision-coverage",
+  "code_file": "kernel_main.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": ["KAGGLE_USERNAME/vulnsol-code", "KAGGLE_USERNAME/vulnsol-val-ckpt"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
