@@ -16,7 +16,7 @@ Input: folder of packages {name, version, deps, sol: {path: source}} (.json.gz).
 usage: label_by_running.py PACKAGES OUT.jsonl --solc DIR --wrapper solc/wrapper.js --exec DIR (unused_return_exec, forced_evm, approve_race_exec,
        ur_typed) --shard I N
 """
-import argparse, collections, glob, gzip, hashlib, itertools, json, os, posixpath, re, signal, subprocess, sys
+import argparse, collections, glob, gzip, hashlib, itertools, json, os, posixpath, re, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import atoms as T
@@ -222,10 +222,11 @@ def _reads(run):
         return [int(m[1], 16) for l in f if b'"opName":"SLOAD"' in l and b'"depth":2,' in l for m in [re.search(rb'"(0x[0-9a-f]+)"\],', l)] if m]
 
 
-def _repair(play, values, steps=14):
+def _repair(play, values, steps=14, seconds=2):
     """Storage under which one call reaches the outsider: while it does not, give the slot read last another value (then the one before)."""
-    tried, now = collections.defaultdict(int), {}
+    tried, now, end = collections.defaultdict(int), {}, time.monotonic() + seconds
     for _ in range(steps):
+        if time.monotonic() > end: return None
         reads, control = play(1, 0, tuple(now.items()), True)
         if control: return tuple(now.items())
         for key in reversed(list(dict.fromkeys(reads))):
@@ -286,7 +287,7 @@ def _reentrancy(*job):
 
 
 # ---- one file ----------------------------------------------------------------------------------------------------------------------
-class Timeout(Exception): pass
+class Timeout(BaseException): """Not an Exception, so that no `except Exception` on the way swallows it."""
 def _alarm(*_): raise Timeout()
 
 
@@ -430,6 +431,9 @@ def main():
             except Timeout: why = 'timeout'; solc.close()
             except LookupError as e: why = why if why == 'ok' else 'import'; why += ' ' + repr(e)[:80] if why == 'ok' else ''
             except (KeyError, TypeError, IndexError, AttributeError, RecursionError, ValueError, StopIteration, RuntimeError) as e: why = 'ERROR ' + repr(e)[:100]
+            except BaseException as e:                              # raised while the EVM runs, the alarm comes back as pyo3's PanicException
+                if type(e).__name__ != 'PanicException': raise
+                why = 'timeout'
             finally: signal.alarm(0)
             fo.write(json.dumps(dict(file=ref, scope=t['scope'], solc=v and '%d.%d.%d' % v, status=why, rows=rows)) + '\n'); fo.flush()
     solc.close()

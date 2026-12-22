@@ -35,6 +35,10 @@ On 1,811 further files (`RESULT_hand_signatures.json`): AccessControl 14 alerts,
 1 unclear, 24 wrong. The run decided only 1 and 2 of them, all right, so precision over decided alerts would have read 100 %. The runner decides
 simple functions, and simple functions are the unguarded ones. **Never quote a precision from these labels without the undecided count.**
 
+## Result: searching for a storage in which Reentrancy can be decided: not worth it
+`--repair-reentrancy` changes the storage slots a function reads until the outsider gets control (at most 14 steps, 2 s for each setup). Stopped after
+56 of 320 planned files: of 182 undecided functions it decided one, as negative. The first run left 4,028 of 4,337 functions undecided.
+
 ## What the labels mean
 A run label proves a property of the code (the failed call goes unnoticed, a stranger can write the owner), not that it is a vulnerability.
 Stubs always succeed, so a later call that would revert on missing tokens is not seen. Rows made here must not enter a release or a certification:
