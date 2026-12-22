@@ -11,6 +11,7 @@ from ur_typed import installed
 TOKEN = '''
 interface IT { function transferFrom(address f, address t, uint v) external returns (bool); function allowance(address o, address s) external view returns (uint);
   function balanceOf(address a) external view returns (uint); function transfer(address t, uint v) external returns (bool); }
+interface IR { function has(address a) external view returns (bool); function must(address a) external view; function vote(address a) external returns (bool); }
 interface IP { function transferFrom(address t, address f, address b, uint v) external; }
 contract C {
   address owner; address pending; bool done; bool paused; uint lock; address router; IT token; mapping(address => bool) ok; address[] list;
@@ -49,6 +50,14 @@ CASES = {
     'call_simulated':  ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); s; revert("done"); }', []),
     'delegate':        ('function f(address t, bytes calldata d) external { (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
     'delegate_owner':  ('function f(address t, bytes calldata d) external onlyOwner { (bool s,) = t.delegatecall(d); require(s); }', []),
+    'delegate_registry': ('IR reg; function f(address t, bytes calldata d) external { require(reg.has(t)); (bool s,) = t.delegatecall(d); require(s); }', []),
+    'delegate_must':   ('IR reg; function f(address t, bytes calldata d) external { reg.must(t); (bool s,) = t.delegatecall(d); require(s); }', []),
+    'delegate_own_reg': ('function f(IR reg, address t, bytes calldata d) external { require(reg.has(t)); (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
+    'kill_vote':       ('IR reg; function f(address payable a) external { if (reg.vote(a)) selfdestruct(a); }', []),
+    'kill_time':       ('uint free; function f(address payable a) external { require(block.number > free); selfdestruct(a); }', []),
+    'kill_asm_check':  ('function enforce(bool b) internal pure { assembly { if lt(b, 1) { revert(0, 0) } } } function f(address payable a) external { enforce(msg.sender == owner); selfdestruct(a); }', []),
+    'kill_asm_open':   ('function enforce(bool b) internal pure { assembly { if lt(b, 1) { revert(0, 0) } } } function f(address payable a) external { enforce(a != address(0)); selfdestruct(a); }', [KILL]),
+    'owner_bought':    ('function f(uint i) external { token.transferFrom(msg.sender, address(this), i); owner = msg.sender; }', []),
     'owner_open':      ('function f(address a) external { require(a != address(0)); owner = a; }', [AUTH]),
     'owner_sender':    ('function f() external { owner = msg.sender; }', [AUTH]),
     'owner_broken':    ('function f(address a) external broken { owner = a; }', [AUTH]),

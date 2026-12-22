@@ -6,7 +6,8 @@ condition that can stop the caller before it. Nothing is decided here; `ctu_ac.p
 
 Origin tags of a value: param (the caller chooses it), sender, origin, value, state, block, ext (another contract answered), sig
 (ecrecover), hash (keccak256 / sha256), asm (inline assembly wrote it), self (this), selector (call data whose first four bytes are
-not the caller's choice), unknown. A literal has no tag.
+not the caller's choice), asks (a contract that the caller did not choose was asked about a value of the caller, for example
+registry.hasRole(role, target)), unknown. A literal has no tag.
 """
 import os
 import re
@@ -420,6 +421,10 @@ class Walk:
             self.sink('EXTERNAL', e, name=name, target=base, args=vals)
             self.ext_calls.append((name, set().union(base, *vals)))
             asked = {'arg:' + t for v in vals for t in v}
+            if 'param' not in base and 'arg:param' in asked and name not in _TOKEN_CALLS:
+                asked.add('asks')
+                if tid(e) == 't_tuple$__$' and re.search(r' (view|pure)\b', tstr(c)):
+                    self.ext_calls.append((name, {'unknown'}))               # it returns nothing, so its only purpose is to revert
             return {'ext', 'token'} | (asked if name in ('balanceOf', 'allowance', 'ownerOf') else set()) if name in _TOKEN_CALLS else {'ext'} | asked
         if 't_function' in ct and re.search(r'(arraypush|arraypop|bytearraypush)', ct):
             if 'state' in base:
@@ -566,6 +571,13 @@ class Walk:
             self.ext_calls.append(('assembly', {'unknown', 'sender'}))
         if re.search(r'\b(caller|origin)\b', text):
             self.sender_uses.append(('assembly', st))
+        if re.search(r'\bif\b[^{}]*\{[^{}]*\brevert\b', text):              # a check written in assembly
+            tags = set()
+            for r in st.get('externalReferences') or []:
+                for x in ([r] if 'declaration' in r else list(r.values())):
+                    if isinstance(x, dict):
+                        tags |= self.env.get(x.get('declaration'), set())
+            self.conds.append([(st, tags, tags, set())])
         for r in st.get('externalReferences') or []:
             for x in ([r] if 'declaration' in r else list(r.values())):
                 if isinstance(x, dict) and x.get('declaration') in self.env:

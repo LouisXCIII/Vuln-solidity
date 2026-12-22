@@ -6,8 +6,9 @@ between the caller and the sink is one that anybody can satisfy; anything the wa
   CTU_V14_ARB_CALL          target and first four bytes of a low-level call come from the caller, in a token or in a contract that
                             pulls tokens with transferFrom (so the call can use balances or approvals that are not the caller's)
   CTU_V14_ARB_DELEGATECALL  delegatecall / callcode to an address that the caller gives
-  ACC_V14_AUTH_WRITE        anybody can overwrite an address that msg.sender is compared with elsewhere; not run-once initializers
-  ACC_V14_SELFDESTRUCT      anybody can destroy a contract that has a caller check elsewhere
+  ACC_V14_AUTH_WRITE        anybody can overwrite an address that msg.sender is compared with elsewhere; not run-once initializers and
+                            not when the caller hands over a token of their own for it
+  ACC_V14_SELFDESTRUCT      anybody can destroy a contract that has a caller check elsewhere; not when it depends on the time
   ACC_V14_SPEND_APPROVAL    transferFrom(from, to, ..) on another token, from chosen by the caller, to = caller or chosen by the caller;
                             not in contracts that are tokens or token wrappers themselves
   ACC_V14_BURN_OTHERS       the balance of an address that the caller chooses goes down, and nothing looks at who is calling
@@ -15,7 +16,8 @@ between the caller and the sink is one that anybody can satisfy; anything the wa
                             entitlement goes down
   ACC_V14_TX_ORIGIN         tx.origin == stored address is accepted as authorization (SWC-115)
 No finding (abstain): the source does not compile, solc < 0.4.12, libraries, abstract or inherited contracts, contracts called Test* /
-Mock* / *Faucet*, first-caller-wins initializers, functions that always revert, arbitrary calls in contracts without tokens or approvals.
+Mock* / *Faucet*, first-caller-wins initializers, functions that always revert, arbitrary calls in contracts without tokens or approvals,
+any condition answered by another contract about a value of the caller (a whitelist, a vote).
 
 Flag RULES_V14_CTU_AC (default 0). Off: detect() returns [].
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -68,7 +70,7 @@ def judge(leaf, atom):
     tags = set(tags)
     if any(t.startswith('code:') for t in tags):
         return 'open' if not tags & {'state', 'ext', 'unknown', 'sig', 'hash', 'asm'} else 'guard'
-    if tags & {'sig', 'hash', 'asm', 'unknown'}:
+    if tags & {'sig', 'hash', 'asm', 'unknown', 'asks'}:
         return 'guard'
     if 'ext' in tags and not tags & {'sender', 'origin'}:
         if tags & {'arg:sender', 'arg:origin', 'arg:unknown'}:
@@ -217,6 +219,7 @@ def findings(unit):
             asks = any(s['kind'] == 'EXTERNAL' and s['name'] not in ('transferFrom', 'safeTransferFrom') and any(t & {'sender', 'origin'} for t in s['args']) for s in w.sinks)
             senderish = sender_index or asks or any({'sender', 'origin'} & set(a[1]) and judge(leaf, a) != 'open' for s in w.sinks for a in s['conds'])
             outside = any(s['kind'] in ('EXTERNAL', 'LOW', 'TRANSFER_FROM') for s in w.sinks)
+            pays = any(s['kind'] == 'TRANSFER_FROM' and s['frm'] == {'sender'} for s in w.sinks)   # the role is bought with the caller's own token
             ledger_moves = [(direction(s['node']), s) for s in w.sinks if s['kind'] == 'WRITE' and s['var'] in books and s['keys']]
             spends = any(s['kind'] == 'WRITE' and s['var'] not in books and s['keys'] and direction(s['node']) < 0 for s in w.sinks)
             for s in w.sinks:
@@ -230,12 +233,12 @@ def findings(unit):
                             add('CTU_V14_ARB_DELEGATECALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']])
                     elif (books or pulls) and s['args'] and 'param' in s['args'][0] and not s['args'][0] & {'selector', 'state', 'ext', 'unknown', 'asm'}:
                         add('CTU_V14_ARB_CALL', w, s, path=sorted(p), data=[sorted(a) for a in s['args']], pulls=pulls, token=bool(books))
-                elif k == 'SELFDESTRUCT' and auth and p <= {'open', 'lock'}:
+                elif k == 'SELFDESTRUCT' and auth and p <= {'open', 'lock'} and not any('block' in a[1] for a in s['conds']):
                     add('ACC_V14_SELFDESTRUCT', w, s, path=sorted(p), to=[sorted(a) for a in s['args']])
                 elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and s['amount'] <= {'param'} \
                         and not senderish and not facade:
                     add('ACC_V14_SPEND_APPROVAL', w, s, path=sorted(p), token=sorted(s['token']), to=sorted(s['to']), amount=sorted(s['amount']))
-                elif k == 'WRITE' and s['var'] in auth and not s['path'] and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'}:
+                elif k == 'WRITE' and s['var'] in auth and not s['path'] and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
                     add('ACC_V14_AUTH_WRITE', w, s, path=sorted(p), var=leaf.state[s['var']]['name'], guards=sorted(x or '' for x in auth[s['var']]), value=sorted(s['tags']))
                 elif k == 'WRITE' and s['var'] in books and s['keys'] and not senderish and not nft and not outside:
                     d = direction(s['node'])
