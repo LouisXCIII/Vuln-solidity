@@ -188,7 +188,7 @@ def main():
             cells = []
             for lv in LEVELS:
                 s = v['summary']['cp>=%.2f' % lv]
-                cells.append('not reached' if isinstance(s, str) else '%.2f / %.3f / %d' % (s['threshold'], s['recall'], s['alerts']))
+                cells.append(s if isinstance(s, str) else '%.2f / %.3f / %d' % (s['threshold'], s['recall'], s['alerts']))
             md.append('| %s | %s%s | %d | %d | %s |' % (name, view, ' (UNRELIABLE: <30 pos or 0 neg)' if v['unreliable'] else '',
                                                        v['pos_families'], v['neg_families'], ' | '.join(cells)))
     open(os.path.join(a.out, 'PRECISION_COVERAGE_current_model.md'), 'w').write('\n'.join(md) + '\n')
