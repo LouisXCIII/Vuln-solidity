@@ -11,7 +11,7 @@ Research rule by Claude, off by default (`RULES_V14_TR=0`), not wired into the a
 | `incident_split.json` | DeFiHackLabs incidents: 12 + 12 read (development), 44 held back unread for the next recall test |
 | `PREREG_round3.md`, `RESULT_round3_2026-12-22.jsonl` | round 3: the protocol and every sampled alert with the verdicts it got |
 | `PREREG_round4.md`, `RESULT_round4_2026-12-22.jsonl` | round 4: the same for the corrected rule |
-| `test_time_reen_typed.py` | 58 hand-written functions (23 that must alert, 35 that must not) |
+| `test_time_reen_typed.py` | 68 hand-written functions (27 that must alert, 41 that must not) |
 
 ## The shapes
 - `TIME_V14_RANDOM_PAYOUT`: a hash over `block.timestamp` is reduced with `%`, and the result decides who is paid, how much, which token is
@@ -207,7 +207,7 @@ Protocol fixed first: `PREREG_round4.md`, which also lists the six corrections. 
 | Reentrancy, limit | 19 / 21 (90.5 %) | 72.9 % | 4 of 21 |
 
 **98 % is not reached in any group, and the corrections did not measurably raise the precision:** the numbers are the same as in round 3 within the error. The errors that were fixed did not come
-back, except one more form of the same-id mint (`k146`), but new one-off errors took their place. By AI grading (Opus, Sonnet). Per chain (Ethereum, Polygon, BSC): Timestamp 7 / 7, 66 / 69, 23 / 24; main 1 / 1, 43 / 46, 9 / 9;
+back in the same form, but two came back in a new one (same-id mint `k146`, supply raised early `k035`), and new one-off errors took their place. By AI grading (Opus, Sonnet). Per chain (Ethereum, Polygon, BSC): Timestamp 7 / 7, 66 / 69, 23 / 24; main 1 / 1, 43 / 46, 9 / 9;
 limit 3 / 3, 16 / 17, 0 / 1.
 
 - All 28 batches were answered, so every alert has two graders. **Round 3 still has 41 alerts with one grader only** (17 Timestamp, 15 main, 9 limit); with those counted as wrong, round 3 is
