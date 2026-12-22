@@ -11,6 +11,8 @@ Research package. Nothing here is wired into the analyzer or into a release; a s
 | `oracle/mine_version_pairs.py` | functions that gained a protection between two npm versions |
 | `oracle/label_by_running.py` | labels for five classes made by running npm contracts in a local EVM |
 | `oracle/experiment.py`, `oracle/score_hand.py` | the comparisons below |
+| `oracle/deployed.py` | deployed contracts from a public archive as packages for the runner |
+| `learned_*.json` | learned signatures, frozen before they were measured on deployed contracts |
 | `RESULT_*.json` | the numbers below |
 
 ## Why v1 accepted nothing
@@ -56,7 +58,7 @@ redesign. The clean script finds 169 of the 170 pairs of the first one (`OVM_Exe
 
 What the rules do on the real pairs that compiled, held-out half (`RESULT_version_pairs.json`): the second AccessControl signature fires on 2 of 11 old texts
 and on no new text, rule v14 (PR 21) on 0 of 2 Reentrancy texts (0 of 8 with the development half). Precise, but they miss most real fixes. The learned
-UnusedReturn signature fires on 13 of the 31 pairs with a dropped result: its "no zero check on a parameter" is an accident of the training data.
+UnusedReturn signature fires on 13 of the 31 pairs with a dropped result: its "no zero check on a parameter" is an accident of the training data (removed since, see below).
 
 ## Result: later hand-written signatures, each frozen before it was scored on files not used before
 | signature | alerts | real | read as |
@@ -69,6 +71,41 @@ UnusedReturn signature fires on 13 of the 31 pairs with a dropped result: its "n
 
 None may be used to label. For AccessControl the open question is always whether the function is meant to be public, which its code does not say.
 
+## Result: deployed contracts (`RESULT_deployed.json`)
+Source: `tintinweb/smart-contract-sanctuary-ethereum`, mainnet folders 00 to df. e0 to ff stay unopened, as PR 21 asks. PR 21 developed its rules on the same folders;
+the signatures here had not seen them. Overlap with the thesis' protected data cannot be checked here, so every row is `EXPERIMENT-ONLY`.
+
+**The trainer now drops conditions without evidence (`simplify`).** A condition stays only if the rows it keeps out are mostly wrong; a function before and
+after a fix counts as such a row (`--pairs`). UnusedReturn, frozen on npm data, then measured on 748 random deployed contracts:
+
+| signature | right / decided | undecided | recall | families |
+|---|---|---|---|---|
+| before: "no zero check on a parameter" | 105/105 | 13 | 0.550 | 76/76 |
+| after: result dropped | 172/172 | 28 | 0.901 | 99/99 (bound 0.970) |
+| hand-written rule v13 | 180/180 | 30 | 0.942 | 100/100 |
+
+**Undecided rows now take part (`--undecided`).** They are not random: most are functions whose guard the runner cannot get past. A trainer that leaves them out
+accepted "entry function, no condition on state, sender not compared" for AccessControl at 21/22 families with 31 more alerts undecided. Undecided rows now count as
+wrong while searching, and a signature with more than half of its fired families undecided is not accepted.
+
+**First AccessControl signature over the threshold.** 2,461 contracts gave 74 positive families; npm had given 15. Trained on them with undecided rows:
+`L22_AC_TAKE`, "stores msg.sender in an address slot, and no condition anywhere". Frozen (`b4a419e`), then measured twice on contracts not used before:
+
+| sample | right / decided | undecided | families | bound |
+|---|---|---|---|---|
+| next 1,500 contracts | 11/11 | 0 | 11/11 | 0.762 |
+| the other 1,965 it could fire on | 46/46 | 4 | 40/40 | 0.928 |
+| same, undecided counted as wrong | 46/50 | - | 40/43 | 0.829 |
+
+The property is "anyone can put their own address there". Read as a vulnerability: 44 of 61 real (mostly constructors under a wrong name and `initialize` without a
+lock), 7 demos from one file, 2 unclear, 8 meant to be open. It is found with discovery slack 0.3, not the default 0.15. On its own training sample it had
+10 calibration families, too few.
+
+The hand-written `HS3_AC_ODD_SETTING` does better here than on npm but not well enough: 36 alerts on both samples, 16 real, 5 unclear, 15 wrong.
+
+**The two Reentrancy shapes fail.** Second version, first half of the candidates: 15 alerts, 8 wrong. Third version (locks recognised by what they do, gains that
+are passed on left out), frozen, second half: 15 alerts, 6 right from 2 projects, 9 wrong. One of the 6 is new, `BasicMultiToken.lend`. Rule v14 fires on none.
+
 ## What the labels mean
 A run label proves a property of the code (the failed call goes unnoticed, a stranger can write the owner), not that it is a vulnerability.
 Stubs always succeed, so a later call that would revert on missing tokens is not seen. Rows made here must not enter a release or a certification:
@@ -76,7 +113,7 @@ Stubs always succeed, so a later call that would revert on missing tokens is not
 
 ## Running it
     python -m learned_signature_v2.trainer --help
-    python -m unittest test_learned_signature_v2
+    python -m unittest test_learned_signature_v2 test_mine_version_pairs test_deployed_contracts
     EXEC_DIR=... SOLC_JS_DIR=... SOLC_WRAPPER=... python learned_signature_v2/oracle/test_label_by_running.py
 
 `EXEC_DIR` holds five scripts that are on other branches: `unused_return_exec.py`, `forced_evm.py`, `approve_race_exec.py`, `approve_race_v13.py` (PR 18)
