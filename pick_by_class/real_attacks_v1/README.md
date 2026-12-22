@@ -40,7 +40,7 @@ so held is not clean for them.
 | CallToUnknown | 5 | 1 (BMIZapper) |
 | TOD | 2 | no v14 rule run |
 | Timestamp | 1 | 1 (LuckyTiger; the rule was fixed on this incident) |
-| IntegerOU, DoS, DoSGas, UnusedReturn | 0 | |
+| IntegerOU, DoS, DoSGas, UnusedReturn, UncheckedCall | 0 | |
 
 Versions: rules_v14 @ 276c84e, rules_v14_ctu_ac @ be6911e, rules_v13 @ 4ae8fc8. 13 of the 30 had been seen by a rule thread or sit in a
 folder it had read (`seen_by_rule_authors`). Some class choices are open: a caller-supplied contract whose answer is trusted (Visor, TempleDAO, Olympus, Exactly) fits neither
