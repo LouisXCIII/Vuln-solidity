@@ -1,0 +1,122 @@
+"""Tests for ctu_ac.py on small hand-written contracts (no project data).
+  SOLC_DIR=~/.solcx python3 -I pick_by_class/rules_v14_ctu_ac/test_ctu_ac.py      # versions that are not installed are skipped"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ctu_ac as R
+from ur_typed import installed
+
+TOKEN = '''
+interface IT { function transferFrom(address f, address t, uint v) external returns (bool); function allowance(address o, address s) external view returns (uint);
+  function balanceOf(address a) external view returns (uint); function transfer(address t, uint v) external returns (bool); }
+contract C {
+  address owner; address pending; bool done; bool paused; uint lock; address router; IT token; mapping(address => bool) ok; address[] list;
+  mapping(address => uint) public balanceOf; mapping(address => mapping(address => uint)) allowed; uint totalSupply; bytes32 root;
+  constructor() { owner = msg.sender; }
+  modifier onlyOwner() { require(msg.sender == owner); _; }
+  modifier broken() { if (msg.sender == owner) { _; } _; }
+  modifier flagged() { bool go; if (msg.sender == owner) { go = true; } require(go); _; }
+  modifier nonReentrant() { require(lock == 0); lock = 1; _; lock = 0; }
+  modifier initializer() { require(!done); done = true; _; }
+  function fail() internal pure { revert("no"); }
+  function check() internal view { if (msg.sender != owner) fail(); }
+  function sender() internal view returns (address) { return msg.sender; }
+  function isOwner() internal view returns (bool) { return sender() == owner; }
+  function admin() external onlyOwner { totalSupply = 1; }
+  function burnFrom(address a, uint v) internal { balanceOf[a] -= v; totalSupply -= v; }
+  %s
+}'''
+CALL, DELEG, AUTH, KILL, SPEND, BURN, MINT, ORIGIN = ('CTU_V14_ARB_CALL', 'CTU_V14_ARB_DELEGATECALL', 'ACC_V14_AUTH_WRITE', 'ACC_V14_SELFDESTRUCT',
+                                                     'ACC_V14_SPEND_APPROVAL', 'ACC_V14_BURN_OTHERS', 'ACC_V14_OPEN_MINT', 'ACC_V14_TX_ORIGIN')
+# name: (function f, expected pids)
+CASES = {
+    'call':            ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); require(s); }', [CALL]),
+    'call_not_self':   ('function f(address t, bytes calldata d) external { require(t != address(this)); (bool s,) = t.call(d); require(s); }', [CALL]),
+    'call_lock':       ('function f(address t, bytes calldata d) external nonReentrant { (bool s,) = t.call(d); require(s); }', [CALL]),
+    'call_sig_param':  ('function f(address t, string calldata g) external { (bool s,) = t.call(abi.encodeWithSignature(g, msg.sender)); require(s); }', [CALL]),
+    'call_fixed_sel':  ('function f(address t, uint v) external { (bool s,) = t.call(abi.encodeWithSelector(IT(t).transfer.selector, t, v)); require(s); }', []),
+    'call_owner':      ('function f(address t, bytes calldata d) external onlyOwner { (bool s,) = t.call(d); require(s); }', []),
+    'call_check_fn':   ('function f(address t, bytes calldata d) external { check(); (bool s,) = t.call(d); require(s); }', []),
+    'call_flagged':    ('function f(address t, bytes calldata d) external flagged { (bool s,) = t.call(d); require(s); }', []),
+    'call_early_ret':  ('function f(address t, bytes calldata d) external { if (!isOwner()) return; (bool s,) = t.call(d); require(s); }', []),
+    'call_whitelist':  ('function f(address t, bytes calldata d) external { require(ok[t]); (bool s,) = t.call(d); require(s); }', []),
+    'call_fixed':      ('function f(address t, bytes calldata d) external { require(t == router); (bool s,) = t.call(d); require(s); }', []),
+    'call_state':      ('function f(bytes calldata d) external { (bool s,) = router.call(d); require(s); }', []),
+    'call_signed':     ('function f(address t, bytes calldata d, uint8 v, bytes32 r, bytes32 z) external { require(ecrecover(keccak256(d), v, r, z) == owner); (bool s,) = t.call(d); require(s); }', []),
+    'call_simulated':  ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); s; revert("done"); }', []),
+    'delegate':        ('function f(address t, bytes calldata d) external { (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
+    'delegate_owner':  ('function f(address t, bytes calldata d) external onlyOwner { (bool s,) = t.delegatecall(d); require(s); }', []),
+    'owner_open':      ('function f(address a) external { require(a != address(0)); owner = a; }', [AUTH]),
+    'owner_sender':    ('function f() external { owner = msg.sender; }', [AUTH]),
+    'owner_broken':    ('function f(address a) external broken { owner = a; }', [AUTH]),
+    'owner_guarded':   ('function f(address a) external onlyOwner { owner = a; }', []),
+    'owner_claim':     ('function f() external { require(msg.sender == pending); owner = msg.sender; }', []),
+    'owner_init':      ('function f(address a) external initializer { owner = a; }', []),
+    'owner_init_late': ('function f(address a) external { owner = a; require(!done); done = true; }', []),
+    'owner_if_zero':   ('function f(address a) external { require(owner == address(0)); owner = a; }', []),
+    'kill':            ('function f(address payable a) external { selfdestruct(a); }', [KILL]),
+    'kill_owner':      ('function f(address payable a) external onlyOwner { selfdestruct(a); }', []),
+    'spend':           ('function f(IT t, address a, address b, uint v) external { require(t.transferFrom(a, b, v)); }', [SPEND]),
+    'spend_to_sender': ('function f(address a, uint v) external { token.transferFrom(a, msg.sender, v); }', [SPEND]),
+    'spend_own':       ('function f(address b, uint v) external { token.transferFrom(msg.sender, b, v); }', []),
+    'spend_deposit':   ('function f(address a, uint v) external { token.transferFrom(a, address(this), v); }', []),
+    'spend_allowance': ('function f(address a, address b, uint v) external { require(token.allowance(a, msg.sender) >= v); token.transferFrom(a, b, v); }', []),
+    'burn':            ('function f(address a, uint v) external { burnFrom(a, v); }', [BURN]),
+    'burn_wrong_key':  ('function f(address a, address b, uint v) external { require(allowed[a][b] >= v); balanceOf[a] -= v; balanceOf[b] += v; }', [BURN]),
+    'burn_own':        ('function f(uint v) external { burnFrom(msg.sender, v); }', []),
+    'burn_allowance':  ('function f(address a, uint v) external { allowed[a][msg.sender] -= v; burnFrom(a, v); }', []),
+    'burn_late_check': ('function f(address a, uint v) external { burnFrom(a, v); require(allowed[a][sender()] >= v); }', []),
+    'burn_owner':      ('function f(address a, uint v) external onlyOwner { burnFrom(a, v); }', []),
+    'mint':            ('function f(address a, uint v) external { totalSupply += v; balanceOf[a] = balanceOf[a] + v; }', [MINT]),
+    'mint_owner':      ('function f(address a, uint v) external onlyOwner { balanceOf[a] += v; }', []),
+    'mint_paid':       ('function f() external payable { balanceOf[msg.sender] += msg.value; }', []),
+    'mint_deposit':    ('function f(uint v) external { require(token.transferFrom(msg.sender, address(this), v)); balanceOf[msg.sender] += v; }', []),
+    'mint_transfer':   ('function f(address a, uint v) external { balanceOf[msg.sender] -= v; balanceOf[a] += v; }', []),
+    'mint_fixed':      ('function f() external { balanceOf[msg.sender] += 100; }', []),
+    'origin':          ('function f(uint v) external { require(tx.origin == owner); totalSupply = v; }', [ORIGIN]),
+    'origin_or':       ('function f(uint v) external { require(msg.sender == router || tx.origin == owner); totalSupply = v; }', [ORIGIN]),
+    'origin_if':       ('function f(uint v) external { if (tx.origin != owner) revert(); totalSupply = v; }', [ORIGIN]),
+    'origin_and':      ('function f(uint v) external { require(tx.origin == owner); require(msg.sender == router); totalSupply = v; }', []),
+    'origin_eoa':      ('function f(uint v) external { require(tx.origin == msg.sender); totalSupply = v; }', []),
+    'origin_exempt':   ('function f(uint v) external { if (tx.origin != owner) { v = v / 2; } totalSupply = v; }', []),
+}
+OLD = '''pragma solidity %s; contract Owned { address owner; modifier onlyOwner { if (msg.sender != owner) throw; _; } function %s() { owner = msg.sender; }
+  function g(uint v) onlyOwner { x = v; } uint x; }'''
+
+
+def pids(src):
+    facts, status = R.analyze({'t.sol': src})
+    return None if facts is None else sorted({(f['pid'], f['function']) for f in facts['t.sol']}), status
+
+
+class Cases(unittest.TestCase):
+    def test_cases(self):
+        if not [v for v in installed() if (0, 8, 0) <= v < (0, 9, 0)]:
+            self.skipTest('no solc 0.8')
+        for name, (body, want) in CASES.items():
+            with self.subTest(name):
+                got, status = pids('pragma solidity ^0.8.0;' + TOKEN % body)
+                self.assertIsNotNone(got, status)
+                self.assertEqual(sorted((p, 'f') for p in want), got)
+
+    def test_constructor_name(self):
+        if (0, 4, 18) not in installed():
+            self.skipTest('no solc 0.4.18')
+        self.assertEqual([], pids(OLD % ('0.4.18', 'Owned'))[0])                    # the old constructor
+        self.assertEqual([(AUTH, 'owned')], pids(OLD % ('0.4.18', 'owned'))[0])     # a misspelt one: anybody can call it
+
+    def test_names_and_flag(self):
+        src = 'pragma solidity ^0.8.0;' + TOKEN % CASES['kill'][0]
+        if not [v for v in installed() if (0, 8, 0) <= v < (0, 9, 0)]:
+            self.skipTest('no solc 0.8')
+        self.assertEqual([], pids(src.replace('contract C', 'contract MockC'))[0])
+        facts = R.analyze({'t.sol': src})[0]['t.sol']
+        self.assertEqual([], R.detect(facts, 1, 999, on=False))
+        self.assertEqual([KILL], R.detect(facts, 1, 999, on=True))
+        self.assertEqual([], R.detect(None, 1, 999, on=True))
+
+
+if __name__ == '__main__':
+    unittest.main()
