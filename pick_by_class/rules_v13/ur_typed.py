@@ -12,7 +12,7 @@ Here a call counts only if solc says that it returns a bool. Definition: A11 (PR
 No finding (abstain): the source does not compile, solc < 0.4.12 (no typed compact AST), library code, modifiers, own token
 (this / address(this)), NFT-like receiver or argument names (as v12), try/catch, a result stored in a state or return variable,
 `(, bytes memory r) = a.call(..)`, `if (a.send(v)) {}`, and a call whose effect on a balance is tested
-afterwards or credited as measured (_balance_tested).
+afterwards or credited as measured (_balance_tested), or followed by assembly that reads returndata.
 
 Flag RULES_V13_UR (default 0). Off: detect() returns exactly what v12 returns. On: the UnusedReturn pids come from this file only.
   facts, status = analyze({'a.sol': source})        # {'a.sol': [finding, ...]} or (None, reason) = abstain
@@ -189,7 +189,10 @@ def _is_read(fn, var):
             lhs = n['leftHandSide']
             skip |= {id(x) for x in ((lhs.get('components') or []) if lhs['nodeType'] == 'TupleExpression' else [lhs])}
         elif n['nodeType'] == 'ExpressionStatement':
-            skip.add(id(n['expression']))
+            e = n['expression']
+            while e['nodeType'] == 'TupleExpression' and len(e.get('components') or []) == 1:
+                e = e['components'][0]
+            skip.add(id(e))
     for n in _walk(fn['body']):
         if n['nodeType'] == 'Identifier' and n.get('referencedDeclaration') == var and id(n) not in skip:
             return True
@@ -198,10 +201,33 @@ def _is_read(fn, var):
     return False
 
 
-_COMPARE = {'-', '==', '!=', '<', '<=', '>', '>='}
 _FLIP = {'<': '>', '<=': '>=', '>': '<', '>=': '<=', '==': '==', '!=': '!='}
 _NEGATE = {'<': '>=', '<=': '>', '>': '<=', '>=': '<', '==': '!=', '!=': '=='}
 _SUBTRACTS = re.compile(r'^_*(?:safe_?)?(?:sub(?:tract)?|minus|diff(?:erence)?)(?:_?u?int)?\d*$', re.I)      # sub, sub256, safeSub, ...
+
+
+_MOVES = ('transfer', 'transferFrom', 'safeTransfer', 'safeTransferFrom', 'call', 'send')
+
+
+def _assigned(n):
+    """(variable, value) for `T x = value;` and `x = value`, else (None, None)."""
+    if n['nodeType'] == 'VariableDeclarationStatement' and len(n.get('declarations') or []) == 1 and n['declarations'][0]:
+        return n['declarations'][0]['id'], n.get('initialValue')
+    if n['nodeType'] == 'Assignment' and n.get('operator') == '=' and n['leftHandSide']['nodeType'] == 'Identifier':
+        return n['leftHandSide'].get('referencedDeclaration'), n['rightHandSide']
+    return None, None
+
+
+def _feeds_transfer(fn, read, end):
+    """Does the value of the node `read` reach a transfer that starts before offset `end`?"""
+    at, tainted = (lambda n: int(n['src'].split(':')[0])), set()
+    has = lambda n: any(x is read or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in tainted) for x in _walk(n))
+    size = -1
+    while size != len(tainted):
+        size = len(tainted)
+        tainted |= {var for var, value in map(_assigned, _walk(fn['body'])) if var and value and has(value)}
+    return any(n['nodeType'] == 'FunctionCall' and at(read) <= at(n) + int(n['src'].split(':')[1]) and at(n) < end
+               and _callee(n).get('memberName') in _MOVES and has(n) for n in _walk(fn['body']))
 
 
 def _only_reverts(st):
@@ -236,10 +262,13 @@ def _conditions(fn):
 
 def _balance_tested(fn, st, call, kind, text, helpers):
     """Does the function look at a balance after the call in a way that catches a failure? Then a failed call reverts or credits
-    nothing, which the definition does not count ("calls whose failure reverts anyway", "goes on as if it succeeded"). Either
-      - one balance read before and after the call, the two values subtracted or compared, or
-      - a balance read after the call and tested in require / assert / if: `== x`, or, where a false test reverts, a lower bound on
-        the receiver's balance or an upper bound on the payer's. A lower bound on the payer's balance does not catch anything.
+    nothing, which the definition does not count ("calls whose failure reverts anyway", "goes on as if it succeeded"). A failure
+    leaves the receiver with too little and the payer with too much, so only these count:
+      - what the receiver gained (after - before) or the payer lost (before - after);
+      - a balance read after the call and tested in require / assert / if: `== x`; or, where a false test reverts, a lower bound on
+        the receiver's balance or an upper bound on the payer's; or `after > before` of the receiver, `after < before` of the payer.
+    `== x` does not count when the balance was already read again after the call and that value sets the amount of a transfer before
+    the test: the later transfers then move whatever the failed call left behind.
     ERC20: `token.balanceOf(x)` on the same token text, or a call of a function in `helpers` (ids of functions that read one).
     CALL: `x.balance` of an address."""
     squeeze = lambda n: re.sub(r'\s+', '', text(n))
@@ -266,39 +295,52 @@ def _balance_tested(fn, st, call, kind, text, helpers):
             reads[id(n)] = squeeze(n), 'before' if at < start else 'after', of
     for key, of in {(k, a) for k, _, a in reads.values()}:
         held = {'before': set(), 'after': set()}                            # local variables that hold the value
+        source = {}                                                         # variable -> ids of the reads it was assigned from
         is_read = lambda x, when: reads.get(id(x), ('', ''))[:2] == (key, when)
 
         def has(n, when):
             return any(is_read(x, when) or (x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in held[when]) for x in _walk(n))
 
         for n in _walk(fn['body']):
-            if n['nodeType'] == 'VariableDeclarationStatement' and len(n.get('declarations') or []) == 1 and n['declarations'][0]:
-                var, value = n['declarations'][0]['id'], n.get('initialValue')
-            elif n['nodeType'] == 'Assignment' and n.get('operator') == '=' and n['leftHandSide']['nodeType'] == 'Identifier':
-                var, value = n['leftHandSide'].get('referencedDeclaration'), n['rightHandSide']
-            else:
-                continue
+            var, value = _assigned(n)
             for when in held:
-                if value and any(is_read(x, when) for x in _walk(value)):
+                found = [x for x in _walk(value) if is_read(x, when)] if var and value else []
+                if found:
                     held[when].add(var)
+                    source.setdefault(var, set()).update(map(id, found))
         for n in _walk(fn['body']):
-            sides = []
-            if n['nodeType'] == 'BinaryOperation' and n['operator'] in _COMPARE:
+            if n['nodeType'] == 'BinaryOperation' and n['operator'] == '-':
                 sides = [n['leftExpression'], n['rightExpression']]
             elif n['nodeType'] == 'FunctionCall' and _SUBTRACTS.match(_callee(n).get('memberName') or _callee(n).get('name') or ''):
                 sides = [_callee(n).get('expression')] + n['arguments']
-            if any(has(x, 'before') and has(y, 'after') for x in sides for y in sides if x is not y):
+            else:
+                continue
+            gained, lost = (any(has(x, a) and has(y, b) for k, x in enumerate(sides) for y in sides[k + 1:])
+                            for a, b in (('after', 'before'), ('before', 'after')))
+            if gained and of != account(payer) or lost and of != account(receiver):
                 return True
         for c, op, reverts in _conditions(fn):
-            if int(c['src'].split(':')[0]) < start:
+            end = int(c['src'].split(':')[0])
+            if end < start:
                 continue
             for bal, other, o in ((c['leftExpression'], c['rightExpression'], op), (c['rightExpression'], c['leftExpression'], _FLIP[op])):
                 if not has(bal, 'after'):
                     continue
-                if o == '==' or reverts and squeeze(other) != '0' and (
+                if o == '==':
+                    own = {id(x) for x in _walk(bal)}.union(*(source.get(x.get('referencedDeclaration'), ()) for x in _walk(bal)))
+                    if not any(id(x) in reads and id(x) not in own and is_read(x, 'after') and _feeds_transfer(fn, x, end) for x in _walk(fn['body'])):
+                        return True
+                elif (reverts and squeeze(other) != '0' or o in ('>', '<') and has(other, 'before')) and (
                         o in ('>', '>=') and of == account(receiver) or o in ('<', '<=') and of == account(payer)):
                     return True
     return False
+
+
+def _returndata_read(fn, st, text):
+    """Assembly after the call that looks at returndata: SafeERC20 written by hand. Whether it checks the bool is not decided here."""
+    end = sum(map(int, st['src'].split(':')[:2]))
+    return any(n['nodeType'] == 'InlineAssembly' and int(n['src'].split(':')[0]) >= end and re.search(r'\breturndata(?:size|copy)\b', text(n))
+               for n in _walk(fn['body']))
 
 
 def _dropped(e):
@@ -362,7 +404,7 @@ def findings(ast, source):
                     if kind and not _is_read(fn, var):
                         hits = [('UNUSED', kind, call)]
                 for how, kind, call in hits:
-                    if _balance_tested(fn, st, call, kind, text, helpers):
+                    if _balance_tested(fn, st, call, kind, text, helpers) or _returndata_read(fn, st, text):
                         continue
                     pid = 'RET_V13_SUCCESS_UNUSED' if (how, kind) == ('UNUSED', 'CALL') else 'RET_V13_%s_%s' % (kind, how)
                     out.append(dict(pid=pid, line=raw.count(b'\n', 0, int(st['src'].split(':')[0])) + 1, contract=con['name'],

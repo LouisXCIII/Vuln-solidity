@@ -39,7 +39,7 @@ CASES = {
     'other_args':       ('game.transfer(a, v, v);', None),
     'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
     'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
-    'balance_helper':   ('uint b = balance(); token.transfer(a, v); uint c = balance(); total += c - b;', None),
+    'balance_helper':   ('uint b = balance(); token.transferFrom(a, address(this), v); uint c = balance(); total += c - b;', None),
     'balance_sub':      ('uint b = token.balanceOf(a); token.transfer(a, v); uint c = token.balanceOf(a); total += sub(c, b);', None),
     'balance_same_var': ('uint b = token.balanceOf(a); token.transfer(a, v); b = token.balanceOf(a) - b; total = b;', None),
     'balance_unlinked': ('uint b = token.balanceOf(a); if (v > b) token.transfer(a, b); total = token.balanceOf(a);', BARE),
@@ -59,6 +59,14 @@ CASES = {
     'call_measured':    ('uint b = address(this).balance; a.CALL; total += b - address(this).balance;', None),
     'call_payer_has':   ('a.CALL; require(address(this).balance >= v);', CALL),
     'call_next_share':  ('a.CALL; uint c = address(this).balance; total = c / 2;', CALL),
+    'balance_requeried': ('token.transfer(a, v); uint c = token.balanceOf(address(this)); uint d = c - total; token.transfer(msg.sender, d); require(token.balanceOf(address(this)) == total);', BARE),
+    'balance_grew':     ('uint b = token.balanceOf(a); token.transfer(a, v); if (token.balanceOf(a) > b) total = v;', None),
+    'balance_payer_kept': ('uint b = token.balanceOf(address(this)); token.transfer(a, v); require(token.balanceOf(address(this)) >= b - v);', BARE),
+    'balance_payer_income': ('uint b = token.balanceOf(address(this)); token.transfer(a, v); total = token.balanceOf(address(this)) - b;', BARE),
+    'balance_got_enough': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) >= b + v);', None),
+    'call_payer_kept':  ('uint b = address(this).balance; a.CALL; require(address(this).balance >= b - v);', CALL),
+    'call_payer_income': ('uint b = address(this).balance; a.CALL; if (address(this).balance - b > 0) total = v;', CALL),
+    'stored_in_parens': ('bool ok = token.transfer(a, v); (ok);', UNUSED),
     'parenthesised':    ('(token.transfer(a, v));', BARE),
     'in_conditional':   ('v > 1 ? token.transfer(a, v) : token.transfer(a, 1);', BARE),
     'in_and':           ('v > 1 && token.transfer(a, v);', BARE),
@@ -160,6 +168,17 @@ class Typed(unittest.TestCase):
         facts, status = U.analyze({'t.sol': src})
         self.assertTrue(status.startswith('ok'), status)
         self.assertEqual([(BARE, 6)], [(f['pid'], f['line']) for f in facts['t.sol']])
+
+    def test_assembly_that_reads_returndata(self):
+        have = [v for v in U.installed() if v >= (0, 4, 22)]
+        if not have:
+            self.skipTest('no solc with returndata')
+        asm = 'assembly { switch returndatasize() case 0 { ok := 1 } default { returndatacopy(0, 0, 32) ok := mload(0) } }'
+        src = ('interface T { function transfer(address a, uint v) external returns (bool); }\ncontract C {\n T t;\n function f(address a) external { bool ok; t.transfer(a, 1); %s require(ok); }\n'
+               ' function g(address a) external { bool ok; %s t.transfer(a, 1); ok; }\n}') % (asm, asm)
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual(['g'], [f['function'] for f in facts['t.sol']])
 
     def test_pragma_ranges(self):
         yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),
