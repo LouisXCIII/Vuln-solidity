@@ -1,0 +1,678 @@
+{
+ "date": "2026-12-22",
+ "files": 433,
+ "note": "Every alert of hand_signatures_2.json (frozen in e13f45a) on npm files not opened before, read by Claude",
+ "alerts": [
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@0xflydev/labz@1.0.24",
+   "file": "templates/creatable/handles/symbolic-execution/SymbolicExecution.sol",
+   "contract": "SymbolicExecution",
+   "function": "requestDecryption",
+   "line": 216,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@0xflydev/labz@1.0.24",
+   "file": "templates/creatable/handles/symbolic-execution/SymbolicExecution.sol",
+   "contract": "SymbolicExecution",
+   "function": "finalizeDecryption",
+   "line": 243,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@across-protocol/contracts@6.1.2",
+   "file": "contracts/external/uma/core/contracts/common/implementation/Timer.sol",
+   "contract": "Timer",
+   "function": "setCurrentTime",
+   "line": 19,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@adrastia-oracle/adrastia-periphery@4.12.0",
+   "file": "contracts/rates/controllers/PidController.sol",
+   "contract": "PidController",
+   "function": "setDefaultInputAndErrorOracle",
+   "line": 125,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@alxwlw/cannon-cli@3.0.0",
+   "file": "src/commands/plan/__fixtures__/SafeFlowFixture.sol",
+   "contract": "SafeFlowFixture",
+   "function": "setAfter",
+   "line": 26,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setOutbox",
+   "line": 125,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setMinimumAssertionPeriod",
+   "line": 228,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setValidatorAfkBlocks",
+   "line": 245,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setConfirmPeriodBlocks",
+   "line": 256,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setLoserStakeEscrow",
+   "line": 388,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setWasmModuleRoot",
+   "line": 403,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setInbox",
+   "line": 427,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setValidatorWhitelistDisabled",
+   "line": 439,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setAnyTrustFastConfirmer",
+   "line": 451,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@arbitrum/nitro-contracts@3.2.0",
+   "file": "src/rollup/RollupAdminLogic.sol",
+   "contract": "RollupAdminLogic",
+   "function": "setChallengeManager",
+   "line": 463,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@cdxprotocol/core@1.0.1",
+   "file": "contracts/library/uniswap/Swap.sol",
+   "contract": "Swap",
+   "function": "updatePoolFee",
+   "line": 18,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@chainlink/contracts@0.8.0",
+   "file": "src/v0.8/functions/dev/v1_0_0/FunctionsBilling.sol",
+   "contract": "FunctionsBilling",
+   "function": "updateConfig",
+   "line": 91,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@chainlink/contracts@1.3.0",
+   "file": "src/v0.8/functions/dev/v1_X/FunctionsBilling.sol",
+   "contract": "FunctionsBilling",
+   "function": "updateConfig",
+   "line": 96,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@coti-io/coti-contracts-examples@1.0.11",
+   "file": "contracts/DataOnChain.sol",
+   "contract": "DataOnChain",
+   "function": "setNetworkSomeEncryptedValue",
+   "line": 32,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@difof/lct@1.1.0",
+   "file": "contracts/TimeContext.sol",
+   "contract": "MockTimeContext",
+   "function": "setBlockTimestamp",
+   "line": 28,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@difof/lct@1.1.0",
+   "file": "contracts/TimeContext.sol",
+   "contract": "MockTimeContext",
+   "function": "setBlockNumber",
+   "line": 32,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@ensdomains/ens-contracts@1.4.0",
+   "file": "contracts/ethregistrar/DummyOracle.sol",
+   "contract": "DummyOracle",
+   "function": "set",
+   "line": 10,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@evmosdomains/test-contracts@0.0.41",
+   "file": "contracts/ethregistrar/DummyOracle.sol",
+   "contract": "DummyOracle",
+   "function": "set",
+   "line": 10,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@hifi/protocol@1.12.0",
+   "file": "contracts/oracles/SimplePriceFeed.sol",
+   "contract": "SimplePriceFeed",
+   "function": "setPrice",
+   "line": 58,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@klips-tooling/bot-cli@0.1.3",
+   "file": "dist/templates/contract-starters/counter/src/Counter.sol",
+   "contract": "Counter",
+   "function": "setNumber",
+   "line": 7,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@klips-tooling/bot-cli@0.1.3",
+   "file": "dist/templates/foundry-basic/lib/forge-std/src/StdConfig.sol",
+   "contract": "StdConfig",
+   "function": "writeUpdatesBackToFile",
+   "line": 238,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@kryptosai/counterflow@0.6.1",
+   "file": "halmos/src/ReentrantAttacker.sol",
+   "contract": "ReentrantAttacker",
+   "function": "attack",
+   "line": 12,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@layerzerolabs/protocol-v2-messagelib-evm-contracts@4.0.28",
+   "file": "contracts/SimpleReadExecutor.sol",
+   "contract": "SimpleReadExecutor",
+   "function": "configGas",
+   "line": 54,
+   "reading": "unclear"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@limitbreak/creator-token-standards@5.0.0",
+   "file": "src/utils/AutomaticValidatorTransferApproval.sol",
+   "contract": "AutomaticValidatorTransferApproval",
+   "function": "setAutomaticApprovalOfTransfersFromValidator",
+   "line": 28,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@limitbreak/creator-token-standards@5.0.0",
+   "file": "src/minting/ClaimPeriodBase.sol",
+   "contract": "ClaimPeriodBase",
+   "function": "closeClaims",
+   "line": 59,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@limitbreak/creator-token-standards@5.0.0",
+   "file": "src/token/erc721/MetadataURI.sol",
+   "contract": "MetadataURI",
+   "function": "setBaseURI",
+   "line": 21,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@limitbreak/creator-token-standards@5.0.0",
+   "file": "src/token/erc721/MetadataURI.sol",
+   "contract": "MetadataURI",
+   "function": "setSuffixURI",
+   "line": 28,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@limitbreak/creator-token-standards@5.0.0",
+   "file": "src/minting/SignedApprovalMint.sol",
+   "contract": "SignedApprovalMintBase",
+   "function": "setSigner",
+   "line": 109,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@luxfi/contracts@1.7.3",
+   "file": "perps/amm/PancakePair.sol",
+   "contract": "PancakePair",
+   "function": "setReserves",
+   "line": 12,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@metaio/meta-cms-contracts@1.0.2",
+   "file": "contracts/Greeter.sol",
+   "contract": "Greeter",
+   "function": "setGreeting",
+   "line": 25,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@nevermined-io/contracts@3.5.9",
+   "file": "lib/conditions/ConditionStoreManager.sol",
+   "contract": "ConditionStoreManager",
+   "function": "setProvenanceRegistry",
+   "line": 172,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AExchangeFee.sol",
+   "contract": "AExchangeFee",
+   "function": "setFeeRecipient",
+   "line": 10,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AExchangeFee.sol",
+   "contract": "AExchangeFee",
+   "function": "setFeePercentage",
+   "line": 17,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "setExchangeContract",
+   "line": 137,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "setOfferingType",
+   "line": 141,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "setTokenIssuer",
+   "line": 145,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "setPaymentWalletContract",
+   "line": 148,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "changeTradingStatus",
+   "line": 151,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pingleware/contracts@1.6.5-beta",
+   "file": "contracts/abstract/AToken.sol",
+   "contract": "AToken",
+   "function": "changeTransferStatus",
+   "line": 155,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@pooltogether/v4-periphery@1.4.0",
+   "file": "contracts/harness/BinarySearchLibHarness.sol",
+   "contract": "BinarySearchLibHarness",
+   "function": "set",
+   "line": 14,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@smoo.th/webauthn@2.1.0",
+   "file": "lib/solady/ext/wake/weird/Bytes32Metadata.sol",
+   "contract": "ERC20",
+   "function": "mint",
+   "line": 57,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@smoo.th/webauthn@2.1.0",
+   "file": "lib/solady/ext/wake/weird/MissingReturns.sol",
+   "contract": "MissingReturnToken",
+   "function": "mint",
+   "line": 53,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@smoo.th/webauthn@2.1.0",
+   "file": "lib/solady/ext/wake/weird/NoRevert.sol",
+   "contract": "NoRevertToken",
+   "function": "mint",
+   "line": 51,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@smoo.th/webauthn@2.1.0",
+   "file": "lib/solady/ext/wake/weird/ReturnsFalse.sol",
+   "contract": "ReturnsFalseToken",
+   "function": "mint",
+   "line": 55,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@spanning/contracts@0.0.7",
+   "file": "token/ERC20/SpanningERC20Record.sol",
+   "contract": "SpanningERC20Record",
+   "function": "updateTokenAddress",
+   "line": 143,
+   "reading": "real"
+  },
+  {
+   "signature": [
+    "HS2_CTU_RAW_CALL"
+   ],
+   "package": "@swapscanner/klaystaking-core@1.3.0",
+   "file": "contracts/crytic/echidna/E2E.sol",
+   "contract": "AbstractAccount",
+   "function": "proxy",
+   "line": 12,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_CTU_RAW_CALL"
+   ],
+   "package": "@swapscanner/klaystaking-core@1.3.0",
+   "file": "contracts/crytic/echidna/E2E.sol",
+   "contract": "E2E",
+   "function": "proxy",
+   "line": 123,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "@thirdweb-dev/contracts@3.15.0",
+   "file": "extension/Drop.sol",
+   "contract": "Drop",
+   "function": "setClaimConditions",
+   "line": 78,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "create-fvm-dapp@1.0.3",
+   "file": "contracts/Greeter.sol",
+   "contract": "Greeter",
+   "function": "write",
+   "line": 11,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "create-qorechain-dapp@0.16.2",
+   "file": "templates/evm-solidity/contracts/Counter.sol",
+   "contract": "Counter",
+   "function": "set",
+   "line": 29,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "demo-test-contracts@0.5.0",
+   "file": "contracts/GetSet.sol",
+   "contract": "GetSet",
+   "function": "setA",
+   "line": 7,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "hardhatbutton@1.0.1",
+   "file": "contracts/Greeter_Upgradable.sol",
+   "contract": "GreeterUpgrade",
+   "function": "setGreeting",
+   "line": 22,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "safe3devs-qr-deploy@1.0.1",
+   "file": "contracts/Greeter.sol",
+   "contract": "Greeter",
+   "function": "setGreetingWithEvent",
+   "line": 52,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "sphere-mezo-solidity-files@1.2.0",
+   "file": "domains/aerodrome-slipstream/contracts/periphery/lens/Quoter.sol",
+   "contract": "Quoter",
+   "function": "quoteExactOutput",
+   "line": 144,
+   "reading": "wrong"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "standard-contract-registry@2.4.2",
+   "file": "contracts/ExampleStorage.sol",
+   "contract": "ExampleStorage",
+   "function": "store",
+   "line": 15,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": [
+    "HS2_AC_OPEN_SETTING"
+   ],
+   "package": "vibe-cli@0.14.54",
+   "file": "template/src/Counter.sol",
+   "contract": "Counter",
+   "function": "setNumber",
+   "line": 11,
+   "reading": "open, but a demo, template, mock or test token"
+  }
+ ]
+}

@@ -8,7 +8,7 @@ import re
 from . import atoms as T
 
 INITIALIZER = re.compile(r'initiali[sz]|^init(er)?$|^once$', re.I)
-GUARD = re.compile(r'^(only|when|if)?_?(auth|admin|owner|govern|role|restrict|permission|requires?auth|requirerole|guardian|keeper|operator|minter|delegat)|^only|^is(Owner|Admin|Auth)', re.I)
+GUARD = re.compile(r'^_*(only|when|if|require|check)?_?(caller_?is_?)?(contract_?)?(auth|admin|owner|govern|role|restrict|permission|requires?auth|requirerole|guardian|keeper|operator|minter|delegat)|^_*only|^_*is(Owner|Admin|Auth)', re.I)
 
 
 def _called(call):
@@ -42,7 +42,22 @@ def from_caller(world, con, fn, fs):
     return ids, copy
 
 
-def guard_atoms(world, fn, con):
+def contract_guards_callers(world, con):
+    """Does another entry function of this contract let only some callers in? An open setter next to guarded ones is an oversight; in a contract
+    without any guard (a counter, a mock, a tutorial) it is the design. Upgrade and initializer functions do not count."""
+    if 'guards callers' not in con:
+        con['guards callers'] = False
+        for c in world.mro(con):
+            for f in c['nodes']:
+                if con['guards callers'] or f.get('nodeType') != 'FunctionDefinition' or not f.get('body') or f.get('visibility') not in ('public', 'external') or f.get(
+                        'stateMutability') in ('view', 'pure') or f.get('isConstructor') or f.get('kind') == 'constructor' or re.match(r'upgradeTo|initiali', f.get('name') or ''):
+                    continue
+                con['guards callers'] = bool({'G:guard_name', 'G:guard_gets_sender', 'C:cond_sender_eq_state', 'C:cond_state_bool_by_sender'} &
+                                             (T.function_atoms(world, f, con) | guard_atoms(world, f, con, look_around=False)))
+    return con['guards callers']
+
+
+def guard_atoms(world, fn, con, look_around=True):
     A, fs = set(), world.closure(con, fn)
     add = lambda c, name: A.add('G:' + name) if c else None
     own = {p['id'] for p in fn['parameters']['parameters']}
@@ -54,6 +69,10 @@ def guard_atoms(world, fn, con):
         add(INITIALIZER.search(name), 'initializer'); add(GUARD.search(name), 'guard_name')
         add(any(T.is_sender(x) for a in m.get('arguments') or [] for x in T.walk(a)), 'guard_gets_sender')
     for f in fs:
+        for n in T.walk(f.get('body') or {}):                                            # a check left to a derived contract
+            if n['nodeType'] == 'FunctionCall' and n.get('kind') == 'functionCall' and n['expression'].get('nodeType') == 'Identifier':
+                g = world.decl.get(n['expression'].get('referencedDeclaration')) or {}
+                add(g.get('nodeType') == 'FunctionDefinition' and not world.dispatch(con, g).get('body'), 'calls_unwritten_function')
         modifier = f['nodeType'] == 'ModifierDefinition'
         for n in T.walk(f.get('body') or {}):
             if n['nodeType'] == 'BinaryOperation' and n['operator'] in ('==', '!='):
@@ -77,7 +96,10 @@ def guard_atoms(world, fn, con):
             direct = right is not None and op == '=' and uses(right, own if f is fn else sent)
             var = world.decl.get(s) or {}
             add(direct and steps == 0 and var.get('stateVariable', True), 'setting_from_param')
+            key = left.get('indexExpression') if left.get('nodeType') == 'IndexAccess' else None
+            add(direct and steps >= 1 and key is not None and uses(key, own if f is fn else sent), 'map_setting_from_param')
             add(direct and steps == 0 and T.type_of(left).startswith(('address', 'contract')), 'address_setting_from_param')
+    add(look_around and contract_guards_callers(world, con), 'others_guarded')
     last = ((fn.get('body') or {}).get('statements') or [{}])[-1]
     add(last.get('nodeType') == 'RevertStatement', 'always_reverts')
     return A
