@@ -79,7 +79,7 @@ class Pool:
                 if not hit: raise LookupError(m.group(1))
                 todo.append(hit); return m.group(0).replace(m.group(1), key(*hit))
             out[k] = IMPORT.sub(sub, code)
-            if len(out) > 120: raise LookupError('too many files')
+            if len(out) > 250: raise LookupError('too many files')
         return key(pkg, path), out
 
 
