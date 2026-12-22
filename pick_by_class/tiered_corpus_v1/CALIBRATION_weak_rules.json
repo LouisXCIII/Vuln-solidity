@@ -1,0 +1,478 @@
+{
+ "Reentrancy": {
+  "pos": 136,
+  "neg": 781,
+  "rules": [
+   {
+    "tool": "securify",
+    "rule": "DAO",
+    "tp": 11,
+    "fp": 8,
+    "tpr": 0.081,
+    "fpr": 0.01,
+    "ppv@5": 0.294,
+    "ppv_cons@5": 0.175
+   },
+   {
+    "tool": "osiris",
+    "rule": "reentrancy_bug",
+    "tp": 17,
+    "fp": 19,
+    "tpr": 0.125,
+    "fpr": 0.024,
+    "ppv@5": 0.213,
+    "ppv_cons@5": 0.149
+   },
+   {
+    "tool": "oyente",
+    "rule": "Re-Entrancy Vulnerability.",
+    "tp": 12,
+    "fp": 12,
+    "tpr": 0.088,
+    "fpr": 0.015,
+    "ppv@5": 0.232,
+    "ppv_cons@5": 0.148
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_CALL_WITHOUT_DATA",
+    "tp": 29,
+    "fp": 47,
+    "tpr": 0.213,
+    "fpr": 0.06,
+    "ppv@5": 0.157,
+    "ppv_cons@5": 0.124
+   },
+   {
+    "tool": "mythril",
+    "rule": "Message call to external contract",
+    "tp": 31,
+    "fp": 61,
+    "tpr": 0.228,
+    "fpr": 0.078,
+    "ppv@5": 0.133,
+    "ppv_cons@5": 0.108
+   },
+   {
+    "tool": "slither",
+    "rule": "reentrancy-eth",
+    "tp": 20,
+    "fp": 41,
+    "tpr": 0.147,
+    "fpr": 0.052,
+    "ppv@5": 0.128,
+    "ppv_cons@5": 0.099
+   },
+   {
+    "tool": "mythril",
+    "rule": "State change after external call",
+    "tp": 6,
+    "fp": 16,
+    "tpr": 0.044,
+    "fpr": 0.02,
+    "ppv@5": 0.102,
+    "ppv_cons@5": 0.066
+   },
+   {
+    "tool": "slither",
+    "rule": "reentrancy-benign",
+    "tp": 25,
+    "fp": 109,
+    "tpr": 0.184,
+    "fpr": 0.14,
+    "ppv@5": 0.065,
+    "ppv_cons@5": 0.055
+   },
+   {
+    "tool": "slither",
+    "rule": "reentrancy-no-eth",
+    "tp": 10,
+    "fp": 71,
+    "tpr": 0.074,
+    "fpr": 0.091,
+    "ppv@5": 0.041,
+    "ppv_cons@5": 0.033
+   },
+   {
+    "tool": "securify",
+    "rule": "DAOConstantGas",
+    "tp": 5,
+    "fp": 94,
+    "tpr": 0.037,
+    "fpr": 0.12,
+    "ppv@5": 0.016,
+    "ppv_cons@5": 0.013
+   }
+  ]
+ },
+ "AccessControl": {
+  "pos": 23,
+  "neg": 919,
+  "rules": [
+   {
+    "tool": "slither",
+    "rule": "controlled-delegatecall",
+    "tp": 4,
+    "fp": 0,
+    "tpr": 0.174,
+    "fpr": 0.0,
+    "ppv@5": 1.0,
+    "ppv_cons@5": 0.687
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_TX_ORIGIN",
+    "tp": 10,
+    "fp": 7,
+    "tpr": 0.435,
+    "fpr": 0.008,
+    "ppv@5": 0.75,
+    "ppv_cons@5": 0.594
+   },
+   {
+    "tool": "slither",
+    "rule": "tx-origin",
+    "tp": 3,
+    "fp": 3,
+    "tpr": 0.13,
+    "fpr": 0.003,
+    "ppv@5": 0.678,
+    "ppv_cons@5": 0.418
+   },
+   {
+    "tool": "mythril",
+    "rule": "Use of tx.origin",
+    "tp": 8,
+    "fp": 21,
+    "tpr": 0.348,
+    "fpr": 0.023,
+    "ppv@5": 0.445,
+    "ppv_cons@5": 0.345
+   },
+   {
+    "tool": "slither",
+    "rule": "suicidal",
+    "tp": 1,
+    "fp": 10,
+    "tpr": 0.043,
+    "fpr": 0.011,
+    "ppv@5": 0.174,
+    "ppv_cons@5": 0.103
+   },
+   {
+    "tool": "mythril",
+    "rule": "Unchecked SUICIDE",
+    "tp": 1,
+    "fp": 12,
+    "tpr": 0.043,
+    "fpr": 0.013,
+    "ppv@5": 0.149,
+    "ppv_cons@5": 0.092
+   },
+   {
+    "tool": "slither",
+    "rule": "arbitrary-send",
+    "tp": 1,
+    "fp": 79,
+    "tpr": 0.043,
+    "fpr": 0.086,
+    "ppv@5": 0.026,
+    "ppv_cons@5": 0.021
+   },
+   {
+    "tool": "mythril",
+    "rule": "Ether send",
+    "tp": 0,
+    "fp": 20,
+    "tpr": 0.0,
+    "fpr": 0.022,
+    "ppv@5": 0.0,
+    "ppv_cons@5": 0.0
+   },
+   {
+    "tool": "securify",
+    "rule": "UnrestrictedEtherFlow",
+    "tp": 0,
+    "fp": 5,
+    "tpr": 0.0,
+    "fpr": 0.005,
+    "ppv@5": 0.0,
+    "ppv_cons@5": 0.0
+   }
+  ]
+ },
+ "IntegerOU": {
+  "pos": 402,
+  "neg": 112,
+  "rules": [
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_ARRAY_LENGTH_MANIPULATION",
+    "tp": 110,
+    "fp": 0,
+    "tpr": 0.274,
+    "fpr": 0.0,
+    "ppv@5": 1.0,
+    "ppv_cons@5": 0.303
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_DIV_MUL",
+    "tp": 91,
+    "fp": 0,
+    "tpr": 0.226,
+    "fpr": 0.0,
+    "ppv@5": 1.0,
+    "ppv_cons@5": 0.264
+   },
+   {
+    "tool": "osiris",
+    "rule": "overflow_bugs",
+    "tp": 148,
+    "fp": 4,
+    "tpr": 0.368,
+    "fpr": 0.036,
+    "ppv@5": 0.352,
+    "ppv_cons@5": 0.18
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_VAR",
+    "tp": 41,
+    "fp": 0,
+    "tpr": 0.102,
+    "fpr": 0.0,
+    "ppv@5": 1.0,
+    "ppv_cons@5": 0.139
+   },
+   {
+    "tool": "mythril",
+    "rule": "Integer Underflow",
+    "tp": 39,
+    "fp": 0,
+    "tpr": 0.097,
+    "fpr": 0.0,
+    "ppv@5": 1.0,
+    "ppv_cons@5": 0.133
+   },
+   {
+    "tool": "osiris",
+    "rule": "underflow_bugs",
+    "tp": 45,
+    "fp": 1,
+    "tpr": 0.112,
+    "fpr": 0.009,
+    "ppv@5": 0.398,
+    "ppv_cons@5": 0.108
+   },
+   {
+    "tool": "oyente",
+    "rule": "Integer Underflow.",
+    "tp": 121,
+    "fp": 17,
+    "tpr": 0.301,
+    "fpr": 0.152,
+    "ppv@5": 0.095,
+    "ppv_cons@5": 0.065
+   },
+   {
+    "tool": "osiris",
+    "rule": "truncation_bugs",
+    "tp": 20,
+    "fp": 1,
+    "tpr": 0.05,
+    "fpr": 0.009,
+    "ppv@5": 0.227,
+    "ppv_cons@5": 0.051
+   },
+   {
+    "tool": "oyente",
+    "rule": "Integer Overflow.",
+    "tp": 149,
+    "fp": 37,
+    "tpr": 0.371,
+    "fpr": 0.33,
+    "ppv@5": 0.056,
+    "ppv_cons@5": 0.044
+   },
+   {
+    "tool": "mythril",
+    "rule": "Integer Overflow",
+    "tp": 85,
+    "fp": 20,
+    "tpr": 0.211,
+    "fpr": 0.179,
+    "ppv@5": 0.059,
+    "ppv_cons@5": 0.041
+   }
+  ]
+ },
+ "DoS": {
+  "pos": 214,
+  "neg": 721,
+  "rules": [
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_TRANSFER_IN_LOOP",
+    "tp": 19,
+    "fp": 7,
+    "tpr": 0.089,
+    "fpr": 0.01,
+    "ppv@5": 0.325,
+    "ppv_cons@5": 0.19
+   },
+   {
+    "tool": "oyente",
+    "rule": "Callstack Depth Attack Vulnerability.",
+    "tp": 32,
+    "fp": 71,
+    "tpr": 0.15,
+    "fpr": 0.098,
+    "ppv@5": 0.074,
+    "ppv_cons@5": 0.06
+   },
+   {
+    "tool": "slither",
+    "rule": "calls-loop",
+    "tp": 23,
+    "fp": 58,
+    "tpr": 0.107,
+    "fpr": 0.08,
+    "ppv@5": 0.066,
+    "ppv_cons@5": 0.052
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_GAS_LIMIT_IN_LOOPS",
+    "tp": 52,
+    "fp": 221,
+    "tpr": 0.243,
+    "fpr": 0.307,
+    "ppv@5": 0.04,
+    "ppv_cons@5": 0.036
+   },
+   {
+    "tool": "osiris",
+    "rule": "callstack_bug",
+    "tp": 10,
+    "fp": 76,
+    "tpr": 0.047,
+    "fpr": 0.105,
+    "ppv@5": 0.023,
+    "ppv_cons@5": 0.019
+   }
+  ]
+ },
+ "UnusedReturn": {
+  "pos": 208,
+  "neg": 753,
+  "rules": [
+   {
+    "tool": "mythril",
+    "rule": "Unchecked CALL return value",
+    "tp": 32,
+    "fp": 8,
+    "tpr": 0.154,
+    "fpr": 0.011,
+    "ppv@5": 0.433,
+    "ppv_cons@5": 0.28
+   },
+   {
+    "tool": "securify",
+    "rule": "UnhandledException",
+    "tp": 36,
+    "fp": 21,
+    "tpr": 0.173,
+    "fpr": 0.028,
+    "ppv@5": 0.246,
+    "ppv_cons@5": 0.177
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_UNCHECKED_CALL",
+    "tp": 118,
+    "fp": 90,
+    "tpr": 0.567,
+    "fpr": 0.12,
+    "ppv@5": 0.2,
+    "ppv_cons@5": 0.171
+   },
+   {
+    "tool": "slither",
+    "rule": "low-level-calls",
+    "tp": 30,
+    "fp": 82,
+    "tpr": 0.144,
+    "fpr": 0.109,
+    "ppv@5": 0.065,
+    "ppv_cons@5": 0.054
+   },
+   {
+    "tool": "slither",
+    "rule": "unused-return",
+    "tp": 14,
+    "fp": 64,
+    "tpr": 0.067,
+    "fpr": 0.085,
+    "ppv@5": 0.04,
+    "ppv_cons@5": 0.032
+   },
+   {
+    "tool": "smartcheck",
+    "rule": "SOLIDITY_SEND",
+    "tp": 12,
+    "fp": 76,
+    "tpr": 0.058,
+    "fpr": 0.101,
+    "ppv@5": 0.029,
+    "ppv_cons@5": 0.024
+   }
+  ]
+ },
+ "TOD": {
+  "pos": 305,
+  "neg": 294,
+  "rules": [
+   {
+    "tool": "securify",
+    "rule": "TODTransfer",
+    "tp": 29,
+    "fp": 4,
+    "tpr": 0.095,
+    "fpr": 0.014,
+    "ppv@5": 0.269,
+    "ppv_cons@5": 0.127
+   },
+   {
+    "tool": "securify",
+    "rule": "TODAmount",
+    "tp": 57,
+    "fp": 16,
+    "tpr": 0.187,
+    "fpr": 0.054,
+    "ppv@5": 0.153,
+    "ppv_cons@5": 0.102
+   },
+   {
+    "tool": "securify",
+    "rule": "TODReceiver",
+    "tp": 23,
+    "fp": 6,
+    "tpr": 0.075,
+    "fpr": 0.02,
+    "ppv@5": 0.163,
+    "ppv_cons@5": 0.083
+   },
+   {
+    "tool": "mythril",
+    "rule": "Transaction order dependence",
+    "tp": 26,
+    "fp": 8,
+    "tpr": 0.085,
+    "fpr": 0.027,
+    "ppv@5": 0.142,
+    "ppv_cons@5": 0.078
+   }
+  ]
+ }
+}
