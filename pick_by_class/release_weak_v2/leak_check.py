@@ -40,6 +40,7 @@ def is_enrich(r):
     """Built outside the corpus pipeline (MAILBOX_to_cloud_2026-12-22_kaggle_status.md, fact 2). Rows rebuilt by v2 keep their src_kind
     but carry v2_origin, so they are not counted."""
     if r.get('v2_origin') == 'regen': return False
+    if r.get('tokenization_source') == 'anchor_slice' and r.get('edges') and r.get('token_lines') is not None: return False   # rebuilt by another builder
     return r.get('tokenization_source') == 'enrich_integrate_v9' or str(r.get('src_kind') or '').startswith(ENRICH_KINDS)
 
 

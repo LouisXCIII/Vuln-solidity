@@ -107,6 +107,10 @@ class ReleaseWeakV2(unittest.TestCase):
         self.assertEqual(self.plan(pilot=5)['stats']['PILOT_rows'], 5); a = sorted(os.listdir(self.p('w', 'src')))
         self.plan(pilot=5); self.assertEqual(a, sorted(os.listdir(self.p('w', 'src'))))
 
+    def test_rows_rebuilt_by_another_builder_are_not_enrich(self):
+        self.assertFalse(L.is_enrich(row(1, CTU, 1, src='ctu_aec'))); self.assertTrue(L.is_enrich(row(1, CTU, 1, src='ctu_aec', edges=None)))
+        self.assertTrue(L.is_enrich(row(1, CTU, 1, enrich=True)))
+
     def test_few_groups_is_not_a_pass(self):
         rows = [row(i, CTU, i % 2, group='q%d' % (i % 6), ast_mode=random.Random(i).choice(['full', 'parse_only'])) for i in range(60)]
         os.makedirs(self.p('x')); B.write_gz(self.p('x', 'train.jsonl.gz'), rows)
