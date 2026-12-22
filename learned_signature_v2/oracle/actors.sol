@@ -1,7 +1,7 @@
 // The two actors of run_reentrancy. Compiled once with solc 0.8.28 (paris, optimizer on); the runtime code is in actors.json.
 pragma solidity ^0.8.0;
 
-contract Attacker {          // slot 0: how often to enter again, 1: victim, 2: value, 3: control was given to us, 4: calldata length, 100+: calldata
+contract Attacker {          // slot 0: how often to enter again, 1: victim, 2: value, 3: control was given to us, 4: calldata length, 5: the call from inside succeeded, 100+: calldata
     fallback() external payable { assembly {
         function go() -> ok {
             let n := sload(4)
@@ -16,7 +16,7 @@ contract Attacker {          // slot 0: how often to enter again, 1: victim, 2: 
         if gt(gas(), 60000) {
             sstore(3, 1)
             let again := sload(0)
-            if again { sstore(0, sub(again, 1)) pop(go()) }
+            if again { sstore(0, sub(again, 1)) sstore(5, go()) }
         }
         mstore(0, and(calldataload(0), shl(224, 0xffffffff)))   // the receiver hooks want their own selector back
         return(0, 32)

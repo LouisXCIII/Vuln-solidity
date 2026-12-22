@@ -12,7 +12,8 @@ CASES = {
     ('Reentrancy', 1): ['''contract T { mapping(address => uint) b; function f() public { uint a = b[msg.sender]; (bool ok,) = msg.sender.call{value: a}(""); require(ok); b[msg.sender] = 0; } }''',
                         '''contract T { mapping(address => uint) b; function f(uint a) public { require(b[msg.sender] >= a); (bool ok,) = msg.sender.call{value: a}(""); require(ok); unchecked { b[msg.sender] -= a; } } }''',
                         '''contract T { IERC20 t; mapping(address => uint) b; function f() public { uint a = b[msg.sender]; t.transfer(msg.sender, a); b[msg.sender] = 0; } }'''],
-    ('Reentrancy', 0): ['''contract T { mapping(address => uint) b; function f() public { uint a = b[msg.sender]; b[msg.sender] = 0; (bool ok,) = msg.sender.call{value: a}(""); require(ok); } }''',
+    ('Reentrancy', 0): ['''contract T { uint l; modifier lock() { require(l != 2); l = 2; _; l = 1; } function f() public payable lock { (bool ok,) = msg.sender.call(""); require(ok); } }''',        # the refused entry is not paid for
+                        '''contract T { mapping(address => uint) b; function f() public { uint a = b[msg.sender]; b[msg.sender] = 0; (bool ok,) = msg.sender.call{value: a}(""); require(ok); } }''',
                         '''contract T { uint l; mapping(address => uint) b; modifier lock() { require(l != 2); l = 2; _; l = 1; } function f() public lock { uint a = b[msg.sender]; (bool ok,) = msg.sender.call{value: a}(""); require(ok); b[msg.sender] = 0; } }'''],
     ('Reentrancy', None): ['''contract T { mapping(address => uint) b; function f() public { uint a = b[msg.sender]; payable(msg.sender).transfer(a); b[msg.sender] = 0; } }'''],
     ('AccessControl', 1): ['contract T { address o; function f(address a) public { o = a; } }', 'contract T { uint x; address o; function f() external { o = msg.sender; } }'],
@@ -54,7 +55,7 @@ class Known(unittest.TestCase):
         src = {'a.sol': HEAD + code}; r, _, _ = self.solc.compile(X.U, 'a.sol', src)
         ask = lambda: {x['function']: x['label'] for x in L.rows_of(X, R, 'a.sol', src, r) if x['class_id'] == 'Reentrancy'}
         self.assertEqual(ask(), {'bad': None, 'good': None})
-        L.ONLY, L.REPAIR = 'Reentrancy', True
+        L.ONLY, L.REPAIR = ('Reentrancy',), True
         try: self.assertEqual(ask(), {'bad': 1, 'good': 0})
         finally: L.ONLY, L.REPAIR = None, False
 

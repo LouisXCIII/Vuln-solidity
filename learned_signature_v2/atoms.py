@@ -166,6 +166,9 @@ def function_atoms(world, fn, con):
                 add(any(x['nodeType'] == 'Identifier' and x.get('referencedDeclaration') in param_ids for x in walk(right)), 'write_%s_from_param' % kind)
                 add(any(is_sender(x) for x in walk(right)), 'write_%s_from_sender' % kind)
     for f in fs:
+        for n in walk(f.get('body') or {}):
+            if n['nodeType'] == 'BinaryOperation' and n['operator'] in ('==', '!='):
+                add(any(is_sender(x) for side in (n['leftExpression'], n['rightExpression']) if side['nodeType'] != 'IndexAccess' for x in walk(side)), 'sender_compared')
         locals_from_state, locals_from_sender = set(), set()
         for n in walk(f.get('body') or {}):
             if n['nodeType'] == 'VariableDeclarationStatement' and n.get('initialValue') and len(n.get('declarations') or []) == 1 and n['declarations'][0]:
@@ -195,12 +198,14 @@ def function_atoms(world, fn, con):
                             s, k = base_state(world, a)
                             add(s is not None, 'cond_state_zero' + ('_map' if k else '')); add(s in written, 'cond_written_state_zero')
                 if t == 'IndexAccess' and x.get('indexExpression') and sender(x['indexExpression']):
-                    add(base_state(world, x)[0] is not None, 'cond_state_by_sender')
+                    add(base_state(world, x)[0] is not None, 'cond_state_by_sender'); add(base_state(world, x)[0] is not None and type_of(x) == 'bool', 'cond_state_bool_by_sender')
                 if t in ('Identifier', 'IndexAccess'):
                     s, k = base_state(world, x)
                     if s is not None:
                         add(type_of(x) == 'bool', 'cond_state_bool'); add(k == 2, 'cond_state_map_map'); add(s in written, 'cond_on_written_state')
                         add(s in written and type_of(x) == 'bool', 'cond_on_written_bool')
+                if t == 'FunctionCall' and x.get('kind') == 'functionCall' and not is_sender(x):
+                    add(x['expression'].get('referencedDeclaration') in sender_fns, 'cond_via_sender_fn')
                 if t == 'FunctionCall' and x.get('kind') == 'functionCall' and any(sender(a) for a in x.get('arguments') or []):
                     add(' external' in type_of(x['expression']), 'cond_extcall_with_sender')
                     add(x['expression'].get('referencedDeclaration') in {f['id'] for f in fs}, 'cond_internal_with_sender')
@@ -218,7 +223,7 @@ def function_atoms(world, fn, con):
             add(t in ('ForStatement', 'WhileStatement', 'DoWhileStatement'), 'loop')
             add(t == 'InlineAssembly', 'assembly'); add(t == 'UncheckedBlock', 'unchecked'); add(t == 'EmitStatement', 'emit')
             add(t == 'MemberAccess' and n.get('memberName') == 'origin' and n['expression'].get('name') == 'tx', 'tx_origin')
-            add(any(is_sender(n) for _ in (0,)), 'sender')
+            add(is_sender(n), 'sender')
     return A
 
 

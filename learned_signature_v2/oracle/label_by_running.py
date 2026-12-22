@@ -90,7 +90,7 @@ class Solc:
         self.versions = sorted(tuple(map(int, re.findall(r'\d+', f))) for f in os.listdir(folder) if f.startswith('soljson-'))
 
     def run(self, v, inp):
-        if self.p is None or self.n > 120: self.close(); self.p = subprocess.Popen(self.args, stdin=subprocess.PIPE, stdout=subprocess.PIPE); self.n = 0
+        if self.p is None or self.n > 60: self.close(); self.p = subprocess.Popen(self.args, stdin=subprocess.PIPE, stdout=subprocess.PIPE); self.n = 0
         self.n += 1
         try:
             self.p.stdin.write((json.dumps(dict(v='%d.%d.%d' % v, input=inp)) + '\n').encode()); self.p.stdin.flush()
@@ -222,7 +222,7 @@ def _reads(run):
         return [int(m[1], 16) for l in f if b'"opName":"SLOAD"' in l and b'"depth":2,' in l for m in [re.search(rb'"(0x[0-9a-f]+)"\],', l)] if m]
 
 
-def _repair(play, values, steps=30):
+def _repair(play, values, steps=14):
     """Storage under which one call reaches the outsider: while it does not, give the slot read last another value (then the one before)."""
     tried, now = collections.defaultdict(int), {}
     for _ in range(steps):
@@ -257,13 +257,13 @@ def run_reentrancy(code, types_abi, selector, payable, repair=False):
             for i in range(0, len(data), 32): store(ATTACKER, 100 + i // 32, int.from_bytes(data[i:i + 32].ljust(32, b'\0'), 'big'))
             for s in range(SLOTS): store(SELF, s, fill); store(SELF, cell(word(ATTACKER), s), number)
             for s, v in extra: evm.insert_account_storage(SELF, s, v)
-            run = lambda: evm.message_call(caller=DRIVER, to=ATTACKER, calldata=rows.to_bytes(32, 'big'), gas=2_000_000 if trace else 20_000_000)
+            run = lambda: evm.message_call(caller=DRIVER, to=ATTACKER, calldata=rows.to_bytes(32, 'big'), gas=700_000 if trace else 20_000_000)
             if trace: return _reads(run), evm.storage(ATTACKER, 3)
             try: run()
             except Exception: return None
             watch = [cell(word(ATTACKER), s) for s in range(SLOTS)] + [s for s, _ in extra]
             gain = [evm.get_balance(ATTACKER), evm.storage(COIN, word(ATTACKER))] + [evm.storage(SELF, s) for s in watch]
-            return gain, evm.storage(ATTACKER, 3), evm.storage(ATTACKER, 0)
+            return gain, evm.storage(ATTACKER, 3), evm.storage(ATTACKER, 5)
         extra = ()
         if repair:
             extra = _repair(play, (1, number, 10 ** 18, word(COIN), 1 << 40, 0))
@@ -272,10 +272,17 @@ def run_reentrancy(code, types_abi, selector, payable, repair=False):
         if not once or not once[1]: continue                    # reverted, or the outsider never got control
         control = True
         nested, twice = play(1, 1, extra), play(2, 0, extra)
-        if not nested or not twice: continue
+        if not nested or not twice or not nested[2]: continue        # a refused second entry pays once, not twice: that is no gain
         up = [k for k, (a, b) in enumerate(zip(nested[0], twice[0])) if b < a < 1 << 200 and k < 2 + SLOTS]
         if up: return 1, ('ETHER' if up[0] == 0 else 'TOKEN' if up[0] == 1 else 'CREDIT') + (' hook' if hook else '')
     return (0, 'NO_GAIN') if control else (None, 'NO_CONTROL')
+
+
+def _reentrancy(*job):
+    got = run_reentrancy(*job)
+    if got[0] is None and REPAIR:
+        got = run_reentrancy(*job, repair=True); got = got[0], got[1] + ' repaired'
+    return got
 
 
 # ---- one file ----------------------------------------------------------------------------------------------------------------------
@@ -351,15 +358,17 @@ def rows_of(X, R, main, sources, r):
             nodes = [n for f in fs for n in T.walk(f.get('body') or {}) if n['nodeType'] == 'FunctionCall' and n.get('kind') == 'functionCall']
             jobs = []
             outside = [T.type_of(n['expression']) for n in nodes]
-            if any(' external' in t and ' view' not in t and ' pure' not in t or 'payable' in t and 'function (bytes' in t for t in outside): jobs.append(('Reentrancy', lambda: run_reentrancy(code, inputs, selector, sig[0].get('stateMutability') == 'payable' or bool(sig[0].get('payable')), REPAIR)))
+            if any(' external' in t and ' view' not in t and ' pure' not in t or 'payable' in t and 'function (bytes' in t for t in outside): jobs.append(('Reentrancy', lambda: _reentrancy(code, inputs, selector, sig[0].get('stateMutability') == 'payable' or bool(sig[0].get('payable')))))
             if 'address' in types and any(t.startswith('bytes') for t in types) and any(t.startswith('function (bytes memory') or t.startswith('function () payable') for t in outside): jobs.append(('CallToUnknown', lambda: run_unknown_call(code, inputs, selector)))
             if any(k == 0 and T.type_of(l).startswith(('address', 'contract')) for f in fs for _, k, _, _, l in T.writes(world, f)):
                 jobs.append(('AccessControl', lambda: run_access(code, inputs, selector)))
             for cls, job in jobs:
-                if ONLY and cls != ONLY: continue
+                if ONLY and cls not in ONLY: continue
                 try: label, res = job()
                 except (ValueError, OverflowError, TypeError) as e: label, res = None, 'NO_ARGUMENTS'
-                yield dict(base(con, fn, fn), class_id=cls, label=label, res=res, rule=None, atoms_typed=sorted(T.function_atoms(world, fn, con)))
+                atoms = T.function_atoms(world, fn, con)
+                if cls == 'Reentrancy' and label == 1 and 'C:cond_state_bool_by_sender' in atoms: label, res = None, 'NEEDS_ROLE'      # the storage we chose gave the outsider a role
+                yield dict(base(con, fn, fn), class_id=cls, label=label, res=res, rule=None, atoms_typed=sorted(atoms))
 
 
 R13, ONLY, REPAIR = None, None, False
@@ -394,8 +403,9 @@ def main():
     global R13, ONLY, REPAIR
     ap = argparse.ArgumentParser(); ap.add_argument('packages'); ap.add_argument('out'); ap.add_argument('--solc'); ap.add_argument('--wrapper'); ap.add_argument('--exec', dest='ex')
     ap.add_argument('--shard', nargs=2, type=int, default=(0, 1)); ap.add_argument('--todo')
-    ap.add_argument('--repair-reentrancy', action='store_true', help='Reentrancy only; look for a storage in which the outsider gets control'); a = ap.parse_args()
-    if a.repair_reentrancy: ONLY, REPAIR = 'Reentrancy', True
+    ap.add_argument('--repair-reentrancy', action='store_true', help='Reentrancy only; look for a storage in which the outsider gets control')
+    ap.add_argument('--only', nargs='+', help='only these classes, of Reentrancy, AccessControl, CallToUnknown'); a = ap.parse_args(); ONLY = a.only
+    if a.repair_reentrancy: ONLY, REPAIR = ('Reentrancy',), True
     pool = Pool(a.packages)
     if a.todo and not os.path.exists(a.todo): json.dump(pick(pool), open(a.todo, 'w')); print('files', len(json.load(open(a.todo)))); return
     sys.path[:0] = [a.ex, HERE]
