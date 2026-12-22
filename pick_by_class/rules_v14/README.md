@@ -9,6 +9,7 @@ Research rule by Claude, off by default (`RULES_V14_TR=0`), not wired into the a
 | `RESULT_fresh_2026-12-22.jsonl` | every graded alert: file, function, both graders' verdicts and reasons, EVM verdict; no source |
 | `RESULT_round2_2026-12-22.jsonl`, `PREREG_round2.md`, `measure/` | round 2: every graded alert, the protocol, the scripts as they were run (paths of the cloud machine) |
 | `incident_split.json` | DeFiHackLabs incidents: 12 + 12 read (development), 44 held back unread for the next recall test |
+| `PREREG_round3.md`, `RESULT_round3_2026-12-22.jsonl` | round 3: the protocol and every sampled alert with the verdicts it got |
 | `test_time_reen_typed.py` | 58 hand-written functions (23 that must alert, 35 that must not) |
 
 ## The shapes
@@ -123,7 +124,7 @@ Both graders also said what an outsider gets. Among the confirmed alerts:
   sample that would be 185 / 187 and 45 / 45. **Development numbers, not results.**
 - Still unopened: Ethereum e0 to ff, BSC 20 to ff (about 318,000 files). The new alerts of this version have to be measured there.
 
-## Known attacks: why the rule was silent, and what changed (this version, not measured on new data)
+## Known attacks: why the rule was silent, and what changed (measured in round 3 below)
 All of this is development work: the rule was changed after reading these incidents, so they can no longer measure recall. Reading and judging by Claude (AI).
 
 | incident (source read) | why 276c84e was silent | now |
@@ -162,7 +163,37 @@ narrowing the rule on the same files. So this is no precision estimate.
 
 **Recall sets** (old benchmarks): one reentrancy contract more than before (SpankChain), so 16 of 64; randomness 1 of 8, time 1 of 5.
 
-**Before anyone quotes this version** it has to be frozen and graded on Ethereum e0 to ff and BSC 20 to ff, and its recall measured on the 44 held-back incidents.
+## Round 3: this version (35a8fe9) on contracts nobody here had opened
+Protocol fixed first: `PREREG_round3.md`. Ethereum e0 to f7 and Polygon 00 to 5f: 86,772 files, 6,847 with a candidate function, 6,339 compiled. 7 files of held-back incidents were
+removed by address first. 301 alerts were sampled, one per new cluster: 150 of 198 for Timestamp, and all 101 and 50 for Reentrancy.
+
+| group | right / graded by both | lower bound (95 %, one-sided) | both graders: real value for an outsider |
+|---|---|---|---|
+| Timestamp | 129 / 133 (97.0 %) | 93.3 % | 101 of 133 (76 %) |
+| Reentrancy, main | 81 / 86 (94.2 %) | 88.2 % | **68 of 86 (79 %)**; round 2 had 23 of 47 (49 %) |
+| Reentrancy, limit | 38 / 41 (92.7 %) | 82.2 % | 13 of 41 (32 %) |
+
+**98 % is not reached in any group.** By AI grading (Opus, Sonnet). Per chain: Timestamp 36 / 36 on Ethereum and 93 / 97 on Polygon; main 29 / 29 and 52 / 57; limit 17 / 18 and 21 / 23.
+
+- **Departure from the protocol:** the provider's safeguards stopped two of Sonnet's 14 batches before any answer was written (`reasoning_extraction`). They were not run again or graded by
+  someone else. So 41 alerts (17 Timestamp, 15 main, 9 limit) and 27 decoys have only Opus's verdict and are left out of the table. On those alerts Opus said VULN on 17 of 17, 12 of 15 and
+  8 of 9. If every ungraded alert is counted as wrong, the results are 129 / 150, 81 / 101 and 38 / 50.
+- Decoys: Opus said VULN on 1 of 107 SAFE and missed 0 of 62 VULN; Sonnet, on what it graded, 0 of 91 and 1 of 51. No SAFE decoy fooled both (bound 3.2 %). The validity limits hold on the graded part.
+- `TARGET` and `WINDOW` gave only 4 alerts, so they have no figure of their own.
+
+Errors to fix next (nothing was changed after the data was opened):
+
+| alerts | what the rule misses |
+|---|---|
+| `c066`, `c187`, `c020`, `c291` (only Opus graded these) | the re-entered mint gets the same id in the same block, which already exists |
+| `c136` | a checked subtraction on another slot after the hook reverts the over-mint |
+| `c207`, `c030` | the hook goes to a receiver that lacks the role the function asks of its caller |
+| `c047` | the supply is already raised in `_beforeTokenTransfer` |
+| `c090`, `c029` | re-entry gives nothing that a normal call does not give |
+| `c150`, `c264`, `c052`, `c068` | the random number cannot change the outcome (always true, or only an id), or that branch reverts |
+| `c238`, `c220` | UNSURE: the answer depends on functions that were not shown |
+
+Still unopened: Ethereum f8 to ff, Polygon 60 to ff, BSC 20 to ff. Recall is to be measured once on the held-back incidents, across all rules.
 
 ## Limits
 - Most Reentrancy alerts are mint or claim checks passed again through the ERC721 / ERC1155 receiver hook. Cross-contract and read-only re-entry
