@@ -3,7 +3,7 @@
 
 Runs on a rented GPU (Vast.ai etc.). Trains GraphBilinearVulnModel (model 3, D284) on dataset_v9
 under the LOCKED protocol (DETECTOR_PROTOCOL_LOCKED.md): train on `train`, select epoch+thresholds
-on `val`, evaluate `test` ONCE. Reports per-class P/R/F1, macro-F1 (9 non-exploratory classes),
+on `val`, evaluate `test` ONCE (skipped with --no-test or without a test split). Reports per-class P/R/F1, macro-F1 (9 non-exploratory classes),
 macro-AP, support and per-class confusion. CallToUnknown is exploratory -> reported, excluded from macro.
 
 Requires (setup.sh): torch>=2.3 (cuda), numpy, scikit-learn, and these repo files beside this script
@@ -11,6 +11,10 @@ or on PYTHONPATH: model_graph_bilinear.py, ModelAdapted_BilinearAttention_FFT_Ro
 slice_graph_v9.py  (model_fixes_v9.py / class_map_v9_proposal.py optional).
 
 Example:
+  Epoch selection (2026-12-22): --select eval-ap (default) uses classes with >= 10 eval-flagged positives and
+  negatives in val and stops when fewer than 3 qualify. The old --select eval-f1 on flagged positives only prefers a model that calls
+  everything vulnerable.
+
   python3 train_cloud_v9.py --data ./dataset_v9 --out ./runs/graph_baseline \
       --model graph --seeds 0 1 2 --epochs 15 --batch-size 64 --max-len 512 --lr 2e-4
 """
@@ -148,9 +152,10 @@ def compute_loss(logit, t, om, bce, kind, gamma, alpha_pos):
 
 # ------------------------------------------------------------------ eval
 @torch.no_grad()
-def predict(model, loader, device):
+def predict(model, loader, device, weak_lambda=None):
+    """-> prob, y, eval mask; with weak_lambda also the training target and its weight per cell (targets_weights)."""
     model.eval()
-    P, Y, EV = [], [], []
+    P, Y, EV, T, OM = [], [], [], [], []
     for seq, li, rel, y, w, yw, ww, ev, idx in loader:
         seq, li, rel = seq.to(device), li.to(device), rel.to(device)
         aux = torch.zeros(seq.shape[0], 2, device=device)
@@ -158,7 +163,27 @@ def predict(model, loader, device):
             logit = model(seq, aux, line_ids=li, line_rel=rel)
         P.append(torch.sigmoid(logit.float()).cpu().numpy())
         Y.append(y.numpy()); EV.append(ev.numpy())
-    return np.concatenate(P), np.concatenate(Y), np.concatenate(EV)
+        if weak_lambda is not None:
+            t, om = targets_weights(y, w, yw, ww, weak_lambda); T.append(t.numpy()); OM.append(om.numpy())
+    out = np.concatenate(P), np.concatenate(Y), np.concatenate(EV)
+    return out if weak_lambda is None else out + (np.concatenate(T), np.concatenate(OM))
+
+
+def select_ap(prob, target, weight, min_cells=10):
+    """Epoch selection score: mean over classes of the weighted average precision on val cells with weight > 0.
+    eval-ap passes (y, eval flag); val-ap passes the target and weight of the loss, weak labels included. A class counts only with >= min_cells positives AND negatives: on positives alone every ranking looks
+    perfect. Which classes count depends on the val labels only, so it is the same in every epoch. It is not a
+    precision estimate."""
+    from sklearn.metrics import average_precision_score
+    per = {}
+    for c, name in enumerate(CL10):
+        keep = weight[:, c] > 0
+        t = target[keep, c] > 0.5
+        d = per[name] = dict(ap=None, pos=int(t.sum()), neg=int((~t).sum()))
+        if min(d['pos'], d['neg']) >= max(1, min_cells):
+            d['ap'] = round(float(average_precision_score(t, prob[keep, c], sample_weight=weight[keep, c])), 6)
+    used = [d['ap'] for d in per.values() if d['ap'] is not None]
+    return dict(score=float(np.mean(used)) if used else float('nan'), per_class=per, unused=[n for n, d in per.items() if d['ap'] is None])
 
 
 def _validate_eval_arrays(prob, y, ev):
@@ -229,7 +254,7 @@ def train_seed(args, seed, data):
     tl = DataLoader(tr, batch_size=args.batch_size, shuffle=True, num_workers=args.workers, collate_fn=col,
                     drop_last=True, pin_memory=True, persistent_workers=args.workers > 0)
     vl = DataLoader(va, batch_size=args.batch_size, shuffle=False, num_workers=args.workers, collate_fn=col, pin_memory=True)
-    el = DataLoader(te, batch_size=args.batch_size, shuffle=False, num_workers=args.workers, collate_fn=col, pin_memory=True)
+    el = None if te is None else DataLoader(te, batch_size=args.batch_size, shuffle=False, num_workers=args.workers, collate_fn=col, pin_memory=True)
 
     model = GraphBilinearVulnModel(graph_cfg(args.max_len)).to(device)
     if args.compile:
@@ -247,7 +272,7 @@ def train_seed(args, seed, data):
         alpha_pos = torch.tensor((inv / inv.mean()).astype(np.float32), device=device)   # mean 1, rare classes up-weighted
         print('class-balanced alpha_pos:', {CL10[i]: round(float(alpha_pos[i]), 2) for i in range(len(CL10))}, flush=True)
 
-    best_f1, best_state, best_ths, patience = -1.0, None, None, 0
+    best_score, best_f1, best_state, best_ths, patience = -1.0, float('nan'), None, None, 0
     t0 = time.time()
     for ep in range(args.epochs):
         model.train(); run = 0.0; nb = 0; tstep = time.time(); seen = 0
@@ -268,20 +293,32 @@ def train_seed(args, seed, data):
                 sps = seen / (time.time() - tstep)
                 print('[seed %d] ep %d step %d/%d  %.0f samp/s  (epoch eta %.0f min)'
                       % (seed, ep, nb, len(tl), sps, (len(tr) / max(sps, 1)) / 60), flush=True)
-        vp, vy, vev = predict(model, vl, device)
+        vp, vy, vev, vt, vom = predict(model, vl, device, args.weak_lambda)
         ths = best_thresholds(vp, vy, vev)
         vm = metrics(vp, vy, ths, vev)
-        if not np.isfinite(vm['macro_f1_9']):
-            raise RuntimeError('validation split has no evaluable non-exploratory labels')
+        sel_eval = select_ap(vp, vy, vev.astype(np.float32), args.select_min_cells)
+        sel_weak = select_ap(vp, vt, vom, args.select_min_cells)
+        sel = sel_weak if args.select == 'val-ap' else sel_eval
+        n_used = len(CL10) - len(sel['unused'])
+        score = vm['macro_f1_9'] if args.select == 'eval-f1' else sel['score'] if n_used >= max(1, args.select_min_classes) else float('nan')
+        if not np.isfinite(score):
+            raise RuntimeError('validation split has no evaluable non-exploratory labels' if args.select == 'eval-f1' else
+                               '--select %s: %d classes have >= %d positive and negative val cells, need %d; pos/neg per class: %s' % (
+                                   args.select, n_used, args.select_min_cells, args.select_min_classes,
+                                   ', '.join('%s %d/%d' % (n, d['pos'], d['neg']) for n, d in sel['per_class'].items())))
+        if ep == 0:
+            print('[seed %d] epoch chosen by %s; val cells pos/neg: %s' % (seed, args.select, '  '.join(
+                '%s %d/%d%s' % (n, d['pos'], d['neg'], ' (not used)' if args.select != 'eval-f1' and d['ap'] is None else '')
+                for n, d in sel['per_class'].items())), flush=True)
         dt = (time.time() - t0) / 60
-        print('[seed %d] ep %2d  loss %.4f  val macroF1 %.4f  (%.1f min)' % (seed, ep, run / max(nb, 1), vm['macro_f1_9'], dt), flush=True)
-        if vm['macro_f1_9'] > best_f1:
-            best_f1 = vm['macro_f1_9']; best_ths = ths; patience = 0
+        print('[seed %d] ep %2d  loss %.4f  val AP eval %.4f weak %.4f  macroF1 %.4f  (%.1f min)' % (seed, ep, run / max(nb, 1), sel_eval['score'], sel_weak['score'], vm['macro_f1_9'], dt), flush=True)
+        if score > best_score:
+            best_score = score; best_f1 = vm['macro_f1_9']; best_ths = ths; patience = 0; best_ep = ep
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             os.makedirs(args.out, exist_ok=True)                 # mid-run checkpoint: survive an interrupted run
             torch.save({'state_dict': best_state, 'thresholds': best_ths.tolist(), 'seed': seed,
-                        'epoch': ep, 'val_macro_f1': best_f1}, os.path.join(args.out, 'best_graph_seed%d.pt' % seed))
-            json.dump(dict(seed=seed, epoch=ep, val_macro_f1=best_f1, val=vm),
+                        'epoch': ep, 'val_macro_f1': best_f1, 'select': args.select, 'select_score': best_score}, os.path.join(args.out, 'best_graph_seed%d.pt' % seed))
+            json.dump(dict(seed=seed, epoch=ep, val_macro_f1=best_f1, select=args.select, select_score=best_score, val_select=sel_eval, val_select_weak=sel_weak, val=vm),
                       open(os.path.join(args.out, 'progress_graph_seed%d.json' % seed), 'w'), indent=1)
         else:
             patience += 1
@@ -292,13 +329,19 @@ def train_seed(args, seed, data):
     # restore best, evaluate TEST once with val-chosen thresholds
     if best_state is not None:
         model.load_state_dict(best_state)
-    tp_, ty_, tev_ = predict(model, el, device)
-    test_m = metrics(tp_, ty_, best_ths, tev_)
+    test_m = None
+    if el is not None:
+        tp_, ty_, tev_ = predict(model, el, device)
+        test_m = metrics(tp_, ty_, best_ths, tev_)
     os.makedirs(args.out, exist_ok=True)
-    torch.save({'state_dict': best_state, 'cfg': vars(graph_cfg(args.max_len)), 'thresholds': best_ths.tolist(), 'seed': seed},
+    torch.save({'state_dict': best_state, 'cfg': vars(graph_cfg(args.max_len)), 'thresholds': best_ths.tolist(), 'seed': seed,
+                'epoch': best_ep, 'select': args.select, 'select_score': best_score},
                os.path.join(args.out, 'best_graph_seed%d.pt' % seed))
-    json.dump(dict(seed=seed, val_macro_f1=best_f1, test=test_m, train_minutes=round((time.time() - t0) / 60, 1)),
+    json.dump(dict(seed=seed, epoch=best_ep, val_macro_f1=best_f1, select=args.select, select_score=best_score, test=test_m, train_minutes=round((time.time() - t0) / 60, 1)),
               open(os.path.join(args.out, 'metrics_graph_seed%d.json' % seed), 'w'), indent=1)
+    if test_m is None:
+        print('[seed %d] best epoch %d, %s %.4f; test not scored' % (seed, best_ep, args.select, best_score), flush=True)
+        return None
     print('[seed %d] TEST macroF1 %.4f  macroAP %.4f' % (seed, test_m['macro_f1_9'], test_m['macro_ap_9']), flush=True)
     return test_m
 
@@ -317,6 +360,11 @@ def main():
     ap.add_argument('--loss', default='bce', choices=['bce', 'focal'])
     ap.add_argument('--focal-gamma', type=float, default=2.0)
     ap.add_argument('--class-balanced', action='store_true')
+    ap.add_argument('--select', default='eval-ap', choices=['eval-ap', 'val-ap', 'eval-f1'], help='how the best epoch is chosen: eval-ap = mean '
+                    'per-class AP on eval-flagged val cells; val-ap = same on all labelled val cells, weak labels included; eval-f1 = the old macro-F1')
+    ap.add_argument('--select-min-cells', type=int, default=10, help='AP modes: a class counts with at least this many positives and negatives')
+    ap.add_argument('--select-min-classes', type=int, default=3, help='AP modes: stop when fewer classes than this count')
+    ap.add_argument('--no-test', action='store_true', help='do not open test.jsonl.gz even if it exists')
     ap.add_argument('--patience', type=int, default=3)
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--compile', action='store_true')
@@ -328,11 +376,15 @@ def main():
     print('loading data...', flush=True)
     tr = V9Data(os.path.join(a.data, 'train.jsonl.gz'), a.max_len, a.limit)
     va = V9Data(os.path.join(a.data, 'val.jsonl.gz'), a.max_len, a.limit)
-    te = V9Data(os.path.join(a.data, 'test.jsonl.gz'), a.max_len)
-    print('rows: train %d val %d test %d' % (len(tr), len(va), len(te)), flush=True)
+    tp = os.path.join(a.data, 'test.jsonl.gz')
+    te = V9Data(tp, a.max_len) if os.path.exists(tp) and not a.no_test else None      # release_weak_* has no test split
+    print('rows: train %d val %d test %s' % (len(tr), len(va), 'none' if te is None else len(te)), flush=True)
     results = []
     for s in a.seeds:
         results.append(train_seed(a, s, (tr, va, te)))
+    if te is None:
+        print('test not scored (--no-test or no test.jsonl.gz): no test metrics, no SUMMARY_graph.json; see progress_graph_seed*.json', flush=True)
+        return
     # aggregate
     agg = {}
     for name in CL10 + ['macro_f1_9', 'macro_ap_9']:
