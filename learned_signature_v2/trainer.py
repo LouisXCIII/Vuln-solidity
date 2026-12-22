@@ -5,6 +5,8 @@ for 64 atoms). A signature without a single error then still needs 67 families i
 What v2 does:
   1. discovery folds only: beam search for conjunctions with absent atoms allowed ("no check of the caller"), then covering: at most
      `shortlist` signatures per class, each explaining families the earlier ones miss;
+     Then every condition has to earn its place (`simplify`): it is dropped unless the rows it keeps out are mostly wrong. Rows from
+     version pairs (--pairs: a function before and after a fix, label 1 / 0) take part here, and only those of the discovery folds;
   2. calibration folds 2-4 together, read once: only the shortlist is tested, so the 5 % is shared by at most `shortlist` hypotheses,
      with the exact binomial bound. Five hypotheses need 21 clean families in total, one needs 14. weight = the bound;
   3. a signature must beat its class: where most families are positive anyway, precision alone shows nothing;
@@ -107,11 +109,30 @@ def shortlist(D, names, size, max_all, max_none, beam, min_families, floor):
     return out
 
 
+def simplify(tables, conj, target):
+    """Drop conditions that discovery gives no reason for. Votes on the rows a condition keeps out, summed over `tables`: none wrong, or
+    right often enough to reach `target`, and the condition goes. The search prefers 23/23 with a chance condition to 24/25 without."""
+    conj = tuple(conj)
+    while len(conj) > 1:
+        loose = []
+        for lit in conj:
+            rest = tuple(x for x in conj if x != lit)
+            if not any(w for _, w in rest): continue
+            right, n = map(sum, zip(*(t.votes(t.fires(rest) & ~t.fires(conj))[:2] for t in tables)))
+            if right == n or right / n >= target: loose.append((right, -n, rest))
+        if not loose: break
+        conj = max(loose)[2]
+    return conj
+
+
 def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(0, 1), calibration=(2, 3, 4), audit=(), max_all=3, max_none=2,
-          beam=12, min_discovery_families=8, slack=0.15, min_atom_families=4):
+          beam=12, min_discovery_families=8, slack=0.15, min_atom_families=4,
+          pairs=(), simpler=True):
     rows = [_row(r) for r in rows]; check_folds(rows)
     if len(set(discovery) | set(calibration) | set(audit)) != len(discovery) + len(calibration) + len(audit): raise ValueError('folds overlap')
-    usable = [r for r in rows if has_match_identity(r) and not registry.hits(r)]
+    clean = lambda rs: [r for r in rs if has_match_identity(r) and not registry.hits(r)]
+    usable, pairs = clean(rows), [r for r in clean(map(_row, pairs)) if r['fold'] in discovery]
+    check_folds(usable + pairs)
     report, bank = dict(input_rows=len(rows), usable_rows=len(usable), classes={}), []
     for cls in ALLOWED_CLASSES:
         part = lambda folds: [r for r in usable if r['class_id'] == cls and r['fold'] in folds]
@@ -123,6 +144,9 @@ def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(
         n_fam = len({r['family'] for r in d}); names = sorted(a for a, k in count.items() if min_atom_families <= k)
         D, C, U = Table(d, names), Table(c, names), Table(u, names)
         found = shortlist(D, names, shortlist_size, max_all, max_none, beam, min_discovery_families, target - slack)
+        if simpler:
+            tables = [D, Table([r for r in pairs if r['class_id'] == cls], names)]
+            found = list(dict.fromkeys(tuple(sorted(simplify(tables, c, target))) for c in found))
         for conj in found:
             show = dict(all=[names[i] for i, w in conj if w], none=[names[i] for i, w in conj if not w])
             res = dict(show, discovery=D.votes(D.fires(conj))[:2])
@@ -136,7 +160,7 @@ def train(rows, registry, target=0.80, shortlist_size=5, alpha=0.05, discovery=(
             if res['accepted']:
                 bank.append(dict(signature_id='LS2_' + sha256_json(dict({'class': cls}, **show))[:20], class_id=cls, weight=res['weight'], **show))
     report['parameters'] = dict(target=target, shortlist=shortlist_size, alpha=alpha, discovery=list(discovery), calibration=list(calibration), audit=list(audit),
-                                max_all=max_all, max_none=max_none, beam=beam, min_discovery_families=min_discovery_families, slack=slack)
+                                max_all=max_all, max_none=max_none, beam=beam, simpler=simpler, pair_rows=len(pairs), min_discovery_families=min_discovery_families, slack=slack)
     return bank, report
 
 
@@ -149,9 +173,11 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--input', type=Path, required=True); ap.add_argument('--protected-registry', type=Path, required=True)
     ap.add_argument('--output', type=Path, required=True); ap.add_argument('--target', type=float, default=0.80); ap.add_argument('--shortlist', type=int, default=5)
     ap.add_argument('--audit', type=int, nargs='*', default=[])
+    ap.add_argument('--pairs', type=Path, help='rows of functions before (label 1) and after (label 0) a fix')
     a = ap.parse_args(); registry = ProtectedRegistry.load(a.protected_registry)
-    bank, report = train(read_jsonl(a.input), registry, a.target, a.shortlist, calibration=tuple(f for f in (2, 3, 4) if f not in a.audit), audit=tuple(a.audit))
-    out = dict(version='signature-bank-v2', use='weak positive training labels only', input_sha256=sha256_file(a.input), registry_id=registry.registry_id, signatures=bank, report=report)
+    bank, report = train(read_jsonl(a.input), registry, a.target, a.shortlist, calibration=tuple(f for f in (2, 3, 4) if f not in a.audit), audit=tuple(a.audit),
+                         pairs=read_jsonl(a.pairs) if a.pairs else ())
+    out = dict(version='signature-bank-v2.1', use='weak positive training labels only', input_sha256=sha256_file(a.input), registry_id=registry.registry_id, signatures=bank, report=report)
     a.output.write_text(json.dumps(out, indent=1, sort_keys=True) + '\n'); print(len(bank), 'signatures accepted')
 
 

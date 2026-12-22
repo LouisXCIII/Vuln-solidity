@@ -3,7 +3,7 @@ from pathlib import Path
 
 from learned_signature_v1.schema import ProtectedRegistry
 from learned_signature_v1.trainer import train_bank
-from learned_signature_v2.trainer import families_needed, fires, lower_bound, train
+from learned_signature_v2.trainer import Table, families_needed, fires, lower_bound, simplify, train
 
 
 def registry():
@@ -41,6 +41,19 @@ class TrainerV2(unittest.TestCase):
         self.assertEqual(train_bank(data, 'a' * 64, registry())[0].signatures, ())
         s = next(s for s in bank if s['all'] == ['C:sink'])
         self.assertTrue(fires(s, ['C:sink', 'C:x'])); self.assertFalse(fires(s, ['C:sink', 'C:guard']))
+
+    def test_condition_without_evidence_is_dropped(self):
+        row = lambda i, label, *feats: dict(id=str(i), class_id='Reentrancy', label=label, split='train', fold=0, family='f%d' % i, features=feats, content_sha256=str(i))
+        data = [row(i, 1, 'C:sink') for i in range(20)] + [row(20 + i, 1, 'C:sink', 'C:chance') for i in range(3)] + [row(30, 0, 'C:sink', 'C:chance')] + [
+            row(40 + i, 0, 'C:sink', 'C:guard') for i in range(3)]
+        names = ['C:sink', 'C:chance', 'C:guard']; conj, D = ((0, True), (1, False), (2, False)), Table(data, names)
+        self.assertEqual(simplify([D], conj, .8), conj)                                      # 3 right of 4 kept out by C:chance: not enough to drop it
+        fixed = [row(50, 1, 'C:sink', 'C:chance'), row(51, 0, 'C:sink', 'C:guard')]          # a function before its fix, and after
+        self.assertEqual(simplify([D, Table(fixed, names)], conj, .8), ((0, True), (2, False)))
+
+    def test_pairs_of_calibration_folds_are_not_used(self):
+        data = rows(1, 600, MISSING_GUARD); pair = lambda f: dict(data[0], id='p%d' % f, family='p%d' % f, fold=f)
+        self.assertEqual([train(data, registry(), pairs=[pair(f)])[1]['parameters']['pair_rows'] for f in range(5)], [1, 1, 0, 0, 0])
 
     def test_noise_is_not_accepted(self):
         for seed in range(5):
