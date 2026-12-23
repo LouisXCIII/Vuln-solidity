@@ -52,7 +52,7 @@ separate pre-registered question.
   rule alerted in 24 of the changed functions (22 confirmed in the EVM).
 
 ### Why IntegerOU alerts were wrong
-- `totalSupply -= shares` and similar sums: the amount is bounded by the holder's balance, which the solver does not connect to the sum (about half).
+- `totalSupply -= shares` and similar sums: the amount is bounded by the holder's balance, which the solver does not connect to the sum (8 of 22).
 - The wrap needs an amount near 2^256, and a later loop or token transfer must then fail.
 - A narrowing cast whose value is used consistently afterwards, or is bounded by a supply limit elsewhere.
 - One-time initializers that are not a single boolean flag.
