@@ -37,6 +37,8 @@ import ac_v16 as N
 
 PIDS = ('ACC_V17_WIDE', 'CTU_V17_WIDE', 'ACC_V17_ETH_BARE', 'ACC_V17_KILL_BARE', 'ACC_V17_CTOR_OWNER', 'ACC_V17_STORED_LEDGER', 'ACC_V17_HELPER',
         'ACC_V17_RECEIVER', 'ACC_V17_ENCODED_PULL', 'ACC_V17_PULL_UNPAID', 'ACC_V17_SET_TARGET', 'ACC_V17_LOAN_STARTER', 'CTU_V17_DATA_CALL', 'CTU_V17_SPEND_CALL')
+# silent in detect() after round 12, by the line set before it: 10 of 15 and 7 of 9 alerts confirmed. findings() still reports them.
+WEAK = {'ACC_V17_LOAN_STARTER', 'ACC_V17_ETH_BARE'}
 CLASS = {p: 'CallToUnknown' if p.startswith('CTU') else 'AccessControl' for p in PIDS}
 TRUST = 'TRUST_V17_CALLER_CONTRACT'                                          # no entry in CLASS on purpose
 _BACK = re.compile('refund|sweep|unwrap|claim|skim|rescue_?dust', re.I)      # hands back what the same transaction left in a router
@@ -454,4 +456,4 @@ def analyze(sources, compiler=None, remappings=(), timeout=60):
 def detect(facts, ls, le, on=None, trust=None):
     """As ctu_ac.detect, behind RULES_V17; the shape without a class only behind RULES_V17_TRUST."""
     on, trust = enabled() if on is None else on, trust_enabled() if trust is None else trust
-    return sorted({f['pid'] for f in facts or [] if ls <= f['fn_line'] <= le and (trust if f['pid'] == TRUST else on)})
+    return sorted({f['pid'] for f in facts or [] if ls <= f['fn_line'] <= le and f['pid'] not in WEAK and (trust if f['pid'] == TRUST else on)})

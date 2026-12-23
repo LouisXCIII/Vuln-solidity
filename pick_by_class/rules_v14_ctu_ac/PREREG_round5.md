@@ -229,3 +229,18 @@ The 40,000 files (38,378 compiled) gave 76 alerts in 42 clusters, 39 units after
   90 % is the floor that the pooled plan proposes for a class before it may alert. **A pass is not 98 %.** A set right 98 % of the time passes in 95 % of cases,
   at 95 % in 44 %, at 90 % in 2 %.
 - A shape with two or more units not confirmed and under 80 % confirmed becomes silent in detect(), pass or fail.
+
+## Result of round 12: fail
+130,000 files, 124,705 compiled, 217 alerts in 99 clusters. 22 clusters were in the development files, 7 more shared a contract name, so 70 units; all were graded
+by both graders and no batch was stopped. The shape without a class gave 24 alerts in 17 contracts (not graded).
+
+- **61 of 70 confirmed (87.1 %), lower bound 78.6 %.** The pass mark was a lower bound of 90 %. AI judgements, not human.
+- Opus alone 65 of 70, Sonnet alone 62 of 70. Claude's own reading before the grades: 60 VULN, 5 SAFE, 5 unclear. Decoys: both graders 97 of 97.
+- Confirmed / units: LOAN_STARTER 10 / 15, ETH_BARE 7 / 9, HELPER 6 / 7, STORED_LEDGER 6 / 7, WIDE 16 / 16 (AC 11, CTU 5), PULL_UNPAID 3 / 3, CTOR_OWNER 2 / 2,
+  RECEIVER 2 / 2, SPEND_CALL 2 / 2, KILL_BARE 1 / 1, ENCODED_PULL 1 / 1. DATA_CALL and SET_TARGET gave no alert.
+- By the line written before the scan, **LOAN_STARTER and ETH_BARE become silent in detect()** (`WEAK`); findings() still reports them.
+- The nine: five loan callbacks where the harm depends on another contract or on what the contract keeps; two withdrawals that anybody can force but that pay the
+  owner of the balance; a `burn` whose fault is the bookkeeping, not the caller; a zap adapter that holds nothing between calls.
+- Five confirmed alerts deserve doubt: Claude had read PunksProxy, EtherShib and ArcxLiquidations as SAFE; Pipeline and JamSettlement are open by design. They count as confirmed.
+- The shapes that stay gave 44 of 46 here. This was selected after the result, so it is **not** a measurement; the lower bound would be 86.9 % even at face value.
+- Price of the two silent shapes on development data: 20 of the 53 victim contracts instead of 24, and 29 of the 183 missed functions instead of 35.

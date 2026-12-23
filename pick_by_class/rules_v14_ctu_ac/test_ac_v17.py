@@ -92,7 +92,10 @@ class Cases(unittest.TestCase):
                 self.check(BARE % (rest, body), want)
         facts = V.analyze({'t.sol': BARE % (PAY, 'a.transfer(v);')})[0]['t.sol']
         self.assertEqual([], V.detect(facts, 1, 99))
-        self.assertEqual(['ACC_V17_ETH_BARE'], V.detect(facts, 1, 99, on=True))
+        self.assertIn('ACC_V17_ETH_BARE', {f['pid'] for f in facts})
+        self.assertEqual([], V.detect(facts, 1, 99, on=True))          # weak since round 12
+        facts = V.analyze({'t.sol': SHOP % SHOP_CASES['loan'][0]})[0]['t.sol']
+        self.assertEqual([], V.detect(facts, 1, 99, on=True))
         facts = V.analyze({'t.sol': SHOP % SHOP_CASES['trust'][0]})[0]['t.sol']
         self.assertEqual([], V.detect(facts, 1, 99, on=True))
         self.assertEqual([V.TRUST], V.detect(facts, 1, 99, trust=True))

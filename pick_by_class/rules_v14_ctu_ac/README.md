@@ -90,6 +90,7 @@ not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 | 9 | ebdfded | same files | 10 clusters (v16) | 9 |
 | 10 | 5e2101e, `narrow.py` | 35,068 (Polygon) | 100 units, one per contract name | both graders VULN on **96 (lower bound 91.1 %)**. **Fails** the pass mark set before the scan |
 | 11 | c560b87, only what `ac_v17.py` adds | 40,000 (scanned before by the older rules) | 39 units, one per contract name | Opus: VULN on 35 of 39. Both graders answered for 23 units: VULN on 20. **Grading incomplete**: the other Sonnet batch was stopped by Anthropic's safeguards and not run again |
+| 12 | c945850, only what `ac_v17.py` adds, fixed after round 11 | 130,000 (scanned before by the older rules) | 70 units, one per contract name | Both graders VULN on 61 (87.1 %, lower bound 78.6 %). **Fails** the 90 % line set before the scan. LOAN_STARTER (10 / 15) and ETH_BARE (7 / 9) are silent since |
 
 **Round 9 is the figure for all shapes of the current code; round 10 is the figure for the narrow set.** Rounds 5 to 8 count alerts, round 9 counts clusters. Since round 8 `detect()` no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
 also gives up four real incidents of the development part (Affine, Annex, EFLever, Prisma); `analyze()` still returns them.
@@ -100,8 +101,8 @@ Recall is low. On the real incidents collected in PR 22 (`real_attacks_v1`, deve
 flash-loan callbacks that do not check who started the loan, `transferFrom(anybody, this)`, open `approve` of any spender, open functions that move
 the contract's own tokens, receiver hooks that do not check `msg.sender`, signature reuse, open setters of values that are not an auth address.
 
-`ac_v17.py` (2026-12-23) was written against this. Of the 53 development victim contracts the shapes now catch **24 instead of 12**, and **35 more** of the 183
-functions that v14-v16 miss. Both sets were read while the shapes were written, so this is **not recall**; the held incidents were not opened. The new shapes
+`ac_v17.py` (2026-12-23) was written against this. Of the 53 development victim contracts the shapes caught **24 instead of 12**, and **35 more** of the 183
+functions that v14-v16 miss; since round 12 silenced two shapes, detect() gives **20** and **29**. Both sets were read while the shapes were written, so this is **not recall**; the held incidents were not opened. The new shapes
 are rare: 42 clusters in 38,378 compiled files. The other 148 functions stay silent, mostly because the EVM effect is meant to be public (burnFrom with
 an allowance, run-once initializers, free NFT mints, claims) or a condition is not understood.
 
