@@ -215,3 +215,17 @@ The 40,000 files (38,378 compiled) gave 76 alerts in 42 clusters, 39 units after
   2 / 3, KILL_BARE 1 / 1, STORED_LEDGER 1 / 1, WIDE 12 / 14 (AC 10 / 12, CTU 2 / 2). DATA_CALL, ENCODED_PULL, RECEIVER and SET_TARGET gave no alert, so nothing is known about them.
 - **After the result** the four causes were fixed (dates, run-once checks, a value that depends on the caller). On the files with alerts this removed 8 alerts,
   the four and their copies, and added none. The fixed version is not measured. These files are development data for v17 now.
+
+# Round 12 (2026-12-23): the fixed v17 shapes, frozen at c945850 (written before the scan)
+- **Rules**: `ac_v17.py` and everything it imports as in c945850. No change until the result is written. The four misses of round 11 were fixed before the freeze.
+- **Files**: lines 40,001 to 170,000 of the list of round 11 (`random.Random(170)`), in order. The older rules scanned them before and some of their alerts were
+  read; no v17 alert on them was. The 16 reserved Ethereum folders and the held incidents are not in the list (checked). Scanning may stop at 100 units.
+- **Unit**: one alert per cluster (Jaccard 0.5 within a shape) and one per contract name, and the cluster must have no member among the v17 alerts on the
+  development files, round 11 included. The first 100 units in list order are graded; if there are fewer, all of them.
+- **Grading**: Opus and Sonnet, blind, decoys 65 SAFE and 32 VULN as before, batches of about 70 items. Confirmed = both VULN; UNSURE counts against.
+- **Stopped batches**: a batch that the safeguards stop is left stopped, not reworded and not sent again. Its units are "not graded" and reported apart.
+- **Pass mark**: over the units that both graders answered, the one-sided 95 % lower bound is at least 90 % (for 100 units: at most 4 not confirmed), and at
+  least 80 % of the units were answered by both. Otherwise fail. If more than 20 % are missing: no verdict, only the counts.
+  90 % is the floor that the pooled plan proposes for a class before it may alert. **A pass is not 98 %.** A set right 98 % of the time passes in 95 % of cases,
+  at 95 % in 44 %, at 90 % in 2 %.
+- A shape with two or more units not confirmed and under 80 % confirmed becomes silent in detect(), pass or fail.
