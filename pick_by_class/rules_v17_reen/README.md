@@ -30,7 +30,8 @@ Text prefilter `measure/cand17.py` on 506,179 files already used for development
 - `MARKET`, `ROUTER`, `PARTY` and `PRICE` are rare: outside the incidents they gave 0, 1, 0 and 2 alerts. `PRICE` has no convincing alert outside its two incidents.
 
 ## Next
-Freeze, then a blind measurement of `NFT_OUT` on contracts nobody here has opened (Ethereum fc to ff, Polygon b0 to ff, BSC 30 to ff). `PRICE` should stay a warning until it has more evidence.
+Freeze, then a blind measurement of `NFT_OUT` on contracts not yet read for Reentrancy (Ethereum fc to ff, Polygon b0 to ff, BSC 30 to ff;
+8,000 files of Polygon b0 to ff were already used by PR 28 for other classes and should be listed or left out). `PRICE` should stay a warning until it has more evidence.
 
 ## Run
 ```
