@@ -43,3 +43,25 @@
   UR 141/110, AC 42/210, Reentrancy 12/220; CTU 3/179 below floor (logged).
 **The train gate passes to the user.** Prior sections 1-4 describe superseded builds (run-1 file and the contaminated
 run-2 file) and stay for the record.
+
+## AMENDMENT 2026-12-23 (assembly session, on the user's direct order) — registered per-field AUC check, final_ctufix train
+The §5 sentence "within the pre-registered <=0.75 acceptance" applied 0.75 to the construction AUC. The REGISTERED check
+(WEAK_LABEL_AUDIT_2026-12-21.md §7, commit 4255a4d, 2026-12-21) is per-field AUC <= 0.75 over the fields of §7:
+era, src_kind, slice_method, anchor pattern_id, n_tokens. NOTE: ast_mode is NOT among the registered §7 fields.
+Measured on final_ctufix train (weighted, trainer weights, method of §7):
+
+| class | src | anchor | era | slice_method | n_tokens | registered check |
+|---|---|---|---|---|---|---|
+| IntegerOU | 0.780 | 0.835 | 0.801 | 0.503 | 0.669 | KHONG DAT (src, anchor, era) |
+| DoS | 0.551 | 0.704 | 0.559 | 0.501 | 0.689 | DAT |
+| Reentrancy | 0.596 | 0.781 | 0.581 | 0.502 | 0.618 | KHONG DAT (anchor) |
+| CallToUnknown | 0.500 | 0.603 | 0.531 | 0.504 | 0.691 | DAT |
+| DoSGas | 0.756 | 0.746 | 0.758 | 0.503 | 0.619 | KHONG DAT (src, era) |
+| UncheckedCall | 0.675 | 0.806 | 0.679 | 0.504 | 0.523 | KHONG DAT (anchor) |
+| TOD | 0.812 | 0.582 | 0.619 | 0.537 | 0.569 | KHONG DAT (src) |
+| Timestamp | 0.579 | 0.836 | 0.701 | 0.504 | 0.740 | KHONG DAT (anchor) |
+| UnusedReturn | 0.802 | 0.622 | 0.780 | 0.507 | 0.650 | KHONG DAT (src, era) |
+| AccessControl | 0.563 | 0.636 | 0.597 | 0.502 | 0.524 | DAT |
+
+7 of 10 classes FAIL the registered per-field criterion. The earlier "within the pre-registered acceptance" wording is
+therefore incorrect as applied; construction-AUC values remain reported separately and were never the registered metric.
