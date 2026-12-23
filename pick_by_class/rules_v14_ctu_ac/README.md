@@ -73,7 +73,7 @@ sample 3 is that it follows a last-statement helper that always reverts (the CoW
 - Two held files were taken out of this sample by address before the scan. In the earlier bulk scans the rules did run over 14 held files, which
   was noticed only now. None gave an alert and none was read.
 
-## Rounds 5 to 7: files that do not compile alone, Arbitrum and Optimism
+## Rounds 5 to 8: files that do not compile alone, Arbitrum, Optimism and Avalanche
 **The figures of samples 3 and 4 do not carry over to multi-file DeFi code.** `flat.py` joins a file into one compilable text; about 92 % of the 37 % that did
 not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 
@@ -82,8 +82,11 @@ not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 | 5 | 516f98d | 36,117 | 191 | stopped, about 12 wrong by Claude's reading; development data |
 | 6 | dc5ee74 | 31,460 | 255 | stopped, about 40 wrong by Claude's reading, mostly OpenZeppelin 5 initializers; development data |
 | 7 | c2ec03a | 63,761 | 252 | both graders VULN on **222 (88.1 %)**; CTU 26 / 26, AC 196 / 226. The kit calls the grading not valid, see the protocol |
+| 8 | bdbf0f9 | 56,051 | 251 (v14 + v15) | both graders VULN on **239 (95.2 %, lower bound 92.4 %)**; CTU 34 / 34, AC 205 / 217. Grading valid |
+| 8 | bdbf0f9 | same files | 29 (v16) | 25 (86.2 %, lower bound 71.2 %) |
 
-The version after round 7 is not measured.
+The version after round 8 is not measured. It no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
+also gives up four real incidents of the development part (Affine, Annex, EFLever, Prisma); `analyze()` still returns them.
 
 ## What it misses
 Recall is low. On the real incidents collected in PR 22 (`real_attacks_v1`, development part, AI labels) the rule at be6911e caught

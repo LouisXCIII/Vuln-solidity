@@ -16,7 +16,7 @@ PID = {'call': T.CALL, 'delegate': T.DELEG, 'owner': T.AUTH, 'kill': T.KILL, 'sp
 BLIND = {'call_signed',                                                      # owner = 0 in empty storage, and ecrecover returns 0
          'spend_facade',                                                     # the effect is real; the rule abstains on token wrappers
          'delegate_own_reg',                                                 # the stranger never deploys a registry that answers true
-         'init_facet', 'auth_status',                                        # initializers: open once, the rule abstains; not called f
+         'init_facet', 'auth_status', 'origin_once',                                      # initializers: open once, the rule abstains; not called f
          'call_during', 'kill_during',                                       # open only while go() runs, which one call cannot show
          'origin_contract', 'spend_same',                     # the run fills storage with the stranger's own address, or the effect is harmless
          'mint_from_pot'}                                                    # the effect is real; the pot pays for it

@@ -116,6 +116,7 @@ CASES = {
     'origin_or':       ('function f(uint v) external { require(msg.sender == router || tx.origin == owner); totalSupply = v; }', [ORIGIN]),
     'origin_if':       ('function f(uint v) external { if (tx.origin != owner) revert(); totalSupply = v; }', [ORIGIN]),
     'origin_and':      ('function f(uint v) external { require(tx.origin == owner); require(msg.sender == router); totalSupply = v; }', []),
+    'origin_once':     ('bool set; function initialize(uint v) external { require(tx.origin == owner); require(!set); set = true; totalSupply = v; }', []),
     'origin_eoa':      ('function f(uint v) external { require(tx.origin == msg.sender); totalSupply = v; }', []),
     'origin_exempt':   ('function f(uint v) external { if (tx.origin != owner) { v = v / 2; } totalSupply = v; }', []),
 }

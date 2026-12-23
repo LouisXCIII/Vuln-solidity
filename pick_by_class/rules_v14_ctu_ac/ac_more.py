@@ -24,7 +24,9 @@ import ctu_ac as T
 PIDS = ('ACC_V15_OPEN_APPROVE', 'ACC_V15_PULL_FROM', 'ACC_V15_OPEN_SEND', 'ACC_V15_CALLBACK_CALLER', 'ACC_V15_CALLBACK_START',
         'ACC_V15_OPEN_SETTER', 'ACC_V15_LONE_SETTER', 'ACC_V15_OPEN_FIXED_MINT', 'ACC_V15_NFT_TAKE')
 CLASS = {p: 'AccessControl' for p in PIDS}
-WEAK = {'ACC_V15_OPEN_FIXED_MINT'}         # 0 of 3 confirmed on sample 4 (free tokens by design): reported by analyze(), never by detect()
+# Reported by analyze(), never by detect(): 0 of 3 confirmed on sample 4 (free tokens by design); 19 of 39 over sample 4 and rounds 7, 8 (the
+# harm depends on what the contract holds and on code that is not in the file)
+WEAK = {'ACC_V15_OPEN_FIXED_MINT', 'ACC_V15_CALLBACK_START'}
 _APPROVE = {'approve', 'safeApprove', 'forceApprove', 'safeIncreaseAllowance', 'increaseAllowance', 'safeApproveMax'}
 _SEND = {'transfer', 'safeTransfer'}
 _READ = {'balanceOf', 'allowance', 'decimals', 'totalSupply', 'ownerOf'}

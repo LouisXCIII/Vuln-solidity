@@ -50,6 +50,7 @@ CASES = {
     'role_once':       ('function f(address a) external { require(!done); done = true; admins[a] = true; }', None),
     'clear':           ('function f() external { owner = address(0); }', 'OWNER_CLEAR'),
     'clear_owner':     ('function f() external onlyOwner { owner = address(0); }', None),
+    'clear_other':     ('address oracle; function g() external { require(msg.sender == oracle); totalSupply = 3; } function f() external { oracle = address(7); }', None),
     'clear_late':      ('function f() external { require(block.timestamp > 1637366400); owner = address(0); }', None),
 }
 OLD = '''pragma solidity ^0.4.0; contract CoinLeague { mapping(address => uint) balances; uint public totalSupply; string public name;

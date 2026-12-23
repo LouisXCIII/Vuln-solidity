@@ -313,7 +313,8 @@ def findings(unit):
                 other = [a for s in effects for a in s['conds'] if judge(leaf, a) == 'guard' and id(a[0]) not in {id(n) for n in F._walk(term)}]
                 inside = {id(n) for n in F._walk(term)}
                 free = [s for s in effects if s['kind'] == 'WRITE' and not any(inside & {id(n) for n in F._walk(a[0])} for a in s['conds'])]
-                if effects and not other and not sender_index and not free:  # free: the function also works for others
+                once = re.match('_*(init|setup)', w.entry.get('name') or '', re.I) and any(judge(leaf, a) == 'state' and run_once(leaf, w, a[0]) for s in effects for a in s['conds'])
+                if effects and not other and not once and not sender_index and not free:  # free: the function also works for others
                     add('ACC_V14_TX_ORIGIN', w, dict(effects[0], node=term), cond=unit.text(term))
     return out
 

@@ -80,3 +80,28 @@ That is development data now and says nothing about precision on new contracts.
   is dropped after grading.
 - Claude reads every alert first and records right / wrong / unclear before the grades. The round is graded whatever that reading says.
 - OLD_CTOR needs Solidity < 0.5 and will hardly occur in these files; it is then not measured.
+
+## Result of round 8 (rules at bdbf0f9)
+56,051 files, 53,716 compiled, 280 new alerts in 244 clusters. No cap was reached, so every alert was graded.
+
+| | alerts | both graders VULN | lower bound (alerts, 95 % one-sided) |
+|---|---|---|---|
+| v14 + v15, as frozen | 251 | **239 (95.2 %)** | 92.4 % |
+| of which CallToUnknown | 34 | 34 | 91.6 % |
+| of which AccessControl | 217 | 205 (94.5 %) | |
+| v16 (new shapes) | 29 | 25 (86.2 %) | 71.2 % |
+
+- **The grading is valid by the kit's own limit**: on 177 decoys Opus made no mistake, Sonnet called 1 of 115 SAFE decoys VULN; no shared miss
+  (upper bound 2.6 %). The 12 run-once initializers that both graders missed in round 7 were all right with the full rule text. The graders agreed on 269
+  of 280. All of this is AI judgement; no person has checked it.
+- **98 % is not shown.** The kit's sequential test fails (4 clusters not confirmed by alert 48).
+- Claude's reading before the grades: 247 right, 27 unclear, 6 wrong. Of the 247 it called right, 5 were not confirmed.
+- Not confirmed, v14 / v15: CALLBACK_START 4 of 8, one each of OPEN_APPROVE, OPEN_SEND, CALLBACK_CALLER, OPEN_MINT, and two each of AUTH_WRITE and
+  TX_ORIGIN. v16: three times a public function that writes a fixed value into something that is not the owner, and one capped free mint.
+- Alerts are clustered: 57 OPEN_SETTER alerts, for example, include several setters of one contract. The 251 come from 162 contract
+  names, 12 of them with an alert that was not confirmed. OLD_CTOR had one alert and is not measured.
+- Changed after the result, **not measured**: CALLBACK_START is no longer reported by `detect()` (19 of 39 over sample 4 and rounds 7 and 8);
+  OWNER_CLEAR needs an owner-like name; TX_ORIGIN skips run-once initializers. On these 280 alerts that silences 8 of the 16 not
+  confirmed and 4 confirmed ones. The price in recall: four real incidents of the development part (Affine, Annex, EFLever,
+  Prisma) are no longer reported.
+- Arbitrum 80-ff and Avalanche are development data now.

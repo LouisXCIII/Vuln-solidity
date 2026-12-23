@@ -9,7 +9,7 @@ understood is a guard, and the function gets no alert. Kept apart so that each s
   ACC_V16_OWNER_FUNDS   anybody moves the balance of a stored address (the owner) to themselves or to an address of their choice
   ACC_V16_SET_BALANCE   anybody overwrites the balance of an address of their choice
   ACC_V16_ROLE_MAP      anybody writes a mapping(address => bool) that decides elsewhere whether msg.sender may act
-  ACC_V16_OWNER_CLEAR   anybody sets an address that msg.sender is compared with to a fixed value (an open renounceOwnership)
+  ACC_V16_OWNER_CLEAR   anybody sets the owner to a fixed value (an open renounceOwnership)
   ACC_V16_OLD_CTOR      a constructor of Solidity < 0.5 under another name than its contract: anybody resets the first balance to themselves
 
 Flag RULES_V16_AC (default 0). Usage as in ctu_ac.py.
@@ -137,7 +137,8 @@ def findings(unit):
                         and not _asks_sender(leaf, w):
                     add('ACC_V16_ROLE_MAP', w, s, var=leaf.state[s['var']]['name'], value=sorted(s['tags']))
                 if s['var'] in auth and not s['path'] and not s['tags'] and s['op'] in ('=', 'delete') and not (valued or calls or w.ext_calls or w.sender_uses) \
-                        and not _asks_sender(leaf, w) and not re.search('lock|pending|proposed|new|next', leaf.state[s['var']]['name'], re.I) \
+                        and not _asks_sender(leaf, w) and re.search('owner|admin|gov|auth', leaf.state[s['var']]['name'], re.I) \
+                        and not re.search('lock|pending|proposed|new|next', leaf.state[s['var']]['name'], re.I) \
                         and len([x for x in sinks if x['kind'] == 'WRITE' and x['var'] == s['var']]) == 1 and not any('block' in a[1] for a in s['conds']):
                     add('ACC_V16_OWNER_CLEAR', w, s, var=leaf.state[s['var']]['name'])
                 if s['var'] in books and s['keys'] == [{'sender'}] and s['op'] == '=' and not s['tags'] & {'param', 'value', 'sender', 'ext', 'unknown'} and T.direction(s['node']) == 0 \
