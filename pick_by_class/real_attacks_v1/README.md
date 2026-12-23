@@ -24,6 +24,9 @@ Leak to report beside any held recall figure (told by the CTU/AC thread, 2026-12
 early v15) over 14 held files without filtering by address. None gave an alert and none was opened: tecraspace, umbrella-network,
 rari-capital-fei-protocol, inversefinance, jay, dexible, revertfinance, paraspace-nft, mimspell, uwerx, zunamiprotocol, orbitchain,
 socketgateway, gain. Measure held only once all rule threads are frozen.
+Second leak (reported by the agent on louis's machine, 2026-12-23, not checked here): 5 of the 32 DeFiHackLabs incidents it replayed were held ones, so their PoCs were
+run there; it dropped them from its pool of 32. Which 5 is not recorded yet, and the count among its 282 BSC replays is still missing. The same report finds 0 of
+the 214 held addresses in the v2.2 train and val data. That is an address match only: copies of the same code at other addresses were not looked for.
 
 HELD: do not open those files, PoCs or write-ups while changing rules. Only compilation was run on them. Use once, for recall of RULES.
 Not usable to score the model: the trainset takes DeFiHackLabs before 2025 as positives. Rules v10/v11 were studied on pre-2025 incidents too,
