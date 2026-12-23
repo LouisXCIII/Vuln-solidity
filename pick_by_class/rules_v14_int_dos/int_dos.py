@@ -32,6 +32,7 @@ _TOKEN = {'transfer', 'transferFrom', 'safeTransfer', 'safeTransferFrom', 'balan
 STAT = []
 LIMIT = 20                                                                   # seconds per contract file; what is not finished by then stays silent
 SHORT = 3600
+_INIT = re.compile(r'^_*(?:init|setup|constructor)|initiali[sz]e', re.I)
 SENDER, ORIGIN, THIS = (z3.BitVec('W:' + x, W) for x in ('sender', 'origin', 'this'))
 
 
@@ -65,6 +66,9 @@ def world(x, p, extra=()):
     for v in sorted(vs):
         ts, k = x.types.get(v, ''), v[:2]
         z = z3.BitVec(v, W)
+        if k == 'S:' and re.split(r'[\[.]', v[2:])[0] in x.never:
+            out.append(z3.Not(z3.Bool(v)) if ts == 'bool' else z == 0)
+            continue
         if ts == 'bool':
             if k == 'S:' and re.search(r'W:(sender|origin)', v):
                 out.append(z3.Not(z3.Bool(v)))
@@ -78,7 +82,7 @@ def world(x, p, extra=()):
         elif ts.startswith('address') or ts.startswith('contract'):
             if k in ('S:', 'E:'):
                 out.append(z != SENDER)
-        elif k in ('S:', 'E:') and '#' not in v or k == 'E:' and S.int_type(ts):
+        elif k == 'S:' and not re.search(r'#\d+$', v) or k == 'E:' and '#' not in v or k == 'E:' and S.int_type(ts):
             out.append(z3.ULT(z, bv(2 ** 32 if v.endswith('.length') else 2 ** 90 if 'ethbal' in v else 2 ** 128)))
             if v in zero:
                 out.append(z == 0)
@@ -252,7 +256,7 @@ def integer(x, p, w, timed=()):
             continue
         if op['op'] == 'cast' and any('>>' in str((n.get('operator'))) for n in F._walk(x.entry)) or op['op'] == 'cast' and '>>' in x.u.text(op['fn']):
             continue
-        if op['op'] in ('+', '*', 'cast') and later and kept:
+        if op['op'] in ('+', '*') and not 64 < op['bits'] < 256 and later and kept and any(k != 'ext' for k, _ in kept) and not too_big(x, p, pv, op):
             for pin in pins(p, op):
                 m = solve(base + [big], 800, pin)
                 if m is None:
@@ -267,7 +271,7 @@ def integer(x, p, w, timed=()):
             q = stored[0]
             keys = q['loc'].count('[')
             m, why = second(x, p, w, op, q, base) if keys else (None, '')
-            if m is None and STAT[-1][1] != 'unknown':
+            if m is None and keys and STAT[-1][1] != 'unknown':                # totalSupply -= v is a matter of the balance
                 m, why = solve(base + [big]), 'free'
             if m is not None:
                 out.append(('INT_V14_UNDERFLOW', op, dict(slot=q['loc'], why=why, later=len(later), model=show(m, x))))
@@ -318,6 +322,8 @@ def second(x, p, w, op, q, base):
     own = q['loc'].count('[')
     above = [z3.UGT(b, z3.BitVec(n, W)) for n in lim if '[' not in n]        # an id counter that the amount merely exceeds is not a bound
     lim = {n for n in lim if '[' in n}
+    if own == 1 and any(n.count('[') > 1 and not re.match(r'S:\w*(?:allow|approv)', n, re.I) for n in lim):
+        return None, ''                                                      # weight[a] is the sum of shares[a][x]; an allowance is no part of a sum
     if not lim or any(n.count('[') == own for n in lim) or own not in (1, 2) or any(n.count('[') not in (1, 2) for n in lim):
         return None, ''
     m = solve(base + above, 800, [(b, bv(10 ** 18))] + pins(p, None)[-1])    # an ordinary amount turns fees on it into constants
@@ -351,6 +357,38 @@ def var_of(v):
         return None
     z = z3.simplify(z)
     return z.decl().name() if z3.is_const(z) and not z3.is_bv_value(z) else None
+
+
+def too_big(x, p, pv, op):
+    """A wrap needs an amount near 2**256. Would a loop that runs that often, or a token transfer of it, then stop the function?"""
+    for c in p.cons:
+        for a in atoms(c):
+            if a.decl().kind() in (z3.Z3_OP_EQ, z3.Z3_OP_ULT, z3.Z3_OP_ULEQ, z3.Z3_OP_UGT, z3.Z3_OP_UGEQ):
+                t = str(a)
+                if any(re.search(r'Extract\(\s*255,\s*\d,\s*%s\)|ULT\([1-9], %s\)|ULE\([2-9], %s\)' % ((re.escape(n),) * 3), t) for n in pv):
+                    return True
+    body = x.u.text((x.entry.get('body') or x.entry))
+    return any(re.search(r'\w*[tT]ransferFrom\s*\([^;]*\b%s\b' % re.escape(n[2:]), body) for n in pv if re.fullmatch(r'P:\w+', n))
+
+
+def never(leaf):
+    """Mappings that no function writes: every entry is zero."""
+    out = {i: d for i, d in leaf.state.items() if F.tstr(d).startswith('mapping')}
+    for con in leaf.line:
+        for g in con.get('nodes', []):
+            for n in F._walk(g):
+                t = n['nodeType']
+                if t == 'InlineAssembly':
+                    return set()
+                at = [n.get('leftHandSide')] if t == 'Assignment' else [n.get('subExpression')] if t == 'UnaryOperation' and n.get('operator') in ('++', '--', 'delete') else \
+                    [n.get('expression')] + (n.get('arguments') or []) if t == 'FunctionCall' else [n.get('initialValue')] if t == 'VariableDeclarationStatement' else \
+                    [n.get('expression')] if t == 'Return' else []
+                for e in at:
+                    # a call or a declaration only matters when it hands on storage, not the number read from it
+                    if e and (t in ('Assignment', 'UnaryOperation') or t == 'FunctionCall' and e is n.get('expression') or 'storage' in F.tid(e)):
+                        for m in F._walk(e):
+                            out.pop(m.get('referencedDeclaration'), None)
+    return {d['name'] for d in out.values()}
 
 
 def once(p):
@@ -478,13 +516,14 @@ def findings(unit, version, fresh=None):
             kinds = {k: v if 'i' in marks[k] else v - {'int'} for k, v in kinds.items()}
         every = set().union(*kinds.values() or [set()])
         want = {'int', 'king', 'equal'} | ({'pay', 'join'} if 'pay' in every else set()) | ({'timer', 'lock', 'clock'} if every & {'timer', 'lock'} else set())
+        blank = never(leaf)
         for f in leaf.entries:
             if time.time() > end - LIMIT / 2:
                 break
             if not kinds[f['id']] & want:
                 continue
             try:
-                x = S.Exec(leaf, f, version < (0, 8, 0))
+                x = S.Exec(leaf, f, version < (0, 8, 0)); x.never = blank
             except (S.Budget, RecursionError):
                 continue
             runs.append((f, x))
@@ -517,7 +556,7 @@ def findings(unit, version, fresh=None):
                     continue
                 p.w = w
                 if any(n in names(o['a']) | names(o['b']) for o in p.ops for n in x.types if n[:2] == 'P:') or any(names(o['a']) | names(o['b']) for o in p.ops):
-                    if once(p):
+                    if once(p) or _INIT.search(f.get('name') or ''):
                         continue
                     for pid, op, ev in integer(x, p, w, timed):
                         if pid == 'INT_V14_LOCK':
@@ -530,7 +569,10 @@ def findings(unit, version, fresh=None):
                                or 'T:now' in used(p, q['val'].z, '') and len([1 for t in timers.get(general(q['loc']), []) if t[0] is f]) < 2]
                 if interesting:
                     if possible(p, w, lax=True) is not None:
+                        coy = any('W:origin' in names(c) or any('code' in n and z3.is_false(z3.simplify(z3.substitute(c, (z3.BitVec(n, W), bv(1))))) for n in names(c)) for c in p.cons)
                         for q in interesting:
+                            if 'T:now' not in used(p, q['val'].z, '') and (coy or _INIT.search(f.get('name') or '')):
+                                continue                                     # only a person can join, or the list is set at the start
                             (timers if 'T:now' in used(p, q['val'].z, '') else opened).setdefault(general(q['loc']), []).append((f, x, p, q))
         for f, op, ev in locks:
             if general(ev['slot']) in timed and '[' in ev['slot']:
@@ -558,7 +600,7 @@ def findings(unit, version, fresh=None):
                         add('DOS_V14_PAYLOOP', f, s['node'], slot=g, joined_in=sorted({o[0].get('name') or 'fallback' for o in opened[g]}), bans=bans)
                 for c in p.req:
                     for a in split_atoms(c):
-                        if a.decl().kind() == z3.Z3_OP_EQ and z3.is_bv(a.arg(0)) and a.arg(0).size() == W and easy(a) and not any(z3.is_bv_value(v) and v.as_long() == 0 for v in a.children()) and any(n.startswith('S:ethbal(W:this') for n in names(a)) and not any(n[:2] in 'P:U:H:' for n in names(a)):
+                        if a.decl().kind() == z3.Z3_OP_EQ and z3.is_bv(a.arg(0)) and a.arg(0).size() == W and easy(a) and not any(z3.is_bv_value(v) and not 0 < v.as_long() < 2 ** 128 for v in a.children()) and sum('S:ethbal(W:this)' in ''.join(used(p, v, '')) for v in a.children()) == 1 and any(n.startswith('S:ethbal(W:this') for n in names(a)) and not any(n[:2] in 'P:U:H:' for n in names(a)):
                             add('DOS_V14_BALANCE_EQ', f, f, atom=str(a), cons=str(c)[:200])
                 if getattr(p, 'w', None) is None:
                     continue
@@ -580,6 +622,8 @@ def findings(unit, version, fresh=None):
                                         tried.add((id(q), id(p2)))
                                         if listed(x2, p2):                   # only for a purchase from the pair, a member, ...
                                             continue
+                                        if any(z3.simplify(z3.substitute(c2, (z3.BitVec(q['loc'], W), bv(1)))).eq(z3.BoolVal(False)) for c2 in p2.cons):
+                                            continue                         # set once
                                         k = re.match(r'S:\w+\[(P:\w+)\]', q['loc'])
                                         if k and x2.types.get(k[1], '').startswith('address'):
                                             free = [z3.BitVec(k[1], W) != SENDER, z3.BitVec('V:value', W) == 0]

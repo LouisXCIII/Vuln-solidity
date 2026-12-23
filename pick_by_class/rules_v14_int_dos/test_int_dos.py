@@ -41,6 +41,11 @@ CASES = {
     'burn_scaled':      ('function f(uint v) public { uint a = v * 1e18; require(bal[msg.sender] >= a); bal[msg.sender] -= a; total -= a; }', []),
     'free_part':        ('function f(uint64 v) public { require(held[msg.sender] - blocked[msg.sender] >= v); held[msg.sender] -= v; }', []),
     'initializer':      ('function f(uint8 a, uint8 b) public { require(!done); done = true; require(a + b < 100); fee = a; liq = b; }', []),
+    'mint_loop':        ('function f(uint k) public { require(total + k <= 10000); total += k; for (uint i = 0; i < k; i++) bal2[i][msg.sender] = k; }', []),
+    'deposit_cap':      ('function f(IERC t, uint v) public { require(total + v <= 10000); require(t.transferFrom(msg.sender, address(this), v)); credit[msg.sender] += v; }', []),
+    'burn_total_only':  ('function f(uint v) public { total -= v; }', []),
+    'sum_of_shares':    ('mapping(address => mapping(address => uint)) part; function g(address a, uint v) public { require(msg.sender == owner); part[a][msg.sender] = v; credit[a] += v; } function f(address a, uint v) public { require(part[a][msg.sender] >= v); part[a][msg.sender] -= v; credit[a] -= v; }', []),
+    'never_written':    ('mapping(address => uint) mark; function f(address t, uint v) public { require(v + mark[msg.sender] <= bal[msg.sender]); bal[msg.sender] -= v; bal[t] += v; }', []),
     'lock_more':        ('function f(uint s) public { lockT[msg.sender] += s; }', [LOCK]),
     'lock_choice':      ('function f(uint s) public { lockT[msg.sender] = now + s; }', []),
     'king':             ('function f() public payable { require(msg.value > bid); king.transfer(bid); king = msg.sender; bid = msg.value; }', [KING]),
@@ -56,6 +61,7 @@ CASES = {
     'loop_given':       ('function f(address payable[] memory q) public { for (uint i = 0; i < q.length; i++) q[i].transfer(1); }', []),
     'balance_eq':       ('function f() public { require(address(this).balance == total); open = true; }', [BALEQ]),
     'balance_empty':    ('function f() public { require(msg.sender == owner && address(this).balance == 0); selfdestruct(msg.sender); }', []),
+    'balance_same_call': ('function f() public { uint b = address(this).balance - 1; msg.sender.transfer(1); require(address(this).balance == b); }', []),
     'balance_ge':       ('function f() public { require(address(this).balance >= total); open = true; }', []),
     'balance_branch':   ('function f() public { if (address(this).balance == total) open = true; }', []),
     'timer':            ('function f(address a) public { last[a] = now; }', [TIMER]),
@@ -63,6 +69,7 @@ CASES = {
     'timer_seconds':    ('mapping(address => uint) hot; function g() public { require(now >= hot[msg.sender] + 30); hot[msg.sender] = now; } function f(address a) public { hot[a] = now; }', []),
     'timer_until':      ('mapping(address => uint) hot; function g() public { require(now >= hot[msg.sender]); hot[msg.sender] = now; } function f(address a) public { hot[a] = now + 30 days; }', [TIMER]),
     'timer_allowance':  ('function f(address a, uint v) public { require(v > 0 && allowed[a][msg.sender] >= v); allowed[a][msg.sender] -= v; last[a] = now; }', []),
+    'timer_once':       ('function f(address a) public { require(last[a] == 0); last[a] = now; }', []),
     'timer_own':        ('function f() public { last[msg.sender] = now; }', []),
     'timer_owner':      ('function f(address a) public { require(msg.sender == owner); last[a] = now; }', []),
 }
@@ -72,7 +79,7 @@ NEW_CASES = {
     'checked':          ('function f(address[] memory r, uint v) public { uint a = r.length * v; require(bal[msg.sender] >= a); bal[msg.sender] -= a; for (uint i; i < r.length; i++) bal[r[i]] += v; }', []),
     'unchecked':        ('function f(address[] memory r, uint v) public { unchecked { uint a = r.length * v; require(v > 0 && bal[msg.sender] >= a); bal[msg.sender] -= a; for (uint i; i < r.length; i++) bal[r[i]] += v; } }', [BYP]),
     'votes_cast':       ('mapping(address => uint96) votes; function f(address t, uint v) public { require(votes[msg.sender] >= uint96(v)); votes[msg.sender] -= uint96(v); bal[msg.sender] -= v; bal[t] += v; }', []),
-    'cast_free':        ('mapping(address => uint64) held; function f(address t, uint v) public { require(v > 0 && held[msg.sender] >= uint64(v)); held[msg.sender] -= uint64(v); bal[t] = v; }', [BYP]),
+    'cast_free':        ('mapping(address => uint64) held; function f(address t, uint v) public { require(v > 0 && held[msg.sender] >= uint64(v)); held[msg.sender] -= uint64(v); bal[t] = v; }', []),                                        # narrowing casts are left out
 }
 
 
