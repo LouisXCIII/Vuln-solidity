@@ -1,6 +1,6 @@
 # rules_v14_ctu_ac: narrow CallToUnknown and AccessControl alerts (2026-12-22)
 
-New files only. Flags `RULES_V14_CTU_AC`, `RULES_V15_AC` and `RULES_V16_AC`, all **off by default**; nothing else in the repository imports this folder.
+New files only. Flags `RULES_V14_CTU_AC`, `RULES_V15_AC`, `RULES_V16_AC`, `RULES_V17` and `RULES_V17_TRUST`, all **off by default**; nothing else in the repository imports this folder.
 Every label below is an **AI judgement**, not a human one. This is not a 98 % certificate.
 
 | file | what it does |
@@ -9,9 +9,10 @@ Every label below is an **AI judgement**, not a human one. This is not a 98 % ce
 | `ctu_ac.py` | eight alert shapes; alerts only if anybody can pass every condition before and after the sink, otherwise abstains |
 | `ac_more.py` | nine more AccessControl shapes taken from real incidents (v15), kept apart so that a weak one can be dropped alone |
 | `ac_v16.py` | eight AccessControl shapes from functions that the signature research could run as a stranger (flag `RULES_V16_AC`, off) |
+| `ac_v17.py` | recall: 11 new CTU / AC shapes and the older ones with fewer abstentions (flag `RULES_V17`, off); `TRUST_V17_CALLER_CONTRACT` has no class and its own flag `RULES_V17_TRUST` |
 | `narrow.py` | only the six shapes with the best record (flag `RULES_CTU_AC_NARROW`, off); the other flags are unchanged |
 | `exec_confirm.py` | separate check: a stranger calls the function in a local EVM and the claimed effect is looked for. NOT_SEEN proves nothing |
-| `test_ctu_ac.py`, `test_ac_more.py`, `test_ac_v16.py`, `test_narrow.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
+| `test_ctu_ac.py`, `test_ac_more.py`, `test_ac_v16.py`, `test_ac_v17.py`, `test_narrow.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
 | `flat.py` | joins a multi-file source into one text that solc accepts |
 | `PREREG_round5.md` | protocols and results of rounds 5 to 7 |
 | `RESULT_sample{1,2,3,4}_2026-12-22.jsonl`, `RESULT_round7_2026-12-23.jsonl` | every new alert with its verdicts; no source code |
@@ -88,6 +89,7 @@ not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 | 9 | ebdfded | 32,588 (Fantom, Celo) | 122 clusters (v14 + v15) | both graders VULN on **118 (96.7 %, lower bound 92.7 %)**; CTU 10 / 11, AC 108 / 111. Grading valid. Whether 98 % is within reach: undecided by the rule set before the scan |
 | 9 | ebdfded | same files | 10 clusters (v16) | 9 |
 | 10 | 5e2101e, `narrow.py` | 35,068 (Polygon) | 100 units, one per contract name | both graders VULN on **96 (lower bound 91.1 %)**. **Fails** the pass mark set before the scan |
+| 11 | c560b87, only what `ac_v17.py` adds | 40,000 (scanned before by the older rules) | 39 units, one per contract name | Opus: VULN on 35 of 39. Both graders answered for 23 units: VULN on 20. **Grading incomplete**: the other Sonnet batch was stopped by Anthropic's safeguards and not run again |
 
 **Round 9 is the figure for all shapes of the current code; round 10 is the figure for the narrow set.** Rounds 5 to 8 count alerts, round 9 counts clusters. Since round 8 `detect()` no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
 also gives up four real incidents of the development part (Affine, Annex, EFLever, Prisma); `analyze()` still returns them.
@@ -97,6 +99,11 @@ Recall is low. On the real incidents collected in PR 22 (`real_attacks_v1`, deve
 **5 of 39 AccessControl and 1 of 7 CallToUnknown**. The measurement was made in that work, not here. Shapes v14 has no alert for (v15 covers some):
 flash-loan callbacks that do not check who started the loan, `transferFrom(anybody, this)`, open `approve` of any spender, open functions that move
 the contract's own tokens, receiver hooks that do not check `msg.sender`, signature reuse, open setters of values that are not an auth address.
+
+`ac_v17.py` (2026-12-23) was written against this. Of the 53 development victim contracts the shapes now catch **24 instead of 12**, and **35 more** of the 183
+functions that v14-v16 miss. Both sets were read while the shapes were written, so this is **not recall**; the held incidents were not opened. The new shapes
+are rare: 42 clusters in 38,378 compiled files. The other 148 functions stay silent, mostly because the EVM effect is meant to be public (burnFrom with
+an allowance, run-once initializers, free NFT mints, claims) or a condition is not understood.
 
 ## Known faults
 - Wrong alert found in PR 22, CoW `simulateDelegatecallInternal` (always reverts after its delegatecall): fixed after sample 3.

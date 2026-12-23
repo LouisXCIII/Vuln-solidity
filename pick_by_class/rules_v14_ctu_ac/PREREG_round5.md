@@ -197,3 +197,21 @@ development part of the real attacks, then corrected on about 8,800 files. This 
 - **Use**: no pass mark for 98 %, the sample is too small. A shape with two or more units not confirmed and under 80 % confirmed becomes silent in detect().
 - `ACC_V17_LOAN_STARTER` was cut to size on 26 graded alerts (15 of 17 confirmed kept, 2 of 9 others kept), so only this round says anything about it.
 - `TRUST_V17_CALLER_CONTRACT` has no class (louis's decision), so it is not graded, only counted.
+
+## Result of round 11 (v17 shapes at c560b87)
+The 40,000 files (38,378 compiled) gave 76 alerts in 42 clusters, 39 units after one per contract name. The shape without a class gave 7 alerts in 6 contracts.
+
+| | units | VULN | lower bound (95 % one-sided) |
+|---|---|---|---|
+| Opus alone | 39 | 35 (89.7 %) | 78.0 % |
+| both graders answered | 23 | 20 both VULN (87.0 %) | 69.6 % |
+
+- **The grading is incomplete.** The second Sonnet batch (16 units, 50 decoys) was stopped by Anthropic's safeguards. It was not sent again or reworded. Those 16
+  units have one grader only: Opus says VULN on 15 and SAFE on 1. By the protocol (both VULN) they are not confirmed: 20 of 39.
+- Decoys: Opus 97 of 97 right, Sonnet 47 of 47 in the batch it finished.
+- Not VULN: `autoUnlock` (releases after a date), `burnInactiveContract` (burn open to all by design), `_refreshPool` (only the factory changes anything), a
+  run-once `initialize`. These are the same four that Claude had marked wrong before the grades; Claude had marked 8 more unclear.
+- No shape meets the line for silencing. By shape, Opus VULN / units: PULL_UNPAID 4 / 4, LOAN_STARTER 4 / 4, HELPER 7 / 8, SPEND_CALL 2 / 2, ETH_BARE 2 / 2, CTOR_OWNER
+  2 / 3, KILL_BARE 1 / 1, STORED_LEDGER 1 / 1, WIDE 12 / 14 (AC 10 / 12, CTU 2 / 2). DATA_CALL, ENCODED_PULL, RECEIVER and SET_TARGET gave no alert, so nothing is known about them.
+- **After the result** the four causes were fixed (dates, run-once checks, a value that depends on the caller). On the files with alerts this removed 8 alerts,
+  the four and their copies, and added none. The fixed version is not measured. These files are development data for v17 now.

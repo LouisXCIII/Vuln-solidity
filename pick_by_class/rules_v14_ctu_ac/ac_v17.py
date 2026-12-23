@@ -279,7 +279,7 @@ def _new(unit):
                         and (s['var'] in auth or _OWNER.search(leaf.state[s['var']]['name'])) and not (valued or calls or w.ext_calls) and not asks \
                         and (_used_elsewhere(leaf, s['var'], w.entry) or any(x['keys'] for x in sinks if x['kind'] == 'WRITE')):
                     need = required(s['sides'])
-                    rest = [a for a in s['conds'] if not N._harmless(a) and not _overflow(a) and not _unset(leaf, a, need.get(id(a[0])))]
+                    rest = [a for a in s['conds'] if not (N._harmless(a) and not T.run_once(leaf, w, a[0])) and not _overflow(a) and not _unset(leaf, a, need.get(id(a[0])))]
                     if T.path(leaf, w, dict(s, conds=rest)) <= {'open', 'lock'} and not any(_unset(leaf, a, need.get(id(a[0]))) and T.run_once(leaf, w, a[0]) for a in s['conds']):
                         add('ACC_V17_CTOR_OWNER', w, s, var=leaf.state[s['var']]['name'])
                 if s['var'] in books and s['keys'] == [{'state'}] and s['amount'] == {'param'} and open_ and quiet and not calls and not nft and len(moves) == 1 and T.direction(s['node']):
@@ -301,7 +301,7 @@ def _new(unit):
                     if not p <= {'open', 'lock'}:
                         continue
                     k = s['kind']
-                    if k == 'WRITE' and s['keys'] and 'param' in s['keys'][0] and (s['var'] in books or T.direction(s['node']) and s['amount'] == {'param'}) \
+                    if k == 'WRITE' and s['keys'] and 'param' in s['keys'][0] and 'sender' not in s['tags'] and (s['var'] in books or T.direction(s['node']) and s['amount'] == {'param'}) \
                             or k == 'WRITE' and not s['keys'] and s['tags'] == {'param'} and F.tid(s['lhs']).startswith('t_address') and (s['var'] in auth or _OWNER.search(s['lhs'].get('name') or '')) \
                             or k == 'WRITE' and not s['keys'] and T.direction(s['node']) and s['amount'] == {'param'} and books \
                             or k in ('EXTERNAL', 'LOW') and _moves_token(s) and 'sender' not in set().union(set(), *s['args']):
@@ -419,10 +419,16 @@ def _moves_token(s):
     return s['kind'] == 'EXTERNAL' and s['name'] in ('transfer', 'safeTransfer') and len(s['args']) == 2 and s['args'][1] == {'param'} and s['target'] <= {'param', 'state'}
 
 
+def _on_a_date(unit, f):
+    """Is this a release or a burn that is open to everybody because a time has passed?"""
+    leaf = F.Leaf(unit, next(c for c in unit.leaves if c['name'] == f['contract']))
+    return any('block' in a[1] for s in Walk(leaf, unit.functions[f['fn_id']]).sinks for a in s['conds'])
+
+
 def findings(unit):
     wide = [dict(f, pid=('CTU' if f['pid'].startswith('CTU') else 'ACC') + '_V17_WIDE', evidence=dict(f['evidence'], shape=f['pid']))
             for f in T.findings(unit, Walk, ledgers) + M.findings(unit, MoreWalk, ledgers, wide=True) + N.findings(unit, Walk, ledgers) if f['pid'] not in M.WEAK]
-    found = wide + _new(unit)
+    found = [f for f in wide if not (f['evidence']['shape'] == 'ACC_V14_BURN_OTHERS' and _on_a_date(unit, f))] + _new(unit)
     if not found:
         return []
     old = {(f['contract'], f['fn_id']) for f in T.findings(unit) + M.findings(unit) + N.findings(unit) if f['pid'] not in M.WEAK}

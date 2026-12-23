@@ -31,6 +31,8 @@ SHOP_CASES = {
                        'function f(address a, uint v) external { require(has(msg.sender)); bal[a] -= v; }', None),
     'listed':         ('function f(address a, uint v) external { require(banned[a]); bal[a] -= v; }', None),
     'picks':          ('function f(address a, uint v, uint i) external { require(i == id); bal[a] -= v; }', 'ACC_V17_WIDE'),
+    'on_a_date':      ('function f(address a, uint v) external { require(!banned[a] && block.timestamp > 1900000000); bal[a] -= v; }', None),
+    'helper_factory': ('function _sync(address a) external { bal[a] = msg.sender == address(9) ? 1 : bal[a]; }', None),
     'stored_ledger':  ('function f(uint v) external { bal[owner] -= v; }', 'ACC_V17_STORED_LEDGER'),
     'stored_owner':   ('function f(uint v) external { require(msg.sender == owner); bal[owner] -= v; }', None),
     'helper':         ('mapping(uint => uint) held; function _drop(address a, uint v) public { credit[a] -= v; }', 'ACC_V17_HELPER'),
@@ -103,6 +105,8 @@ class Cases(unittest.TestCase):
         self.check(CTOR % ('false', 'Coin', ''), None)
         self.check(CTOR % ('false', 'CoinToken', 'require(owner == 0);'), None)
         self.check(CTOR % ('false', 'CoinToken', 'require(msg.sender == owner);'), None)
+        self.check('pragma solidity ^0.4.18; contract U { address factory; address user; function use() public { require(msg.sender == factory); user = 7; }'
+                   ' function initialize(address u) public { if (user != address(0)) revert(); factory = msg.sender; user = u; } }', None)
 
 
 if __name__ == '__main__':
