@@ -73,7 +73,7 @@ sample 3 is that it follows a last-statement helper that always reverts (the CoW
 - Two held files were taken out of this sample by address before the scan. In the earlier bulk scans the rules did run over 14 held files, which
   was noticed only now. None gave an alert and none was read.
 
-## Rounds 5 to 8: files that do not compile alone, Arbitrum, Optimism and Avalanche
+## Rounds 5 to 9: files that do not compile alone, five more chains
 **The figures of samples 3 and 4 do not carry over to multi-file DeFi code.** `flat.py` joins a file into one compilable text; about 92 % of the 37 % that did
 not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 
@@ -84,8 +84,10 @@ not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 | 7 | c2ec03a | 63,761 | 252 | both graders VULN on **222 (88.1 %)**; CTU 26 / 26, AC 196 / 226. The kit calls the grading not valid, see the protocol |
 | 8 | bdbf0f9 | 56,051 | 251 (v14 + v15) | both graders VULN on **239 (95.2 %, lower bound 92.4 %)**; CTU 34 / 34, AC 205 / 217. Grading valid |
 | 8 | bdbf0f9 | same files | 29 (v16) | 25 (86.2 %, lower bound 71.2 %) |
+| 9 | ebdfded | 32,588 (Fantom, Celo) | 122 clusters (v14 + v15) | both graders VULN on **118 (96.7 %, lower bound 92.7 %)**; CTU 10 / 11, AC 108 / 111. Grading valid. Whether 98 % is within reach: undecided by the rule set before the scan |
+| 9 | ebdfded | same files | 10 clusters (v16) | 9 |
 
-The version after round 8 is not measured. It no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
+**Round 9 is the figure for the current code.** Rounds 5 to 8 count alerts, round 9 counts clusters. Since round 8 `detect()` no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
 also gives up four real incidents of the development part (Affine, Annex, EFLever, Prisma); `analyze()` still returns them.
 
 ## What it misses

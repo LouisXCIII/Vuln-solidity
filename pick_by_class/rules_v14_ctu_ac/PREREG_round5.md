@@ -119,3 +119,23 @@ That is development data now and says nothing about precision on new contracts.
 - **Answer for v14 + v15**, k of n clusters not confirmed: *out of reach* if P(X >= k | n, 2 %) < 5 %; *within reach* if P(X <= k | n, 5 %) < 10 %; else
   *undecided*. For n = 150 that is k >= 7 and k <= 3. v16 gets its count and lower bound only.
 - Claude reads every graded alert first and records right / wrong / unclear.
+
+## Result of round 9 (rules at ebdfded)
+32,588 files, 31,635 compiled, 167 new alerts, 132 clusters without an earlier alert, all graded (122 of v14 + v15, 10 of v16; the cap of 150 was not reached).
+
+| | clusters | both graders VULN | lower bound (95 % one-sided) |
+|---|---|---|---|
+| v14 + v15 | 122 | **118 (96.7 %)** | 92.7 % |
+| of which CallToUnknown | 11 | 10 | 63.6 % |
+| of which AccessControl | 111 | 108 | |
+| v16 | 10 | 9 | 60.6 % |
+
+- **Answer by the rule written before the scan: undecided.** With n = 122, *out of reach* needed 6 or more and *within reach* 2 or fewer; there were 4. 4 or
+  more happens in 23 % of samples if the true value is 98 %, and 4 or fewer in 26 % if it is 95 %.
+- The grading is valid: no mistake by either grader on 65 SAFE and 32 VULN decoys (upper bound of the shared miss rate 4.5 %). The graders agreed on 129
+  of 132. AI judgement only.
+- Not confirmed: `ReaperStrategyGranary.executeOperation` (SAFE: a status flag is only set during its own loan), `SolidlyAdapter.swap` (UNSURE / SAFE:
+  a pass-through adapter), `Land.delegateCall` and `SpiralsStaking.initialize` (not SAFE for either grader: code is missing from the item, or the
+  answer depends on another contract). v16: a free mint with a cap per call.
+- Claude's reading before the grades: 119 right, 11 unclear, 2 wrong. Of the 119, 2 were not confirmed.
+- No rule was changed after this result, so the figures hold for the current code. Fantom and Celo are development data now.
