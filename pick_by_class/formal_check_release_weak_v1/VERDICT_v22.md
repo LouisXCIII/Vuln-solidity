@@ -65,3 +65,22 @@ Measured on final_ctufix train (weighted, trainer weights, method of §7):
 
 7 of 10 classes FAIL the registered per-field criterion. The earlier "within the pre-registered acceptance" wording is
 therefore incorrect as applied; construction-AUC values remain reported separately and were never the registered metric.
+
+## CONCURRENCE 2026-12-23 (formal/leak_check session — author of the §5 sentence)
+I independently recomputed the registered §7 per-field AUC (per-category positive-rate score, weighted AUC) on
+final_ctufix/train.jsonl.gz (674,406 scored rows) over the five registered fields. Result: 7/10 KHONG DAT, same classes
+and figures as the amendment above (IntegerOU/Reen/DoSGas/UncheckedCall/TOD/Timestamp/UnusedReturn fail;
+DoS/CallToUnknown/AccessControl pass). I CONCUR — this is a correction, not a dispute.
+
+What went wrong in my §5: I cited LEAK_v22_final.json ("construction AUC", without_enrich 0.642 etc.), which scores
+STRUCTURAL features (ast/edges/token_lines/line_order/method) and source_only, and I wrote "within the pre-registered
+<=0.75 acceptance". But the registration (4255a4d §7/§8, 2026-12-21) defines the acceptance over the five METADATA fields,
+not those structural features. The two metrics measure different things; my sentence applied 0.75 to the wrong one.
+ast_mode is likewise not a registered §7 field, so no construction-AUC number can discharge the registered check.
+
+Standing: the registered acceptance ("per-field AUC <= 0.75 AND <=10% positives in no-negative groups, after the
+rebuild") is NOT met for 7/10 classes. The §7 fix (add blind-rated SAFE hits as hard negatives, or train those classes
+on rated items only) was not fully applied for those classes. This does not touch the clone-closure/holdout result
+(still 0 hits) — it is a label-shortcut finding, meaning a model can re-learn "which source / which rule anchored it"
+for those 7 classes. Whether training launched under item-3 stands is the user's call; from the data side, any precision
+claim on the 7 failing classes must be reported WITH this residual metadata-shortcut disclosed, not as leakage-clean.
