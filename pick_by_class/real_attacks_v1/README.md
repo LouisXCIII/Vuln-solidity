@@ -106,3 +106,47 @@ Order: fetch_sourcify, split_sourcify, run_sourcify dev, labels_sourcify, table_
 
 Scripts are the ones used, with absolute paths of the cloud machine (`/home/user/src`, `/home/user/wt`). Order: filter_pre2025, split, comp, run,
 labels. comp.py makes flattened files compile alone and adds small stand-ins for imports missing from the mirror (CFToken, BMIZapper).
+
+
+## Recount with the rules of 2026-12-23 (243 development incidents)
+Rules: PR 21 @ 98832f1, PR 24 @ 734ff4f (v14 + v15 + v16), PR 25 @ c7ebe4d, PR 26 @ 85d57ed. `rerun.py` runs one rule set, `recount.py` joins and writes
+`dev_recount.jsonl` (hits, cause of each miss), `why_now.py` prints what the AccessControl / CallToUnknown walk sees. 277 of 278 files compiled.
+**This is not recall: most of the new shapes were written from these same incidents.** The 182 held incidents were not run or opened.
+
+| class | incidents | first count | now, as `detect()` reports | plus silenced shapes |
+|---|---|---|---|---|
+| AccessControl | 39 | 5 | 10 | 15 |
+| Reentrancy | 18 | 1 | 6 | 6 |
+| TOD | 18 | no rule run | 16 | 16 |
+| CallToUnknown | 7 | 1 | 1 | 1 |
+| IntegerOU | 4 | no rule run | 3 | 3 |
+| Timestamp | 1 | 1 | 1 | 1 |
+| DoS | 1 | no rule run | 1 | 1 |
+| **all** | **88** | **8** | **38** | **43** |
+
+Two TOD hits (BDEX, EHX) name another entry function, but the alerted swap is in a helper that the attacked function calls. The narrow set of PR 24 catches 5.
+
+| why the other 50 are missed | incidents |
+|---|---|
+| assets leave before the contract's own books are final | 6: NBL, Paribus, Sumer, MRP, EarningFarm, Revest |
+| open use of tokens held by the contract or approved to it; shape too narrow | 6: ULME, LeetSwap, Pledge, LiquidX, MyAi, Bancor |
+| open function, no shape for its effect | 6: ADC, BBT, Sandbox, Shezmu (skipped as Mock*), Carrot, Yiedl |
+| shape exists, silenced for low precision | 5: EFLever, Annex, Affine, Prisma, UERII |
+| trusts a contract the caller supplies (class not decided by louis) | 5: Visor, Olympus, Onyx, TempleDAO, Exactly (does not compile either) |
+| a condition that anybody can meet is judged a guard | 4: BrahTOPG, DDC, CreatFuture, Bazaar |
+| the check itself computes the wrong thing | 4: Snood, XBridge, MetaDragon, PLN |
+| flawed signature check | 3: BEGO, AzukiDAO, TCH |
+| token with a hook (ERC777), SAFE under A23 | 3: Lendf.Me, Bistroo, N00d |
+| re-entry through another contract or function | 3: Rari, NFTTrader, Rugged |
+| receiver hook without a check of the sender | 2: Particle, Tsuru |
+| minimum hidden from the walk | 2: NewFi, LaEeb |
+| solver limit | 1: LW |
+
+### Probe of two missed patterns (`probe_shapes.py`, not a rule)
+Written from the incidents, then run on the same 278 files and on 6,909 single files of sanctuary folders 00 01 02 0a 0b (already development data; all incident
+addresses removed; 4,127 compiled). Verdicts are Claude's own reading, not blind.
+- A, trusts a caller-supplied contract: finds Visor, Olympus, TempleDAO (not Onyx). 3 alerts in the 4,127 files, none a clear fault (two proxy actions, one adapter).
+- B, open use of tokens: finds ULME, LiquidX, LeetSwap, Pledge (not MyAi, Bancor). 14 alerts in the 4,127 files: 3 look real, 11 not: 5 have a `permit` of the
+  victim just before, 3 are proxy actions run by delegatecall, 2 send only to a fixed team wallet, 1 only receives.
+- Silenced flash-loan shape (`CALLBACK_START`): the 39 graded alerts split by callback are 2 of 13 confirmed for `uniswapV3FlashCallback` and 17 of 26 for the others. A V3 pool only
+  calls back the one who asked, so that name can go. The split was made after seeing the grades.
