@@ -185,3 +185,15 @@ The first 35,068 Polygon files of the list (33,705 compiled) gave 102 units; the
 - The grading is valid: 0 of 65 SAFE decoys missed by both, one by Sonnet alone, 0 of 32 VULN missed. The graders agreed on 98 of 100.
 - Claude's reading: 92 right, 5 unclear, 3 wrong. One of the three (`Loot.withDraw`) was called VULN by both graders; it counts as confirmed.
 - No rule was changed after this result. The scan was stopped after about 36,000 files. The BSC part was not scanned; the rest of the Polygon list neither.
+
+# Round 11 (2026-12-23): the new shapes of ac_v17.py only (written before the scan and before any grade)
+louis asked for more recall and more rules. `ac_v17.py` (flag `RULES_V17`, off) was written from the 183 functions that v14-v16 miss and from the
+development part of the real attacks, then corrected on about 8,800 files. This round asks one thing: are the NEW alerts as precise as the older shapes?
+- **Files**: files that earlier rounds scanned (Ethereum single files, Arbitrum, Avalanche, Fantom, Celo), without the development files of this version,
+  the files of the 241 functions and the held incidents; `random.Random(170)`, the first 40,000. They are not unread: the older rules ran over them and
+  some of their alerts were read. No alert of the new shapes on them was read. What the older shapes report is not counted here.
+- **Unit**: one alert per cluster (4-gram Jaccard 0.5 within a shape) and one per contract name.
+- **Grading**: Opus and Sonnet, blind, same kit, definitions and decoys as round 10 (65 SAFE, 32 VULN); confirmed = both VULN. Every unit is graded, up to 100.
+- **Use**: no pass mark for 98 %, the sample is too small. A shape with two or more units not confirmed and under 80 % confirmed becomes silent in detect().
+- `ACC_V17_LOAN_STARTER` was cut to size on 26 graded alerts (15 of 17 confirmed kept, 2 of 9 others kept), so only this round says anything about it.
+- `TRUST_V17_CALLER_CONTRACT` has no class (louis's decision), so it is not graded, only counted.

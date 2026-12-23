@@ -158,10 +158,13 @@ class Walk:
         self.writes, self.control, self.returned = [], [], []
         for p in params_of(entry):
             self.env[p['id']] = {'param'}
+        self.side = {}                                                      # id(atoms) -> (atoms, condition, the value it must have here)
         self.checks = []                                                    # (condition, does the function go on when it is true?)
         self.function(entry, None)
         for s in self.sinks:                                                # a check that fails later undoes the sink too
-            s['conds'] += [a for i, c in enumerate(self.conds) if c and id(c) not in s['before'] for a in c]
+            late = [c for c in self.conds if c and id(c) not in s['before']]
+            s['conds'] += [a for c in late for a in c]
+            s['sides'] += [self.side[id(c)][1:] for c in late if id(c) in self.side]
         self.always_reverts = self.reverts(entry)                           # a simulation: nothing it does survives
 
     def reverts(self, f, depth=3):
@@ -222,6 +225,7 @@ class Walk:
                 left = self.ev(e['leftExpression'])
                 mark = len(self.conds)
                 self.conds.append(self.atom_list(e['leftExpression'], left))
+                self.must(e['leftExpression'], e['operator'] == '&&')
                 right = self.ev(e['rightExpression'])
                 self.conds[mark] = None                                     # the left side decides only whether the right side runs
                 return left | right
@@ -341,7 +345,11 @@ class Walk:
     def sink(self, kind, node, **kw):
         self.sinks.append(dict(kind=kind, node=node, conds=[a for c in self.conds if c for a in c],
                                before={id(c) for c in self.conds if c}, fn=self.stack[-1] if self.stack else self.entry,
-                               ext_before=list(self.ext_calls), **kw))
+                               ext_before=list(self.ext_calls), sides=[self.side[id(c)][1:] for c in self.conds if c and id(c) in self.side], **kw))
+
+    def must(self, cond, value):
+        """The condition pushed last holds with this value for what follows."""
+        self.side[id(self.conds[-1])] = self.conds[-1], cond, value
 
     # ---- conditions ----------------------------------------------------------------------------------------------------------------
     def atom_list(self, e, tags=None):
@@ -379,6 +387,7 @@ class Walk:
             for a in args[1:]:
                 self.ev(a)
             self.conds.append(self.atom_list(args[0], tags))
+            self.must(args[0], True)
             self.checks.append((args[0], True))
             return set()
         if c.get('nodeType') == 'NewExpression':
@@ -552,10 +561,14 @@ class Walk:
             if _only_reverts(st['trueBody']):
                 self.checks.append((st['condition'], False))
             self.control.append(tags)
+            self.side[id(atoms)] = atoms, st['condition'], True
             self.stmt(st['trueBody'], rest)
+            self.side[id(atoms)] = atoms, st['condition'], False
             self.stmt(st.get('falseBody'), rest)
             self.control.pop()
-            if not (self.exits(st['trueBody']) or (st.get('falseBody') and self.exits(st['falseBody']))):
+            stops = self.exits(st['trueBody']), bool(st.get('falseBody')) and self.exits(st['falseBody'])
+            self.side[id(atoms)] = atoms, st['condition'], {(True, False): False, (False, True): True}.get(stops)
+            if not any(stops):
                 self.conds[mark] = None
         elif t in ('ForStatement', 'WhileStatement', 'DoWhileStatement'):
             self.stmt(st.get('initializationExpression'), rest)

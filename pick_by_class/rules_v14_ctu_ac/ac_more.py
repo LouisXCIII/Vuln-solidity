@@ -114,7 +114,7 @@ def _public_answer(atom):
         and re.match('t_(address|contract)', F.tid(e['leftExpression'])) is not None
 
 
-def findings(unit):
+def findings(unit, walk=Walk, books_of=T.ledgers, wide=False):
     out = []
     for con in unit.leaves:
         if T._TEST.search(con['name']):
@@ -122,11 +122,12 @@ def findings(unit):
         leaf, walks = F.Leaf(unit, con), []
         for f in leaf.entries:
             try:
-                walks.append(Walk(leaf, f))
+                walks.append(walk(leaf, f))
             except (F.TooBig, RecursionError):
                 continue
-        auth, books, nfts = T.auth_vars(leaf, walks), T.ledgers(leaf), _nft_books(leaf)
+        auth, books, nfts = T.auth_vars(leaf, walks), books_of(leaf), _nft_books(leaf)
         checked = [w for w in walks if any({'sender', 'state'} <= a[1] and T.judge(leaf, a) == 'guard' for s in w.sinks for a in s['conds'])]
+        holder = auth or wide and (checked or books)
         guarded = [w for w in checked if _is_setter(leaf, w)]
 
         def add(pid, w, s, **ev):
@@ -154,11 +155,11 @@ def findings(unit):
                 if s['kind'] == 'APPROVE' and s['to'] == {'param'} and not (free_call or pays or downs or asks or w.sender_uses) and _opened(leaf, w, s) and (auth or books) \
                         and not (name == 'approve' and any(n in ('transferFrom', 'ownerOf') for n, _ in leaf.fns)):     # a front for a token
                     add('ACC_V15_OPEN_APPROVE', w, s, token=sorted(s['token']), amount=sorted(s['amount']))
-                if s['kind'] == 'SEND' and not name.lower().endswith('callback') and s['to'] in ({'param'}, {'sender'}) and s['amount'] == {'param'} and auth and not (free_call or pays or downs or asks or w.sender_uses) \
+                if s['kind'] == 'SEND' and not name.lower().endswith('callback') and s['to'] in ({'param'}, {'sender'}) and s['amount'] == {'param'} and holder and not (free_call or pays or downs or asks or w.sender_uses) \
                         and 'TRANSFER_FROM' not in kinds and s['token'] <= {'state', 'param'} and _opened(leaf, w, s) \
                         and not any(x['kind'] == 'EXTERNAL' and x['name'] not in _READ | _APPROVE | _SEND for x in sinks):     # the tokens were just bought
                     add('ACC_V15_OPEN_SEND', w, s, token=sorted(s['token']), to=sorted(s['to']))
-                if s['kind'] == 'EXTERNAL' and re.match('swapExact(?!ETH|AVAX|BNB|MATIC)', s['name'] or '') and s['args'] and s['args'][0] == {'param'} and auth and 'TRANSFER_FROM' not in kinds \
+                if s['kind'] == 'EXTERNAL' and re.match('swapExact(?!ETH|AVAX|BNB|MATIC)', s['name'] or '') and s['args'] and s['args'][0] == {'param'} and holder and 'TRANSFER_FROM' not in kinds \
                         and any(t == {'param'} and F.tid(n).startswith('t_address') for t, n in zip(s['args'], s['node'].get('arguments') or [])) \
                         and s['target'] == {'state'} and not (free_call or pays or downs or asks or w.sender_uses) and _opened(leaf, w, s):
                     add('ACC_V15_OPEN_SEND', w, s, through=s['name'])

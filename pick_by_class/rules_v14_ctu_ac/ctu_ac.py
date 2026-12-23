@@ -246,15 +246,15 @@ def direction(node):
     return signs.pop() if len(signs) == 1 else 0
 
 
-def findings(unit):
-    """-> list of findings with the evidence used, for one compiled file."""
+def findings(unit, walk=F.Walk, books_of=ledgers):
+    """-> list of findings with the evidence used, for one compiled file. ac_v17.py passes a wider walk and a wider search for the ledger."""
     out = []
     for con in unit.leaves:
         leaf = F.Leaf(unit, con)
         walks = []
         for f in leaf.entries:
             try:
-                walks.append(F.Walk(leaf, f))
+                walks.append(walk(leaf, f))
             except (F.TooBig, RecursionError):
                 continue
         if _TEST.search(con['name']):
@@ -263,7 +263,7 @@ def findings(unit):
         facade = any(name in ('transferFrom', 'safeTransferFrom') for name, _ in leaf.fns)
         delegating = {w.entry['id'] for w in walks for s in w.sinks if s['kind'] == 'LOW' and s['low'] in ('baredelegatecall', 'barecallcode')}
         nft = ('ownerOf', ('uint256',)) in leaf.fns
-        books = ledgers(leaf)
+        books = books_of(leaf)
         pulls = sorted({w.entry.get('name') or '' for w in walks for s in w.sinks if s['kind'] == 'TRANSFER_FROM' and s['frm'] & {'sender', 'param'}})
 
         def add(pid, w, s, **ev):

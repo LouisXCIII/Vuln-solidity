@@ -74,7 +74,7 @@ def _positive(w, ref):
     return False
 
 
-def findings(unit):
+def findings(unit, walk=Walk, books_of=T.ledgers):
     out = []
     for con in unit.leaves:
         if T._TEST.search(con['name']):
@@ -82,10 +82,10 @@ def findings(unit):
         leaf, walks = F.Leaf(unit, con), []
         for f in leaf.entries:
             try:
-                walks.append(Walk(leaf, f))
+                walks.append(walk(leaf, f))
             except (F.TooBig, RecursionError):
                 continue
-        auth, books, roles = T.auth_vars(leaf, walks), T.ledgers(leaf), _roles(leaf, walks)
+        auth, books, roles = T.auth_vars(leaf, walks), books_of(leaf), _roles(leaf, walks)
         roles = {r for r in roles if any(_positive(w, r) for w in walks)}
         nft = ('ownerOf', ('uint256',)) in leaf.fns
         funded = any(f.get('stateMutability') == 'payable' or f.get('payable') for f in leaf.fns.values())
