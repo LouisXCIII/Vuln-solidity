@@ -64,3 +64,19 @@ Fixed after round 7, NOT measured: V3 flash callbacks with a checked pool, data 
 `a ? ok = true : ok = false`, an empty `returns (bool) {}` check, vote thresholds, construction-only code, DSProxy-only code, `tx.origin` compared
 with a contract, transfer from an address to itself. On the 252 alerts this silences 26 of the 30 that were not confirmed and 2 of the 222 confirmed.
 That is development data now and says nothing about precision on new contracts.
+
+# Round 8, written 2026-12-23 before its scan
+- **Rules**: the commit that adds this section: `ctu_ac.py`, `ac_more.detect()`, the new `ac_v16.py` (8 shapes, from 241 development functions that v14 and
+  v15 missed and that a stranger could run in the EVM; 59 of the 241 now give an alert), `facts.py`, `flat.py`.
+- **Files**: smart-contract-sanctuary-arbitrum @ 465b149 mainnet 80-ff, then -avalanche @ ede8e9c mainnet, 56,051 files (25,565 and 30,486). Removed:
+  held incidents of PR 22 by address or equal text, and texts equal to an Arbitrum or Optimism file scanned before. Order: `random.Random(80)` and
+  `random.Random(81)`. No alert, function or contract of these files has been seen. The 16 Ethereum folders stay closed.
+- **Counted** as before: one alert per function text and shape, new against every earlier alert; clusters 4-gram Jaccard >= 0.5 within a shape.
+- **Two results, never pooled after the fact**: (1) v14 + v15 as `detect()` gives them, CallToUnknown and AccessControl also apart; (2) v16.
+- **Graded** by Opus and Sonnet, blind, one at a time: the first 320 new v14 / v15 alerts in list order, every CallToUnknown alert after them (reported
+  apart), and every v16 alert. Confirmed = both say VULN. Every alert that is graded is reported.
+- `DEFINITIONS.md` of the kit now states rule A23.3 in full (an initializer with a run-once guard is SAFE); the graders of round 7 had a short form.
+- **Decoys**: the 92 twins, the 12 run-once initializers again, and others with answers from execution. The kit's own validity limit decides; no decoy
+  is dropped after grading.
+- Claude reads every alert first and records right / wrong / unclear before the grades. The round is graded whatever that reading says.
+- OLD_CTOR needs Solidity < 0.5 and will hardly occur in these files; it is then not measured.

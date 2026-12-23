@@ -599,6 +599,8 @@ class Walk:
                 for x in ([r] if 'declaration' in r else list(r.values())):
                     if isinstance(x, dict):
                         tags |= self.env.get(x.get('declaration'), set())
+            if re.search(r'extcodesize\(\s*address\b', text):
+                tags.add('code:self')                                       # only while the contract is constructed
             self.conds.append([(st, tags, tags, set())])
         for r in st.get('externalReferences') or []:
             for x in ([r] if 'declaration' in r else list(r.values())):

@@ -1,6 +1,6 @@
 # rules_v14_ctu_ac: narrow CallToUnknown and AccessControl alerts (2026-12-22)
 
-New files only. Flags `RULES_V14_CTU_AC` and `RULES_V15_AC`, both **off by default**; nothing else in the repository imports this folder.
+New files only. Flags `RULES_V14_CTU_AC`, `RULES_V15_AC` and `RULES_V16_AC`, all **off by default**; nothing else in the repository imports this folder.
 Every label below is an **AI judgement**, not a human one. This is not a 98 % certificate.
 
 | file | what it does |
@@ -8,8 +8,9 @@ Every label below is an **AI judgement**, not a human one. This is not a 98 % ce
 | `facts.py` | compiles the file (same front end as rule v13) and follows each value from its source to each sink, through modifiers, internal and library calls |
 | `ctu_ac.py` | eight alert shapes; alerts only if anybody can pass every condition before and after the sink, otherwise abstains |
 | `ac_more.py` | nine more AccessControl shapes taken from real incidents (v15), kept apart so that a weak one can be dropped alone |
+| `ac_v16.py` | eight AccessControl shapes from functions that the signature research could run as a stranger (flag `RULES_V16_AC`, off) |
 | `exec_confirm.py` | separate check: a stranger calls the function in a local EVM and the claimed effect is looked for. NOT_SEEN proves nothing |
-| `test_ctu_ac.py`, `test_ac_more.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
+| `test_ctu_ac.py`, `test_ac_more.py`, `test_ac_v16.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
 | `flat.py` | joins a multi-file source into one text that solc accepts |
 | `PREREG_round5.md` | protocols and results of rounds 5 to 7 |
 | `RESULT_sample{1,2,3,4}_2026-12-22.jsonl`, `RESULT_round7_2026-12-23.jsonl` | every new alert with its verdicts; no source code |
