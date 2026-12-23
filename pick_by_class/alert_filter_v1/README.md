@@ -7,17 +7,37 @@ Off by default; nothing imports it. The filter runs code and uses no language mo
 | `alert_filter.py` | which check belongs to which rule shape; keep or drop |
 | `flow_exec.py` | checks for Timestamp, TOD and DoS, and a second chance for AccessControl and CallToUnknown: two runs of the function are compared in a small interpreter |
 | `test_flow_exec.py` | 22 small contracts |
-| `PREREG.md` | protocol, committed (2c12475) before the new contracts were scanned |
-| `RESULT_*.jsonl` | verdicts, no source; `RESULT_v2_development.jsonl` belongs to the current code, the others to commit 2d751fc |
+| `PREREG.md`, `PREREG_v2.md` | protocols of version 1 (2c12475) and version 2 (5736693), each committed before its contracts were scanned |
+| `RESULT_*.jsonl` | verdicts, no source; `RESULT_v2_*` belong to the current code, the others to commit 2d751fc |
 | `measure/` | scripts as run (paths of the cloud machine) |
 
 AccessControl and CallToUnknown use `exec_confirm.py` of PR 24, unchanged, then (version 2) the checks of `flow_exec.py`.
 
 ## Two versions
 **Version 1** (commit 2d751fc) is the measured one; the sections after this one describe it. **Version 2** is the code in this folder now. It was changed while looking at data that is already graded,
-so its figures below are **development figures and too good by an unknown amount. It has no measurement on new contracts.** None is planned before louis decides whether slippage counts as TOD (T1).
+so the table of old against new further below holds **development figures**. The measurement on new contracts comes first.
 
-Version 1 -> version 2, all graded alerts of the four classes (Timestamp and TOD earlier rounds, AccessControl and CallToUnknown rounds 7 to 10; CALLBACK_START left out because the rules keep it silent):
+### Version 2 on new contracts (protocol `PREREG_v2.md`, committed as 5736693 before the scan; verdicts of the filter committed as f5f80df before the grading)
+25,781 unopened Polygon files, 24,778 compiled, 721 new clusters. Two groups, so the result stands whichever way louis decides T1:
+
+| | kept / dropped | kept, right | dropped, right | right without filter | right alerts lost |
+|---|---|---|---|---|---|
+| **slippage** | 326 / 126 | **98 / 100** (lower bound 93.8 %) | 27 / 30 | 95.8 % | 26 % |
+| **rest** (AccessControl, CallToUnknown, Timestamp, HASH_PRIZE) | 212 / 57 | **98 / 100** (93.8 %) | 25 / 30 | 94.9 % | 19 % |
+| pooled, weighted | 538 / 183 | **98.0 %** | | 95.5 % | 23 % |
+
+- **98 % is plausible in both groups and shown in neither.** Each had 2 wrong in the first 100; the protocol allowed 1, so the second stage was not graded. Both groups were large enough to pass
+  (326 of 236 and 212 of 149 needed); size was not the obstacle.
+- Fisher, one-sided, kept against dropped: slippage p = 0.08, rest p = 0.0073, both together p = 0.0012 (the last one was not in the protocol). The filter does raise the share of right alerts, by about 2.5 points.
+- Per class among kept: AccessControl 66 / 68, CallToUnknown 4 / 4, Timestamp 28 / 28, TOD 98 / 100 (all slippage). HASH_PRIZE: none kept.
+- The four wrong ones: `QuickSwapVault.push` (the caller may give minimums, the filter calls it without), `TridentRouter.sweepNativeToken` (open by design), `InspexSimulator.setX` (the value has no
+  meaning), `Contract.transfer` (only an insider reaches the swap; graders split). Three of four are about intent, which a run cannot see, so more work on the interpreter would not remove them.
+- Grading: Opus and Sonnet each 0 of 77 SAFE and 0 of 42 VULN decoys wrong; they agree on 256 of 260 alerts. The kit refused 94 decoys for 260 alerts (30 % rule), so 25 more were drawn from the same
+  pool by the same script; that is the only departure from the protocol. A perfect score on reused decoys also means that they are easy.
+- These 25,781 files are development data from now on for these four classes.
+
+### Development figures, version 1 against version 2
+All graded alerts of the four classes (Timestamp and TOD earlier rounds, AccessControl and CallToUnknown rounds 7 to 10; CALLBACK_START left out because the rules keep it silent):
 
 | | right alerts kept | right alerts lost | right / all kept |
 |---|---|---|---|
@@ -84,5 +104,5 @@ No use for IntegerOU (43 / 50 right among the confirmed) and Reentrancy (133 / 1
 - 36,249 of 44,928 listed files were on disk when the list was made (the rest failed to download); 33,935 after equal texts; the first 8,000 of the random order were used.
 - The wrapper `measure/filt.py` picked a wrong compiler version for some files; found and fixed on the incident data before any new alert was filtered.
 - Timestamp: a draw is missed when the first run happens to lose (see the test). `exec_confirm.py` compiles without the optimizer, so "stack too deep" contracts are dropped. Fixing either
-  would lose fewer right alerts. A stand-in router that refuses address 0 would remove `BuyKLIMA`. All three are done in version 2, which therefore needs new contracts.
+  would lose fewer right alerts. A stand-in router that refuses address 0 would remove `BuyKLIMA`. All three are done in version 2.
 - The 8,000 files are development data from now on for all four classes. Overlap with Zellic D3 was not checked: do not train or certify with these rows.
