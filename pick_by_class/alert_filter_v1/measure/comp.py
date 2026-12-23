@@ -18,8 +18,9 @@ def build(chain,path,contract):
     s=open(SRC+chain+'/'+path,encoding='utf-8',errors='replace').read(); r=None
     for v in versions(s):
         for txt in (s,flat(s)):
-            for opt in ({'enabled':True,'runs':200},):
+            for opt in ({"enabled":True,"runs":200},)+(({"enabled":True,"ir":1},) if v>=(0,8,13) else ()):
                 req={'language':'Solidity','sources':{'a.sol':{'content':U._SPDX.sub('SPDX-License-Identifier.',txt)}},'settings':{'optimizer':opt,'outputSelection':{'*':{'*':['abi','evm.deployedBytecode.object','evm.deployedBytecode.immutableReferences','evm.methodIdentifiers']}}}}
+                if req['settings']['optimizer'].pop('ir',0): req['settings']['viaIR']=True
                 if v<(0,6,5): req['settings']['outputSelection']['*']['*'][2]='evm.bytecode.object'
                 if 0: req['settings']['outputSelection']['*'][contract].pop(2)
                 try:
@@ -33,3 +34,20 @@ def build(chain,path,contract):
             if r: break
         if r: break
     pickle.dump(r,open(f+'.t','wb')); os.rename(f+'.t',f); return r
+
+def venues(chain,path):
+    """all interfaces of the file, cached"""
+    import flow_exec
+    f='/home/user/art/ext_'+hashlib.md5(f'{chain}/{path}'.encode()).hexdigest()
+    if os.path.exists(f): L=pickle.load(open(f,'rb'))
+    else:
+        s=open((SRC+chain if SRC else chain)+'/'+path,encoding='utf-8',errors='replace').read(); L=[]
+        for v in versions(s):
+            for txt in (s,flat(s)):
+                req={'language':'Solidity','sources':{'a.sol':{'content':U._SPDX.sub('SPDX-License-Identifier.',txt)}},'settings':{'outputSelection':{'*':{'*':['abi','evm.methodIdentifiers']}}}}
+                try: L=[(c['abi'],c['evm']['methodIdentifiers']) for c in json.loads(subprocess.run([HAVE[v],'--standard-json'],input=json.dumps(req).encode('utf-8','replace'),capture_output=True,timeout=60).stdout)['contracts']['a.sol'].values()]
+                except Exception: continue
+                if L: break
+            if L: break
+        pickle.dump(L,open(f+'.t','wb')); os.rename(f+'.t',f)
+    return flow_exec.venues(L)

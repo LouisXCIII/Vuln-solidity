@@ -12,13 +12,14 @@ def one(r):
     signal.signal(signal.SIGALRM,boom); signal.alarm(240); t=time.time()
     try:
         s=open(r['p'],encoding='utf-8',errors='replace').read()
-        if AF.shape(r['pid']) in AF.AC_CHECKED:
+        comp.SRC=''; a=None; q=AF.shape(r['pid'])
+        if q in AF.FLOW or q in AF.FLOW_AC: a=comp.build(os.path.dirname(r['p']),os.path.basename(r['p']),r['contract'])
+        if a and q in AF.FLOW: a['venues']=comp.venues(os.path.dirname(r['p']),os.path.basename(r['p']))
+        if q in AF.AC_CHECKED:
             pick=comp_v.versions(s); U.candidate_versions=lambda *a,**k:pick
-            try: k=AF.keep(r['pid'],r['function'],source=flat(s),contract=r['contract'])
+            try: k=AF.keep(r['pid'],r['function'],source=flat(s),contract=r['contract'],art=a)
             finally: U.candidate_versions=ORIG
-        elif AF.shape(r['pid']) in AF.FLOW: 
-            comp.SRC=''; a=comp.build(os.path.dirname(r['p']),os.path.basename(r['p']),r['contract']); k=AF.keep(r['pid'],r['function'],art=a)
-        else: k=(False,'no check')
+        else: k=AF.keep(r['pid'],r['function'],art=a)
     except Late: k=(False,'time limit'); U.candidate_versions=ORIG
     except Exception as e: k=(False,'ERR '+repr(e)[:120])
     finally: signal.alarm(0)

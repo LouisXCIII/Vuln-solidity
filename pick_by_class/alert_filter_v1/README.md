@@ -5,15 +5,46 @@ Off by default; nothing imports it. The filter runs code and uses no language mo
 | file | what it does |
 |---|---|
 | `alert_filter.py` | which check belongs to which rule shape; keep or drop |
-| `flow_exec.py` | new checks for Timestamp, TOD and DoS: two runs of the function are compared in a small interpreter |
-| `test_flow_exec.py` | 12 small contracts, one of them a known miss |
+| `flow_exec.py` | checks for Timestamp, TOD and DoS, and a second chance for AccessControl and CallToUnknown: two runs of the function are compared in a small interpreter |
+| `test_flow_exec.py` | 22 small contracts |
 | `PREREG.md` | protocol, committed (2c12475) before the new contracts were scanned |
-| `RESULT_*.jsonl` | verdicts, no source |
+| `RESULT_*.jsonl` | verdicts, no source; `RESULT_v2_development.jsonl` belongs to the current code, the others to commit 2d751fc |
 | `measure/` | scripts as run (paths of the cloud machine) |
 
-AccessControl and CallToUnknown use `exec_confirm.py` of PR 24, unchanged.
+AccessControl and CallToUnknown use `exec_confirm.py` of PR 24, unchanged, then (version 2) the checks of `flow_exec.py`.
 
-## New contracts (Polygon folders b0 to ff, 8,000 files, 7,672 compiled)
+## Two versions
+**Version 1** (commit 2d751fc) is the measured one; the sections after this one describe it. **Version 2** is the code in this folder now. It was changed while looking at data that is already graded,
+so its figures below are **development figures and too good by an unknown amount. It has no measurement on new contracts.** None is planned before louis decides whether slippage counts as TOD (T1).
+
+Version 1 -> version 2, all graded alerts of the four classes (Timestamp and TOD earlier rounds, AccessControl and CallToUnknown rounds 7 to 10; CALLBACK_START left out because the rules keep it silent):
+
+| | right alerts kept | right alerts lost | right / all kept |
+|---|---|---|---|
+| TOD, slippage shapes | 126 -> 192 of 249 | 49 % -> 23 % | 126 / 127 -> 192 / 196 |
+| TOD, HASH_PRIZE | 5 -> 7 of 13 | 62 % -> 46 % | 5 / 5 -> 7 / 7 |
+| Timestamp | 311 -> 367 of 567 | 45 % -> 35 % | 311 / 314 -> 367 / 370 |
+| AccessControl | 373 -> 534 of 615 | 39 % -> 13 % | 373 / 380 -> 534 / 547 |
+| CallToUnknown | 37 -> 74 of 80 | 54 % -> 7 % | 37 / 37 -> 74 / 74 |
+| **all, with slippage** | **852 -> 1,174 of 1,524** | **44 % -> 23 %** | 852 / 863 -> 1,174 / 1,194 (98.3 %) |
+| **all, without slippage** | **726 -> 982 of 1,275** | **43 % -> 23 %** | 726 / 736 -> 982 / 998 (98.4 %) |
+
+Without any filter the same alerts are 1,524 / 1,598 = 95.4 % right with slippage, 1,275 / 1,331 = 95.8 % without.
+
+- **Real attacks: 18 of 20 kept, 14 before.** Still lost: MoonHacker (callback), Sushi Badger. One of the 18, Pledge, counts only because a role holder may now trigger the trade.
+- The 130 graded Polygon alerts: of the 98 right ones that version 1 kept, version 2 keeps 92; of the 28 right ones that it dropped, 15 come back. Weighted by the size of both parts, about 26 % of the
+  right alerts are lost instead of 49 %, and about 97 % of the kept ones are right. That precision rests on one wrong alert among 30, and two faults were repaired after looking at these alerts. By part:
+  slippage 62 of 68 and 10 of 19, the rest 30 of 30 and 5 of 9. Of the 4 wrong ones it keeps 2: `Contract.transfer` as before and `OvercollatMigrationRouter`, new.
+- **The price of version 2 is some precision:** more wrong alerts pass (11 -> 20). AccessControl falls from 98.2 % to 97.6 %.
+
+What changed: 12 new effect checks for AccessControl and CallToUnknown; trading venues are recognised from the interfaces in the source (Curve and others), not only Uniswap V2 / V3; a role holder may trigger the
+trade in every slippage shape, since the loss comes from others in the block; a draw counts also when the first run loses; the router refuses a path with fewer than two entries or an element nobody ever set;
+tokens return true and remember approvals; the search tries untaken branches first, leaves argument offsets alone and tries lists of 1 to 3 elements; 1,600 runs instead of 800; the optimizer, and viaIR if needed.
+
+Still lost: Timestamp functions behind long chains of conditions (the call never ends); flash-loan callbacks with encoded data; shapes without a check (SELF_MINT, OWNER_CLEAR, ROLE_MAP). The wrong ones that pass
+are mostly facts outside the contract (a caller that checks the result) or intent (burning expired tokens). A few alerts take over 100 seconds and count as dropped.
+
+## Version 1 on new contracts (Polygon folders b0 to ff, 8,000 files, 7,672 compiled)
 1,024 alerts in 387 new clusters. The filter keeps 193 and drops 194. First 100 kept and first 30 dropped in a random order, graded blind with 94 decoys:
 
 | | right / graded | one-sided 95 % lower bound |
@@ -30,12 +61,12 @@ AccessControl and CallToUnknown use `exec_confirm.py` of PR 24, unchanged.
 - 70 of the 100 are TOD, nearly all slippage. If louis decides that slippage is not TOD (T1), this sample says little: 30 / 30 is left.
 - The two wrong ones: `BuyKLIMA` (the swap path ends in address 0, a real router reverts, the stand-in did not) and `Contract.transfer` (graders split: only an insider can reach the swap).
 
-## Real attacks
+## Version 1 on real attacks
 76 development incidents of PR 22 in these four classes; the rules alert in the attacked function of 20. **The filter keeps 14 of the 20.** The rules were partly written from these incidents, so
 the 20 is not recall; the 14 of 20 shows what the filter costs on bugs whose truth does not come from an AI verdict but from an attack (which function was attacked was read by Claude).
 Lost: Num, HPAY, USDTStakingContract28, Pledge, MoonHacker (no check), Sushi Badger. Held incidents were not opened.
 
-## Development data (the TOD and Timestamp checks were tuned on it)
+## Version 1 on development data (the TOD and Timestamp checks were tuned on it)
 | | kept: right / all | right alerts lost |
 |---|---|---|
 | AccessControl + CallToUnknown, rounds 7 to 10 | 410 / 417 | 299 of 709 |
@@ -49,9 +80,9 @@ No use for IntegerOU (43 / 50 right among the confirmed) and Reentrancy (133 / 1
 - Whether a public function is meant to be public, or a test contract matters, cannot be seen by running it.
 - A person reading 100 of the confirmed alerts is the only check here that does not lean on AI: no error in 100 would give 97 %, in 149 98 %.
 
-## Notes and known faults
+## Notes and known faults of version 1
 - 36,249 of 44,928 listed files were on disk when the list was made (the rest failed to download); 33,935 after equal texts; the first 8,000 of the random order were used.
 - The wrapper `measure/filt.py` picked a wrong compiler version for some files; found and fixed on the incident data before any new alert was filtered.
 - Timestamp: a draw is missed when the first run happens to lose (see the test). `exec_confirm.py` compiles without the optimizer, so "stack too deep" contracts are dropped. Fixing either
-  would lose fewer right alerts. A stand-in router that refuses address 0 would remove `BuyKLIMA`. None is done: the measured version stays, and any fix needs new contracts.
+  would lose fewer right alerts. A stand-in router that refuses address 0 would remove `BuyKLIMA`. All three are done in version 2, which therefore needs new contracts.
 - The 8,000 files are development data from now on for all four classes. Overlap with Zellic D3 was not checked: do not train or certify with these rows.

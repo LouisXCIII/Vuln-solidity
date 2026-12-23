@@ -25,10 +25,11 @@ M = 1 << 256
 MASK = M - 1
 SIGN = 1 << 255
 ADDR = (1 << 160) - 1
-SELF, CALLER, SECOND, SIGNER = 0x5E1F << 100, 0xCA11E4 << 100, 0xCA11E5 << 100, 0x516E4 << 120
+SELF, CALLER, SECOND, SIGNER, RELAY = 0x5E1F << 100, 0xCA11E4 << 100, 0xCA11E5 << 100, 0x516E4 << 120, 0x4E1A4 << 120
 OTHER = [0xA11CE << 100, 0xB0B << 104, 0xCAFE << 108, 0xD00D << 110]
 NOW, BLOCK, STEPS, MEM_CAP = 1_700_000_000, 18_000_000, 60_000, 1 << 17
 NONE = frozenset()
+MARK = bytes.fromhex('5ca1ab1e')
 signed = lambda x: x - M if x & SIGN else x
 sel = lambda s: int.from_bytes(keccak(s.encode())[:4], 'big')
 
@@ -44,8 +45,10 @@ LIQ = {sel('addLiquidityETH(address,uint256,uint256,uint256,address,uint256)'): 
        sel('removeLiquidity(address,address,uint256,uint256,uint256,address,uint256)'): (3, 4), sel('removeLiquidityETH(address,uint256,uint256,uint256,address,uint256)'): (2, 3),
        sel('removeLiquidityETHSupportingFeeOnTransferTokens(address,uint256,uint256,uint256,address,uint256)'): (2, 3)}
 PAIR_SWAP = {sel('swap(uint256,uint256,address,bytes)')}
+V2_PATH = {k for k, v in SWAP_IN.items() if v in ((1, 0), (0, None))}
 QUOTE = {sel('getAmountsOut(uint256,address[])'), sel('getAmountsIn(uint256,address[])')}
 RESERVES, DECIMALS = sel('getReserves()'), sel('decimals()')
+ALLOWANCE, APPROVE = sel('allowance(address,address)'), sel('approve(address,uint256)')
 BALANCE, TRANSFER, FROM = sel('balanceOf(address)'), sel('transfer(address,uint256)'), sel('transferFrom(address,address,uint256)')
 HOOKS = {0x150b7a02, 0xf23a6e61, 0xbc197c81}
 MOVES = {TRANSFER: 0, FROM: 1, 0x42842e0e: 1, 0xb88d4fde: 1, 0xf242432a: 1, sel('mint(address,uint256)'): 0, sel('mint(address)'): 0, sel('safeMint(address,uint256)'): 0}
@@ -67,13 +70,13 @@ def decode(code):
 
 class World:
     """One chosen state: every value that is read for the first time gets a default, and the search may replace it (`fix`)."""
-    def __init__(self, style, fix=None):
-        self.style, self.fix = style, dict(fix or {})
+    def __init__(self, style, fix=None, strict=False):
+        self.style, self.fix, self.strict = style, dict(fix or {}), strict
 
-    def slot(self, key, own):
+    def slot(self, key, own, cell=False):
         if ('S', key) in self.fix:
             return self.fix['S', key]
-        return 0 if own else self.style
+        return 0 if own or cell and self.strict else self.style         # strict: nobody has voted, listed or approved anything
 
     def word(self, key, default):
         return self.fix.get(key, default)
@@ -81,17 +84,19 @@ class World:
 
 class Run:
     """One call. `price` scales what pools pay, `refuse` is a payee that rejects ETH or tokens."""
-    def __init__(self, ins, code, imm, world, data, value, caller=CALLER, now=NOW, price=1.0, refuse=None):
+    def __init__(self, ins, code, imm, world, data, value, caller=CALLER, now=NOW, price=1.0, refuse=None, sender=None, post=None, venues={}):
         self.ins, self.code, self.imm, self.w, self.caller, self.now, self.price, self.refuse = ins, code, imm, world, caller, now, price, refuse
-        self.storage, self.tstorage, self.owned, self.effects, self.branches, self.reads = {}, {}, {}, [], [], {}
+        self.storage, self.tstorage, self.allowed, self.owned, self.effects, self.branches, self.reads = {}, {}, {}, {}, [], [], {}
+        self.sender, self.cells = sender or caller, {}                      # cells: mapping cell -> the address or number it belongs to
+        if post: self.storage = dict(post)
         self.steps, self.spent, self.got, self.swaps, self.bal, self.calls, self.quoted = 0, 0, 0, [], {}, 0, False
         self.value, self.boolean = value, set()
         self.data0 = data
-        self.last_cmp = None
+        self.last_cmp, self.venues = None, venues
 
     def go(self):
         try:
-            self.out = self.frame(self.data0, self.value, self.caller, 0, tuple(('A', i) for i in range(0, max(0, len(self.data0) - 4), 32)))
+            self.out = self.frame(self.data0, self.value, self.sender, 0, tuple(('A', i) for i in range(0, max(0, len(self.data0) - 4), 32)))
             self.ok = True
         except (Fail, IndexError, OverflowError, RecursionError) as e:
             self.ok, self.out = False, b''
@@ -177,6 +182,7 @@ class Run:
                 o, n = s.pop(), s.pop(); t.pop(); t.pop(); touch(o, n); d = bytes(mem[o:o + n]); u = mtaint(o, n); h = int.from_bytes(keccak(d), 'big')
                 # a mapping cell of the stranger: keccak(caller . slot), or a cell inside such a cell
                 if n == 64 and (int.from_bytes(d[:32], 'big') in (CALLER, SECOND) or int.from_bytes(d[32:], 'big') in self.owned): self.owned[h] = 1
+                if n == 64: self.cells[h] = int.from_bytes(d[:32], 'big')
                 s.append(h); t.append(cap(u))
             elif op == 0x30: s.append(SELF); t.append(NONE)
             elif op == 0x31:
@@ -224,7 +230,7 @@ class Run:
             elif op == 0x53: o, x = s.pop(), s.pop(); t.pop(), t.pop(); touch(o, 1); mem[o] = x & 255
             elif op == 0x54:
                 k = s.pop(); tk = t.pop()
-                if k not in self.storage: self.storage[k] = self.reads[k] = self.w.slot(k, k in self.owned or k - 1 in self.owned)
+                if k not in self.storage: self.storage[k] = self.reads[k] = self.w.slot(k, k in self.owned or k - 1 in self.owned, any(k - i in self.cells for i in range(4)))
                 s.append(self.storage[k]); t.append(cap(frozenset([('S', k)]) | tk) if k in self.reads else NONE)
             elif op == 0x55: k, x = s.pop(), s.pop(); t.pop(), t.pop(); self.storage[k] = x; self.effects.append(('store', k, x))
             elif op == 0x56:
@@ -242,8 +248,9 @@ class Run:
             elif op == 0x5C: s.append(self.tstorage.get(s.pop(), 0)); t.pop(); t.append(NONE)
             elif op == 0x5D: k, x = s.pop(), s.pop(); t.pop(), t.pop(); self.tstorage[k] = x
             elif op == 0x5E:
-                d, o, n = s.pop(), s.pop(), s.pop(); t.pop(), t.pop(), t.pop(); touch(d, n); touch(o, n); u = mtaint(o, n); mem[d:d + n] = bytes(mem[o:o + n])
-                if u and n: mt[d] = u
+                d, o, n = s.pop(), s.pop(), s.pop(); t.pop(), t.pop(), t.pop(); touch(d, n); touch(o, n); moved = {d + k - o: x for k, x in mt.items() if o <= k < o + n}; mem[d:d + n] = bytes(mem[o:o + n])
+                for k in [k for k in mt if d <= k < d + n]: del mt[k]
+                mt.update(moved)
             elif 0xA0 <= op <= 0xA4:
                 o, n = s.pop(), s.pop(); t.pop(), t.pop(); touch(o, n)
                 for _ in range(op - 0xA0): s.pop(); t.pop()
@@ -256,6 +263,7 @@ class Run:
                 o, n, ro, rn = s.pop(), s.pop(), s.pop(), s.pop()
                 for _ in range(7 if op in (0xF1, 0xF2) else 6): t.pop()
                 touch(o, n); touch(ro, rn); d = bytes(mem[o:o + n])
+                self.given = lambda i: mt.get(o + 4 + 32 * i) or mtaint(o + 4 + 32 * i, 32)          # where the i-th argument word came from
                 ok, ret, rt = self.call(op, to, v, d, depth, sender, value)
                 k = min(rn, len(ret)); mem[ro:ro + k] = ret[:k]
                 for q in [q for q in mt if ro <= q < ro + k]: del mt[q]
@@ -300,11 +308,22 @@ class Run:
         fresh = any(0 < arg(i) - (0xC4EA7E << 100) <= self.calls for i in range(12))     # trades a token created in this very call
         if f in SWAP_IN:
             lo, amt = SWAP_IN[f]; x = arg(amt) if amt is not None else v; out = int(x * price * 0.997)
+            if f in V2_PATH:                                                # a real router refuses a path with address 0
+                at = arg(2 if lo else 1) // 32; hops = [arg(at + 1 + i) for i in range(min(arg(at), 8))]
+                if len(hops) < 2: return False, b'', NONE
+                if any(h == 0 and not self.given(at + 1 + k) for k, h in enumerate(hops)): return False, b'', NONE      # an element nobody ever set; a 0 from invented state only means the state was not filled in
+                self.effects.append(('swap to', arg(3 if lo else 2) & ADDR))
             if arg(lo) > out: return False, b'', NONE
             self.swaps.append(('swap', arg(lo), x, self.quoted, fresh))
             if f in ETH_OUT and arg(3) & ADDR == SELF: self.got += out
             elif to != SELF: self.bal[None] = self.bal.get(None, 0) + out
             return True, W(32, 2, x, out), NONE
+        if f in self.venues and op == 0xF1 and to != SELF:
+            kind, lows, amounts, many = self.venues[f]; at = lambda w: arg(w[0]) if w[1] is None else arg(arg(w[0]) // 32 + w[1])
+            lo = max(map(at, lows)); x = max([v] + [y for y in map(at, amounts) if y < 1 << 128]); out = int((10 ** 20 if kind == 'liq' else x) * price * 0.997)
+            if lo > out: return False, b'', NONE
+            self.swaps.append((kind, lo, x, self.quoted, fresh)); self.bal[None] = self.bal.get(None, 0) + out
+            return True, W(32, 2, x, out) if many else W(*[out] * 8), NONE
         if f in LIQ:
             a, b = LIQ[f]
             self.swaps.append(('liq', max(arg(a), arg(b)), 0, self.quoted, fresh))
@@ -316,10 +335,15 @@ class Run:
         if f == RESERVES: self.quoted = True; return True, W(10 ** 24, int(10 ** 24 * price), self.now), NONE
         if f in HOOKS: return True, d[:4].ljust(32, b'\0'), NONE
         if f in MOVES: self.effects.append(('move', to, f, d[4:]))
+        elif op == 0xF4: self.effects.append(('delegate', to, f, d[4:]))
         elif op != 0xFA and f is not None: self.effects.append(('call', to, f, d[4:]))
         if f is None: return True, b'', NONE
+        if op != 0xF4:                                                      # a normal token: says true, and remembers what this contract approved
+            if f == ALLOWANCE and arg(0) & ADDR == SELF: return True, W(self.allowed.get((to, arg(1)), 0)), NONE
+            if f == APPROVE: self.allowed[to, arg(0)] = arg(1)
+            if f in (TRANSFER, FROM, APPROVE): return True, W(1), NONE
         key = ('C', to, f) if f != BALANCE else ('C', to, f, arg(0) & ADDR)
-        dflt = 1 if f in MOVES else 18 if f == DECIMALS else 10 ** 21 if f == BALANCE else 1 if op in (0xF1, 0xF4) else OTHER[1]
+        dflt = 1 if f in MOVES else 18 if f == DECIMALS else 10 ** 21 if f in (BALANCE, ALLOWANCE) else 1 if op in (0xF1, 0xF4) else OTHER[1]
         x = self.w.word(key, dflt)
         if f == BALANCE and arg(0) & ADDR == SELF: x += self.bal.get(None, 0)
         return True, W(x, x, x, x, 0, 0, 0, 0), frozenset([key])
@@ -329,47 +353,125 @@ ETH_OUT = {sel(x) for x in ('swapExactTokensForETH(uint256,uint256,address[],add
                             'swapExactTokensForAVAX(uint256,uint256,address[],address,uint256)', 'swapExactTokensForAVAXSupportingFeeOnTransferTokens(uint256,uint256,address[],address,uint256)')}
 
 
+# trading functions of other venues, found by name in the interfaces that the source itself declares
+SWAP_NAME = re.compile(r'^(?:swap|exchange|exact(?:Input|Output)|convert|trade|sell|buy)', re.I)
+LIQ_NAME = re.compile(r'liquidity', re.I)
+MIN_NAME = re.compile(r'^_*min(?:imum)?(?=[A-Z_]|$)|Min(?:imum)?$|OutMin|MinOut|min_?dy|minReturn|MinimumOut|amountOutMin', re.I)
+AMOUNT_NAME = re.compile(r'amount|^_?dx$|qty|value|^_?in', re.I)
+MIN_AT = {('exchange', 4): 3, ('exchange', 5): 3, ('exchange_underlying', 4): 3, ('remove_liquidity_one_coin', 3): 2, ('swapExactAmountIn', 5): 3, ('ethToTokenSwapInput', 2): 0,
+          ('tokenToEthSwapInput', 3): 1, ('ethToTokenTransferInput', 3): 0, ('swapTokenToEther', 3): 2, ('swapEtherToToken', 2): 1, ('swapTokenToToken', 4): 3,
+          ('swapExactTokensForTokens', 4): 1, ('add_liquidity', 2): 1, ('add_liquidity', 3): 1, ('remove_liquidity', 2): 1}
+
+
+def places(p, i):
+    """Where the words of one argument are: (i, None) = head word i; (i, j) = word j of the struct that head word i points to."""
+    t = p['type']
+    if t == 'tuple' and dynamic(p):
+        k, out = 0, []
+        for c in p['components']: out.append(((i, k), c)); k += 1 if dynamic(c) else width(c)
+        return out
+    if t == 'tuple':
+        k, out = i, []
+        for c in p['components']: out.append(((k, None), c)); k += width(c) // 32
+        return out
+    if dynamic(p): return []
+    return [((i + k, None), p) for k in range(width(p) // 32)]
+
+
+def venues(outputs):
+    """[(abi, method identifiers)] of every contract and interface in the source -> selector: (kind, places of minimums, places of amounts, answer is a list)"""
+    found = {}
+    for abi, ids in outputs:
+        for a in abi:
+            if a.get('type') != 'function' or a.get('stateMutability') in ('view', 'pure'): continue
+            name, ins = a['name'], a['inputs']; kind = 'liq' if LIQ_NAME.search(name) else 'swap' if SWAP_NAME.search(name) else None
+            s4 = kind and ids.get('%s(%s)' % (name, ','.join(map(typ, ins))))
+            if not s4 or int(s4, 16) in SWAP_IN or int(s4, 16) in LIQ: continue
+            lows, amounts, at, fixed = [], [], 0, MIN_AT.get((name, len(ins)))
+            for n, p in enumerate(ins):
+                for w, c in places(p, at):
+                    if not re.match(r'uint(?!8$)', c['type']): continue
+                    low = n == fixed if fixed is not None and p['type'] != 'tuple' else MIN_NAME.search(c.get('name') or '')
+                    if low: lows.append(w)
+                    elif AMOUNT_NAME.search(c.get('name') or '') or fixed is not None: amounts.append(w)
+                at += 1 if dynamic(p) else width(p) // 32
+            if lows: found[int(s4, 16)] = kind, lows, amounts, any(o['type'].endswith('[]') for o in a.get('outputs') or [])
+    return found
+
+
 def typ(p):
     return '(' + ','.join(map(typ, p['components'])) + ')' + p['type'][5:] if p['type'].startswith('tuple') else p['type']
 
 
-def argument(t, comps, rnd):
+def argument(t, comps, rnd, size=1):
+    """size: how many elements every list gets (one number, since a call often wants lists of equal length)"""
     m = re.match(r'(.*)\[(\d*)\]$', t)
-    if m: return [argument(m[1], comps, rnd) for _ in range(int(m[2] or 1))]
+    if m: return [argument(m[1], comps, rnd, size) for _ in range(int(m[2] or size))]
     if t == 'address': return '0x%040x' % rnd.choice([CALLER, OTHER[0], OTHER[1], OTHER[2]])
     if t == 'bool': return rnd.random() < .5
     if t.startswith('uint'): return min(rnd.choice([1, 1, 0, 2, 5, 1000, 10 ** 18]), (1 << int(t[4:] or 256)) - 1)
     if t.startswith('int'): return rnd.choice([1, 0, 2])
-    if t == 'bytes': return b''
+    if t == 'bytes': return rnd.choice([b'', MARK + b'\0' * 28, b''.join(rnd.choice([1, 0, 1000, OTHER[0]]).to_bytes(32, 'big') for _ in range(12))])
     if t == 'string': return 'x'
     if t.startswith('bytes'): return b'\1' * int(t[5:])
-    if t == 'tuple': return tuple(argument(c['type'], c.get('components'), rnd) for c in comps)
+    if t == 'tuple': return tuple(argument(c['type'], c.get('components'), rnd, size) for c in comps)
     raise ValueError(t)
 
 
 FILL = [0, 1, 2, 3, 100, 10 ** 18, 10 ** 21, 10 ** 24, NOW, NOW - 86400 * 30, NOW + 86400 * 30, OTHER[0], OTHER[1], (1 << 160) | OTHER[0], 257]
 
 
-def repair(run, world, data, value, rnd, role=False):
-    """Change one value that the last branches of a failed (or uninteresting) run depended on."""
+def dynamic(p):
+    t = p['type']
+    return t in ('bytes', 'string') or t.endswith('[]') or t[-1] == ']' and dynamic(dict(p, type=t[:t.rindex('[')])) or t == 'tuple' and any(map(dynamic, p['components']))
+
+
+def pointers(params, data, base=0):
+    """Byte offsets of the words that only say where a dynamic argument starts or how long it is; changing them breaks the encoding."""
+    out, at = set(), base
+    for p in params:
+        t = p['type']; arr = t[-1] == ']'; one = dict(p, type=t[:t.rindex('[')]) if arr else None; size = t[t.rindex('[') + 1:-1] if arr else ''
+        if dynamic(p):
+            out.add(at); q = base + int.from_bytes(data[at:at + 32], 'big'); at += 32
+            if arr:
+                n = int(size) if size else int.from_bytes(data[q:q + 32], 'big')
+                if not size: out.add(q); q += 32
+                out |= pointers([one] * n, data, q)
+            elif t == 'tuple': out |= pointers(p['components'], data, q)
+            else: out.add(q)
+        else: at += width(p)
+    return out
+
+
+def width(p):
+    t = p['type']
+    if t[-1] == ']': return int(t[t.rindex('[') + 1:-1]) * width(dict(p, type=t[:t.rindex('[')]))
+    return sum(map(width, p['components'])) if t == 'tuple' else 32
+
+
+def repair(run, world, data, value, rnd, role=False, strict=False, seen=(), fixed=()):
+    """Change one value that the last branches of a failed (or uninteresting) run depended on. seen: branch outcomes met so far; fixed: argument words to leave alone."""
     B = [b for b in run.branches if b[3]]
     if not B: return None
-    j = len(B) - 1 - min(int(rnd.expovariate(0.6)), len(B) - 1) if not run.ok else rnd.randrange(len(B))
+    new = [b for b in B if (b[1], not b[2]) not in seen]                    # the other side of these was never taken
+    if new and rnd.random() < .6: B = new
+    j = len(B) - 1 - min(int(rnd.expovariate(1.2)), len(B) - 1) if not run.ok else rnd.randrange(len(B))
     _, _, _, u, cmp = B[j]
-    keys = [k for k in u if k[0] != 'A' or k[1] < len(data) - 4]
+    keys = [k for k in u if k[0] != 'A' or k[1] < len(data) - 4 and k[1] not in fixed]
     if not keys: return None
     k = rnd.choice(sorted(keys, key=repr))
-    vals = list(FILL)
+    vals = [x for x in FILL if k[0] != 'A' or x >> 160 != 1]                # a packed word makes no sense as an argument
     if cmp:
         a, ta, b, tb, _ = cmp
         near = [x for v in ((b,) if k in ta else ()) + ((a,) if k in tb else ()) for x in (v, v + 1, v - 1, v * 2, v * 10 ** 6)]
         vals += near * 4
+    if strict and k[0] == 'S' and any(k[1] - i in run.cells for i in range(4)) and k[1] not in run.owned: return None       # a vote, an expiry, a list entry: somebody else's decision
     v = rnd.choice(vals) & MASK
     old = world.fix.get(k)
     if k[0] in 'SCI' and old is not None and rnd.random() < .3: v = (old & ~(0xFF << 160) | (rnd.choice([0, 1]) << 160)) if rnd.random() < .5 else old ^ 1
     if not role and k[0] != 'A' and any((v >> sh) & ADDR in (CALLER, SECOND) for sh in (0, 8, 16, 96)): return None
     if not role and k[0] == 'S' and (k[1] in run.owned) and k in run.boolean: return None                  # a role or allowlist entry of the stranger
-    w = World(world.style, world.fix)
+    w = World(world.style, world.fix, world.strict)
     if k[0] == 'A':
         i = 4 + k[1]; return w, data[:i] + v.to_bytes(32, 'big') + data[i + 32:], value
     if k[0] == 'V': return w, data, min(v, 10 ** 24)
@@ -404,13 +506,13 @@ def time_changes_outcome(mk, base):
                 if gap == d or x[2] > 10 ** 6 and gap * 10 ** 4 < x[2] < 1 << 200: continue
             return False
         return True
-    if not any(e[0] in ('pay', 'move', 'store') for e in base.effects): return False
-    last, turns = base, 0
+    last, turns, acts = base, 0, False
     for d in range(1, 41):
         r = mk(now=NOW + d).go()
+        acts |= any(e[0] in ('pay', 'move', 'store') for e in r.effects)        # the first run may simply have lost
         if not same(r, last, 1): turns += 1
-        if turns >= 3: return True
-        if d == 12 and not turns: return False
+        if turns >= 3 and acts: return True
+        if d == 20 and not turns: return False
         last = r
     return False
 
@@ -442,12 +544,99 @@ def receiver_blocks(mk, base):
     return False
 
 
-CHECKS = {'Timestamp': time_changes_outcome, 'TOD': bad_price_accepted, 'HASH_PRIZE': copy_gets_prize, 'DoS': receiver_blocks}
+def words(run):
+    return {int.from_bytes(run.data0[i:i + 32], 'big') for i in range(4, len(run.data0), 32)}
+
+
+def named(run):
+    """Addresses the stranger wrote into the call data."""
+    return {w for w in words(run) if 10 ** 6 < w <= ADDR} - {SELF, NOW}
+
+
+def changed(run):
+    """slot -> (before, after) for the slots that end up different"""
+    return {k: (run.reads.get(k, run.w.slot(k, k in run.owned, k in run.cells)), v) for k, v in run.storage.items() if v != run.reads.get(k, run.w.slot(k, k in run.owned, k in run.cells))}
+
+
+def again(mk, base):
+    """A second stranger can do the same afterwards, so this is not a run-once initializer."""
+    return mk(caller=SECOND, post=base.storage).go().ok
+
+
+def has(v, who):
+    return any((v >> sh) & ADDR in who for sh in range(0, 97, 8))
+
+
+def pays(run):
+    """The stranger gives something for it: ETH, or their own tokens."""
+    return run.value > 0 or any(e[0] == 'move' and MOVES[e[2]] == 1 and int.from_bytes(e[3][:32], 'big') & ADDR == run.caller for e in run.effects)
+
+
+def setter(mk, base):
+    return any(k not in base.cells and k not in base.owned for k in changed(base)) and again(mk, base)
+
+
+def auth_write(mk, base):
+    return any(has(v, {CALLER} | named(base)) and k not in base.owned for k, (_, v) in changed(base).items()) and again(mk, base)
+
+
+def spend_approval(mk, base):
+    for e in base.effects:
+        if e[0] == 'move' and MOVES[e[2]] == 1:
+            a, b = (int.from_bytes(e[3][i:i + 32], 'big') & ADDR for i in (0, 32))
+            if a in named(base) - {CALLER} and a != b: return True
+    return False
+
+
+def approve(mk, base):
+    return any(e[0] == 'call' and e[2] in (0x095ea7b3, 0x39509351) and int.from_bytes(e[3][32:64], 'big') for e in base.effects) and not pays(base)
+
+
+def send(mk, base):
+    who = named(base) | {CALLER}
+    return not pays(base) and any(e[0] == 'move' and int.from_bytes(e[3][32 * MOVES[e[2]]:][:32], 'big') & ADDR in who and int.from_bytes(e[3][32 * MOVES[e[2]] + 32:][:32], 'big')
+                                  and (MOVES[e[2]] == 0 or int.from_bytes(e[3][:32], 'big') & ADDR == SELF) or e[0] == 'swap to' and e[1] in who for e in base.effects)
+
+
+def eth_out(mk, base):
+    return base.value == 0 and not pays(base) and any(e[0] == 'pay' and e[1] in named(base) | {CALLER} and e[2] for e in base.effects)
+
+
+def callback(mk, base):
+    return any(e[0] in ('move', 'swap to') or e[0] == 'pay' and e[2] for e in base.effects)
+
+
+def arb_call(mk, base):
+    return any(e[0] == 'call' and (e[1] in named(base) or e[2] == 0x5ca1ab1e) or e[0] == 'pay' and e[1] in named(base) for e in base.effects)
+
+
+def arb_delegate(mk, base):
+    return any(e[0] == 'delegate' and e[1] in named(base) for e in base.effects)
+
+
+def mint(mk, base):
+    return not pays(base) and any(k in base.cells and base.cells[k] in named(base) | {CALLER} and b > a for k, (a, b) in changed(base).items())
+
+
+def burn(mk, base):
+    return any(k in base.cells and base.cells[k] in named(base) - {CALLER} and b < a for k, (a, b) in changed(base).items())
+
+
+def relayed(mk, base):
+    """tx.origin: the call works through a contract in between, and only for this origin."""
+    return base.sender != base.caller and not mk(caller=SECOND, sender=RELAY).go().ok
+
+
+ACCESS = {'setter', 'auth_write', 'spend_approval', 'approve', 'send', 'eth_out', 'callback', 'arb_call', 'arb_delegate', 'mint', 'burn', 'relayed'}
+CHECKS = {'setter': setter, 'auth_write': auth_write, 'spend_approval': spend_approval, 'approve': approve, 'send': send, 'eth_out': eth_out, 'callback': callback,
+          'arb_call': arb_call, 'arb_delegate': arb_delegate, 'mint': mint, 'burn': burn, 'relayed': relayed,
+          'Timestamp': time_changes_outcome, 'TOD': bad_price_accepted, 'HASH_PRIZE': copy_gets_prize, 'DoS': receiver_blocks}
 
 
 def confirm(art, function, check, runs=700, seed=7, nparams=None, role=False):
     """art: {abi, code, ids, imm: [(byte offset, name)]}. -> (verdict, detail)
     SEEN: a stranger. SEEN_ROLE (asked for with role=True): only when the caller may also be an address in storage or hold a role."""
+    if check == 'relayed': return _confirm(art, function, check, runs, seed, nparams, True)     # the origin is the owner here
     first = _confirm(art, function, check, runs, seed, nparams, False)
     if first[0] != 'NOT_SEEN' or not role: return first
     second = _confirm(art, function, check, runs, seed + 1, nparams, True)
@@ -468,26 +657,26 @@ def _confirm(art, function, check, runs, seed, nparams, role):
             head = bytes.fromhex(s4)
         else: head = b''
         pay = f.get('payable') or f.get('stateMutability') == 'payable'
-        for restart in range(7):
-            style = [0, 1, 0, 10 ** 21, OTHER[0], 0, 1][restart]
-            world = World(style)
-            try: data = head + encode([typ(p) for p in ins_], [argument(p['type'], p.get('components'), rnd) for p in ins_])
+        for restart in range(5):
+            style = [0, 1, 10 ** 21, OTHER[0], 0][restart]
+            world = World(style, strict=check in ACCESS - {'burn'})
+            try: data = head + encode([typ(p) for p in ins_], [argument(p['type'], p.get('components'), rnd, [1, 2, 2, 1, 3][restart]) for p in ins_])
             except Exception as e: return 'NO_ARGUMENTS', repr(e)[:80]
             value = rnd.choice([0, 10 ** 17, 10 ** 18]) if pay else 0
-            cur, score, seen = None, -1, set()
-            for _ in range(max(1, runs // 7 // len(fns))):
+            cur, score, seen, fixed = None, -1, set(), pointers(ins_, data[len(head):])
+            for _ in range(max(1, runs // 5 // len(fns))):
                 if cur is None: w, d, v = world, data, value
                 else:
-                    x = repair(cur, world, data, value, rnd, role)
+                    x = repair(cur, world, data, value, rnd, role, check in ACCESS - {'burn'}, seen, fixed)
                     if x is None: continue
                     w, d, v = x
                     if not pay: v = 0
-                mk = lambda **k: Run(ins, art['code'], imm, w, d, v, **k)
+                mk = lambda **k: Run(ins, art['code'], imm, w, d, v, venues=art.get('venues') or {}, **(dict(sender=RELAY, **k) if check == 'relayed' and 'sender' not in k else k))
                 r = mk().go()
                 if r.ok:
                     finished += 1
                     if test(mk, r): return 'SEEN', dict(restart=restart, value=v, fixed=len(w.fix))
                 new = {(b[1], b[2]) for b in r.branches} - seen; seen |= new
-                sc = len(r.branches) + (1000 if r.ok else 0)
-                if cur is None or new or sc >= score or rnd.random() < .05: cur, score, world, data, value = r, sc, w, d, v
+                sc = len(r.branches) + (1000 if r.ok else 0) + (2000 if r.swaps and check == 'TOD' else 0)
+                if cur is None or sc >= score or rnd.random() < (.4 if new else .05): cur, score, world, data, value = r, sc, w, d, v
     return 'NOT_SEEN', dict(finished=finished)
