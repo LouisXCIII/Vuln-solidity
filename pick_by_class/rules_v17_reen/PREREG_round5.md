@@ -27,3 +27,10 @@ Prefilter `measure/cand17.py` (through `measure/fetch5.py`), the rule, then one 
 - `NFT_OUT` passes if the one-sided 95 % lower bound (Clopper-Pearson) is at least 90 %: 0 wrong in 29 to 45, or at most 1 wrong in 46. This is the floor proposed for letting a class alert at all, not the 98 % goal.
 - Fewer than 29 clusters: too little data, whatever the graders say.
 - Also reported: how many alerts both graders call `VALUE`. Recall is not measured. These numbers are never added to those of rules_v14.
+
+## Addendum, before any new alert was read or graded (2026-12-23)
+BSC 30 to ef gave 273,092 files, 3,771 candidates, 3,597 compiled, 15 alerts and only **5 new clusters**. I had expected about 30: most alerts on BSC are copies of functions already seen in development.
+Polygon is being scanned as planned and cannot fill the gap. Only counts were looked at, no code and no verdict. So the pool grows, with rule, sampling, grading and pass mark unchanged:
+- added in this order, each only if there are still fewer than 46 new clusters: Arbitrum @ 465b149, Avalanche @ ede8e9c, Fantom @ 0d6afff, Optimism @ 0fdedeb (the same authors' collections), mainnet 00 to ef each;
+- f0 to ff of each stays unopened. These files were already used for CallToUnknown and AccessControl by another thread; this rule and this thread never saw them;
+- fewer than 29 clusters in the end: no pass, as before. **Fewer than 15: nothing is graded**, and the alerts are kept unread for a later, larger round.
