@@ -10,3 +10,9 @@
   UnusedReturn and UncheckedCall stay at Arbitrum 00-1f. Ethereum c2 c4 c5 c6 c7 for all. Arbitrum files with imports are joined by `flat.py` of PR 24.
 - Decoys: functions that the experiment found NOT SAFE, one per family; for calls half of them have a flag that is overwritten, cleared or never read.
 - A TOD function counts as bounded only for the action it contains (approve, or router calls with a minimum).
+
+## Second addendum, 2026-12-23, while the test folders were running and before any test result was read
+- With 59 to 99 gradable functions a class passes only without a single miss (the plan did not say).
+- Decoys are taken only from clear cases: no trace of the failure (IGNORED), RACE, or a zero minimum. OTHER and DIFFERS are not used as decoys, because the definitions do not settle them.
+- Graders see the text of `measure/kit/`. The split of UncheckedCall and UnusedReturn there is a draft that louis has not decided.
+- The package "training data from filtered rule alerts" moved to another thread (v2.4); only the SAFE labeller is measured here.
