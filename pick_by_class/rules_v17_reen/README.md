@@ -1,7 +1,7 @@
 # rules_v17_reen: reentrancy shapes from real attacks (2026-12-23)
 
 Research rule by Claude, off by default (`RULES_V17_REEN=1` turns it on), not wired into the analyzer. It reads the events of `../rules_v14/time_reen_typed.py`, which stays frozen at the version
-measured in round 4. **Development numbers only: no blind measurement has been made, so there is no precision figure to quote.**
+measured in round 4. **Development numbers only: a blind measurement was tried and found too few contracts, so there is no precision figure to quote.**
 
 ## The 12 incidents that rules_v14 misses (of the 18 reentrancy incidents in the development part of PR 22)
 
@@ -29,9 +29,25 @@ Text prefilter `measure/cand17.py` on 506,179 files already used for development
   attacker to send the NFT back during the hook.
 - `MARKET`, `ROUTER`, `PARTY` and `PRICE` are rare: outside the incidents they gave 0, 1, 0 and 2 alerts. `PRICE` has no convincing alert outside its two incidents.
 
-## Next
-Freeze, then a blind measurement of `NFT_OUT` on contracts not yet read for Reentrancy (Ethereum fc to ff, Polygon b0 to ff, BSC 30 to ff;
-8,000 files of Polygon b0 to ff were already used by PR 28 for other classes and should be listed or left out). `PRICE` should stay a warning until it has more evidence.
+## Blind measurement, 2026-12-23: stopped for want of data, no precision figure
+Rule and protocol were frozen first (`PREREG_round5.md`, a59b008; addendum 539b3fa, written when only counts were known).
+
+| collection | files | candidates | compiled | NFT_OUT alerts | other alerts | new clusters, running total |
+|---|---|---|---|---|---|---|
+| BSC 30 to ef | 273,092 | 3,771 | 3,597 | 14 | 1 | 5 |
+| Polygon b0 to ef | 35,945 (7,953 left out, read by PR 28) | 907 | 841 | 4 | 1 | 6 |
+| Arbitrum 00 to ef | 57,236 | 1,581 | 1,452 | 4 | 1 | 8 |
+| Avalanche 00 to ef | 34,416 | 839 | 768 | 3 | 1 | 10 |
+| Fantom 00 to ef | 35,205 | 685 | 637 | 1 | 0 | 10 |
+| Optimism 00 to ef | 12,035 | 356 | 328 | 0 | 0 | 10 |
+
+- 447,929 files (85 of held incidents skipped unread) gave 30 alerts, but only **10 new clusters**, all `NFT_OUT`. The protocol asks for 29 to pass and 15 to grade at all, so **nothing was graded** and nobody has read these 10.
+  They are in the project files, `rules_v17_reen/round5_unread/`.
+- The other four alerts belong to functions already seen in development; the four rare shapes have no new cluster at all.
+- About one new cluster per 45,000 files. What is still unopened in these collections (f0 to ff, Ethereum fc to ff) would add one or two. 29 clusters need another source, such as contracts verified after 2024.
+
+## Status
+Keep the rule off. It explains six real incidents and points at contracts worth reading; its precision is unknown.
 
 ## Run
 ```
