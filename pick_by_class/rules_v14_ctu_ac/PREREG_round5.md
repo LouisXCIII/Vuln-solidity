@@ -163,3 +163,7 @@ That is development data now and says nothing about precision on new contracts.
 What the narrow set gives up (development data, counted before this round): of 53 victim contracts of real AccessControl / CallToUnknown incidents all shapes
 together catch 12 (without the two silent shapes) and the narrow set 5 (AUR, BMIZapper, HPAY, NUM, YodlRouter). Of the 241 missed functions of the signature
 research all shapes catch 58 and the narrow set 13.
+
+Staging of round 10, added 2026-12-23 after Claude had read 69 units and before any grade: the first 200 units are graded in two parts, units 1-100 with all
+decoys, then 101-200. If units 1-100 already hold two or more not confirmed, the round has failed by the line above and stops there. This saves usage
+and cannot turn a fail into a pass. Reason: Claude's reading finds two or three doubtful units among the first 69.
