@@ -167,3 +167,21 @@ research all shapes catch 58 and the narrow set 13.
 Staging of round 10, added 2026-12-23 after Claude had read 69 units and before any grade: the first 200 units are graded in two parts, units 1-100 with all
 decoys, then 101-200. If units 1-100 already hold two or more not confirmed, the round has failed by the line above and stops there. This saves usage
 and cannot turn a fail into a pass. Reason: Claude's reading finds two or three doubtful units among the first 69.
+
+## Result of round 10 (narrow set, rules at 5e2101e): **fail**
+The first 35,068 Polygon files of the list (33,705 compiled) gave 102 units; the first 100 were graded and grading stopped there, as four were not confirmed.
+
+| | units | both graders VULN | lower bound (95 % one-sided) |
+|---|---|---|---|
+| narrow set | 100 | **96 (96.0 %)** | 91.1 % |
+| of which CallToUnknown (ARB_CALL) | 10 | 10 | 74.1 % |
+| of which AccessControl | 90 | 86 (95.6 %) | 90.1 % |
+
+- By shape: OPEN_SETTER 41 / 42, LONE_SETTER 19 / 19, ARB_CALL 10 / 10, ETH_OUT 7 / 7, BURN_OTHERS 10 / 12, SPEND_APPROVAL 9 / 10.
+- Narrowing did not raise precision measurably: 96 of 100 here, 118 of 122 for all v14 + v15 shapes in round 9. The perfect records behind the choice were
+  partly luck. Picking the best shapes of this round would repeat the same mistake.
+- Not confirmed: `checkAndBurnExpiredTokens` (anybody may burn expired tokens, by design), `transferAssetToVault` (only works by delegatecall), a demo
+  string setter (graders split), `BuddhaICO.transferFrom` (one grader UNSURE, the parent body is not in the item). Four different causes.
+- The grading is valid: 0 of 65 SAFE decoys missed by both, one by Sonnet alone, 0 of 32 VULN missed. The graders agreed on 98 of 100.
+- Claude's reading: 92 right, 5 unclear, 3 wrong. One of the three (`Loot.withDraw`) was called VULN by both graders; it counts as confirmed.
+- No rule was changed after this result. The scan was stopped after about 36,000 files. The BSC part was not scanned; the rest of the Polygon list neither.

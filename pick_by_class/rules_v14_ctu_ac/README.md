@@ -87,8 +87,9 @@ not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
 | 8 | bdbf0f9 | same files | 29 (v16) | 25 (86.2 %, lower bound 71.2 %) |
 | 9 | ebdfded | 32,588 (Fantom, Celo) | 122 clusters (v14 + v15) | both graders VULN on **118 (96.7 %, lower bound 92.7 %)**; CTU 10 / 11, AC 108 / 111. Grading valid. Whether 98 % is within reach: undecided by the rule set before the scan |
 | 9 | ebdfded | same files | 10 clusters (v16) | 9 |
+| 10 | 5e2101e, `narrow.py` | 35,068 (Polygon) | 100 units, one per contract name | both graders VULN on **96 (lower bound 91.1 %)**. **Fails** the pass mark set before the scan |
 
-**Round 9 is the figure for the current code.** Rounds 5 to 8 count alerts, round 9 counts clusters. Since round 8 `detect()` no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
+**Round 9 is the figure for all shapes of the current code; round 10 is the figure for the narrow set.** Rounds 5 to 8 count alerts, round 9 counts clusters. Since round 8 `detect()` no longer reports CALLBACK_START (19 of 39 confirmed over three samples), which
 also gives up four real incidents of the development part (Affine, Annex, EFLever, Prisma); `analyze()` still returns them.
 
 ## What it misses
