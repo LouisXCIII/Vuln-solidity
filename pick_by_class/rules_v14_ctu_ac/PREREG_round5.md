@@ -105,3 +105,17 @@ That is development data now and says nothing about precision on new contracts.
   confirmed and 4 confirmed ones. The price in recall: four real incidents of the development part (Affine, Annex, EFLever,
   Prisma) are no longer reported.
 - Arbitrum 80-ff and Avalanche are development data now.
+
+# Round 9, written 2026-12-23 before its scan
+- **Question**: is 98 % within reach of the current rules? This is a check of size, not a certification.
+- **Rules**: ebdfded, unchanged by this commit: v14 + v15 as `detect()` gives them (without OPEN_FIXED_MINT and CALLBACK_START), and v16 apart.
+- **Files**: smart-contract-sanctuary-fantom @ 0d6afff and -celo @ 64b7880, mainnet: 31,197 and 1,391 files after removing 1 held file of PR 22 and 6,825
+  texts equal to a file scanned before (Arbitrum, Optimism, Avalanche). Order: `random.Random(90)` and `random.Random(91)`, Fantom first. No alert,
+  function or contract of these files has been seen. Tron (another virtual machine) and the 16 Ethereum folders stay closed.
+- **Graded**: one alert per cluster, the first in list order, and only clusters without an earlier alert (4-gram Jaccard >= 0.5 within a shape). The
+  first 150 such clusters of v14 + v15, and every v16 cluster. Several setters of one contract still count one by one, as before.
+- **Decoys**: 65 SAFE and 32 VULN drawn with seed 2309 from the set of round 8, always with the 12 run-once initializers. Fewer than before, to save usage;
+  still above the kit's own minimum. Same graders, same definitions, confirmed = both say VULN.
+- **Answer for v14 + v15**, k of n clusters not confirmed: *out of reach* if P(X >= k | n, 2 %) < 5 %; *within reach* if P(X <= k | n, 5 %) < 10 %; else
+  *undecided*. For n = 150 that is k >= 7 and k <= 3. v16 gets its count and lower bound only.
+- Claude reads every graded alert first and records right / wrong / unclear.
