@@ -49,6 +49,8 @@ CASES = {
     'loan_checked':     (LOAN % 'require(msg.sender == address(pool)); require(start == address(this));', None),
     'loan_flag':        (LOAN % 'require(msg.sender == address(pool)); require(busy);', None),
     'loan_hash':        ('bytes32 want; ' + LOAN % 'require(msg.sender == address(pool)); require(want == keccak256(d));', None),
+    'loan_v3_pool':     ('function uniswapV3FlashCallback(uint a, uint b, bytes calldata d) external { require(msg.sender == address(pool)); (address m, uint n) = abi.decode(d, (address, uint)); IPool(m).deposit(n); }', None),
+    'loan_v3_own_pool': ('function uniswapV3FlashCallback(uint a, uint b, bytes calldata d) external { (address m, uint n, address p) = abi.decode(d, (address, uint, address)); require(msg.sender == p); IPool(m).deposit(n); }', 'CALLBACK_START'),
     'loan_repay_only':  ('function executeOperation(address t, uint v, uint fee, address start, bytes calldata d) external returns (bool) { IT(t).approve(address(pool), v + fee); return true; }', None),
     'setter':           ('function setPrice(uint v) external { price = v; }', 'OPEN_SETTER'),
     'setter_owner':     ('function setPrice(uint v) external onlyOwner { price = v; }', None),

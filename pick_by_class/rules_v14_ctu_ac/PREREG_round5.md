@@ -42,3 +42,25 @@ expression of `facts.py` does not match before `$`, so the check looked open. No
 - Counting, clusters, graders, decoys and reporting as in round 6. Alerts are new against every earlier alert, rounds 5 and 6 included.
 - Futility stop as before: if Claude's own reading finds more wrong alerts than the 98 % line allows, that is written down. The alerts are graded
   all the same this time, so that the round ends with a measured number.
+
+## Round 7, result (c2ec03a, graded 2026-12-23)
+63,761 files, 58,389 compiled, 252 new alerts, 233 clusters (196 of them without an older alert). Per alert: `RESULT_round7_2026-12-23.jsonl`.
+
+- **The kit calls this grading NOT VALID**: Opus said VULN on 10 and Sonnet on 11 of the 115 SAFE decoys (limit: upper bound 10 %, here 13.3 %). Every
+  one of those is among the 12 decoys that are initializers with an `initializer` / `reinitializer` modifier. On the other 103 SAFE decoys, with 43
+  hard twins, neither made a mistake; on 62 VULN decoys there was one UNSURE. The cause is a gap between two texts: PREREG_agent_labels line 325 calls
+  an initializer VULN when it has no modifier or flag, the DEFINITIONS.md that the graders read only says "an initialize() anyone can call". The
+  decoys are not dropped after the fact, so the figures below are indicative and are not a certificate.
+- Both graders VULN: **222 of 252 (88.1 %, lower bound 84.2 %)**. CallToUnknown 26 of 26 (lower bound 89.1 %, 17 new clusters), AccessControl
+  196 of 226 (86.7 %). v14 shapes 94 of 101, v15 shapes 128 of 151. Pool A 190 of 214, pool B 32 of 38.
+- CALLBACK_START 10 of 26. Without it 212 of 226 (93.8 %), chosen after seeing the grades.
+- Claude's reading before the grades (232 right, 11 wrong, 9 unclear) was too kind: 19 alerts read as right were not confirmed, 11 of them V3
+  flash callbacks. The V3 interface says the pool calls back `msg.sender` of `flash`, so nobody can start a loan for another contract
+  and a checked pool is enough. The graders knew that, Claude did not. The counts "Claude judged n wrong" of rounds 5 and 6 are therefore too low
+  for this shape, and in round 6 the OpenZeppelin 5 initializers may count as VULN under the graders' reading.
+- 13 of 16 grader batches were complete when a usage limit stopped them; the three missing ones were graded again from the start.
+
+Fixed after round 7, NOT measured: V3 flash callbacks with a checked pool, data handed to the user's agent or to an open function, a check written as
+`a ? ok = true : ok = false`, an empty `returns (bool) {}` check, vote thresholds, construction-only code, DSProxy-only code, `tx.origin` compared
+with a contract, transfer from an address to itself. On the 252 alerts this silences 26 of the 30 that were not confirmed and 2 of the 222 confirmed.
+That is development data now and says nothing about precision on new contracts.

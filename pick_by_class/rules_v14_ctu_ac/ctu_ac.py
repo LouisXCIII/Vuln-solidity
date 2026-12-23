@@ -74,6 +74,8 @@ def judge(leaf, atom):
     fixed = None if e.get('nodeType') == 'Literal' else constant(leaf, e)    # `if (bad) assert(false);` is a plain revert
     if fixed is not None:
         return 'open' if fixed else 'guard'                                 # `return false;` never lets anybody pass
+    if 'code:self' in tags:
+        return 'guard'                                                      # `address(this).code.length > 0` reverts: only while it is constructed
     if any(t.startswith('code:') for t in tags):
         return 'open' if not tags & {'state', 'ext', 'unknown', 'sig', 'hash', 'asm'} else 'guard'
     names = [n.get('name') or n.get('memberName') or '' for n in F._walk(e) if n['nodeType'] in ('Identifier', 'MemberAccess')]
@@ -113,6 +115,8 @@ def constant(leaf, e, depth=3):
     if depth and e.get('nodeType') == 'FunctionCall' and F.callee(e)[0].get('nodeType') == 'Identifier':
         f = leaf.resolve(F.callee(e)[0].get('referencedDeclaration'))
         body = ((f or {}).get('body') or {}).get('statements') or []
+        if f and f.get('body') and not body and not (f.get('modifiers') or []):
+            return False                                                    # `function can() internal returns (bool) {}`
         if len(body) == 1 and body[0]['nodeType'] == 'Return' and body[0].get('expression') and not (f.get('modifiers') or []):
             return constant(leaf, body[0]['expression'], depth - 1)
     return None
@@ -148,6 +152,13 @@ def picks_selector(atom):
     return e.get('nodeType') == 'BinaryOperation' and e['operator'] in ('==', '!=') and 'param' in atom[1] and F.tid(e['leftExpression']) == F.tid(e['rightExpression']) == 't_bytes4'
 
 
+def voted(atom):
+    """`votes[candidate] > totalSupply / 2`: stored votes for the value that is written decide, not the caller."""
+    e, tags = atom[0], atom[1]
+    return e.get('nodeType') == 'BinaryOperation' and e['operator'] in ('<', '<=', '>', '>=') and {'state', 'param'} <= tags and \
+        any(n['nodeType'] == 'IndexAccess' and F.tid(n['baseExpression']).startswith('t_mapping') for n in F._walk(e))
+
+
 def path(leaf, w, s):
     """The set of verdicts on every condition that sink s depends on."""
     out = set()
@@ -175,7 +186,7 @@ def origin_checks(leaf, w):
             return None
         sides = [F.unwrap(e['leftExpression']), F.unwrap(e['rightExpression'])]
         for a, b in (sides, sides[::-1]):
-            if state_var(leaf, b) is not None and a.get('nodeType') == 'MemberAccess':
+            if state_var(leaf, b) is not None and not F.tid(state_var(leaf, b)).startswith('t_contract') and a.get('nodeType') == 'MemberAccess':
                 m = a.get('memberName'), F.tid(a['expression'])
                 if m in (('origin', 't_magic_transaction'), ('sender', 't_magic_message')):
                     return m[0]
@@ -286,9 +297,9 @@ def findings(unit):
                 elif k == 'SELFDESTRUCT' and auth and p <= {'open', 'lock'} and not any('block' in a[1] for a in s['conds']):
                     add('ACC_V14_SELFDESTRUCT', w, s, path=sorted(p), to=[sorted(a) for a in s['args']])
                 elif k == 'TRANSFER_FROM' and s['frm'] == {'param'} and s['to'] and s['to'] <= {'param', 'sender'} and s['amount'] <= {'param'} \
-                        and not senderish and not facade and not signed:
+                        and not senderish and not facade and not signed and len({re.sub(r'\s', '', unit.text(n)) for n in s['nodes'][1:3]}) == 2:
                     add('ACC_V14_SPEND_APPROVAL', w, s, path=sorted(p), token=sorted(s['token']), to=sorted(s['to']), amount=sorted(s['amount']))
-                elif k == 'WRITE' and s['var'] in auth and not s['path'] and not re.search('lock', leaf.state[s['var']]['name'], re.I) and p <= {'open', 'lock'} and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
+                elif k == 'WRITE' and s['var'] in auth and not s['path'] and not re.search('lock', leaf.state[s['var']]['name'], re.I) and p <= {'open', 'lock'} and not any(voted(a) for a in s['conds']) and s['tags'] and s['tags'] <= {'param', 'sender', 'origin'} and not pays:
                     add('ACC_V14_AUTH_WRITE', w, s, path=sorted(p), var=leaf.state[s['var']]['name'], guards=sorted(x or '' for x in auth[s['var']]), value=sorted(s['tags']))
                 elif k == 'WRITE' and s['var'] in books and s['keys'] and not senderish and not nft and not outside:
                     d = direction(s['node'])

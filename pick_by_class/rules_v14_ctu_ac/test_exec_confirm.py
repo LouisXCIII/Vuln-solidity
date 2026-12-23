@@ -18,6 +18,7 @@ BLIND = {'call_signed',                                                      # o
          'delegate_own_reg',                                                 # the stranger never deploys a registry that answers true
          'init_facet', 'auth_status',                                        # initializers: open once, the rule abstains; not called f
          'call_during', 'kill_during',                                       # open only while go() runs, which one call cannot show
+         'origin_contract', 'spend_same',                     # the run fills storage with the stranger's own address, or the effect is harmless
          'mint_from_pot'}                                                    # the effect is real; the pot pays for it
 
 

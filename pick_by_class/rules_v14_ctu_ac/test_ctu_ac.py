@@ -12,6 +12,7 @@ TOKEN = '''
 interface IT { function transferFrom(address f, address t, uint v) external returns (bool); function allowance(address o, address s) external view returns (uint);
   function balanceOf(address a) external view returns (uint); function transfer(address t, uint v) external returns (bool); }
 interface IR { function has(address a) external view returns (bool); function must(address a) external view; function vote(address a) external returns (bool); }
+interface IDS { function setOwner(address a) external; }
 interface IP { function transferFrom(address t, address f, address b, uint v) external; }
 contract C {
   address owner; address pending; bool done; bool paused; uint lock; address router; IT token; mapping(address => bool) ok; address[] list;
@@ -79,6 +80,13 @@ CASES = {
     'call_only_try':   ('function f(address t, bytes calldata d) external { (bool s,) = t.call(d); if (s) { revert("yes"); } else { revert("no"); } }', []),
     'call_during':     ('uint swapStatus; function go() external { swapStatus = 1; swapStatus = 0; } function f(address t, bytes calldata d) external { require(swapStatus == 1); totalSupply = 1; (bool s,) = t.delegatecall(d); require(s); }', [DELEG]),
     'kill_during':     ('uint swapStatus; function go() external { swapStatus = 1; swapStatus = 0; } function f(address payable a) external { require(swapStatus == 1); selfdestruct(a); }', []),
+    'owner_ternary':   ('function may(address a) public view returns (bool) { bool r; a == owner ? r = true : r = false; return r; } function f(address a) external { require(may(msg.sender)); owner = a; }', []),
+    'owner_construct': ('function f(address a) external { if (address(this).code.length > 0) { revert(); } owner = a; }', []),
+    'owner_voted':     ('mapping(address => uint) votes; function f(address a) external { require(votes[a] > totalSupply / 2); owner = a; }', []),
+    'owner_empty_check': ('function may() internal virtual returns (bool) {} function f(address a) external { require(may()); owner = a; }', []),
+    'spend_dsproxy':   ('function f(address a, address b, uint v) external { IDS(address(this)).setOwner(b); token.transferFrom(a, b, v); }', []),
+    'spend_same':      ('function f(address a, uint v) external { token.transferFrom(a, a, v); }', []),
+    'origin_contract': ('function f(uint v) external { require(tx.origin == address(token) || msg.sender == address(token)); totalSupply = v; }', []),
     'owner_init_late': ('function f(address a) external { owner = a; require(!done); done = true; }', []),
     'owner_if_zero':   ('function f(address a) external { require(owner == address(0)); owner = a; }', []),
     'kill':            ('function f(address payable a) external { selfdestruct(a); }', [KILL]),

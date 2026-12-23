@@ -10,7 +10,9 @@ Every label below is an **AI judgement**, not a human one. This is not a 98 % ce
 | `ac_more.py` | nine more AccessControl shapes taken from real incidents (v15), kept apart so that a weak one can be dropped alone |
 | `exec_confirm.py` | separate check: a stranger calls the function in a local EVM and the claimed effect is looked for. NOT_SEEN proves nothing |
 | `test_ctu_ac.py`, `test_ac_more.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
-| `RESULT_sample{1,2,3,4}_2026-12-22.jsonl` | every new alert with its verdicts; no source code |
+| `flat.py` | joins a multi-file source into one text that solc accepts |
+| `PREREG_round5.md` | protocols and results of rounds 5 to 7 |
+| `RESULT_sample{1,2,3,4}_2026-12-22.jsonl`, `RESULT_round7_2026-12-23.jsonl` | every new alert with its verdicts; no source code |
 
 ## Result on contracts not opened before
 smart-contract-sanctuary-ethereum @ 015d0105. Each sample is 60 random folders of `contracts/mainnet`, scanned after the rule was committed.
@@ -70,6 +72,18 @@ sample 3 is that it follows a last-statement helper that always reverts (the CoW
 - Two held files were taken out of this sample by address before the scan. In the earlier bulk scans the rules did run over 14 held files, which
   was noticed only now. None gave an alert and none was read.
 
+## Rounds 5 to 7: files that do not compile alone, Arbitrum and Optimism
+**The figures of samples 3 and 4 do not carry over to multi-file DeFi code.** `flat.py` joins a file into one compilable text; about 92 % of the 37 % that did
+not compile now do. Protocols, early stops and details: `PREREG_round5.md`.
+
+| round | rule | files | new alerts | outcome |
+|---|---|---|---|---|
+| 5 | 516f98d | 36,117 | 191 | stopped, about 12 wrong by Claude's reading; development data |
+| 6 | dc5ee74 | 31,460 | 255 | stopped, about 40 wrong by Claude's reading, mostly OpenZeppelin 5 initializers; development data |
+| 7 | c2ec03a | 63,761 | 252 | both graders VULN on **222 (88.1 %)**; CTU 26 / 26, AC 196 / 226. The kit calls the grading not valid, see the protocol |
+
+The version after round 7 is not measured.
+
 ## What it misses
 Recall is low. On the real incidents collected in PR 22 (`real_attacks_v1`, development part, AI labels) the rule at be6911e caught
 **5 of 39 AccessControl and 1 of 7 CallToUnknown**. The measurement was made in that work, not here. Shapes v14 has no alert for (v15 covers some):
@@ -81,7 +95,7 @@ the contract's own tokens, receiver hooks that do not check `msg.sender`, signat
 - A `tx.origin` check inside a helper of a function that anybody may call by design (`RewardsTracker.process`) still gives an alert.
 - A real incident (Shezmu) is skipped because its contract is called MockERC20.
 - A call to another contract that is not `view` and only reverts is not seen as a guard.
-- About 37 % of the files do not compile alone (mostly missing imports). They get no alert and are not in the figures.
+- About 37 % of the files do not compile alone. They are not in the figures of samples 1 to 4; `flat.py` makes most of them compile.
 - First-caller-wins initializers, open privileged setters without an auth variable, and pure multicall contracts are deliberate abstentions.
 - The folders may overlap Zellic D3. Remove overlaps before using any row for training. D3 and `sealed_test_v2` were not opened.
 

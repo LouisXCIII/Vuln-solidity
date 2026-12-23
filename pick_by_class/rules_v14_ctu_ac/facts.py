@@ -230,7 +230,9 @@ class Walk:
             c = self.ev(e['condition'])
             mark = len(self.conds)
             self.conds.append(self.atom_list(e['condition'], c))
+            self.control.append(c)                                          # `sender == owner ? ok = true : ok = false;`
             tags = self.ev(e['trueExpression']) | self.ev(e['falseExpression'])
+            self.control.pop()
             self.conds[mark] = None
             return tags | c
         if t == 'Assignment':
@@ -434,6 +436,8 @@ class Walk:
         base = self.ev(c['expression']) if c.get('nodeType') == 'MemberAccess' else self.ev(c)
         vals = [self.ev(a) for a in args]
         if external:
+            if base == {'self'} and not any(n == name for n, _ in self.leaf.fns) and not any((v.get('name') == name) for v in self.leaf.state.values()):
+                self.ext_calls.append((name, {'unknown'}))                  # this contract has no such function: it runs only by delegatecall from another
             if name in ('transferFrom', 'safeTransferFrom') and len(vals) >= 3 and _FROM_TO.match(tstr(c)):
                 self.sink('TRANSFER_FROM', e, token=base, frm=vals[0], to=vals[1], amount=vals[2], nodes=[c['expression']] + list(args))
             self.sink('EXTERNAL', e, name=name, target=base, args=vals)

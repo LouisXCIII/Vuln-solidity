@@ -172,7 +172,7 @@ def findings(unit):
                         continue                                            # the token must not exist yet: a mint, judged elsewhere
                     if _opened(leaf, w, rest):
                         add('ACC_V15_NFT_TAKE', w, s, value=sorted(s['tags']))
-            if checked and not pays and _is_setter(leaf, w) and _SETTER.match(name) and all(_opened(leaf, w, s) for s in sinks) and not w.sender_uses and not w.ext_calls:
+            if checked and not pays and _is_setter(leaf, w) and _SETTER.match(name) and all(_opened(leaf, w, s) for s in sinks) and not any(T.voted(a) for s in sinks for a in s['conds']) and not w.sender_uses and not w.ext_calls:
                 s = sinks[0]
                 if not any(x['var'] in auth for x in sinks) and all(_used(leaf, x['var'], w.entry) for x in sinks):
                     add('ACC_V15_OPEN_SETTER' if guarded else 'ACC_V15_LONE_SETTER', w, s, var=leaf.state[s['var']]['name'], guarded=sorted(x.entry.get('name') or '' for x in guarded or checked)[:6])
@@ -267,6 +267,8 @@ def _callback(leaf, w, add):
     if name not in _LOAN:
         return
     checks = [a for a in conds if 'sender' in a[1]]
+    if 'V3Flash' in name and not all(a[1] <= {'sender', 'param'} for a in checks):
+        return                                                              # a V3 pool calls back only the contract that asked it for the loan
     if not checks or any({'unknown', 'sig', 'origin'} & a[1] or {'hash', 'state'} <= a[1] and 'sender' not in a[1] for a in conds):
         return
     raw = [a for s in w.sinks for a in s['raw_conds']]
@@ -282,6 +284,8 @@ def _callback(leaf, w, add):
     params = F.params_of(w.entry)
     data = {'p:%d' % i for i, p in enumerate(params) if F.tid(p).startswith('t_bytes')}
     used = [s for s in acts if any(data & x for x in [s['raw'].get(k) or set() for k in ('to', 'target', 'token', 'frm')] + (s['raw'].get('args') or []))]
+    if not data & w.branches:                                               # data handed on to the agent of the user, or to an open function of its own
+        used = [s for s in used if s['kind'] in ('APPROVE', 'SEND', 'TRANSFER_FROM') or not {'ext', 'self'} & (s.get('target') or set())]
     used = used or (acts if data & w.branches else [])                      # the data chooses what the contract does
     if used:
         add('ACC_V15_CALLBACK_START', w, used[0], acts=sorted({s.get('name') or s['kind'] for s in used}))
