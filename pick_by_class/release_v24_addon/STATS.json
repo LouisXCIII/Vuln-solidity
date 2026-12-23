@@ -1,7 +1,7 @@
 {
- "rows": 7719,
- "files": 5221,
- "candidates": 11186,
+ "rows": 7918,
+ "files": 5260,
+ "candidates": 11451,
  "per_class": {
   "AccessControl": {
    "out_of_balance/neg_verified": 130,
@@ -37,22 +37,21 @@
    "train_candidate/pos": 38
   },
   "Reentrancy": {
-   "out_of_balance/neg_verified": 9,
-   "out_of_balance/pos": 79,
+   "out_of_balance/neg_verified": 96,
    "reserve_graded/pos": 134,
    "reserve_shape/neg_verified": 3,
    "reserve_shape/pos": 55,
-   "train_candidate/neg_verified": 12,
-   "train_candidate/pos": 36
+   "train_candidate/neg_verified": 151,
+   "train_candidate/pos": 115
   },
   "TOD": {
-   "out_of_balance/neg_verified": 15,
-   "out_of_balance/pos": 71,
+   "out_of_balance/neg_verified": 2,
+   "out_of_balance/pos": 116,
    "reserve_graded/pos": 101,
    "reserve_shape/neg_verified": 2,
-   "reserve_shape/pos": 47,
-   "train_candidate/neg_verified": 27,
-   "train_candidate/pos": 81
+   "reserve_shape/pos": 48,
+   "train_candidate/neg_verified": 12,
+   "train_candidate/pos": 36
   },
   "Timestamp": {
    "out_of_balance/neg_verified": 42,
@@ -94,11 +93,11 @@
   "Reentrancy V24-N2": 17,
   "Reentrancy V24-P1": 115,
   "Reentrancy V24-P2": 189,
+  "Reentrancy V24-S1": 226,
   "TOD V24-N1": 10,
   "TOD V24-N2": 6,
-  "TOD V24-P1": 171,
+  "TOD V24-P1": 172,
   "TOD V24-P2": 129,
-  "TOD V24-S0": 28,
   "Timestamp V24-N1": 5,
   "Timestamp V24-N2": 191,
   "Timestamp V24-P1": 296,
@@ -123,12 +122,11 @@
   "IntegerOU clone inside the add-on": 301,
   "IntegerOU lost: ambiguous overload": 2,
   "IntegerOU lost: not in the contract": 2,
-  "Reentrancy clone inside the add-on": 12,
+  "Reentrancy clone inside the add-on": 93,
   "Reentrancy lost: ambiguous overload": 7,
   "Reentrancy lost: not in the contract": 16,
-  "Reentrancy lost: several functions on its lines": 1,
-  "TOD both labels on the same code": 2,
-  "TOD clone inside the add-on": 34,
+  "Reentrancy lost: several functions on its lines": 3,
+  "TOD clone inside the add-on": 19,
   "TOD clone of a development incident": 22,
   "TOD lost: ambiguous overload": 3,
   "TOD lost: not in the contract": 7,

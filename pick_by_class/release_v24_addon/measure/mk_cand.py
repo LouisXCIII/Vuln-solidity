@@ -23,8 +23,20 @@ for f in('sl_r0','sl_d2'):
         if 'class' not in r: continue
         c,p=r['path'][len('/home/user/b/src/'):].split('/',1); k=(c,p,r['contract'],r['function'],r['class']); SL.setdefault(k,[]).append(r['label'])
         if f=='sl_d2' and r['class']=='TOD' and r['label'] and r['function']!='approve': TD.append(k)
-for c,p,k,fn,_ in sorted(set(TD)):
-    if all(SL[c,p,k,fn,'TOD']) and (c,p) in F: O.append(dict(cls='TOD',label=0,tier='S0',shape='NEG_BOUND_SAFE_LABELER',chain=c,path=p,contract=k,function=fn,body=None,line=None,evidence='safe_labeler_v1 2c0a625 (swap signatures): the caller bound reaches every swap',origin='safe_labeler_v1',depends_on='T1'))
+# Reentrancy rows of the labeller that passed its blind test (PR 18, 61afc0b). Only functions that hold the same kind of place as the
+# positives: a hook or a value call. The TOD rows of the labeller failed their test and are not used.
+PF=collections.defaultdict(list); HOOK=re.compile(r'_safeMint\s*\(|\.call\s*(?:\{\s*value|\.\s*value|\(\s*\{)|sendValue\s*\(|safeTransferETH\s*\(')
+for l in open('/home/user/b/pf.jsonl'):
+    r=json.loads(l)
+    if 'class' in r: PF[r['path'],r['where'],r['function'],r['fsrc'],r['class']].append(r)
+for (path,w,fn,_,cls),rs in sorted(PF.items()):
+    c,p=path[len('/home/user/b/src/'):].split('/',1); r=rs[0]; code=re.sub(r'//[^\n]*|/\*[\s\S]*?\*/',' ',r['code'])
+    if not fn or (c,p) not in F and c!='eth' or any(x['label']!='SAFE' for x in rs): continue
+    if cls=='Reentrancy' and (not HOOK.search(code) or re.fullmatch(r'_?(?:safe)?(?:Mint|TransferFrom|TransferETH|Transfer)|sendValue|functionCall\w*|_\w*',fn)): continue
+    # positives are open to anybody; owner-only withdrawals would teach that `onlyOwner` means safe from re-entry
+    if cls=='Reentrancy' and (re.search(r'\b(?:only[A-Z]\w*|auth\w*|requiresAuth)\b',code.split('{')[0]) or re.search(r'(?:msg\.sender|_msgSender\(\))\s*==\s*(?:owner|\w*[wW]allet|\w*[aA]dmin|\w*[dD]ev)|(?:owner|[aA]dmin)\w*(?:\(\))?\s*==\s*(?:msg\.sender|_msgSender)|_check(?:Owner|Role)',code)): n['reentrancy: owner only']+=1; continue
+    if cls=='IntegerOU': continue                             # tried: 24 short setters, size alone then told the label (AUC 0.81)
+    O.append(dict(cls=cls,label=0,tier='S1',shape='PROOF_'+'+'.join(r['why']).replace(' ','_'),chain=c,path=p,contract=r['contract'],function=fn,body=r['code'],line=None,evidence='safe_labeler_v1 61afc0b, every place proven: '+', '.join(r['why']),origin='safe_labeler_v1',depends_on=''))
 rule={}
 for l in open('/home/user/b/ur/rule.jsonl'):
     p,r,w=json.loads(l)

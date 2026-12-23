@@ -116,7 +116,7 @@ def main():
     for r in rows:
         if len(lab[r['cls'], r['abstract']]) == 2: why[r['cls'] + ' both labels on the same code'] += 1
     rows, S = [rows[i] for i in keep], [S[i] for i in keep]
-    cl = H.clusters(S); rank = {t: i for i, t in enumerate(('P1', 'N1', 'R1', 'R0', 'N2', 'S0', 'P2', 'N1C'))}
+    cl = H.clusters(S); rank = {t: i for i, t in enumerate(('P1', 'N1', 'R1', 'R0', 'N2', 'S1', 'P2', 'N1C'))}
     for r, c in zip(rows, cl): r['cluster'] = c
     order = sorted(range(len(rows)), key=lambda i: (rank[rows[i]['tier']], hashlib.sha256((str(SEED) + rows[i]['path'] + rows[i]['func']).encode()).digest()))
     seen, size, out = set(), collections.Counter((r['cls'], r['label'], r['cluster']) for r in rows), []
