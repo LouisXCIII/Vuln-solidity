@@ -9,8 +9,9 @@ Every label below is an **AI judgement**, not a human one. This is not a 98 % ce
 | `ctu_ac.py` | eight alert shapes; alerts only if anybody can pass every condition before and after the sink, otherwise abstains |
 | `ac_more.py` | nine more AccessControl shapes taken from real incidents (v15), kept apart so that a weak one can be dropped alone |
 | `ac_v16.py` | eight AccessControl shapes from functions that the signature research could run as a stranger (flag `RULES_V16_AC`, off) |
+| `narrow.py` | only the six shapes with the best record (flag `RULES_CTU_AC_NARROW`, off); the other flags are unchanged |
 | `exec_confirm.py` | separate check: a stranger calls the function in a local EVM and the claimed effect is looked for. NOT_SEEN proves nothing |
-| `test_ctu_ac.py`, `test_ac_more.py`, `test_ac_v16.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
+| `test_ctu_ac.py`, `test_ac_more.py`, `test_ac_v16.py`, `test_narrow.py`, `test_exec_confirm.py` | hand-written cases, and guarded controls for the EVM check |
 | `flat.py` | joins a multi-file source into one text that solc accepts |
 | `PREREG_round5.md` | protocols and results of rounds 5 to 7 |
 | `RESULT_sample{1,2,3,4}_2026-12-22.jsonl`, `RESULT_round7_2026-12-23.jsonl` | every new alert with its verdicts; no source code |

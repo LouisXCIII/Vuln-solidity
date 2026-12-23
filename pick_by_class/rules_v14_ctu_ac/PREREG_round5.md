@@ -139,3 +139,27 @@ That is development data now and says nothing about precision on new contracts.
   answer depends on another contract). v16: a free mint with a cap per call.
 - Claude's reading before the grades: 119 right, 11 unclear, 2 wrong. Of the 119, 2 were not confirmed.
 - No rule was changed after this result, so the figures hold for the current code. Fantom and Celo are development data now.
+
+# Round 10, the narrow set, written 2026-12-23 before any of its files was opened
+- **Rules**: `narrow.py` of the commit that adds this section, flag `RULES_CTU_AC_NARROW`, off by default. Six shapes: OPEN_SETTER, LONE_SETTER,
+  BURN_OTHERS, SPEND_APPROVAL, ETH_OUT, ARB_CALL. All other shapes stay available behind the flags they had.
+- **How they were chosen**: at least 10 alerts and at least 98 % confirmed over samples 3, 4 and rounds 8, 9 (round 7 is left out, its grading was not
+  valid). Confirmed / alerts: OPEN_SETTER 114 / 114, LONE_SETTER 17 / 17, BURN_OTHERS 30 / 30, SPEND_APPROVAL 26 / 26, ETH_OUT 11 / 11, ARB_CALL 55 / 56.
+  Next in line and left out: OPEN_MINT 38 / 39, TX_ORIGIN 71 / 74, OPEN_APPROVE 17 / 18, CALLBACK_CALLER 32 / 34, OPEN_SEND 41 / 43, AUTH_WRITE
+  67 / 71. The choice was made on these numbers, so they are no evidence for the set. **Only this round counts.** In round 7 OPEN_SETTER had 53 of 58; the
+  kinds that failed there were fixed in 478bf9e.
+- **Files**: smart-contract-sanctuary-polygon @ 5e5bbae mainnet folders 00-af (`random.Random(100)`), then -bsc @ 74cf9ca mainnet 00-2f (`random.Random(101)`);
+  held incidents and texts equal to a file scanned before are removed first. Polygon b0-ff and BSC 30-ff stay closed, as the Timestamp / Reentrancy
+  rules still need them; the 16 Ethereum folders too. Files are scanned in this order and scanning may stop once 313 units are there.
+- **Unit**: the first alert in list order of a cluster that has no earlier alert, and only one per contract name, so that ten setters of one contract
+  count once. This is stricter than round 9.
+- **Pass mark** (the lines of the grading kit): the first 200 units, none not confirmed: **pass**. Exactly one: grade 113 more, and pass if none of those
+  fails. Two or more at any point: **fail**, stop. If the files give fewer than 200 units, no pass is possible and the exact bound is reported.
+  A set that is really right 99.5 % of the time passes in 58 % of cases, at 99.8 % in 88 %, at 98 % in 3 %.
+- **Grading** as round 9: Opus and Sonnet, blind; confirmed = both VULN; UNSURE counts against; 65 SAFE and 32 VULN decoys (seed 2310) in the first
+  look. Claude reads first and records its view. A grade is never overruled.
+- "Pass" would mean 98 % by AI graders for these six shapes on this kind of file. It is not a human check and not the final holdout.
+
+What the narrow set gives up (development data, counted before this round): of 53 victim contracts of real AccessControl / CallToUnknown incidents all shapes
+together catch 12 (without the two silent shapes) and the narrow set 5 (AUR, BMIZapper, HPAY, NUM, YodlRouter). Of the 241 missed functions of the signature
+research all shapes catch 58 and the narrow set 13.
