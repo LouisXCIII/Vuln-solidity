@@ -3,7 +3,7 @@
 symwalk.py runs every public / external function of a deployable contract symbolically on solc's typed AST. An alert is given only when z3
 finds values with which a stranger (no role, not stored anywhere) gets through the whole function. Storage holds ordinary values: amounts
 below 2**128, ether below 2**90. Anything that is not understood makes the path silent.
-  INT_V14_BYPASS      `+`, `*` or a narrowing cast wraps, a later condition passes only because of that, and the factor or summand itself is
+  INT_V14_BYPASS      `+` or `*` wraps, a later condition passes only because of that, and the factor or summand itself is
                       still paid out or stored                         (BeautyChain batchTransfer, SmartMesh transferProxy, Poolz)
   INT_V14_UNDERFLOW   `slot -= v` wraps and is stored: v is not bounded at all, or only by a slot of another shape (balance, not allowance)
   INT_V14_LOCK        an addition wraps the end of the caller's own time lock into the past
