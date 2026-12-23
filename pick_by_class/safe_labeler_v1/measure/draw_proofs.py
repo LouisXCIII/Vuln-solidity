@@ -25,7 +25,7 @@ def item(r, cls, i):
 def main():
     test, out = rows(sys.argv[1]), sys.argv[2]; known = rows(sys.argv[5]); old = [r for p in sys.argv[6:] for r in rows(p)] + known
     for r in test + old: r['key'] = L.squash(r['code'])
-    old = list({r['key']: r for r in old}.values()); reps = L.families(old); limit = len(reps[1]); L.families(test, reps=reps); fresh = [r for r in test if r['family'] >= limit]
+    old = list({r['key']: r for r in old}.values()); reps = L.families(old); home = {r['key']: r['family'] for r in old}; limit = len(reps[1]); L.families(test, reps=reps); fresh = [r for r in test if r['family'] >= limit]
     print('test functions', len(test), 'in new families', len(fresh)); rnd = random.Random(SEED); alerts, decoys = [], []; os.makedirs(out, exist_ok=True)
     truth = [k for k in json.load(open(sys.argv[4])) if k['v'] and k['path']]
     for c in ('Reentrancy', 'IntegerOU', 'DoS'):
@@ -38,7 +38,7 @@ def main():
         bad = {}
         for k in truth:
             for r in known:
-                if k['cls'] == c == r['class'] and (r['path'], r['function']) == (k['path'], k['function'] or 'fallback') and not r['label']: bad.setdefault(r['family'], r)
+                if k['cls'] == c == r['class'] and (r['path'], r['function']) == (k['path'], k['function'] or 'fallback') and not r['label']: bad.setdefault(home[r['key']], r)
         G = sorted(bad); rnd.shuffle(G); d = [bad[f] for f in G[:DECOYS]]; print('   decoys', len(d))
         alerts += [item(r, c, '%s-S%03d' % (c, i)) for i, r in enumerate(pick)]
         decoys += [dict(item(r, c, '%s-D%03d' % (c, i)), truth='VULN', source='both graders of PR 21 / PR 26') for i, r in enumerate(d)]

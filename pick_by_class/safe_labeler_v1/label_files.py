@@ -3,6 +3,7 @@
 FILES.txt: one path per line. OUT: one row per function that holds an operation of a class: {path, contract, function, fsrc, class, label: SAFE | null, sites}.
 label null means "do not know". It is NOT a sign of a bug, and a function without a row was not judged at all.
 A function in a base contract is read once per contract that inherits it, and is SAFE only if every reading says so.
+TOD failed its blind test (72 of 79), so its rows are left out unless ALL_CLASSES=1 is set, which is only for repeating the test.
 Off by default: nothing imports it, and no label may enter training data before louis approves it."""
 import argparse
 import collections
@@ -67,5 +68,7 @@ if __name__ == '__main__':
     paths, n = [x for x in open(a.files).read().split('\n') if x], collections.Counter()
     with mp.Pool(a.jobs, X.load_rules, (os.path.join(HERE, '..', 'rules_v13'),), maxtasksperchild=200) as pool, open(a.out, 'w') as o:
         for rows in pool.imap_unordered(safe, paths, 4):
-            for r in rows: o.write(json.dumps(r) + '\n'); n[r.get('class', 'file'), r.get('label') or r.get('error', 'no label')[:40]] += 1
+            for r in rows:
+                if r.get('class') == 'TOD' and not os.environ.get('ALL_CLASSES'): continue
+                o.write(json.dumps(r) + '\n'); n[r.get('class', 'file'), r.get('label') or r.get('error', 'no label')[:40]] += 1
     for k, v in sorted(n.items()): print(*k, v)

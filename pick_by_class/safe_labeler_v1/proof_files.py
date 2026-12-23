@@ -1,4 +1,5 @@
-"""SOLC_DIR=DIR python3 proof_files.py FILES.txt OUT.jsonl [JOBS]    rows of proofs.verdicts for whole .sol files. label null = do not know, never a sign of a bug."""
+"""SOLC_DIR=DIR python3 proof_files.py FILES.txt OUT.jsonl [JOBS]    rows of proofs.verdicts for whole .sol files. label null = do not know, never a sign of a bug.
+DoS failed its blind test (98 of 100, at most 1 miss allowed), so its rows are left out unless ALL_CLASSES=1 is set, which is only for repeating the test."""
 import collections
 import json
 import multiprocessing as mp
@@ -9,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'exec_check_v1')]
 import proofs as P
 import unused_return_exec as X
+
+PASSED = {'Reentrancy', 'IntegerOU'}
 
 
 def one(path):
@@ -21,7 +24,7 @@ def one(path):
                 if out or 'tack too deep' not in why: break
             if out: break
         else: return [dict(path=path, error='does not compile')]
-        return [dict(r, path=path, solc='%d.%d.%d' % v) for r in P.verdicts(out['sources']['a.sol']['ast'], src, v)]
+        return [dict(r, path=path, solc='%d.%d.%d' % v) for r in P.verdicts(out['sources']['a.sol']['ast'], src, v) if r['class'] in PASSED or os.environ.get('ALL_CLASSES')]
     except Exception as e:
         import traceback; return [dict(path=path, error=repr(e)[:100] + traceback.format_exc()[-160:])]
 
