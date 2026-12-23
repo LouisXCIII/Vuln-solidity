@@ -31,3 +31,12 @@ modifiers and all internal functions it reaches is read once per contract that i
 - Also reported: how many hits of the old weak rules on the test files get the label SAFE. That is the cull rate, and it is not a measure of the rule's precision.
 
 If a class fails, it gives no labels. The mark is not loosened.
+
+## Before the test (development is closed, no test file has been read)
+- Development: two rounds with one AI grader each on 60 functions per class. Not called SAFE: 2 of 180 (Opus), then 1 of 180 (Sonnet). Repaired: ether paid to the caller without any record; credits to a
+  table that others can raise without paying in.
+- Known bugs: of the 174 functions of PR 21 and PR 26 that both graders called VULN and that are judged here, two were labelled SAFE at first. One was a fault (a struct built by the caller was taken for one in storage), the
+  other is another function of the same name. Real attacks (dev rows of PR 22 only, held rows not opened): one was labelled SAFE, NFT Trader (a locked function reads after the call what an
+  unlocked function can change). Both repaired; every known bug that compiles here is now silent. These sets are development data.
+- Test files: 24,000 files of the BSC folders, drawn with seed 20261225, because the whole is 45,262 files. If DoS gives fewer than 100 new families, the rest of the folders is run for DoS only.
+- Decoys are the PR 21 / PR 26 functions above (Ethereum), so graders could tell them by chain style, though nothing in the kit says so.
