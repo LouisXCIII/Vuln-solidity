@@ -1,0 +1,9 @@
+[package]
+name="evmd"
+version="0.1.0"
+edition="2021"
+[dependencies]
+revm={version="19",default-features=false,features=["std","secp256k1","dev"]}
+hex="0.4"
+[profile.release]
+debug=false
