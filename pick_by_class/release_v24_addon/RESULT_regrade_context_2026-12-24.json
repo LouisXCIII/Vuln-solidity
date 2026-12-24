@@ -1,0 +1,296 @@
+[
+ {
+  "id": "v24_Reentrancy_0020",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint calls the receiver before the character type counter is incremented, so nested mints pass the stale maxSupply check.",
+  "note_sonnet": "The per-type counter is incremented after _safeMint, so re-entry passes the maxSupply check with a stale count."
+ },
+ {
+  "id": "v24_Reentrancy_0069",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "mintAmountPerAccount[msg.sender]++ runs after _safeMint with no lock, so nested mints pass the maxMintAmount check.",
+  "note_sonnet": "mintAmountPerAccount is incremented after each _safeMint, so re-entering from onERC721Received on the last mint exceeds maxMintAmount."
+ },
+ {
+  "id": "v24_Reentrancy_0023",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintsOfAddress is increased after _mintLoop makes the receiver callbacks, with no lock, so the per-phase limit is bypassed.",
+  "note_sonnet": "_mintsOfAddress is updated after _mintLoop's safe-mint callbacks, so re-entry exceeds the per-address limit."
+ },
+ {
+  "id": "v24_Reentrancy_0052",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint runs before tokensMintedPerCategoryPerAddress and totalTokensMintedPerCategory are incremented, with no nonReentrant.",
+  "note_sonnet": "Per-wallet and per-category counters are incremented after _safeMint, so re-entry exceeds both caps."
+ },
+ {
+  "id": "v24_Reentrancy_0080",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint in the loop runs before _wl1MintedPerUser/_wl2MintedPerUser and _wl2Minted are increased, with no nonReentrant.",
+  "note_sonnet": "Per-user and minted counters are updated after _safeMint, so claim2 can be re-entered past the limit."
+ },
+ {
+  "id": "v24_Reentrancy_0072",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "addressToMinted[msg.sender] += _mintAmount runs after _mintTokens makes the callbacks, with no lock, so the 3-token limit is bypassed.",
+  "note_sonnet": "addressToMinted is incremented after _mintTokens, so re-entry bypasses the 3-token limit."
+ },
+ {
+  "id": "v24_DoS_0015",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "require(totalContents == address(this).balance) is broken by forced ether, and totalContents is never reduced after a payout.",
+  "note_sonnet": "require(totalContents == balance) is strict and totalContents is never reduced, so forced ETH or one withdrawal bricks withdraw."
+ },
+ {
+  "id": "v24_Reentrancy_0012",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "whitelist[msg.sender] = false is set after _safeMint with no lock, so one whitelist slot can claim repeatedly.",
+  "note_sonnet": "whitelist[msg.sender] is cleared after _safeMint, so claim can be re-entered."
+ },
+ {
+  "id": "v24_IntegerOU_0059",
+  "opus": "SAFE",
+  "sonnet": "SAFE",
+  "note_opus": "The unchecked totalSupply + _mintAmount wraps only for huge amounts, for which the push loop of _mintAmount iterations always runs out of gas.",
+  "note_sonnet": "The unchecked sum can wrap only for huge _mintAmount, and then the mint loop runs out of gas and reverts."
+ },
+ {
+  "id": "v24_Reentrancy_0030",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint(msg.sender, tokenId) runs before iAmIranian[msg.sender] = true, so the one-per-address limit is bypassed.",
+  "note_sonnet": "iAmIranian is set after _safeMint, so the one-per-address limit can be bypassed by re-entry."
+ },
+ {
+  "id": "v24_Reentrancy_0006",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint calls the receiver before _proposedExists[word2] = true, so the same citing word can be proposed again by re-entering.",
+  "note_sonnet": "_proposedExists[word2] is set after the _safeMint callbacks, so re-entry proposes the same word again."
+ },
+ {
+  "id": "v24_DoS_0123",
+  "opus": "SAFE",
+  "sonnet": "SAFE",
+  "note_opus": "The loop with require(success) runs over _owners, a short list set only by the admin, who can replace it.",
+  "note_sonnet": "The loop and require(success) cover only the owner-set _owners list, which the owner can replace."
+ },
+ {
+  "id": "v24_Reentrancy_0046",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_roundUserMints is increased after the _safeMint loop in mintTokensRandom, with no lock, so the round mint limit is bypassed.",
+  "note_sonnet": "_roundUserMints is updated after the _safeMint loop, so re-entry passes isMintingAllowed with a stale count."
+ },
+ {
+  "id": "v24_Reentrancy_0064",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint(msg.sender, supply + i) calls the receiver before perWallet[msg.sender] += num, so re-entering on the last iteration bypasses the wallet limit.",
+  "note_sonnet": "perWallet is incremented after the _safeMint loop, so re-entry on the last mint exceeds the wallet limit."
+ },
+ {
+  "id": "v24_DoS_0118",
+  "opus": "UNSURE",
+  "sonnet": "VULN",
+  "note_opus": "The loop over deposits is unbounded, but the callers of the internal addDepositData, which decide whether ordinary users can grow it, are not shown.",
+  "note_sonnet": "execDeposit loops and shifts the whole deposits array, which grows with deposits added through addDepositData (callers not shown, presumably users)."
+ },
+ {
+  "id": "v24_DoS_0011",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "eliteinvestors[position].addr.transfer(payout) in an unbounded loop, and the investors[lastPayout] transfer, let one reverting investor block everyone.",
+  "note_sonnet": "transfer to investors[lastPayout] can be made to revert by that investor, blocking all later investments."
+ },
+ {
+  "id": "v24_Reentrancy_0016",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "peraccount[msg.sender] is incremented after _safeMint calls onERC721Received, with no lock, so the per-account limit is bypassed.",
+  "note_sonnet": "peraccount is incremented after _safeMint, so the receiver can re-enter mint."
+ },
+ {
+  "id": "v24_Reentrancy_0049",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "isAirdropUsers[msg.sender] = false is set after _safeMint with no lock, so the airdrop can be claimed repeatedly.",
+  "note_sonnet": "isAirdropUsers[msg.sender] is cleared after _safeMint, so the receiver can re-enter airdrop repeatedly."
+ },
+ {
+  "id": "v24_Reentrancy_0066",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mint calls onERC1155Received before _supply++ and before _amountMintedSoFar[msg.sender] is written, so the allotment is bypassed.",
+  "note_sonnet": "_amountMintedSoFar is written after the _mint loop with onERC1155Received callbacks, so re-entry exceeds the allotment."
+ },
+ {
+  "id": "v24_DoS_0002",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "distributeETH loops over payable(luckAddress).transfer, so one NFT held by a rejecting contract reverts the whole distribution when picked.",
+  "note_sonnet": "The loop pushes transfer to random NFT holders, and a reverting holder makes the distribution revert when selected."
+ },
+ {
+  "id": "v24_Reentrancy_0050",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_guaranteedMinted[sender] is updated after the _mintItem loop makes the receiver callback, with no lock.",
+  "note_sonnet": "_guaranteedMinted is updated after the _safeMint loop, so re-entry exceeds the per-wallet maximum."
+ },
+ {
+  "id": "v24_Reentrancy_0058",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "whitelist[msg.sender] = false is set after safeMint, and a receiver can move the token out in the callback to pass the balance check and re-enter.",
+  "note_sonnet": "whitelist[msg.sender] is cleared after safeMint, so a receiver can move the token away and re-enter past the balance check."
+ },
+ {
+  "id": "v24_Reentrancy_0082",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint in the loop runs before WLaddressesMintedBalance[msg.sender] += numberOfTokens, so the presale limit is bypassed.",
+  "note_sonnet": "WLaddressesMintedBalance is incremented after the _safeMint loop, so re-entry mints past MAX_Pre_Mint."
+ },
+ {
+  "id": "v24_Reentrancy_0039",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "Address.sendValue refunds msg.sender before _safeMint updates numberMinted and _currentIndex, so re-entry repeats the refund and bypasses limits.",
+  "note_sonnet": "_currentIndex is written after the onERC721Received callbacks (and the refund call precedes _safeMint), so re-entry reads stale supply and reuses token ids."
+ },
+ {
+  "id": "v24_Reentrancy_0027",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintBatch calls the receiver before addressMintedBalance and availableTokens are updated, so the per-address limit is bypassed.",
+  "note_sonnet": "addressMintedBalance is updated after _mintBatch's receiver callback, bypassing the per-address limit."
+ },
+ {
+  "id": "v24_Reentrancy_0009",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintLoop calls _safeMint before mintedPerWallet[msg.sender] += _mintAmount, so the limit of 20 is bypassed.",
+  "note_sonnet": "mintedPerWallet is updated after _mintLoop calls _safeMint, so re-entry bypasses the per-wallet limit."
+ },
+ {
+  "id": "v24_Reentrancy_0024",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint calls the receiver before walletMinted[msg.sender]++, so nested mints pass the stale wallet check.",
+  "note_sonnet": "walletMinted is incremented after _safeMint and the supply check is only made at entry, so re-entry exceeds the wallet and supply limits."
+ },
+ {
+  "id": "v24_Reentrancy_0040",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "mintByWallet[msg.sender] += 1 runs after _safeMint with no lock, so the wallet limit check reads a stale count.",
+  "note_sonnet": "mintByWallet is incremented after _safeMint, so re-entry bypasses the per-wallet limit."
+ },
+ {
+  "id": "v24_Reentrancy_0048",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint in the loop runs before isWhitelisted[msg.sender] += numberOfTokens, so the limit of 3 is bypassed.",
+  "note_sonnet": "isWhitelisted[msg.sender] is incremented after the _safeMint loop, so re-entry bypasses the limit of 3."
+ },
+ {
+  "id": "v24_DoS_0005",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "require(address(this).balance == msg.value) is a strict balance equality that forced ETH breaks, so all later bids revert.",
+  "note_sonnet": "The strict equality requires on the ticket balance and address(this).balance can be broken by anyone donating a ticket or forcing ETH, blocking all bids."
+ },
+ {
+  "id": "v24_Reentrancy_0060",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintLoop calls _safeMint before ogListMinted or whitelistMinted is set to true, so an address can mint repeatedly.",
+  "note_sonnet": "ogListMinted/whitelistMinted are set after _mintLoop, so the receiver can re-enter and mint repeatedly."
+ },
+ {
+  "id": "v24_Reentrancy_0005",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "addressToRoyalty[msg.sender] = 0 runs after msg.sender.call{value: ...}, with no lock, so the royalty can be withdrawn repeatedly.",
+  "note_sonnet": "msg.sender.call sends the royalty before addressToRoyalty[msg.sender] is set to 0."
+ },
+ {
+  "id": "v24_Reentrancy_0025",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintItem calls _safeMint before _minted[sender] is updated, so the _maxMint limit is bypassed.",
+  "note_sonnet": "_minted[sender] is updated after the mint loop, so re-entry bypasses _maxMint."
+ },
+ {
+  "id": "v24_Reentrancy_0053",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_artistAddress.call{value: commission} runs before hashes[_artistAddress].push(hash), so the artist can re-enter with the same signature and defeat the uniqueness check.",
+  "note_sonnet": "Commission is sent to _artistAddress by call before hashes is pushed, so that contract can re-enter and mint a duplicate of the unique item."
+ },
+ {
+  "id": "v24_Reentrancy_0063",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint calls the receiver before _whitelist[msg.sender] = mintCount + minted, so re-entry on the last iteration bypasses the limit of 2.",
+  "note_sonnet": "_whitelist is written after the _safeMint loop, so re-entry on the last mint exceeds the cap of two."
+ },
+ {
+  "id": "v24_Reentrancy_0032",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint calls the receiver before tokensMintedByAddress[msg.sender] = tokens, so re-entry on the last iteration bypasses the address limit.",
+  "note_sonnet": "tokensMintedByAddress is written after the _safeMint loop, so re-entry on the last mint exceeds the per-address cap."
+ },
+ {
+  "id": "v24_Reentrancy_0077",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_incrementSproutFee(parentId) runs after the _safeMint callback with no lock, so nested mints pay the stale lower sprout fee.",
+  "note_sonnet": "_safeMint calls back to the minter before _incrementSproutFee, so re-entrant mints pay the stale lower sprout fee."
+ },
+ {
+  "id": "v24_Reentrancy_0038",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_mintAction calls _safeMint before whitelistClaimed[to].increment(), so the limit of one per user is bypassed.",
+  "note_sonnet": "whitelistClaimed is incremented after _safeMint, so a re-entrant receiver reuses the coupon past the per-user limit."
+ },
+ {
+  "id": "v24_Reentrancy_0042",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_safeMint in the loop runs before allowList[msg.sender] = 0, so nested calls mint more than the allowance.",
+  "note_sonnet": "allowList is zeroed after the _safeMint loop, so re-entry mints beyond the allocation."
+ },
+ {
+  "id": "v24_Reentrancy_0029",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_whitelistMinted/_accountMinted are increased after _safeMint in _mint(address), with no lock, so canMintCount is stale on re-entry.",
+  "note_sonnet": "_whitelistMinted/_accountMinted are incremented after _safeMint, so a re-entrant mint passes canMintCount with stale counts."
+ },
+ {
+  "id": "v24_Reentrancy_0019",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "whitelist[msg.sender] = whitelistAllowance - amount is written after the _safeMint loop, with no lock, from a cached allowance.",
+  "note_sonnet": "whitelist allowance is reduced after the _safeMint loop, so re-entering on the last mint reuses it."
+ },
+ {
+  "id": "v24_IntegerOU_0037",
+  "opus": "VULN",
+  "sonnet": "VULN",
+  "note_opus": "_amount += _amounts[i] is unchecked in Solidity 0.4.24 with caller-chosen amounts, so the sum wraps while huge locked balances are recorded.",
+  "note_sonnet": "_amount += _amounts[i] wraps in 0.4.24, so a tiny transfer can push huge locked balances onto the recipient."
+ }
+]

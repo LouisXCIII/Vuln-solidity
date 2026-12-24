@@ -112,9 +112,9 @@ Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dò
 ## Tái lập
 `build_addon.py` dựng lại gói từ `v2.4/build_inputs/candidates.jsonl.gz` và nguồn sanctuary. `measure/` là các script đã chạy một lần để tạo ứng viên; chúng giữ nguyên đường dẫn của máy ảo. `files_read.txt.gz` liệt kê 26.927 file đã dùng: các lần đo sau không được coi chúng là chưa mở.
 
-## 2026-12-24: 31 SAFE rows to leave out
+## 2026-12-24: 32 SAFE rows to leave out
 
-`DROP_ROWS_2026-12-24.txt` (reasons in the `.json`): 17 IntegerOU and 14 DoS rows, 8 of them train candidates (6 IntegerOU, 2 DoS). Pass it to `merge_addon.py --exclude`.
+`DROP_ROWS_2026-12-24.txt` (reasons in the `.json`): 17 IntegerOU and 15 DoS rows, 9 of them train candidates (6 IntegerOU, 3 DoS). Pass it to `merge_addon.py --exclude`.
 
 - Cause: `measure/neg_id.py` used the path walker of PR 26, which stops after 24 paths without saying so. `LpSwap.BuyTime` has 34 paths and wraps on one that was never walked, so "z3: none can wrap" was wrong. Alerts are not affected: a missed path can only lose an alert.
 - Found by the dataset-factory thread, which ran 146 of the 150 IntegerOU SAFE rows with random transactions: 11 wrapped, 1 on a first call, 10 only after another call (often an open mint).
@@ -126,3 +126,10 @@ Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dò
 
 - Of the 275 trainable Timestamp positives only 87 read `now` / `block.timestamp` in the function the row holds. 171 read it in a helper or modifier, 17 could not be read (`measure/ts_callees.py`; 492 of 537 rows, reserved ones included, could be read and every one of them reaches the block time). `callee_code` was left empty, so whoever sees only the row cannot see the defect. The local session reports that about 89 % of graded Timestamp positives turned SAFE; it is not known yet whether those are these rows. Until then all add-on Timestamp rows have weight 0 in `APPROVAL_PROPOSAL.json`. Afterwards a positive may count only if its final slice shows the block time.
 - `split_eval_train.py` splits graded DoS families, 51 for evaluation and the rest for training, by hash inside each (label, source, era) cell.
+
+## 2026-12-24: what a grader must see
+
+- The local session found that its own grading kits showed only the bare function. Rows graded that way (REEN_024, INT_011, DOS_D1, the 151 DoS families, FN_ENTRY, and 21 IntegerOU rows made by writing 2^256-1 into storage) have weight 0 until two graders agree on a complete page. `WEAK_OPTION_RULES.json` now has DOS_D1 off as well.
+- `grading_context/NGU_CANH_CHAM.md` is the specification, with a class-by-class account of the kits behind this package. `grading_context/context_page.py` builds such pages from whole source files and marks incomplete ones.
+- 42 train rows of this package had been graded on pages that lacked a helper or a modifier body (34 Reentrancy, 6 DoS, 2 IntegerOU). Graded again blind with 62 decoys (both graders right on all 62): 41 keep their label, `v24_DoS_0118` is dropped. Verdicts in `RESULT_regrade_context_2026-12-24.json`.
+- `measure/recheck_setter.py` skipped modifier bodies in newer Solidity; fixed. The rerun flags 83 rows instead of 95 and finds no further row to drop.

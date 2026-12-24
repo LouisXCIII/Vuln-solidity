@@ -122,5 +122,9 @@
  "v24_DoS_0243": {
   "why": "read, not run: doubtful: a solved bounty can be claimed again, which can empty the contract for the others",
   "use": "train_candidate"
+ },
+ "v24_DoS_0118": {
+  "why": "graded again with modifiers and helpers shown: one AI unsure, one says vulnerable; the callers that decide it were not shown",
+  "use": "train_candidate"
  }
 }

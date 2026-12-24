@@ -1,7 +1,7 @@
 {
  "approved_by": null,
  "date": null,
- "note": "right = share of weak-positive ROWS that are right (1 - noise per row), measured on train v2.3 by the local session, 100 clone clusters per class, two blind AI graders. Per cluster: IntegerOU 13/100, DoS 19/100, Reentrancy 26/100. DOS_D1 30/43 is the figure of the local session (report of 2026-12-24); fresh_sample is true on its word and has to be confirmed. DOS_003 and INT_011 (0.080) are off like the rest of their class; REEN_024 only counts through graded rows.",
+ "note": "right = share of weak-positive ROWS that are right, measured on train v2.3 by the local session, two blind AI graders that saw only the bare function (no modifiers, callers or state). So the figures are provisional. All three classes are off: that calls no function safe, it only stops the weak label from counting. DOS_D1 (30/43) is off too until its 43 clusters are graded again with context (grading_context/).",
  "classes": {
   "Reentrancy": {
    "mode": "off",
@@ -19,15 +19,7 @@
    "mode": "off",
    "right": 0.14,
    "n": 100,
-   "also_tiers": [],
-   "rules": {
-    "DOS_D1": {
-     "mode": "scale",
-     "k": 30,
-     "n": 43,
-     "fresh_sample": true
-    }
-   }
+   "also_tiers": []
   }
  },
  "negatives": "match",
