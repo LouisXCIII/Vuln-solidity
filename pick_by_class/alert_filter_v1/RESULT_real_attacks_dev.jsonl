@@ -1,0 +1,21 @@
+{"id": "dhl:20220824:luckytiger-nft", "cls": "Timestamp", "pid": "TIME_V14_RANDOM_PAYOUT", "contract": "luckytiger", "function": "publicMint", "keep": true, "why": "SEEN {'restart': 0, 'value': 100000000000000000, 'fixed': 2}"}
+{"id": "dhl:20221122:aur", "cls": "AccessControl", "pid": "ACC_V15_OPEN_SETTER", "contract": "AurumNodePool", "function": "changeNodePrice", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20221122:aur", "cls": "AccessControl", "pid": "ACC_V15_OPEN_SETTER", "contract": "AurumNodePool", "function": "changeRewardPerNode", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20210804:waultfinace", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "WUSDMaster", "function": "stake", "keep": true, "why": "SEEN {'restart': 3, 'value': 0, 'fixed': 5}"}
+{"id": "dhl:20220908:ragnarok-online-invasion", "cls": "AccessControl", "pid": "ACC_V14_AUTH_WRITE", "contract": "ROIToken", "function": "transferOwnership", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20221129:seaman", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "SEAMAN", "function": "swapAndLiquifyV1", "keep": true, "why": "SEEN {'restart': 3, 'value': 0, 'fixed': 3}"}
+{"id": "dhl:20221123:num", "cls": "AccessControl", "pid": "ACC_V14_SPEND_APPROVAL", "contract": "AnyswapV4Router", "function": "anySwapOutUnderlyingWithPermit", "keep": false, "why": "NOT_SEEN 18 runs"}
+{"id": "dhl:20230506:melo", "cls": "AccessControl", "pid": "ACC_V14_OPEN_MINT", "contract": "cERC20", "function": "mint", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20230531:erc20tokenbank", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "ExchangeBetweenPools", "function": "doExchange", "keep": true, "why": "SEEN {'restart': 4, 'value': 0, 'fixed': 3}"}
+{"id": "dhl:20230615:depusdt-levusdc", "cls": "AccessControl", "pid": "ACC_V15_OPEN_APPROVE", "contract": "DepErc20", "function": "approveToken", "keep": true, "why": "CONFIRMED empty number=0"}
+{"id": "dhl:20221018:hpay", "cls": "AccessControl", "pid": "ACC_V15_LONE_SETTER", "contract": "MintableAutoCompundRelockBonus", "function": "setToken", "keep": false, "why": "NOT_SEEN 15 runs"}
+{"id": "dhl:20230715:usdtstakingcontract28", "cls": "AccessControl", "pid": "ACC_V15_OPEN_APPROVE", "contract": "USDTStakingContract28", "function": "tokenAllowAll", "keep": false, "why": "NOT_SEEN 18 runs"}
+{"id": "dhl:20240311:binemon", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "Binemon", "function": "sweepTokenForMarketing", "keep": true, "why": "SEEN {'restart': 3, 'value': 0, 'fixed': 0}"}
+{"id": "dhl:20240408:squid", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_QUOTE", "contract": "SquidTokenSwap", "function": "sellSwappedTokens", "keep": true, "why": "SEEN {'restart': 0, 'value': 0, 'fixed': 6}"}
+{"id": "dhl:20240814:yodlrouter", "cls": "AccessControl", "pid": "ACC_V14_SPEND_APPROVAL", "contract": "YodlRouter", "function": "transferFee", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20241123:ak1111", "cls": "AccessControl", "pid": "ACC_V14_OPEN_MINT", "contract": "AkashaOFT", "function": "nonblockingLzReceive1", "keep": true, "why": "CONFIRMED empty number=1000"}
+{"id": "dhl:20241203:pledge", "cls": "AccessControl", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "Pledge", "function": "swapTokenU", "keep": false, "why": "NOT_SEEN {'finished': 83}"}
+{"id": "dhl:20241223:moonhacker", "cls": "AccessControl", "pid": "ACC_V15_CALLBACK_CALLER", "contract": "MoonHacker", "function": "executeOperation", "keep": false, "why": "no check"}
+{"id": "dhl:20231205:bearndao", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "BvaultsStrategy", "function": "convertDustToEarned", "keep": true, "why": "SEEN {'restart': 3, 'value': 0, 'fixed': 14}"}
+{"id": "dhl:20221006:res-token", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_ZERO", "contract": "BEP20TokenA", "function": "thisAToB", "keep": true, "why": "SEEN {'restart': 3, 'value': 0, 'fixed': 2}"}
+{"id": "dhl:20210125:sushi-badger-digg", "cls": "TOD", "pid": "TOD_TOD_V15_SWAP_QUOTE", "contract": "SushiMaker", "function": "convert", "keep": false, "why": "NOT_SEEN {'finished': 375}"}
