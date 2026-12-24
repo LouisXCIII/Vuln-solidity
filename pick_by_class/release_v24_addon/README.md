@@ -118,5 +118,5 @@ Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dò
 
 - Cause: `measure/neg_id.py` used the path walker of PR 26, which stops after 24 paths without saying so. `LpSwap.BuyTime` has 34 paths and wraps on one that was never walked, so "z3: none can wrap" was wrong. Alerts are not affected: a missed path can only lose an alert.
 - Found by the dataset-factory thread, which ran 146 of the 150 IntegerOU SAFE rows with random transactions: 11 wrapped, 1 on a first call, 10 only after another call (often an open mint).
-- Recheck with every path (`measure/recheck_neg.py`): 278 rows made by `neg_id.py`, 1 wrong (the same one). 6 more could not be finished or proved and are dropped too. `neg_id.py` now walks every path (`measure/full_walk.py`) and gives no label when paths are left over.
+- Recheck with every path (`measure/recheck_neg.py`): 278 rows made by `neg_id.py`, 1 wrong (the same one). 7 more could not be finished or proved and are dropped too. `neg_id.py` now walks every path (`measure/full_walk.py`) and gives no label when paths are left over.
 - Limit that stays: 69 of the 132 IntegerOU rows that finished are proved only if a stored balance is below 2^128. An open mint breaks that.
