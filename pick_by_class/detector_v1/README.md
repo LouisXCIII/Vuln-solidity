@@ -55,7 +55,7 @@ UnusedReturn passed its mark (at most 2 wrong in 100, 1 in 50): 150 of 150, both
 `group` in every alert: `slippage` (T1), `low_level_call` (U1, a class name only). A `transfer` declared without a return value never alerts.
 
 ## After the one-time run
-v1 stays as frozen and is not measured again. A changed detector is a new version with a new protocol, starting at file 10,001 of the registered order. Three of the four unconfirmed alerts can be told by a mechanical check.
+v1 stays as frozen and is not measured again. A changed detector is a new version with a new protocol, starting at file 10,001 of the registered order. Three of the four unconfirmed alerts can be told by a mechanical check. That version is `../detector_v2/`, which passed; the order is now used up to file 45,000.
 
 ## Limits
 An alert says that the shape is there and that the code can be run into the claimed effect with invented storage; not that money can be lost, and not that a silent file is safe. Recall is low and not measured here.
