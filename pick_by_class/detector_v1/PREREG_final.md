@@ -1,9 +1,9 @@
-# The one-time measurement of detector v1: protocol (draft 2026-12-24)
+# The one-time measurement of detector v1: protocol (in force since 2026-12-24)
 
 The registered list (paths only): project files, `detector_v1/hop_dong_giu_lai_CHUA_MO.txt`.
 
-**Status: DRAFT. Nothing here has been run and no reserved contract has been opened.** It takes effect when louis has seen the frozen version and this file and says go; the date and the commit go into section 9.
-Until then sections 1 to 8 may change, and only for reasons that do not come from a reserved contract.
+**Status: IN FORCE.** louis saw the frozen version and chose "Đo gộp, rồi đo riêng bỏ UnusedReturn" on 2026-12-24, 10:11 (Asia/Ho_Chi_Minh).
+Sections 1 to 9 do not change from this commit on. No reserved contract had been opened when it was made.
 
 ## 1. What is claimed
 Among the alerts of the frozen detector on the reserved contracts, one per class and near-duplicate cluster, leaving out clusters already met in development, the share that is right.
@@ -66,5 +66,10 @@ Beside it, not part of the decision: 100 confirmed units drawn at random for a p
 ## 8. One time
 This version is measured once. Failing is final for this version. A changed detector is a new version with a new protocol and starts after the last scanned block. Results of versions are listed side by side, never added up, and the number of attempts is always given.
 
-## 9. To fill in before the go
-Commit of the frozen version: ____ · SHA-256 of the decoy file: ____ · graders' exact models: ____ · T1 ____ U1 ____ · go given by louis on: ____
+## 9. Filled in before the scan
+- Frozen version: the 15 files and 84 compilers named in `FROZEN.json` as of commit 9d2730c; `detector.frozen()` returned `[]`.
+- Decoys: `measure/decoys.py` and `measure/decoy_kits.py`, from development contracts only. 546 decoys, 61 SAFE and 30 VULN for each of six kits (A1 to A3 for the looks of A, B1 to B3 for those of B), one per cluster, none in two kits, none like an item of the UnusedReturn kit of the same day. SHA-256 `7be46ad4782b0cd858553f0cddb77de4c1771430f9db1b2ad37ce8753a60ce90`. The file holds the answers, so it is kept in the project files under `detector_v1/key/`, away from the graders.
+- Limits of the decoys: only 5 SAFE decoys exist for CallToUnknown and 29 for TOD. B2 has 6 SAFE for TOD, B3 has none for TOD or CallToUnknown. AccessControl and Timestamp fill the places. Decoy truth comes from a known edit, a guard on the page, or the run; Claude read a sample and removed decoys whose guard does not check the caller. VULN decoys are mostly alerts whose effect was seen when run, so they are no harder than the units.
+- Graders: the `opus` and `sonnet` models of the agent tool on 2026-12-24, which this environment names Claude Opus 5.6 and Claude Sonnet 5.6.
+- T1 and U1: still open. Slippage counts as TOD, and dropped `.call` / `.send` as UnusedReturn. The groups stay apart in every table.
+- Go given by louis: 2026-12-24, 10:11.
