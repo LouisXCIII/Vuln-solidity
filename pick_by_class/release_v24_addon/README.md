@@ -111,3 +111,12 @@ Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dò
 
 ## Tái lập
 `build_addon.py` dựng lại gói từ `v2.4/build_inputs/candidates.jsonl.gz` và nguồn sanctuary. `measure/` là các script đã chạy một lần để tạo ứng viên; chúng giữ nguyên đường dẫn của máy ảo. `files_read.txt.gz` liệt kê 26.927 file đã dùng: các lần đo sau không được coi chúng là chưa mở.
+
+## 2026-12-24: 18 SAFE rows to leave out
+
+`DROP_ROWS_2026-12-24.txt` (reasons in the `.json`): 17 IntegerOU and 1 DoS row, 6 of them train candidates. Pass it to `merge_addon.py --exclude`.
+
+- Cause: `measure/neg_id.py` used the path walker of PR 26, which stops after 24 paths without saying so. `LpSwap.BuyTime` has 34 paths and wraps on one that was never walked, so "z3: none can wrap" was wrong. Alerts are not affected: a missed path can only lose an alert.
+- Found by the dataset-factory thread, which ran 146 of the 150 IntegerOU SAFE rows with random transactions: 11 wrapped, 1 on a first call, 10 only after another call (often an open mint).
+- Recheck with every path (`measure/recheck_neg.py`): 278 rows made by `neg_id.py`, 1 wrong (the same one). 6 more could not be finished or proved and are dropped too. `neg_id.py` now walks every path (`measure/full_walk.py`) and gives no label when paths are left over.
+- Limit that stays: 69 of the 132 IntegerOU rows that finished are proved only if a stored balance is below 2^128. An open mint breaks that.

@@ -1,0 +1,74 @@
+{
+ "v24_IntegerOU_0058": {
+  "why": "wraps when run after another call",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0067": {
+  "why": "wraps when run after another call",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0069": {
+  "why": "recheck ran out of time",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0071": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0103": {
+  "why": "a loop needs more rounds than were walked",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0108": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0125": {
+  "why": "recheck ran out of time",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0145": {
+  "why": "wraps when run: one call, no path limit hit it before",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0157": {
+  "why": "recheck ran out of time",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0158": {
+  "why": "recheck ran out of time",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0159": {
+  "why": "solver gave no answer on every path",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0175": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0190": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0191": {
+  "why": "wraps when run after another call",
+  "use": "train_candidate"
+ },
+ "v24_IntegerOU_0192": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0193": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_IntegerOU_0198": {
+  "why": "wraps when run after another call",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0259": {
+  "why": "more than 1,500 paths",
+  "use": "out_of_balance"
+ }
+}

@@ -4,7 +4,8 @@ DoS: ether goes only to the caller or to a list that the caller gives; no loop o
 import sys,os,re,json,time
 os.environ.setdefault('SOLC_DIR',os.path.expanduser('~/.solcx')); W=os.environ.get('W','/home/user/w/')
 sys.path[:0]=[W+'ebu8y4/pick_by_class/rules_v14_int_dos',W+'v9o3ee/pick_by_class/rules_v13']; sys.setrecursionlimit(8000)
-import z3, facts as F, symwalk as S, int_dos as I, ur_typed as U
+import z3, facts as F, full_walk; full_walk.load(W+'ebu8y4/pick_by_class/rules_v14_int_dos')   # every path, see full_walk.py
+import symwalk as S, int_dos as I, ur_typed as U
 from symwalk import names
 SRC='/home/user/b/src/'; own=re.compile(r'owner|admin|\bonly|minter|govern|auth',re.I)
 def unsat(cs):
@@ -17,7 +18,7 @@ def ints(u,v,t0):
             if time.time()-t0>8 or not f.get('name') or len(c)>1800 or not re.search(r'[-+*]=?\s*_?[a-z]',c) or own.search(c) or 'int' not in I.relevant(leaf,f,True): continue
             try: x=S.Exec(leaf,f,True); x.never=I.never(leaf)
             except (S.Budget,RecursionError): continue
-            n=0; ok=True
+            n=0; ok=not x.cut and not x.loopcut
             for p in x.paths:
                 if any(k[:2]=='U:' for c0 in p.cons for k in names(c0)): ok=False
                 w=I.world(x,p)
@@ -42,6 +43,7 @@ def pays(u,v,t0):
             if any(m.get('nodeType')=='Identifier' and m.get('referencedDeclaration') in leaf.state for n in loops for m in F._walk(n)): continue
             try: x=S.Exec(leaf,f,v<(0,8,0)); x.never=I.never(leaf)
             except (S.Budget,RecursionError): continue
+            if x.cut: continue
             sends=[s0 for p in x.paths for s0 in p.sends]
             if not sends or any(p.exts for p in x.paths) or any('U:' in str(k) for p in x.paths for c0 in p.cons for k in names(c0)): continue
             kinds={(I.var_of(s0['target']) or '?') for s0 in sends}
