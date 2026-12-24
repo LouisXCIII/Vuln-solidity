@@ -1,0 +1,47 @@
+{
+ "note": "Written by hand (Claude, 2026-12-22) after reading the run labels of the first 3,939 npm files, and committed before the second set of files was compiled. Each is one hypothesis, so it needs 14 clean families for a 0.80 bound, not 21.",
+ "signatures": [
+  {
+   "signature_id": "HS1_AC_OPEN_ADDRESS",
+   "class_id": "AccessControl",
+   "says": "an entry function writes an address into contract storage, and neither it, its modifiers nor its helpers compare the caller, look the caller up, pass the caller on, check a signature, or test the value they overwrite",
+   "all": [
+    "C:entry",
+    "C:write_address"
+   ],
+   "none": [
+    "C:sender_compared",
+    "C:cond_via_sender_fn",
+    "C:cond_state_by_sender",
+    "C:cond_extcall_with_sender",
+    "C:cond_internal_with_sender",
+    "C:internal_with_sender",
+    "C:tx_origin",
+    "C:ecrecover",
+    "C:cond_on_written_state",
+    "C:cond_written_state_zero",
+    "C:cond_on_written_bool"
+   ]
+  },
+  {
+   "signature_id": "HS1_CTU_OPEN_CALL",
+   "class_id": "CallToUnknown",
+   "says": "an entry function makes a low-level call, and neither it, its modifiers nor its helpers compare the caller, look the caller up, pass the caller on, check a signature, or test a flag they set",
+   "all": [
+    "C:entry",
+    "C:lowlevel"
+   ],
+   "none": [
+    "C:sender_compared",
+    "C:cond_via_sender_fn",
+    "C:cond_state_by_sender",
+    "C:cond_extcall_with_sender",
+    "C:cond_internal_with_sender",
+    "C:internal_with_sender",
+    "C:tx_origin",
+    "C:ecrecover",
+    "C:cond_on_written_bool"
+   ]
+  }
+ ]
+}

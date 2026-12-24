@@ -1,0 +1,316 @@
+{
+ "date": "2026-12-22",
+ "source": "tintinweb/smart-contract-sanctuary-ethereum @ 015d0105, contracts/mainnet 00-df; 300,832 files, 273,006 left after exact copies within a shard; e0-ff not opened",
+ "note": "EXPERIMENT-ONLY. All readings by one Claude, no second grader. Labels are code properties found by running, not vulnerabilities.",
+ "unused_return": {
+  "sample": "748 random contracts that transfer something, 711 compiled",
+  "rows": 439,
+  "positive": 191,
+  "before_simplify": {
+   "right": 105,
+   "decided": 105,
+   "undecided": 13,
+   "recall": 0.55,
+   "families": "76/76",
+   "bound": 0.961
+  },
+  "after_simplify": {
+   "right": 172,
+   "decided": 172,
+   "undecided": 28,
+   "recall": 0.901,
+   "families": "99/99",
+   "bound": 0.97
+  },
+  "rule_v13": {
+   "right": 180,
+   "decided": 180,
+   "undecided": 30,
+   "recall": 0.942,
+   "families": "100/100",
+   "bound": 0.97
+  }
+ },
+ "reentrancy": {
+  "candidates": "3,601 functions in 2,799 contracts after a text filter",
+  "second_version_first_half": {
+   "contracts": 1483,
+   "compiled": 1315,
+   "alerts": 15,
+   "right": 7,
+   "right_same_project": 5,
+   "right_only_if_the_signed_target_is_hostile": 2,
+   "wrong": 8
+  },
+  "third_version_second_half": {
+   "contracts": 1316,
+   "compiled": 1177,
+   "alerts": 15,
+   "right": 6,
+   "projects": 11,
+   "projects_right": 2,
+   "wrong": 9
+  },
+  "rule_v14_alerts_on_these_files": 0,
+  "alerts": [
+   {
+    "contract": "C3Coin",
+    "function": "transfer",
+    "shape": "CHECK_CALL_WRITE",
+    "reading": "wrong",
+    "why": "SafeMath subtraction after the call reverts a second spend"
+   },
+   {
+    "contract": "OCTOPUS_MINT",
+    "function": "mintLoop",
+    "shape": "CHECK_CALL_WRITE",
+    "reading": "wrong",
+    "why": "the flag only stops a sale, no gain"
+   },
+   {
+    "contract": "ProxyAdmin",
+    "function": "upgradeAndCall",
+    "shape": "CHECK_CALL_WRITE",
+    "reading": "wrong",
+    "why": "owners only, written as a || b"
+   },
+   {
+    "contract": "NFTX3",
+    "function": "money",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "a bot that only checks its own profit"
+   },
+   {
+    "contract": "CallistoBridge",
+    "function": "claimToContract",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "transaction marked as done before the call"
+   },
+   {
+    "contract": "LFeiPair",
+    "function": "swap",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "both sides are measured again after the call"
+   },
+   {
+    "contract": "TornadoMEV",
+    "function": "withdraw",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "the fee is passed on"
+   },
+   {
+    "contract": "BasicMultiToken",
+    "function": "lend",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "borrowed tokens can be deposited with bundle() for shares; later versions of the project added inLendingMode"
+   },
+   {
+    "contract": "LendingPool",
+    "function": "flashLoan",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "no deposit function in the contract"
+   },
+   {
+    "contract": "Armorer",
+    "function": "yoink",
+    "shape": "BALANCE_GAP",
+    "reading": "wrong",
+    "why": "pays out its whole balance anyway"
+   },
+   {
+    "contract": "NftLimitSwapVerifier",
+    "function": "tokenToNft",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "the same received tokens settle two orders; project of the development pairs"
+   },
+   {
+    "contract": "NftLimitSwapVerifier",
+    "function": "nftToToken",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "the same received tokens settle two orders; project of the development pairs"
+   },
+   {
+    "contract": "NftLimitSwapVerifier",
+    "function": "nftToNft",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "the same received tokens settle two orders; project of the development pairs"
+   },
+   {
+    "contract": "LimitApprovalSwapVerifier",
+    "function": "tokenToToken",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "the same received tokens settle two orders; project of the development pairs"
+   },
+   {
+    "contract": "LimitApprovalSwapVerifier",
+    "function": "tokenToEth",
+    "shape": "BALANCE_GAP",
+    "reading": "right",
+    "why": "the same received tokens settle two orders; project of the development pairs"
+   }
+  ]
+ },
+ "access_control": {
+  "labels": "2,461 contracts picked for a function without modifier that stores an address: 85 positive rows in 74 families, 560 negative, more than 2,000 undecided",
+  "next_1500": {
+   "HS2_AC_OPEN_SETTING": {
+    "alerts": 12,
+    "decided": 10,
+    "right": 10,
+    "families": "10/10",
+    "bound": 0.741,
+    "undecided": 2,
+    "positives": 51
+   },
+   "HS2_CTU_RAW_CALL": {
+    "alerts": 0,
+    "decided": 0,
+    "right": 0,
+    "families": "0/0",
+    "bound": null,
+    "undecided": 0,
+    "positives": 0
+   },
+   "HS3_AC_ODD_SETTING": {
+    "alerts": 9,
+    "decided": 8,
+    "right": 8,
+    "families": "8/8",
+    "bound": 0.688,
+    "undecided": 1,
+    "positives": 51
+   },
+   "HS3_AC_ODD_ENTRY": {
+    "alerts": 0,
+    "decided": 0,
+    "right": 0,
+    "families": "0/0",
+    "bound": null,
+    "undecided": 0,
+    "positives": 51
+   },
+   "L2_AC_IGNORING_UNDECIDED": {
+    "alerts": 34,
+    "decided": 24,
+    "right": 22,
+    "families": "22/24",
+    "bound": 0.76,
+    "undecided": 10,
+    "positives": 51
+   },
+   "L22_AC_TAKE": {
+    "alerts": 11,
+    "decided": 11,
+    "right": 11,
+    "families": "11/11",
+    "bound": 0.762,
+    "undecided": 0,
+    "positives": 51
+   },
+   "L22_AC_PARAM": {
+    "alerts": 5,
+    "decided": 3,
+    "right": 3,
+    "families": "3/3",
+    "bound": 0.368,
+    "undecided": 2,
+    "positives": 51
+   }
+  },
+  "remaining_1965": {
+   "picked": "every unused contract with a function that stores msg.sender and shows no condition, a superset of what L22_AC_TAKE can fire on",
+   "HS2_AC_OPEN_SETTING": {
+    "alerts": 4,
+    "decided": 3,
+    "right": 3,
+    "families": "3/3",
+    "bound": 0.368,
+    "undecided": 1,
+    "positives": 77
+   },
+   "HS2_CTU_RAW_CALL": {
+    "alerts": 0,
+    "decided": 0,
+    "right": 0,
+    "families": "0/0",
+    "bound": null,
+    "undecided": 0,
+    "positives": 0
+   },
+   "HS3_AC_ODD_SETTING": {
+    "alerts": 2,
+    "decided": 2,
+    "right": 2,
+    "families": "2/2",
+    "bound": 0.224,
+    "undecided": 0,
+    "positives": 77
+   },
+   "HS3_AC_ODD_ENTRY": {
+    "alerts": 0,
+    "decided": 0,
+    "right": 0,
+    "families": "0/0",
+    "bound": null,
+    "undecided": 0,
+    "positives": 77
+   },
+   "L2_AC_IGNORING_UNDECIDED": {
+    "alerts": 59,
+    "decided": 50,
+    "right": 50,
+    "families": "44/44",
+    "bound": 0.934,
+    "undecided": 9,
+    "positives": 77
+   },
+   "L22_AC_TAKE": {
+    "alerts": 50,
+    "decided": 46,
+    "right": 46,
+    "families": "40/40",
+    "bound": 0.928,
+    "undecided": 4,
+    "positives": 77
+   },
+   "L22_AC_PARAM": {
+    "alerts": 7,
+    "decided": 5,
+    "right": 5,
+    "families": "5/5",
+    "bound": 0.549,
+    "undecided": 2,
+    "positives": 77
+   }
+  },
+  "take_over_undecided_counted_as_wrong": {
+   "families": "40/43",
+   "bound": 0.829
+  },
+  "read_by_claude": {
+   "L22_AC_TAKE": {
+    "alerts": 61,
+    "real": 44,
+    "demo": 7,
+    "unclear": 2,
+    "wrong": 8
+   },
+   "HS3_AC_ODD_SETTING": {
+    "alerts": 36,
+    "real": 16,
+    "unclear": 5,
+    "wrong": 15
+   }
+  }
+ }
+}

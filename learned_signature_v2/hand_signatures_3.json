@@ -1,0 +1,77 @@
+{
+ "note": "Third version, written by hand (Claude, 2026-12-22) after reading the 61 alerts of the second one and all version pairs. New idea: an open setter counts only when the same contract guards other functions. Committed before the functions of older package versions were scored.",
+ "signatures": [
+  {
+   "signature_id": "HS3_AC_ODD_SETTING",
+   "class_id": "AccessControl",
+   "says": "as HS2_AC_OPEN_SETTING, and another entry function of the contract does check its caller",
+   "all": [
+    "C:entry",
+    "G:setting_from_param",
+    "G:others_guarded"
+   ],
+   "none": [
+    "C:sender",
+    "C:sender_compared",
+    "C:cond_via_sender_fn",
+    "C:cond_state_by_sender",
+    "C:cond_extcall_with_sender",
+    "C:cond_internal_with_sender",
+    "C:internal_with_sender",
+    "C:tx_origin",
+    "C:ecrecover",
+    "C:cond_on_written_state",
+    "C:cond_written_state_zero",
+    "C:cond_on_written_bool",
+    "G:initializer",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:this_compared",
+    "G:modifier_asks_outside",
+    "G:outside_gets_sender",
+    "G:library",
+    "G:param_looked_up",
+    "G:param_hashed",
+    "G:always_reverts",
+    "G:calls_unwritten_function"
+   ]
+  },
+  {
+   "signature_id": "HS3_AC_ODD_ENTRY",
+   "class_id": "AccessControl",
+   "says": "the same for a mapping entry whose key and value both come from the parameters",
+   "all": [
+    "C:entry",
+    "G:map_setting_from_param",
+    "G:others_guarded"
+   ],
+   "none": [
+    "C:sender",
+    "C:sender_compared",
+    "C:cond_via_sender_fn",
+    "C:cond_state_by_sender",
+    "C:cond_extcall_with_sender",
+    "C:cond_internal_with_sender",
+    "C:internal_with_sender",
+    "C:tx_origin",
+    "C:ecrecover",
+    "C:cond_on_written_state",
+    "C:cond_written_state_zero",
+    "C:cond_on_written_bool",
+    "G:initializer",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:this_compared",
+    "G:modifier_asks_outside",
+    "G:outside_gets_sender",
+    "G:library",
+    "G:param_looked_up",
+    "G:param_hashed",
+    "G:always_reverts",
+    "G:calls_unwritten_function",
+    "G:setting_from_param",
+    "C:payable"
+   ]
+  }
+ ]
+}

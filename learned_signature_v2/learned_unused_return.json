@@ -1,0 +1,23 @@
+{
+ "note": "Learned on npm rows before and after the condition check (`simplify`) was added to the trainer. Frozen 2026-12-22 before any deployed contract was opened, to be compared there. EXPERIMENT-ONLY.",
+ "signatures": [
+  {
+   "signature_id": "L2_UR_BEFORE_SIMPLIFY",
+   "class_id": "UnusedReturn",
+   "all": [
+    "C:site_bare"
+   ],
+   "none": [
+    "C:cond_param_zero"
+   ]
+  },
+  {
+   "signature_id": "L21_UR",
+   "class_id": "UnusedReturn",
+   "all": [
+    "C:site_bare"
+   ],
+   "none": []
+  }
+ ]
+}

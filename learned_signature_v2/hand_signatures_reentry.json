@@ -1,0 +1,38 @@
+{
+ "note": "Third version (Claude, 2026-12-22), after reading the first 11 alerts of the second one (commit e8370f6) on deployed contracts: locks are recognised by what they do, a gain that is passed on does not count. Committed before the alerts on the other half of that sample were opened.",
+ "signatures": [
+  {
+   "signature_id": "HS5_REEN_CHECK_CALL_WRITE",
+   "class_id": "Reentrancy",
+   "says": "a stored flag is tested, control goes to an address and with data the caller chose, then the flag is set; no lock; the caller is not checked, the called address is not on a stored list",
+   "all": [
+    "R:check_call_write"
+   ],
+   "none": [
+    "R:lock",
+    "R:target_vetted",
+    "R:role_only",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:calls_unwritten_function"
+   ]
+  },
+  {
+   "signature_id": "HS5_REEN_BALANCE_GAP",
+   "class_id": "Reentrancy",
+   "says": "a balance gain is measured across a call the caller chose; no lock; the caller is not checked, the called address is not on a stored list",
+   "all": [
+    "R:balance_gap"
+   ],
+   "none": [
+    "R:gain_leaves",
+    "R:lock",
+    "R:target_vetted",
+    "R:role_only",
+    "G:guard_name",
+    "G:guard_gets_sender",
+    "G:calls_unwritten_function"
+   ]
+  }
+ ]
+}

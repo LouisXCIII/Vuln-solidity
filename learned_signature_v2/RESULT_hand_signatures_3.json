@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-22",
+ "note": "Every alert of hand_signatures_3.json (frozen in 0df5d69) on 2,688 functions that occur only in older package versions, read by Claude",
+ "alerts": [
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "@0xintuition/contracts-v2@1.1.0-alpha.0",
+   "file": "src/external/curve/VotingEscrow.sol",
+   "contract": "VotingEscrow",
+   "function": "deposit_for",
+   "line": 380,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "@0xintuition/contracts-v2@1.1.0-alpha.0",
+   "file": "src/protocol/emissions/TrustBonding.sol",
+   "contract": "TrustBonding",
+   "function": "deposit_for",
+   "line": 454,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_AC_ODD_ENTRY",
+   "package": "@appliedzkp/semaphore-contracts@0.1.0",
+   "file": "extensions/SemaphoreWhistleblowing.sol",
+   "contract": "SemaphoreWhistleblowing",
+   "function": "createEntity",
+   "line": 24,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_AC_ODD_ENTRY",
+   "package": "@chainlink/contracts-ccip@0.7.3",
+   "file": "src/v0.8/ccip/applications/ImmutableExample.sol",
+   "contract": "ImmutableExample",
+   "function": "enableChain",
+   "line": 57,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "@donkswap/periphery@1.0.13",
+   "file": "contracts/UniswapV2Router02.sol",
+   "contract": "UniswapV2Router02",
+   "function": "setAdminFee",
+   "line": 472,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "@evmosdomains/test-contracts@0.0.11",
+   "file": "contracts/utils/Aggregator.sol",
+   "contract": "UniAggregator",
+   "function": "setPair",
+   "line": 38,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_AC_ODD_ENTRY",
+   "package": "@polymarket/uma-ctf-binary-adapter@1.0.0",
+   "file": "contracts/UmaConditionalTokensBinaryAdapter.sol",
+   "contract": "UmaConditionalTokensBinaryAdapter",
+   "function": "initializeQuestion",
+   "line": 164,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_AC_ODD_ENTRY",
+   "package": "@polymarket/uma-ctf-binary-adapter@1.0.0",
+   "file": "contracts/UmaConditionalTokensBinaryAdapter.sol",
+   "contract": "UmaConditionalTokensBinaryAdapter",
+   "function": "prepareAndInitialize",
+   "line": 588,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_AC_ODD_ENTRY",
+   "package": "dkg-evm-module@1.0.5",
+   "file": "contracts/UAIRegistry.sol",
+   "contract": "UAIRegistry",
+   "function": "transfer",
+   "line": 54,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "soltsice@0.11.5",
+   "file": "contracts/DummyContract.sol",
+   "contract": "DummyContract",
+   "function": "ArrayTypesTest",
+   "line": 44,
+   "reading": "open, but a demo, template, mock or test token"
+  },
+  {
+   "signature": "HS3_AC_ODD_SETTING",
+   "package": "tribute-contracts@1.0.6",
+   "file": "contracts/extensions/bank/Bank.sol",
+   "contract": "BankExtension",
+   "function": "setMaxExternalTokens",
+   "line": 173,
+   "reading": "wrong"
+  }
+ ]
+}

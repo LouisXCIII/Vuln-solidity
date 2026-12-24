@@ -1,0 +1,360 @@
+{
+ "files": 1811,
+ "date": "2026-12-22",
+ "signatures": [
+  {
+   "signature": "HS1_AC_OPEN_ADDRESS",
+   "functions": 263,
+   "decided": 31,
+   "positives": 2,
+   "alerts": 14,
+   "alerts_decided": 1,
+   "right": 1,
+   "families": "1/1",
+   "bound": 0.05,
+   "read_by_claude": [
+    {
+     "run": "undecided",
+     "file": "@primitivefi/contracts@0.6.0/contracts/option/applications/factories/OptionFactory.sol",
+     "function": "deployOptionTemplate",
+     "line": 29,
+     "reading": "wrong",
+     "why": "open, but the caller does not choose the address written"
+    },
+    {
+     "run": "undecided",
+     "file": "@safe-global/safe-contracts@1.4.1-2/contracts/libraries/SafeToL2Migration.sol",
+     "function": "migrateToL2",
+     "line": 108,
+     "reading": "wrong",
+     "why": "delegatecall only"
+    },
+    {
+     "run": "undecided",
+     "file": "@safe-global/safe-contracts@1.4.1-2/contracts/libraries/SafeToL2Migration.sol",
+     "function": "migrateFromV111",
+     "line": 133,
+     "reading": "wrong",
+     "why": "delegatecall only"
+    },
+    {
+     "run": "undecided",
+     "file": "@etherisc/gif-next@3.0.0-beta.1/contracts/upgradeability/ProxyManager.sol",
+     "function": "initialize",
+     "line": 46,
+     "reading": "wrong",
+     "why": "initializer, works once"
+    },
+    {
+     "run": "undecided",
+     "file": "@etherisc/gif-next@3.0.0-beta.1/contracts/upgradeability/ProxyManager.sol",
+     "function": "deploy",
+     "line": 64,
+     "reading": "wrong",
+     "why": "onlyInitializing"
+    },
+    {
+     "run": "undecided",
+     "file": "augur-core@1.1.0/source/contracts/reporting/Market.sol",
+     "function": "disavowCrowdsourcers",
+     "line": 315,
+     "reading": "wrong",
+     "why": "meant to be public, caller does not choose the value"
+    },
+    {
+     "run": "undecided",
+     "file": "@ensuro/core@3.2.3/contracts/RiskModule.sol",
+     "function": "initialize",
+     "line": 52,
+     "reading": "wrong",
+     "why": "initializer, works once"
+    },
+    {
+     "run": "undecided",
+     "file": "@ensuro/core@3.2.3/contracts/RiskModule.sol",
+     "function": "setWallet",
+     "line": 99,
+     "reading": "unclear",
+     "why": "no check in the file; the access manager may guard it outside"
+    },
+    {
+     "run": "undecided",
+     "file": "@ensuro/core@3.2.3/contracts/RiskModule.sol",
+     "function": "setUnderwriter",
+     "line": 118,
+     "reading": "unclear",
+     "why": "no check in the file; the access manager may guard it outside"
+    },
+    {
+     "run": "undecided",
+     "file": "@iden3/contracts@3.4.0/state/State.sol",
+     "function": "initialize",
+     "line": 98,
+     "reading": "wrong",
+     "why": "initializer, works once"
+    },
+    {
+     "run": "undecided",
+     "file": "@dolomite-exchange/dolomite-margin@0.15.6/contracts/external/proxies/GenericTraderProxyV1.sol",
+     "function": "ownerSetEventEmitterRegistry",
+     "line": 102,
+     "reading": "wrong",
+     "why": "owner check in a modifier that asks another contract"
+    },
+    {
+     "run": "right",
+     "file": "steven-test-rmrk-evm@0.0.1/contracts/implementations/RMRKNestingWithEquippableImpl.sol",
+     "function": "setEquippableAddress",
+     "line": 79,
+     "reading": "right",
+     "why": "open setter"
+    },
+    {
+     "run": "undecided",
+     "file": "sphere-mezo-solidity-files@1.2.0/domains/metamorpho/contracts/MetaMorpho.sol",
+     "function": "acceptGuardian",
+     "line": 465,
+     "reading": "wrong",
+     "why": "timelock, value fixed earlier"
+    },
+    {
+     "run": "undecided",
+     "file": "@iqprotocol/solidity-contracts-nft@2.1.7-alpha.26/contracts/metahub/core/Metahub.sol",
+     "function": "changeProtocolExternalFeesCollector",
+     "line": 236,
+     "reading": "wrong",
+     "why": "onlyAdmin modifier that asks another contract"
+    }
+   ]
+  },
+  {
+   "signature": "HS1_CTU_OPEN_CALL",
+   "functions": 171,
+   "decided": 5,
+   "positives": 2,
+   "alerts": 27,
+   "alerts_decided": 2,
+   "right": 2,
+   "families": "2/2",
+   "bound": 0.224,
+   "read_by_claude": [
+    {
+     "run": "undecided",
+     "file": "@hiero-ledger/hiero-contracts@0.2.0/extensions/token-create/TokenCreateCustom.sol",
+     "function": "mintTokenPublic",
+     "line": 167,
+     "reading": "wrong",
+     "why": "fixed system contract"
+    },
+    {
+     "run": "undecided",
+     "file": "@hiero-ledger/hiero-contracts@0.2.0/extensions/token-create/TokenCreateCustom.sol",
+     "function": "mintTokenToAddressPublic",
+     "line": 179,
+     "reading": "wrong",
+     "why": "fixed system contract"
+    },
+    {
+     "run": "undecided",
+     "file": "@lukso/lsp16-contracts@0.16.2/contracts/LSP16UniversalFactory.sol",
+     "function": "deployERC1167ProxyAndInitialize",
+     "line": 239,
+     "reading": "wrong",
+     "why": "calls the proxy it has just created"
+    },
+    {
+     "run": "undecided",
+     "file": "@axelar-network/axelar-gmp-sdk-solidity@6.2.0/contracts/governance/InterchainGovernance.sol",
+     "function": "executeProposal",
+     "line": 98,
+     "reading": "wrong",
+     "why": "proposal must have passed the timelock"
+    },
+    {
+     "run": "undecided",
+     "file": "@aurigami/contracts@3.21.0/contracts/AuriAirdrop.sol",
+     "function": "redeem",
+     "line": 87,
+     "reading": "wrong",
+     "why": "amount comes from a recorded reward"
+    },
+    {
+     "run": "undecided",
+     "file": "@unlock-protocol/contracts@0.0.35/dist/PublicLock/PublicLockV11.sol",
+     "function": "extend",
+     "line": 3176,
+     "reading": "wrong",
+     "why": "token fixed by the lock"
+    },
+    {
+     "run": "undecided",
+     "file": "@le7el/merkle_distributor@0.1.12/contracts/MerkleDistributor.sol",
+     "function": "claim",
+     "line": 134,
+     "reading": "wrong",
+     "why": "Merkle proof"
+    },
+    {
+     "run": "undecided",
+     "file": "@unlock-protocol/contracts@0.0.35/dist/PublicLock/PublicLockV9.sol",
+     "function": "purchase",
+     "line": 3033,
+     "reading": "wrong",
+     "why": "token fixed by the lock"
+    },
+    {
+     "run": "undecided",
+     "file": "@hiero-ledger/hiero-contracts@0.2.0/token-service/safe-hts/SafeOperations.sol",
+     "function": "safeMintTokenPublic",
+     "line": 62,
+     "reading": "wrong",
+     "why": "fixed system contract"
+    },
+    {
+     "run": "right",
+     "file": "@0x/asset-swapper@16.66.4/contracts/src/FakeTaker.sol",
+     "function": "execute",
+     "line": 15,
+     "reading": "right",
+     "why": "test helper"
+    },
+    {
+     "run": "undecided",
+     "file": "@thirdweb-dev/contracts@3.15.0/prebuilts/account/utils/Entrypoint.sol",
+     "function": "simulateHandleOp",
+     "line": 193,
+     "reading": "wrong",
+     "why": "always reverts"
+    },
+    {
+     "run": "undecided",
+     "file": "@api3/contracts@44.0.0/api3-server-v1/Api3MarketV2.sol",
+     "function": "buySubscription",
+     "line": 225,
+     "reading": "wrong",
+     "why": "Merkle proof"
+    },
+    {
+     "run": "undecided",
+     "file": "@api3/contracts@44.0.0/api3-server-v1/Api3MarketV2.sol",
+     "function": "multicallAndBuySubscription",
+     "line": 415,
+     "reading": "wrong",
+     "why": "calls itself, then Merkle proof"
+    },
+    {
+     "run": "undecided",
+     "file": "@api3/contracts@44.0.0/api3-server-v1/Api3MarketV2.sol",
+     "function": "tryMulticallAndBuySubscription",
+     "line": 461,
+     "reading": "wrong",
+     "why": "calls itself, then Merkle proof"
+    },
+    {
+     "run": "undecided",
+     "file": "@izumifinance/iziswap_core@1.0.1/contracts/swapX2Y.sol",
+     "function": "swapX2Y",
+     "line": 123,
+     "reading": "wrong",
+     "why": "callback to the caller"
+    },
+    {
+     "run": "undecided",
+     "file": "@izumifinance/iziswap_core@1.0.1/contracts/swapX2Y.sol",
+     "function": "swapX2YDesireY",
+     "line": 336,
+     "reading": "wrong",
+     "why": "callback to the caller"
+    },
+    {
+     "run": "undecided",
+     "file": "anvil-contracts@2.0.0/contracts/PythPriceOracle.sol",
+     "function": "updatePrice",
+     "line": 173,
+     "reading": "wrong",
+     "why": "fixed oracle"
+    },
+    {
+     "run": "undecided",
+     "file": "@gluwa/asc-contracts@0.2.1/contracts/write-ability/Outbox.sol",
+     "function": "routeCoreFee",
+     "line": 242,
+     "reading": "wrong",
+     "why": "trusted forwarder only"
+    },
+    {
+     "run": "undecided",
+     "file": "@gluwa/asc-contracts@0.2.1/contracts/write-ability/Outbox.sol",
+     "function": "routeAckFee",
+     "line": 264,
+     "reading": "wrong",
+     "why": "trusted forwarder only"
+    },
+    {
+     "run": "undecided",
+     "file": "oz-custom@1.1.9-alpha-1/contracts/presets/UniversalCommandGate.sol",
+     "function": "onERC1155BatchReceived",
+     "line": 158,
+     "reading": "unclear",
+     "why": "target comes from the data; whitelist check not traced"
+    },
+    {
+     "run": "right",
+     "file": "@arbitrum/nitro-contracts@3.2.0/src/test-helpers/NoReceiveForwarder.sol",
+     "function": "forward",
+     "line": 6,
+     "reading": "right",
+     "why": "test helper"
+    },
+    {
+     "run": "undecided",
+     "file": "@jasuwienas/hashgraph-contracts@0.1.1/extensions/token-create/TokenCreateCustom.sol",
+     "function": "mintTokenToAddressPublic",
+     "line": 178,
+     "reading": "wrong",
+     "why": "fixed system contract"
+    },
+    {
+     "run": "undecided",
+     "file": "@hiero-ledger/hiero-contracts@0.2.0/extensions/ihrc-755/HRC755Contract.sol",
+     "function": "signScheduleCall",
+     "line": 22,
+     "reading": "wrong",
+     "why": "fixed system contract"
+    },
+    {
+     "run": "undecided",
+     "file": "@atlantiswap/atlantiswap-core@0.0.6/contracts/AtlantiswapPool.sol",
+     "function": "swap",
+     "line": 596,
+     "reading": "wrong",
+     "why": "callback to the caller, balance checked"
+    },
+    {
+     "run": "undecided",
+     "file": "@atlantiswap/atlantiswap-core@0.0.6/contracts/AtlantiswapPool.sol",
+     "function": "flash",
+     "line": 791,
+     "reading": "wrong",
+     "why": "callback to the caller, balance checked"
+    },
+    {
+     "run": "undecided",
+     "file": "sphere-mezo-solidity-files@1.2.0/domains/aerodrome-slipstream/contracts/core/CLPool.sol",
+     "function": "flash",
+     "line": 874,
+     "reading": "wrong",
+     "why": "callback to the caller, balance checked"
+    },
+    {
+     "run": "undecided",
+     "file": "@izumifinance/iziswap_core@1.0.1/contracts/flash.sol",
+     "function": "flash",
+     "line": 124,
+     "reading": "wrong",
+     "why": "callback to the caller, balance checked"
+    }
+   ]
+  }
+ ]
+}

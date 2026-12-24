@@ -1,0 +1,23 @@
+{
+ "note": "Second version, written by hand (Claude, 2026-12-22) after reading every alert of the first one and the development half (scope hash folds 0-1) of the version pairs. Committed before the other half and the new files were scored.",
+ "signatures": [
+  {
+   "signature_id": "HS2_AC_OPEN_SETTING",
+   "class_id": "AccessControl",
+   "says": "an entry function copies a parameter into a plain (not mapping) state variable, and nothing on the way looks at the caller, runs once only, or asks another contract",
+   "all": ["C:entry", "G:setting_from_param"],
+   "none": ["C:sender", "C:sender_compared", "C:cond_via_sender_fn", "C:cond_state_by_sender", "C:cond_extcall_with_sender", "C:cond_internal_with_sender", "C:internal_with_sender",
+            "C:tx_origin", "C:ecrecover", "C:cond_on_written_state", "C:cond_written_state_zero", "C:cond_on_written_bool",
+            "G:initializer", "G:guard_name", "G:guard_gets_sender", "G:this_compared", "G:modifier_asks_outside", "G:outside_gets_sender", "G:library", "G:param_looked_up", "G:param_hashed", "G:always_reverts"]
+  },
+  {
+   "signature_id": "HS2_CTU_RAW_CALL",
+   "class_id": "CallToUnknown",
+   "says": "an entry function makes a raw call whose target and data both come from its parameters, and nothing on the way looks at the caller, looks a parameter up in storage, or asks another contract",
+   "all": ["C:entry", "G:raw_call_from_params"],
+   "none": ["C:sender_compared", "C:cond_via_sender_fn", "C:cond_state_by_sender", "C:cond_extcall_with_sender", "C:cond_internal_with_sender", "C:internal_with_sender",
+            "C:tx_origin", "C:ecrecover", "C:cond_on_written_bool",
+            "G:initializer", "G:guard_name", "G:guard_gets_sender", "G:this_compared", "G:modifier_asks_outside", "G:outside_gets_sender", "G:library", "G:param_looked_up", "G:param_hashed", "G:always_reverts"]
+  }
+ ]
+}

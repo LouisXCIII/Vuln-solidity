@@ -1,0 +1,132 @@
+{
+ "date": "2026-12-22",
+ "note": "Every alert of hand_signatures_reentry.json (frozen in d2e8c3a) on npm files not scored before, read by Claude. The ten balance alerts are one author, who also wrote six of the eight pairs the shape was built from.",
+ "alerts": [
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/LimitApprovalSwapVerifier.sol",
+   "contract": "LimitApprovalSwapVerifier",
+   "function": "tokenToToken",
+   "line": 32,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/LimitApprovalSwapVerifier.sol",
+   "contract": "LimitApprovalSwapVerifier",
+   "function": "tokenToEth",
+   "line": 70,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/LimitSwapVerifier.sol",
+   "contract": "LimitSwapVerifier",
+   "function": "tokenToToken",
+   "line": 35,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/LimitSwapVerifier.sol",
+   "contract": "LimitSwapVerifier",
+   "function": "ethToToken",
+   "line": 69,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/LimitSwapVerifier.sol",
+   "contract": "LimitSwapVerifier",
+   "function": "tokenToEth",
+   "line": 101,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/NftApprovalSwapVerifier.sol",
+   "contract": "NftApprovalSwapVerifier",
+   "function": "tokenToNft",
+   "line": 29,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/NftApprovalSwapVerifier.sol",
+   "contract": "NftApprovalSwapVerifier",
+   "function": "nftToToken",
+   "line": 62,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/NftLimitSwapVerifier.sol",
+   "contract": "NftLimitSwapVerifier",
+   "function": "tokenToNft",
+   "line": 28,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/NftLimitSwapVerifier.sol",
+   "contract": "NftLimitSwapVerifier",
+   "function": "nftToToken",
+   "line": 62,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_BALANCE_GAP",
+   "package": "@brinkninja/verifiers@1.4.0",
+   "file": "contracts/Verifiers/NftLimitSwapVerifier.sol",
+   "contract": "NftLimitSwapVerifier",
+   "function": "nftToNft",
+   "line": 91,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_CHECK_CALL_WRITE",
+   "package": "@enepti/core@1.0.3",
+   "file": "contracts/nft/Erc20ConditionalErc721.sol",
+   "contract": "Erc20ConditionalErc721",
+   "function": "safeTransferFrom",
+   "line": 78,
+   "reading": "real"
+  },
+  {
+   "signature": "HS3_REEN_CHECK_CALL_WRITE",
+   "package": "@ohos-ports/scroll-tech-contracts@4.0.0-beta.0",
+   "file": "L1/L1ScrollMessenger.sol",
+   "contract": "L1ScrollMessenger",
+   "function": "relayMessageWithProof",
+   "line": 176,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_REEN_CHECK_CALL_WRITE",
+   "package": "@openvasp/contracts@2.0.0-rc.9",
+   "file": "contracts/VASPIndex.sol",
+   "contract": "VASPIndex",
+   "function": "createVASPContract",
+   "line": 34,
+   "reading": "wrong"
+  },
+  {
+   "signature": "HS3_REEN_CHECK_CALL_WRITE",
+   "package": "set-protocol-contracts@1.4.18-beta",
+   "file": "contracts/core/extensions/CoreFactory.sol",
+   "contract": "CoreFactory",
+   "function": "createSet",
+   "line": 58,
+   "reading": "wrong"
+  }
+ ]
+}
