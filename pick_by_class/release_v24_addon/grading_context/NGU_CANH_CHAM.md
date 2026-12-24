@@ -39,7 +39,31 @@ Người chấm không được thấy: tên luật, nhãn cũ, nguồn của m�
 
 Giới hạn: công cụ tìm theo tên, không theo kiểu, nên trang có thể thừa hàm. Nó không theo biến được đọc trong assembly và không thấy mã của hợp đồng khác. Trên 404 hàm thử của gói v2.4, 399 trang được báo đủ.
 
-Bộ chấm phải có mẫu đã biết đáp án ở cả hai phía cho từng lớp, trong đó có mẫu an toàn mà chỉ modifier hoặc hàm phụ mới cho thấy là an toàn. Một người chấm sai quá 10 % ở một phía thì cả lượt chấm không dùng.
+## Kiểm người chấm bằng mẫu đã biết đáp án
+
+Hai cửa, phải qua cả hai:
+
+1. **Cả lượt** (`kit.py score`): tính chung mọi lớp, cần ít nhất 61 mẫu an toàn và 30 mẫu lỗi. Không qua thì bỏ cả lượt.
+2. **Từng lớp** (`decoys.py check`): mỗi người chấm sai nhiều nhất 10 % ở từng phía, `UNSURE` tính là sai, và mỗi phía phải có ít nhất 20 mẫu. Lớp nào không qua thì chỉ nhãn của lớp đó giữ trọng số 0.
+
+`known_samples.jsonl` có 657 mẫu cho 7 lớp. Đáp án không dựa riêng vào AI:
+
+| Lớp | Lỗi (vụ tấn công thật / chạy thấy lỗi) | An toàn | An toàn do modifier hoặc hàm phụ | Đáp án phía an toàn |
+|---|---|---|---|---|
+| Reentrancy | 40 (9 / 31) | 65 | 17 | Cây cú pháp: đích cố định, có khoá, hoặc không ghi gì sau lời gọi |
+| DoS | 40 (1 / 39) | 42 | 4 | Cây cú pháp: chỉ trả cho người gọi, người lạ không ghi được biến cần đọc |
+| IntegerOU | 40 (7 / 33) | 61 | 6 | Bộ giải z3: không phép tính nào quay vòng |
+| AccessControl | 40 (31 / 9) | 65 | 49 | Chạy: người lạ bị chặn, chủ gọi được |
+| TOD | 40 (0 / 40) | 28 | 0 | Cây cú pháp: không ai khác ghi được biến mà hàm đọc |
+| CallToUnknown | 40 (3 / 37) | 51 | 41 | Chạy: người lạ bị chặn, chủ gọi được |
+| Timestamp | 40 (1 / 39) | 65 | 2 | Cây cú pháp: giờ chỉ dùng làm hạn chót hoặc để ghi lại |
+
+Mọi phía đều đủ 20 mẫu, nên cửa 10 % dùng được cho cả 7 lớp. Phía yếu nhất:
+
+- **TOD an toàn (28)**: sai 0 trên 28 vẫn chỉ cho biết tỷ lệ sai dưới 10,1 % với độ tin 95 %. Các mẫu cũng dễ. Không có mẫu trượt giá vì câu T1 còn mở.
+- **DoS, IntegerOU, Timestamp an toàn**: ít mẫu mà modifier hoặc hàm phụ mới quyết định (4, 6, 2).
+
+Giới hạn chung: các mẫu lỗi "chạy thấy lỗi" trước đó cũng đã được hai AI đồng ý là lỗi, nên có thể dễ với AI hơn hàm bất kỳ. Các vụ tấn công thật do Claude đọc và chọn lớp. Claude đã loại 3 vụ (Particle Trade, Sumer, Rari) vì AI chấm mù nói an toàn và lỗi thật cần mã nằm ngoài trang hoặc không rõ, cùng các vụ mà lớp còn tranh cãi.
 
 ## IntegerOU tạo bằng cách sửa bộ nhớ
 
