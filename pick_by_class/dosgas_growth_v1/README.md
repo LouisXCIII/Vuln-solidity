@@ -54,12 +54,16 @@ gas per list entry: in the eight functions compared, the crossing came out 1 to 
 ## Use on other clusters
 
     cd evmd && cargo build --release && cd ..
-    SOLC_DIR=./solc python3 test_gasgrow.py                      # 11 cases with a known answer
+    SOLC_DIR=./solc python3 test_gasgrow.py                      # 11 cases with a known answer, and the local file format
     SOLC_DIR=./solc python3 gasgrow.py IN.jsonl OUT.jsonl 8 0 4  # and 1 4, 2 4, 3 4 at the same time
     python3 sumup.py IN.jsonl OUT.jsonl
 
 Needs `eth_abi` and `pyrevm` (imported by the shared helpers) and one solc binary per version, named `0.4.26` and so on. `IN.jsonl`: one row per
 function with `id`, `chain`, `function`, `pragma`, `source` (the **whole** contract file) and, if known, `contract`, `address`, `deploy_block`.
+
+The local export `dosgas_100_nguon.jsonl.gz` is read as it is (`cluster_id`, `fn`, null `chain` and `address`). Without an address the time of the contract
+comes only from its pragma, so `era_from` says so and the limit is the one of the earliest possible date: the real contract may be younger and its limit
+higher. A missing chain is treated as Ethereum (`chain_known` false). The limits of today do not depend on either.
 
 Every row gets a status. `NOCOMPILE` lists each compiler tried and its error; it tries up to six versions the pragma allows, first as written and then with
 bases put in order. A bare function gives `NOSOURCE`. `FLAT`, `NOGROW` and `NOCALL` mean "not shown", never "safe".

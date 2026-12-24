@@ -20,4 +20,14 @@ if __name__=='__main__':
     for name,j,want in CASES:
         r=G.one(dict(j,id=name,chain='eth'),4); ok=r['status']==want; bad+=not ok
         print('ok  ' if ok else 'FAIL',name,r['status'],r.get('solc') or '',[(k,p['cross']) for k,p in (r.get('passes') or {}).items()] if r['status']=='GROWS' else r.get('err') or '')
+    import gzip,json,os,subprocess,sys,tempfile
+    with tempfile.TemporaryDirectory() as d:                     # the local export: other names, null chain and address, .gz
+        rows=[dict(cluster_id='c1',sha='s1',contract='A',fn='run',pragma='^0.4.18',chain=None,address=None,members=3,rule='r',source=CASES[1][1]['source']),
+              dict(cluster_id='c2',sha='s2',contract=None,fn='run()',pragma=None,chain=None,address=None,members=1,rule='r',source=CASES[0][1]['source']),
+              dict(cluster_id='c3',sha='s3',contract='A',fn='run',pragma='^0.4.18',chain=None,address=None,members=1,rule='r',source=CASES[6+1][1]['source'])]
+        p=os.path.join(d,'in.jsonl.gz'); gzip.open(p,'wt').writelines(json.dumps(r)+'\n' for r in rows)
+        subprocess.run([sys.executable,'gasgrow.py',p,os.path.join(d,'o'),'4','0','1'],check=True); o=[json.loads(l) for l in open(os.path.join(d,'o.0'))]
+        ok=[(r['id'],r['status']) for r in o]==[('c1','GROWS'),('c2','GROWS'),('c3','NOSOURCE')] and o[0]['chain_known'] is False and o[0]['era_from'].startswith('pragma') and o[0]['address'] is None
+        bad+=not ok; print('ok  ' if ok else 'FAIL','local export',[(r['id'],r['status'],r.get('era_limit'),r.get('era_from')) for r in o])
+        subprocess.run([sys.executable,'sumup.py',p,os.path.join(d,'o')],check=True)
     raise SystemExit(bad)

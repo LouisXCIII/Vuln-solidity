@@ -3,7 +3,7 @@
   python3 gasgrow.py IN.jsonl OUT.jsonl SECONDS_PER_PASS I N      (process I of N; writes OUT.jsonl.I, may be restarted)
 
 IN, one row per function: {"id", "chain": "eth"|"bsc", "function", "pragma"?, "contract"?, "address"?, "deploy_block"?, and the full
-source as "source" (or "path" under SRC_DIR), "growers"? = functions known to grow the list}. Nothing is dropped: every row gets one status.
+source as "source" (or "path" under SRC_DIR), "growers"? = functions known to grow the list}. The names of the local export work too: cluster_id, fn, and a null chain or address; .gz is read. Nothing is dropped: every row gets one status.
 
   GROWS       gas rises with every stranger, straight or steeper, up to the end of the run; see `passes`
   GROWS_ARG   it rises only when the caller passes a number that follows the list length: the caller's own choice, weak evidence
@@ -19,7 +19,7 @@ Two passes: `era` with the gas prices of the deployment date, `now` with today's
 `fails_inside` says, for each limit that was passed in the run, whether the call really fails when it gets exactly that much gas.
 {"n", "how": "run" (seen, between two checkpoints) | "line" (extrapolated from the last two checkpoints)}. A crossing is evidence of
 strength. The defect is that strangers can grow the loop without bound."""
-import sys,os,re,json,time,signal,subprocess,itertools
+import sys,os,re,json,gzip,time,signal,subprocess,itertools
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import evm_mine as M
 from evm_mine import typ,val,who,OWN,MOCK,MOCKCODE,KW,V,encode,flat
@@ -253,14 +253,22 @@ def cross(p,L):
         if g1>L: return {'n':int(n0+(n1-n0)*(L-g0)/(g1-g0))+1 if n0 else n1,'how':'run'}
     z=(p[-1][1]-p[-2][1])/max(1,p[-1][0]-p[-2][0]) if len(p)>1 else 0
     return {'n':int(p[-1][0]+(L-p[-1][1])/z)+1,'how':'line'} if z>0 else None
+def read(path):
+    with (gzip.open if path.endswith('.gz') else open)(path,'rt',encoding='utf-8') as f: return [tidy(json.loads(l),i) for i,l in enumerate(f) if l.strip()]
+def tidy(j,i):
+    """Also takes the field names of the local export (cluster_id, fn, null chain and address). Without a chain the contract is treated as Ethereum."""
+    j=dict(j); j['id']=str(j.get('id') or j.get('cluster_id') or j.get('sha') or 'row %d'%i); j['function']=re.sub(r'^\s*function\s+','',str(j.get('function') if j.get('function') is not None else j.get('fn') or '')).split('(')[0].strip()
+    if (j.get('function')=='' and str(j.get('fn') or '').startswith('(')): j['function']='(fallback)'
+    c=str(j.get('chain') or '').lower(); j['chain_known']=bool(c); j['chain']='bsc' if c in('bsc','56','bnb') else 'eth'
+    return j
 def one(j,sec):
-    ch=j.get('chain') or 'eth'; out={k:j.get(k) for k in('id','chain','address','contract','function','pragma')}
+    ch=j.get('chain') or 'eth'; out={k:j.get(k) for k in('id','sha','members','chain','address','contract','function','pragma')}
     src=j.get('source') or (open(M.ROOT+j['path'],encoding='utf-8',errors='replace').read() if j.get('path') else '')
     if isinstance(src,dict): src='\n'.join(x['content'] if isinstance(x,dict) else x for x in (src.get('sources') or src).values())
     if not re.search(r'\b(?:contract|library)\s+\w+[^;{]*\{',src): return dict(out,status='NOSOURCE',err='only a bare function or nothing: a run needs the whole contract')
     pragma=j.get('pragma') or (re.findall(r'pragma\s+solidity\s*([^;]+);',src) or [''])[0]
     known=j.get('deploy_block'); blk=int(known) if known else guess_block(ch,pragma); _,lim,spec=era(ch,blk)
-    out.update(pragma=pragma,era_block=blk,era_known=bool(known),era_limit=lim,era_rules=spec); passes={}
+    out.update(pragma=pragma,era_block=blk,era_known=bool(known),era_from='deployment block' if known else 'pragma, earliest possible date',chain_known=j.get('chain_known',bool(j.get('chain'))),era_limit=lim,era_rules=spec); passes={}
     for name,sp,marks in (('era',spec,{'era_limit':lim}),('now','SHANGHAI',{'tx_cap':TX_CAP,'old_30M':30_000_000,'block_now':BLOCK_NOW[ch]})):
         c,ver,errs=compile_all(src,pragma,sp)
         if not c: return dict(out,status='NOCOMPILE',err=errs)
@@ -281,7 +289,7 @@ def main():
     def h(*a): raise Late
     signal.signal(signal.SIGALRM,h)
     with open(f,'a') as o:
-        for j in [json.loads(l) for l in open(inp) if l.strip()][i::N]:
+        for j in read(inp)[i::N]:
             if j['id'] in have: continue
             signal.alarm(int(sec*10+60)); t=time.time()
             try: r=one(j,sec)
