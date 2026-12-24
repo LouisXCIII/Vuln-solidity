@@ -1,0 +1,11 @@
+{
+ "approved_by": null,
+ "date": null,
+ "classes": {
+  "Reentrancy": {"mode": "off", "right": null, "n": null, "also_tiers": []},
+  "IntegerOU": {"mode": "off", "right": null, "n": null, "also_tiers": []},
+  "DoS": {"mode": "off", "right": null, "n": null, "also_tiers": []}
+ },
+ "negatives": "match",
+ "balance_pid": ["IntegerOU"]
+}

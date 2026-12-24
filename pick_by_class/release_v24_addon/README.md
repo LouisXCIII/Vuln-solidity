@@ -76,5 +76,32 @@ Sau đó: cắt lát `files_addon` + `addon_train` bằng đúng `slices_v2/buil
 - **Nhãn SAFE của oracle IntegerOU**: 48/50 cho cận dưới một phía 95 % là **0,879**, không phải 0,886. Dùng 0,87. Chỉ áp cho hàm đã chấm. Solidity 0.8 tự kiểm tra tràn số, nên thêm các dòng này nguyên trọng số có thể dạy "0.8 là an toàn". `cap_extra.py` giới hạn theo từng đời và in AUC của đời trước và sau.
 - **Cân theo pid**: để hai bản, có và không. Cách chọn đề nghị: đo AUC của pid ở mức hàm, chỉ trên các hàm có nhãn chấm tay hoặc AI chấm, tách từng đời. Nếu ở đó pid cũng đoán được nhãn thì nó là tín hiệu thật và cân nó đi là vứt thông tin; nếu ở đó nó gần 0,5 mà trên nhãn yếu lại cao thì nó là đường tắt. Đạt mức 0,75 không trả lời được câu này.
 
+## Tuỳ chọn: hạ hoặc tắt nhãn yếu bị nhiễu (Reentrancy, IntegerOU, DoS)
+`weak_option.py` đọc file train cuối (dòng token), `WEAK_OPTION.json` là cấu hình, `WEAK_OPTION_PID.json` là bản y hệt có thêm cân pid cho IntegerOU. **Chưa được duyệt**: không có tên và ngày duyệt thì script chỉ đo, không ghi file train. Nhãn không bao giờ bị đổi.
+
+- `off` đặt cả `w = 0` và `w_weak = 0`. Chỉ đặt `w = 0` thì trainer quay về `y_weak` với trọng số 0,3 x `w_weak`, tức vẫn dạy nhãn sai.
+- `scale` hạ `w_weak` xuống tỷ lệ đúng `right`. Tỷ lệ này đang để trống; điền từ bảng kiểm nhãn trên **train**, không lấy từ val.
+- Đề nghị `off` khi tỷ lệ đúng dưới một nửa: hạ trọng số làm nhãn sai nhỏ đi nhưng không làm nó đúng hơn, phần lớn điều nó dạy vẫn sai.
+- Nhãn yếu mang tên tier khác trong ô `w` (nhãn luật có `w > 0`) không bị đụng, trừ khi ghi tên vào `also_tiers`. Báo cáo liệt kê trọng số theo từng tier để chọn. Tier có chữ gold, judge, auditor không bao giờ bị đổi.
+- `negatives: match`: ô nào (nguồn, đời, ast_mode) mất mẫu lỗi thì mẫu âm yếu của ô đó giảm cùng tỷ lệ, để ô đó không biến thành "nguồn này là an toàn". Mẫu âm đã chấm giữ nguyên.
+
+Phần biết được từ máy ảo nếu tắt hết nhãn yếu (đếm hàm; một hàm có thể thành nhiều dòng token):
+
+| Lớp | Hàm lỗi đã chấm trong trainset_v2, phần train (tối đa) | Hàm lỗi của gói này | Tổng trọng số lỗi của gói, theo trọng số đề nghị |
+|---|---|---|---|
+| Reentrancy | 20 | 115 | 89,7 |
+| IntegerOU | 53 | 38 | 29,6 |
+| DoS | 79 | 13 | 10,1 |
+
+Cột đầu là mức tối đa vì một phần các hàm đó đã chuyển sang làm ô eval. Trọng số còn lại của file train thật chỉ tính được trên máy của louis; script in ra và cảnh báo khi còn dưới 30 nhóm mẫu lỗi. Vì vậy không tắt nhãn yếu của Reentrancy nếu chưa ghép gói này.
+
+**Pid của IntegerOU**: nhãn yếu do luật sinh ra nên chính chúng nối pid với nhãn. Làm bước nhãn yếu trước rồi đo lại pid. Báo cáo có mục `rule_fired_in_function`: AUC của "luật có bắn trong hàm" trên hàm đã chấm so với nhãn yếu, từng đời, chỉ trong train. Hàm chấm thường được chọn từ báo động của luật, nên số này có thể thấp giả; dưới 20 hàm mỗi phía thì ghi `too few`. AUC trong báo cáo tính ngay trên mẫu, nên trường nhiều giá trị như pid đọc cao hơn thật.
+
+```
+python3 -I pick_by_class/release_v24_addon/test_weak_option.py
+python3 -I pick_by_class/release_v24_addon/weak_option.py --train <final_v2.3>/train.jsonl.gz --option pick_by_class/release_v24_addon/WEAK_OPTION.json --report WEAK_REPORT.json
+```
+Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dòng thật dài hơn nên lâu hơn.
+
 ## Tái lập
 `build_addon.py` dựng lại gói từ `v2.4/build_inputs/candidates.jsonl.gz` và nguồn sanctuary. `measure/` là các script đã chạy một lần để tạo ứng viên; chúng giữ nguyên đường dẫn của máy ảo. `files_read.txt.gz` liệt kê 26.927 file đã dùng: các lần đo sau không được coi chúng là chưa mở.

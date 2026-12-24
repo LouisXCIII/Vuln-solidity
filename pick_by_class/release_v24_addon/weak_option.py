@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Lower or switch off noisy weak positives of chosen classes in a final token-row training file (final_*/train.jsonl.gz).
+
+  python3 -I weak_option.py --train TRAIN.jsonl.gz --option WEAK_OPTION.json --report REPORT.json [--addon addon_train.jsonl.gz] [--out NEW.jsonl.gz]
+
+Without --out it only measures; that needs no approval and no rates. --out is refused until the option file has approved_by and date.
+Validation, evaluation and sealed files are not read, and rates measured on them must not be put in the option file.
+
+Per class in WEAK_OPTION.json
+  mode   "off": w = 0 AND w_weak = 0. (With w = 0 alone the trainer falls back to y_weak at weak-lambda * w_weak, so the row would still teach.)
+         "scale": w_weak = min(w_weak, right). Never raises a weight.   "keep": positives stay.
+  right  share of the weak positives that are right, from the blind label check; n = number checked. Needed for "scale"; also used for the report.
+  also_tiers  names in the row's `tier` list (confident slot, w > 0) to treat as weak positives too, e.g. rule-made labels. Empty by default.
+Tiers whose name holds gold, judge or auditor are never changed, whatever the slot.
+negatives   "match": in each cell (src_kind, pragma era, ast_mode) that loses positive weight the weak negatives shrink by the same share, so that
+            the cell does not turn into "this source is SAFE". Graded negatives stay, and cells without positives before stay. "keep": untouched.
+balance_pid classes in which weak rows are then balanced over the anchor's pattern_id, factors in [0.2, 1].
+Weights in the report are what the loss uses: w, or weak-lambda * w_weak (before CLEAN_V12, if that is on)."""
+import argparse, collections, gzip, json, os, sys
+
+CL10 = ['IntegerOU', 'DoS', 'Reentrancy', 'CallToUnknown', 'DoSGas', 'UncheckedCall', 'TOD', 'Timestamp', 'UnusedReturn', 'AccessControl']
+FIELDS = ('era', 'src_kind', 'ast_mode', 'pid')
+MIN_SIDE = 20                                                   # functions per side below which the pid check says nothing
+
+
+def rows_of(p):
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        for l in f: yield json.loads(l)
+
+
+def graded(name): return any(k in str(name or '').lower() for k in ('gold', 'judge', 'auditor'))
+
+
+def cell(r, c, also, lam):
+    """What class c of this row teaches, or None. soft = this option may change it."""
+    conf = r['w'][c] > 0
+    if not conf and not r['w_weak'][c] > 0: return None
+    tier = ((r.get('tier') if conf else r.get('weak_tier')) or [''] * 10)[c]
+    a = r.get('anchor') if isinstance(r.get('anchor'), dict) else {}
+    return dict(y=int(r['y' if conf else 'y_weak'][c]), raw=float(r['w' if conf else 'w_weak'][c]), lam=1.0 if conf else lam, conf=conf, tier=str(tier or '?'),
+                soft=not graded(tier) and (not conf or tier in also), group=str(r.get('group_id')), era=str(r.get('pragma_era') or 'none'),
+                src_kind=str(r.get('src_kind')), ast_mode=str(r.get('ast_mode')), pid=str(a.get('pattern_id') or a.get('vuln_type') or 'none'))
+
+
+def plan(xs, o, negatives, balance):
+    """-> new raw weight of every cell in xs."""
+    new = [x['raw'] for x in xs]; m = lambda i, w: w[i] * xs[i]['lam']; old = list(new)
+    for i, x in enumerate(xs):
+        if x['y'] and x['soft']: new[i] = 0.0 if o['mode'] == 'off' else min(new[i], o['right']) if o['mode'] == 'scale' else new[i]
+    if negatives == 'match':
+        by = collections.defaultdict(list)
+        for i, x in enumerate(xs): by[x['src_kind'], x['era'], x['ast_mode']].append(i)
+        for ix in by.values():
+            p0, p1 = (sum(m(i, w) for i in ix if xs[i]['y']) for w in (old, new))
+            if p1 >= p0: continue
+            soft = [i for i in ix if not xs[i]['y'] and xs[i]['soft']]; s = sum(m(i, old) for i in soft)
+            hard = sum(m(i, old) for i in ix if not xs[i]['y']) - s; f = min(1.0, max(0.0, ((hard + s) * p1 / p0 - hard) / s)) if s else 1.0
+            for i in soft: new[i] *= f
+    if balance:
+        tot = [sum(m(i, new) for i, x in enumerate(xs) if x['y'] == y) for y in (0, 1)]; by = collections.defaultdict(list)
+        for i, x in enumerate(xs): by[x['pid']].append(i)
+        for ix in by.values() if min(tot) else ():
+            v = [sum(m(i, new) for i in ix if xs[i]['y'] == y) for y in (0, 1)]
+            if not min(v): continue                             # one-sided pid: scaling cannot balance it
+            big = int(v[1] / tot[1] > v[0] / tot[0]); goal = v[1 - big] * tot[big] / tot[1 - big]
+            soft = [i for i in ix if xs[i]['y'] == big and xs[i]['soft']]; s = sum(m(i, new) for i in soft)
+            for i in soft: new[i] *= min(1.0, max(0.2, (goal - (v[big] - s)) / s)) if s else 1.0
+    return new
+
+
+def auc(xs, w, key):
+    """Weighted AUC of one field alone, values ordered by their own share of VULN (in sample, so a field with many values reads high)."""
+    t = collections.defaultdict(lambda: [0.0, 0.0])
+    for x, v in zip(xs, w): t[x[key]][x['y']] += v * x['lam']
+    t = [v for v in t.values() if sum(v)]; n, p = (sum(v[y] for v in t) for y in (0, 1)); below = s = 0.0
+    for a, b in sorted(t, key=lambda v: v[1] / sum(v)): s += b * (below + a / 2); below += a
+    return round(s / (n * p), 3) if n and p else None
+
+
+def describe(xs, w, right):
+    live = [(x, v * x['lam']) for x, v in zip(xs, w) if v > 0]; part = lambda y, soft: [(x, v) for x, v in live if x['y'] == y and x['soft'] == soft]
+    d = {}
+    for name, y, soft in (('graded_or_confident_positive', 1, False), ('weak_positive', 1, True), ('other_negative', 0, False), ('weak_negative', 0, True)):
+        q = part(y, soft); d[name] = dict(rows=len(q), groups=len({x['group'] for x, _ in q}), weight=round(sum(v for _, v in q), 1))
+    p = sum(v for x, v in live if x['y']); n = sum(v for x, v in live if not x['y']); wp = sum(v for _, v in part(1, True))
+    d['positive_weight'], d['negative_weight'] = round(p, 1), round(n, 1); d['positive_groups'] = len({x['group'] for x, _ in live if x['y']})
+    tiers = collections.Counter()
+    for x, v in live:
+        if x['y']: tiers[('w:' if x['conf'] else 'w_weak:') + x['tier']] += v
+    d['positive_weight_by_tier'] = {k: round(v, 1) for k, v in tiers.most_common()}
+    d['wrong_share_of_positive_weight'] = None if right is None or not p else round(wp * (1 - right) / p, 3)      # takes every other positive as right
+    one = collections.defaultdict(lambda: [0.0, 0.0])
+    for x, v in live: one[x['src_kind'], x['era'], x['ast_mode']][x['y']] += v
+    d['weight_in_one_sided_cells'] = dict(only_negative=round(sum(v[0] for v in one.values() if not v[1]), 1), only_positive=round(sum(v[1] for v in one.values() if not v[0]), 1))
+    d['auc'] = {k: auc(xs, w, k) for k in FIELDS}
+    return d
+
+
+def pid_check(fn):
+    """Per era: does 'a rule of this class fired somewhere in the function' separate graded labels as it separates weak ones?"""
+    out = {}
+    for era in sorted({k[1] for k in fn}):
+        for kind in ('graded', 'weak'):
+            t = [[0, 0], [0, 0]]
+            for (_, e), f in fn.items():
+                ys = f['graded'] if kind == 'graded' else f['weak'] if not f['graded'] else ()
+                if e == era and len(ys) == 1: t[min(ys)][f['fired']] += 1
+            n, p = sum(t[0]), sum(t[1])
+            out['%s/%s' % (era, kind)] = dict(safe=n, vuln=p, fired_safe=t[0][1], fired_vuln=t[1][1],
+                                              auc=round(0.5 + (t[1][1] / p - t[0][1] / n) / 2, 3) if min(n, p) >= MIN_SIDE else 'too few')
+    return out
+
+
+def load_option(path):
+    o = json.load(open(path)); unknown = set(o['classes']) - set(CL10) or set(o.get('balance_pid', [])) - set(o['classes'])
+    if unknown: sys.exit('refused: unknown class, or balance_pid class without an entry: %s' % sorted(unknown))
+    if o.get('negatives') not in ('match', 'keep'): sys.exit('refused: negatives must be match or keep')
+    for c, x in o['classes'].items():
+        r = x.get('right')
+        if x.get('mode') not in ('off', 'scale', 'keep'): sys.exit('refused: mode of %s' % c)
+        if r is not None and not (isinstance(r, (int, float)) and 0 <= r <= 1): sys.exit('refused: right of %s must be in [0, 1]' % c)
+        if x['mode'] == 'scale' and r is None: sys.exit('refused: %s is set to scale but its rate is not filled in' % c)
+        if [t for t in x.get('also_tiers', []) if graded(t)]: sys.exit('refused: a graded tier of %s cannot be treated as weak' % c)
+    return o
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--train', required=True); ap.add_argument('--option', required=True); ap.add_argument('--report', required=True)
+    ap.add_argument('--addon'); ap.add_argument('--out'); ap.add_argument('--weak-lambda', type=float, default=0.3); a = ap.parse_args()
+    o = load_option(a.option); cls = {CL10.index(c): x for c, x in o['classes'].items()}
+    if a.out and not (o.get('approved_by') and o.get('date')): sys.exit('refused: --out needs approved_by and date in the option file')
+    if a.out and os.path.exists(a.out): sys.exit('refused: %s exists' % a.out)
+    xs = {c: [] for c in cls}; fns = {c: {} for c in cls}; no_fn = 0
+    for k, r in enumerate(rows_of(a.train)):
+        fn = r.get('fn'); an = r.get('anchor') if isinstance(r.get('anchor'), dict) else {}; no_fn += not fn
+        for c, x in cls.items():
+            e = cell(r, c, x.get('also_tiers', []), a.weak_lambda)
+            if e: e['row'] = k; xs[c].append(e)
+            if fn:
+                f = fns[c].setdefault((json.dumps([r.get('content_sha256'), fn]), str(r.get('pragma_era') or 'none')), dict(fired=0, graded=set(), weak=set()))
+                f['fired'] |= int(an.get('cls') == CL10[c] and an.get('vuln_type') != 'FunctionEntry')
+                if e: f['graded' if graded(e['tier']) else 'weak'].add(e['y'])
+    add = collections.defaultdict(lambda: [0.0, 0.0])
+    for r in rows_of(a.addon) if a.addon else (): add[r['cls']][int(r['label'])] += float(r['weight'])
+    rep = dict(train=os.path.abspath(a.train), option=o, weak_lambda=a.weak_lambda, rows_without_fn=no_fn, classes={}); change = {}
+    for c, x in cls.items():
+        name = CL10[c]; new = plan(xs[c], x, o['negatives'], name in o.get('balance_pid', [])); old = [e['raw'] for e in xs[c]]
+        d = rep['classes'][name] = dict(before=describe(xs[c], old, x.get('right')), after=describe(xs[c], new, x.get('right')), rule_fired_in_function=pid_check(fns[c]))
+        if a.addon: d['addon_weight'] = dict(negative=round(add[name][0], 1), positive=round(add[name][1], 1))
+        for e, v in zip(xs[c], new):
+            if v != e['raw']: change[e['row'], c] = v
+        b, f = d['before'], d['after']
+        print('%-11s positive weight %s -> %s%s | positive groups %d -> %d | negative weight %s -> %s | wrong share %s -> %s' % (name, b['positive_weight'], f['positive_weight'],
+              ' + %s add-on' % d['addon_weight']['positive'] if a.addon else '', b['positive_groups'], f['positive_groups'], b['negative_weight'], f['negative_weight'],
+              b['wrong_share_of_positive_weight'], f['wrong_share_of_positive_weight']))
+        if f['positive_groups'] < 30: print('            WARNING: under 30 positive groups left; without the add-on this class has almost nothing to learn from')
+        print('            AUC of one field alone', '  '.join('%s %s -> %s' % (k, b['auc'][k], f['auc'][k]) for k in FIELDS))
+    rep['changed_cells'] = len(change); json.dump(rep, open(a.report, 'w'), indent=1, ensure_ascii=False)
+    if not a.out: print('measured only, no training file written'); return
+    with open(a.out + '.part', 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as z:
+        for k, r in enumerate(rows_of(a.train)):
+            for c in cls:
+                if (k, c) not in change: continue
+                v = change[k, c]
+                if v == 0: r['w'][c] = 0.0; r['w_weak'][c] = 0.0       # both, see the docstring
+                else: r['w' if r['w'][c] > 0 else 'w_weak'][c] = v
+            z.write((json.dumps(r, ensure_ascii=False) + '\n').encode('utf-8', 'surrogatepass'))
+    os.rename(a.out + '.part', a.out); print('wrote', a.out)
+
+
+if __name__ == '__main__': main()
