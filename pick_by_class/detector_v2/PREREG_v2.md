@@ -33,3 +33,7 @@ Error at a true 98 %: 2.33 % (exact). Chance to pass at a true 99 % / 99.2 % / 9
 
 ## Frozen version
 `FROZEN.json`: the 15 files of v1, unchanged, and `detector2.py`; the same 84 compilers.
+
+## Note while claim B was being scanned (2026-12-24, before any unit of B alone was graded)
+Claim A passed at the look of 500, so no more UnusedReturn units are needed. From file 15,001 the scan runs `measure_b_scan.py`: the same frozen files with the UnusedReturn rule and its check not run, which takes about half the time.
+The other rules do not read its output. On files of block 3 scanned both ways, the alerts of the other classes were compared; the count is in the result file. Nothing else changes: order, looks, limits and the end at file 50,000 stay.
