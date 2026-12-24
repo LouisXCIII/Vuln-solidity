@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ur_typed as U
 
 BARE, UNUSED, CALL, SUCCESS = U.PIDS
+IN, OUT = 'token.transferFrom(msg.sender, address(this), v);', 'token.transfer(address(pair), v);'
 # version: which syntax the generated contract uses
 SYNTAX = {'0.4.12': 'old', '0.4.18': 'old', '0.4.26': 'old', '0.5.17': 'mid', '0.6.12': 'new', '0.7.6': 'new', '0.8.0': 'new', '0.8.28': 'new'}
 
@@ -39,7 +40,7 @@ CASES = {
     'other_args':       ('game.transfer(a, v, v);', None),
     'balance_required': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) == b + v);', None),
     'balance_credited': ('uint b = token.balanceOf(a); token.transfer(a, v); total += token.balanceOf(a) - b;', None),
-    'balance_helper':   ('uint b = balance(); token.transfer(a, v); uint c = balance(); total += c - b;', None),
+    'balance_helper':   ('uint b = balance(); token.transferFrom(a, address(this), v); uint c = balance(); total += c - b;', None),
     'balance_sub':      ('uint b = token.balanceOf(a); token.transfer(a, v); uint c = token.balanceOf(a); total += sub(c, b);', None),
     'balance_same_var': ('uint b = token.balanceOf(a); token.transfer(a, v); b = token.balanceOf(a) - b; total = b;', None),
     'balance_unlinked': ('uint b = token.balanceOf(a); if (v > b) token.transfer(a, b); total = token.balanceOf(a);', BARE),
@@ -59,6 +60,19 @@ CASES = {
     'call_measured':    ('uint b = address(this).balance; a.CALL; total += b - address(this).balance;', None),
     'call_payer_has':   ('a.CALL; require(address(this).balance >= v);', CALL),
     'call_next_share':  ('a.CALL; uint c = address(this).balance; total = c / 2;', CALL),
+    'balance_requeried': ('token.transfer(a, v); uint c = token.balanceOf(address(this)); uint d = c - total; token.transfer(msg.sender, d); require(token.balanceOf(address(this)) == total);', BARE),
+    'balance_grew':     ('uint b = token.balanceOf(a); token.transfer(a, v); if (token.balanceOf(a) > b) total = v;', None),
+    'balance_payer_kept': ('uint b = token.balanceOf(address(this)); token.transfer(a, v); require(token.balanceOf(address(this)) >= b - v);', BARE),
+    'balance_payer_income': ('uint b = token.balanceOf(address(this)); token.transfer(a, v); total = token.balanceOf(address(this)) - b;', BARE),
+    'balance_got_enough': ('uint b = token.balanceOf(a); token.transfer(a, v); require(token.balanceOf(a) >= b + v);', None),
+    'call_payer_kept':  ('uint b = address(this).balance; a.CALL; require(address(this).balance >= b - v);', CALL),
+    'call_payer_income': ('uint b = address(this).balance; a.CALL; if (address(this).balance - b > 0) total = v;', CALL),
+    'call_payer_same': ('uint b = address(this).balance; a.CALL; if (address(this).balance <= b) revert();', None),
+    'call_payer_moved': ('uint b = address(this).balance; a.CALL; require(address(this).balance != b);', None),
+    'call_payer_above': ('uint b = address(this).balance; a.CALL; require(address(this).balance >= b);', CALL),
+    'call_payer_summed': ('uint b = address(this).balance; a.CALL; require(address(this).balance > b - v);', CALL),
+    'call_before_reused': ('uint b = address(this).balance; b = b - v; a.CALL; require(address(this).balance > b);', CALL),
+    'stored_in_parens': ('bool ok = token.transfer(a, v); (ok);', UNUSED),
     'parenthesised':    ('(token.transfer(a, v));', BARE),
     'in_conditional':   ('v > 1 ? token.transfer(a, v) : token.transfer(a, 1);', BARE),
     'in_and':           ('v > 1 && token.transfer(a, v);', BARE),
@@ -76,6 +90,61 @@ CASES = {
     'call_required':    ('BOOL = a.CALL; require(ok);', None),
     'comment_only':     ('/* token.transfer(a, v); */ v;', None),
 }
+
+
+# A dropped transfer followed by a call that needs the tokens: (body, is the first transfer reported?). IN moves v of `token` here,
+# OUT moves v of `token` to the pair.
+LATER = {
+    'swap':             ('IN token.approve(address(dex), v); dex.swapExact(v, 1, a);', False),
+    'swap_local':       ('IN uint x = v - total; dex.swapExact(x, 1, a);', False),
+    'swap_measured':    ('IN dex.swapExact(token.balanceOf(address(this)), 1, a);', False),
+    'product':          ('token.transferFrom(msg.sender, address(this), v * total); for (uint i = 0; i < total; i++) dex.swapExact(v, 1, a);', False),
+    'unwrap':           ('IN token.withdraw(v);', False),
+    'in_both_arms':     ('IN if (v > 9) { dex.swapExact(v, 1, a); } else { dex.deposit(v); }', False),
+    'nested':           ('if (v > 9) { IN } dex.deposit(v);', False),
+    'helper':           ('IN inner(v);', False),
+    'helper_measured':  ('IN inner(token.balanceOf(address(this)));', False),
+    'checked_forward':  ('IN require(token.transfer(a, v));', False),
+    'checked_call':     ('IN BOOL = a.call(data); require(ok);', False),
+    'pair_burn':        ('OUT pair.burn(a);', False),
+    'pair_cast':        ('address p = address(pair); token.transferFrom(msg.sender, p, v); Pair(p).swap(0, 1, a);', False),
+    'pair_given':       ('OUT pair.credit(v);', False),
+    'flash_loan':       ('OUT dex.flashLoan(address(pair), v);', False),
+    'flash_loan_other': ('OUT dex.flashLoan(a, v);', True),
+    'other_order':      ('dex.swapExact(v, 1, a); IN', True),
+    'one_arm':          ('IN if (v > 9) dex.swapExact(v, 1, a);', True),
+    'other_arm':        ('if (v > 9) { IN } else { dex.deposit(v); }', True),
+    'other_amount':     ('IN dex.deposit(total);', True),
+    'credits':          ('IN total += v;', True),
+    'issues_shares':    ('IN shares.mint(msg.sender, v);', True),
+    'approves':         ('IN token.approve(address(dex), v);', True),
+    'view_call':        ('IN total = dex.quote(v);', True),
+    'unchecked_forward': ('IN token.transfer(a, v);', True),
+    'unchecked_call':   ('IN a.call(data);', True),
+    'other_token':      ('IN require(shares.transfer(a, v));', True),
+    'sent_away':        ('token.transfer(a, v); dex.deposit(v);', True),
+    'pair_other':       ('OUT dex.burn(a);', True),
+    'helper_unrelated': ('IN inner(total);', True),
+}
+
+
+def later_source(version):
+    old = SYNTAX[version] == 'old'
+    vis, head = ('public', 'contract') if old else ('external', 'interface')
+    view = 'constant' if version == '0.4.12' else 'view'
+    fn = lambda sig, more='': 'function %s %s%s;' % (sig, vis, more)
+    fns = ['    function t_%s(address a, uint v, bytes memory data) public { %s }' % (n, body.replace('IN', IN).replace('OUT', OUT).replace('BOOL', 'bool ok' if old else '(bool ok, )'))
+           for n, (body, _) in LATER.items()]
+    if old:
+        fns = [f.replace('bytes memory data', 'bytes data') for f in fns]
+    b = ' returns (bool)'
+    return '\n'.join(['pragma solidity ^%s;' % version,
+                      '%s Token { %s }' % (head, ' '.join([fn('transfer(address a, uint v)', b), fn('transferFrom(address a, address b, uint v)', b), fn('approve(address a, uint v)', b),
+                                                           fn('mint(address a, uint v)'), fn('withdraw(uint v)'), fn('balanceOf(address a)', ' ' + view + ' returns (uint)')])),
+                      '%s Dex { %s }' % (head, ' '.join([fn('swapExact(uint v, uint m, address a)'), fn('deposit(uint v)'), fn('burn(address a)'), fn('flashLoan(address a, uint v)'), fn('quote(uint v)', ' ' + view + ' returns (uint)')])),
+                      '%s Pair { %s }' % (head, ' '.join([fn('swap(uint x, uint y, address a)'), fn('burn(address a)'), fn('credit(uint v)')])),
+                      'contract C {', '    Token token; Token shares; Dex dex; Pair pair; uint total;',
+                      '    function inner(uint x) internal { inner2(x); }', '    function inner2(uint y) internal { dex.deposit(y); }'] + fns + ['}', ''])
 
 
 def source(version):
@@ -116,6 +185,49 @@ class Typed(unittest.TestCase):
                 lines = src.split('\n')
                 for f in facts['t.sol']:
                     self.assertIn('function %s(' % f['function'], lines[f['line'] - 1])
+
+    def test_later_call_that_needs_the_tokens(self):
+        for version in SYNTAX:
+            with self.subTest(version):
+                if tuple(map(int, version.split('.'))) not in U.installed():
+                    self.skipTest('solc %s not in %s' % (version, U.SOLC_DIR))
+                facts, status = U.analyze({'t.sol': later_source(version)}, compiler=version)
+                self.assertEqual('ok ' + version, status)
+                got = {f['function'] for f in facts['t.sol'] if f['pid'] == BARE}
+                self.assertEqual({'t_' + k for k, (_, reported) in LATER.items() if reported}, got)
+
+    def test_payment_inside_a_callback(self):
+        if not U.installed():
+            self.skipTest('no solc')
+        src = """interface T { function transfer(address a, uint v) external returns (bool); }
+contract C {
+  T t;
+  function uniswapV3SwapCallback(uint v) public { pay(v); }
+  function uniswapV2Call(uint v) public { t.transfer(msg.sender, v); }
+  function pay(uint v) internal { t.transfer(msg.sender, v); }
+  function withdraw(uint v) public { t.transfer(msg.sender, v); }
+}"""
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual(['withdraw'], [f['function'] for f in facts['t.sol']])
+
+    def test_try_and_router_swap(self):
+        if max(U.installed(), default=(0, 0, 0)) < (0, 6, 0):
+            self.skipTest('no solc with try')
+        src = """interface T { function transferFrom(address a, address b, uint v) external returns (bool); }
+interface D { function deposit(uint v) external; }
+interface P { function swap(uint a, uint b, address to, bytes calldata d) external; }
+contract C {
+  T t; D d;
+  function tried(uint v) external { t.transferFrom(msg.sender, address(this), v); try d.deposit(v) {} catch {} }
+  function both(uint v) external { t.transferFrom(msg.sender, address(this), v); try d.deposit(v) { d.deposit(v); } catch { revert(); } }
+  function pairFor(address a, address b) internal pure returns (address) { return a > b ? a : b; }
+  function _swap(uint[] memory amounts, address[] memory path, address to) internal { P(pairFor(path[0], path[1])).swap(amounts[1], 0, to, ""); }
+  function router(uint[] memory amounts, address[] memory path, address to) public { T(path[0]).transferFrom(msg.sender, pairFor(path[0], path[1]), amounts[0]); _swap(amounts, path, to); }
+}"""
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual(['tried'], [f['function'] for f in facts['t.sol']])
 
     def test_v12_faults_that_motivated_this_rule(self):
         fires = lambda name: 'RET_V12_ERC20_BARE' in U.V12.detect('function f(address a, uint v) public { %s }' % CASES[name][0])
@@ -160,6 +272,17 @@ class Typed(unittest.TestCase):
         facts, status = U.analyze({'t.sol': src})
         self.assertTrue(status.startswith('ok'), status)
         self.assertEqual([(BARE, 6)], [(f['pid'], f['line']) for f in facts['t.sol']])
+
+    def test_assembly_that_reads_returndata(self):
+        have = [v for v in U.installed() if v >= (0, 4, 22)]
+        if not have:
+            self.skipTest('no solc with returndata')
+        asm = 'assembly { switch returndatasize() case 0 { ok := 1 } default { returndatacopy(0, 0, 32) ok := mload(0) } }'
+        src = ('interface T { function transfer(address a, uint v) external returns (bool); }\ncontract C {\n T t;\n function f(address a) external { bool ok; t.transfer(a, 1); %s require(ok); }\n'
+               ' function g(address a) external { bool ok; %s t.transfer(a, 1); ok; }\n}') % (asm, asm)
+        facts, status = U.analyze({'t.sol': src})
+        self.assertTrue(status.startswith('ok'), status)
+        self.assertEqual(['g'], [f['function'] for f in facts['t.sol']])
 
     def test_pragma_ranges(self):
         yes = [('^0.8.0', (0, 8, 28)), ('>=0.4.22 <0.9.0', (0, 5, 17)), ('0.8.28', (0, 8, 28)), ('=0.7.6', (0, 7, 6)), ('0.6.0 - 0.7.6', (0, 7, 1)),
