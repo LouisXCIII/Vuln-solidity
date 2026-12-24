@@ -58,6 +58,9 @@ TOD: 430 cụm PARAM chỉ chấm 116 cụm rút ngẫu nhiên. Trong 314 cụm 
 
 **Lần chấm hợp lệ**: trên 143 mẫu an toàn mỗi AI sai 2, trên 81 mẫu lỗi mỗi AI sai 2. Hai mẫu an toàn bị cả hai "sai" (`v24_DoS_0255`, `v24_DoS_0140`) lại là nhãn cũ sai:
 đọc mã thấy ai cũng gọi được `setMaxBuddies` hoặc `freezeAccount`, và như vậy chặn `buy` hoặc `sell` của mọi người. Chỗ hai AI cùng khác nhãn cũ đã được đọc lại, chưa chạy thử.
+Sau đó gói v2.4 rút 31 nhãn cũ (`v2.4/DROP_ROWS_2026-12-24.txt`), trong đó có 4 mẫu đối chứng của mỗi vòng. Bỏ các mẫu này thì cả hai vòng vẫn hợp lệ: vòng 1 còn 62 mẫu an toàn, vòng 2 còn 139, hai AI không sai mẫu nào trong số đó.
+Mặt khác, ở 3 mẫu DoS bị rút (0142, 0205, 0234), hai AI đã chấm "an toàn", nên AI có thể bỏ sót kiểu "người lạ đổi được biến mà hàm phụ thuộc". Vì vậy đã quét 118 hàm DoS an toàn của hai vòng để tìm hàm ghi không giới hạn người gọi:
+đọc được 81 hàm, đọc nhanh phần mã trích của các hàm bị đánh dấu thì không thấy trường hợp rõ ràng nào; 37 hàm công cụ không đọc được nên chưa quét. Luôn truyền danh sách rút mới nhất qua `--drop`.
 
 **So với luật**, trên 119 hợp đồng có hàm lỗi, trong 118 hàm lỗi thuộc bốn lớp có luật: luật báo đúng hàm 15 (CallToUnknown 7/19, TOD 5/44, IntegerOU 3/25, DoS 0/30), chỉ báo ở hàm khác cùng hợp đồng 5, im lặng 98.
 Vòng này không đếm cảnh báo của luật trên các hợp đồng còn lại.
