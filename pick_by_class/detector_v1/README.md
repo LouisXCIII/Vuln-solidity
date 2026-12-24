@@ -1,7 +1,7 @@
 # detector_v1: rules, then a run of the code, then an alert or silence (2026-12-24)
 
-First version meant to be frozen and measured once against 98 %. Off by default (`DETECTOR_V1`); nothing imports it; the flags of the single rules stay off and are not used.
-No model decides anything. **All verdicts here are AI grading. 98 % is not shown yet: `PREREG_final.md` has not been run.**
+First version frozen and measured once against 98 %. Off by default (`DETECTOR_V1`); nothing imports it; the flags of the single rules stay off and are not used.
+No model decides anything. **All verdicts here are AI grading. The one-time run on unopened BSC contracts FAILED its rule: 496 of 500 confirmed (99.2 %), 4 not confirmed where 3 were allowed. 98 % is not shown.** See `RESULT_final_2026-12-24.md`.
 
 | file | what it does |
 |---|---|
@@ -9,7 +9,8 @@ No model decides anything. **All verdicts here are AI grading. 98 % is not shown
 | `detector.py` | one file in: rules of the allowed shapes, then the filter, then alerts, dropped alerts with the reason, or "not compiled" |
 | `test_detector.py` | 13 small contracts and 8 checks of the wiring |
 | `FROZEN.json` | SHA-256 of the 15 code files and 84 compilers, package versions; `detector.frozen()` compares the code files |
-| `PREREG_final.md` | protocol of the one-time measurement, a draft until louis says go |
+| `PREREG_final.md` | protocol of the one-time measurement, in force since 2026-12-24 |
+| `RESULT_final_2026-12-24.md`, `.jsonl` | its result, per class and row by row |
 | `PREREG_ur_floor.md`, `RESULT_ur_floor_2026-12-24.jsonl` | blind grading of UnusedReturn on development contracts |
 | `measure/` | shape selection, clusters, pages for graders, registered order of the reserved contracts, freeze |
 
@@ -53,8 +54,8 @@ UnusedReturn passed its mark (at most 2 wrong in 100, 1 in 50): 150 of 150, both
 ## Not decided by louis, kept switchable
 `group` in every alert: `slippage` (T1), `low_level_call` (U1, a class name only). A `transfer` declared without a return value never alerts.
 
-## What is missing before the one-time run
-New decoys (at least 61 SAFE and 30 VULN per kit, spread over the classes, a third of the SAFE ones near twins), the graders' exact models, and louis's go.
+## After the one-time run
+v1 stays as frozen and is not measured again. A changed detector is a new version with a new protocol, starting at file 10,001 of the registered order. Three of the four unconfirmed alerts can be told by a mechanical check.
 
 ## Limits
 An alert says that the shape is there and that the code can be run into the claimed effect with invented storage; not that money can be lost, and not that a silent file is safe. Recall is low and not measured here.
