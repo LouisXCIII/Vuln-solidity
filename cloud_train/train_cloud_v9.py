@@ -14,6 +14,7 @@ Example:
   Epoch selection (2026-12-22): --select eval-ap (default) uses classes with >= 10 eval-flagged positives and
   negatives in val and stops when fewer than 3 qualify. The old --select eval-f1 on flagged positives only prefers a model that calls
   everything vulnerable.
+  --keep-epochs saves every epoch, so the epoch can be chosen again with pick_epoch_v9.py when the val eval cells change.
 
   python3 train_cloud_v9.py --data ./dataset_v9 --out ./runs/graph_baseline \
       --model graph --seeds 0 1 2 --epochs 15 --batch-size 64 --max-len 512 --lr 2e-4
@@ -245,6 +246,18 @@ def metrics(prob, y, ths, ev):
     return out
 
 
+def epoch_path(out, seed, ep):
+    return os.path.join(out, 'epochs', 'graph_seed%d_ep%02d.pt' % (seed, ep))
+
+
+def save_epoch(args, seed, ep, model):
+    """One file per epoch (--keep-epochs). No thresholds: they depend on the val cells the epoch is later chosen on."""
+    path = epoch_path(args.out, seed, ep)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    state = {k.removeprefix('_orig_mod.'): v.detach().cpu().clone() for k, v in model.state_dict().items()}   # --compile adds the prefix
+    torch.save({'state_dict': state, 'cfg': vars(graph_cfg(args.max_len)), 'seed': seed, 'epoch': ep}, path)
+
+
 # ------------------------------------------------------------------ train one seed
 def train_seed(args, seed, data):
     device = 'cuda'
@@ -293,6 +306,8 @@ def train_seed(args, seed, data):
                 sps = seen / (time.time() - tstep)
                 print('[seed %d] ep %d step %d/%d  %.0f samp/s  (epoch eta %.0f min)'
                       % (seed, ep, nb, len(tl), sps, (len(tr) / max(sps, 1)) / 60), flush=True)
+        if args.keep_epochs:
+            save_epoch(args, seed, ep, model)                    # before the selection, which can stop the run
         vp, vy, vev, vt, vom = predict(model, vl, device, args.weak_lambda)
         ths = best_thresholds(vp, vy, vev)
         vm = metrics(vp, vy, ths, vev)
@@ -301,7 +316,7 @@ def train_seed(args, seed, data):
         sel = sel_weak if args.select == 'val-ap' else sel_eval
         n_used = len(CL10) - len(sel['unused'])
         score = vm['macro_f1_9'] if args.select == 'eval-f1' else sel['score'] if n_used >= max(1, args.select_min_classes) else float('nan')
-        if not np.isfinite(score):
+        if not np.isfinite(score) and not args.keep_epochs:
             raise RuntimeError('validation split has no evaluable non-exploratory labels' if args.select == 'eval-f1' else
                                '--select %s: %d classes have >= %d positive and negative val cells, need %d; pos/neg per class: %s' % (
                                    args.select, n_used, args.select_min_cells, args.select_min_classes,
@@ -312,7 +327,9 @@ def train_seed(args, seed, data):
                 for n, d in sel['per_class'].items())), flush=True)
         dt = (time.time() - t0) / 60
         print('[seed %d] ep %2d  loss %.4f  val AP eval %.4f weak %.4f  macroF1 %.4f  (%.1f min)' % (seed, ep, run / max(nb, 1), sel_eval['score'], sel_weak['score'], vm['macro_f1_9'], dt), flush=True)
-        if score > best_score:
+        if not np.isfinite(score):
+            print('[seed %d] ep %2d  no epoch choice: %d classes qualify, need %d; epoch kept for pick_epoch_v9.py' % (seed, ep, n_used, args.select_min_classes), flush=True)
+        elif score > best_score:
             best_score = score; best_f1 = vm['macro_f1_9']; best_ths = ths; patience = 0; best_ep = ep
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             os.makedirs(args.out, exist_ok=True)                 # mid-run checkpoint: survive an interrupted run
@@ -322,13 +339,15 @@ def train_seed(args, seed, data):
                       open(os.path.join(args.out, 'progress_graph_seed%d.json' % seed), 'w'), indent=1)
         else:
             patience += 1
-            if patience >= args.patience:
+            if patience >= args.patience and not args.keep_epochs:   # a later choice needs all epochs
                 print('[seed %d] early stop at ep %d' % (seed, ep), flush=True)
                 break
 
+    if best_state is None:                                       # only with --keep-epochs
+        print('[seed %d] no epoch chosen; choose with pick_epoch_v9.py' % seed, flush=True)
+        return None
     # restore best, evaluate TEST once with val-chosen thresholds
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    model.load_state_dict(best_state)
     test_m = None
     if el is not None:
         tp_, ty_, tev_ = predict(model, el, device)
@@ -365,12 +384,16 @@ def main():
     ap.add_argument('--select-min-cells', type=int, default=10, help='AP modes: a class counts with at least this many positives and negatives')
     ap.add_argument('--select-min-classes', type=int, default=3, help='AP modes: stop when fewer classes than this count')
     ap.add_argument('--no-test', action='store_true', help='do not open test.jsonl.gz even if it exists')
+    ap.add_argument('--keep-epochs', action='store_true', help='save every epoch in OUT/epochs, run all epochs (no early stop) and go on when too '
+                    'few classes qualify; choose the epoch afterwards with pick_epoch_v9.py. Needs --no-test')
     ap.add_argument('--patience', type=int, default=3)
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--compile', action='store_true')
     ap.add_argument('--log-every', type=int, default=200)
     ap.add_argument('--limit', type=int, default=0, help='debug: cap rows per split')
     a = ap.parse_args()
+    if a.keep_epochs and not a.no_test:
+        ap.error('--keep-epochs needs --no-test: the test split must not be scored before the epoch is final')
     torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
     print('GPU:', torch.cuda.get_device_name(0), '| torch', torch.__version__, flush=True)
     print('loading data...', flush=True)
