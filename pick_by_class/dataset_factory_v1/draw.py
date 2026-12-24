@@ -33,11 +33,15 @@ def main():
         random.Random(SEED).shuffle(L); open(order, 'w').write('\n'.join(L))
     used = set(open(w + '/used.txt').read().split('\n')) if os.path.exists(w + '/used.txt') else set()
     B = [p for p in open(order).read().split('\n') if p not in used][:n]
-    with open(w + '/fetch.cfg', 'w') as o:
-        for p in B: o.write('url="https://raw.githubusercontent.com/tintinweb/smart-contract-sanctuary-%s/%s/%s"\noutput="%s/src/%s.sol"\n' % (ETH + (urllib.parse.quote(p), w, p.split('/')[-1][:40].lower())))
-    subprocess.run(['curl', '-sf', '--parallel', '--parallel-max', '60', '--retry', '3', '-K', w + '/fetch.cfg'])
+    dst = lambda p: '%s/src/%s.sol' % (w, p.split('/')[-1][:40].lower())
+    for _ in range(3):                                            # a stalled transfer is cut after 40 s and asked for again
+        M = [p for p in B if not os.path.exists(dst(p))]
+        if not M: break
+        with open(w + '/fetch.cfg', 'w') as o:
+            for p in M: o.write('url="https://raw.githubusercontent.com/tintinweb/smart-contract-sanctuary-%s/%s/%s"\noutput="%s"\n' % (ETH + (urllib.parse.quote(p), dst(p))))
+        subprocess.run(['curl', '-sf', '--parallel', '--parallel-max', '60', '--max-time', '40', '--remove-on-error', '--retry', '3', '-K', w + '/fetch.cfg'])
     open(w + '/batch.txt', 'w').write('\n'.join(B)); open(w + '/used.txt', 'a').write('\n'.join(B) + '\n')
-    print('drawn', len(B), 'left', len(open(order).read().split('\n')) - len(used) - len(B))
+    print('drawn', len(B), 'not fetched', sum(not os.path.exists(dst(p)) for p in B), 'left', len(open(order).read().split('\n')) - len(used) - len(B))
 
 
 main()

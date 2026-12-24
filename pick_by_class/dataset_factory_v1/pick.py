@@ -10,7 +10,8 @@ def granted(seq):
     for t in seq[:-1]:
         if t.split(' ',1)[0] in g: g|={n for a,n in USER.items() if a in t}
     return g
-CAP=dict(WRAP=60,REFUSE=25,FORCED=15,STUCK=30,COPY=20,SHIFT=35,PARAM=25,GROW=25,DELEG=10,ANYCALL=15)
+TOTAL=int(os.environ.get('MAX_GRADED','125'))                          # the common kinds STUCK and PARAM share what the rare kinds leave
+CAP=dict(WRAP=250,REFUSE=100,FORCED=40,COPY=40,SHIFT=60,GROW=80,DELEG=80,ANYCALL=50,STUCK=0,PARAM=0)
 REFUSER='b0b0'+'0'*32+'1003'                # the participant that turns into a refusing contract
 for r in R:
     C[r['cls']]['1 functions with an effect']+=1
@@ -33,7 +34,7 @@ for p in sys.argv[3:]:
     for l in (gzip.open(p,'rt') if p.endswith('.gz') else open(p)):
         o=json.loads(l)
         known[o['cls']].append((H.shingles(o['code']),o['label'],o['id']))
-out=[]
+out=[];STR=collections.defaultdict(list)
 for c in sorted({r['cls'] for r in keep}):
     L=[r for r in keep if r['cls']==c]; C[c]['3 pass the filters']=len(L)
     nr=H.near([r['sh'] for r in L],[k[0] for k in known[c]]) if known[c] else {}
@@ -43,9 +44,11 @@ for c in sorted({r['cls'] for r in keep}):
     for r,q in zip(L,g): G[q].append(r)
     C[c]['5 clusters']=len(G); reps=[]
     for q,m in G.items(): m.sort(key=lambda r:(min(x.get('tier',1) for x in r['ok']),r['path'])); r=m[0]; r['copies']=len(m); reps.append(r)
-    B=collections.defaultdict(list)
-    for r in reps: B[min(r['kinds'],key=lambda k:list(CAP).index(k))].append(r)
-    for k,m in B.items(): m.sort(key=lambda r:r['path']); rnd.shuffle(m); C[c]['6 clusters by '+k]=len(m); C[c]['7 sent to grading '+k]=len(m[:CAP[k]]); out+=[dict(r,stratum=k,stratum_size=len(m)) for r in m[:CAP[k]]]
+    for r in reps: STR[min(r['kinds'],key=lambda k:list(CAP).index(k)),c].append(r)
+for (k,c),m in sorted(STR.items()): m.sort(key=lambda r:r['path']); rnd.shuffle(m); C[c]['6 clusters by '+k]=len(m)
+left=TOTAL-sum(min(len(m),CAP[k]) for (k,_),m in STR.items())
+a,b=(sum(len(m) for (k,_),m in STR.items() if k==x) for x in ('STUCK','PARAM')); CAP['STUCK']=min(a,max(0,left*2//5)); CAP['PARAM']=min(b,max(0,left-CAP['STUCK']))
+for (k,c),m in sorted(STR.items()): C[c]['7 sent to grading '+k]=len(m[:CAP[k]]); out+=[dict(r,stratum=k,stratum_size=len(m)) for r in m[:CAP[k]]]
 for i,r in enumerate(out): r.pop('sh'); r['id']='f_%s_%s_%s'%(r['cls'],r['adr'][:10],r['key'][:6])
 with open(sys.argv[2],'w') as o: o.writelines(json.dumps(r)+'\n' for r in out)
 for c in C:

@@ -81,7 +81,19 @@ def one(a):
         if x and x[0]==op: sites.append([pc,op,x[1],x[2],x[3],x[4]])
     return dict(r,st='ok',solc='%d.%d.%d'%v,abi=c['abi'],ids=ev['methodIdentifiers'],code=ev['bytecode']['object'],sites=sites,fns=FN,text=text)
 if __name__=='__main__':
-    L=[l.strip() for l in open(sys.argv[1]) if l.strip()]; import collections; C=collections.Counter()
+    # compile_jobs.py LIST SRC OUT [SEEN.txt]: SEEN keeps the hash of every source already run, so that an exact copy is not run again
+    L=[l.strip() for l in open(sys.argv[1]) if l.strip()]; import collections,hashlib; C=collections.Counter(); seen=set(); fs=sys.argv[4] if len(sys.argv)>4 else None
+    if fs and os.path.exists(fs): seen=set(open(fs).read().split())
+    old=len(seen); K=[]
+    for p in L:
+        f=f'{sys.argv[2]}/{p.split("/")[-1][:40].lower()}.sol'
+        if os.path.exists(f):
+            t=re.sub(r'//[^\n]*|/\*[\s\S]*?\*/','',open(f,encoding='utf-8',errors='replace').read()); h=hashlib.md5((p.split('/')[-1][41:]+re.sub(r'\s+','',t)).encode()).hexdigest()
+            if h in seen: C['exact copy']+=1; continue
+            seen.add(h)
+        K.append(p)
+    L=K
     with Pool(4) as p, open(sys.argv[3],'w') as o:
         for r in p.imap_unordered(one,[(l,sys.argv[2]) for l in L],4): C[r['st']]+=1; o.write(json.dumps(r)+'\n')
     print(dict(C))
+    if fs: open(fs,'w').write('\n'.join(sorted(seen)))

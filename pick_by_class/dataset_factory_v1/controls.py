@@ -5,9 +5,11 @@ from candidates import Src; from flat import flat
 rnd=random.Random(int(sys.argv[2])); A,RARE,WORK=sys.argv[3:6]
 R=[json.loads(l) for l in gzip.open(A+'/addon_rows.jsonl.gz')]; Q=[json.loads(l) for l in gzip.open(RARE)]
 want=[('IntegerOU',1,8),('DoS',1,8),('TOD',1,8),('CallToUnknown',1,4),('DoSGas',1,8),('IntegerOU',0,15),('DoS',0,15),('TOD',0,12),('CallToUnknown',0,10),('DoSGas',0,14)]
+X=float(os.environ.get('CONTROL_SCALE','1')); want=[(c,y,round(n*X+.49)) for c,y,n in want]   # the kit needs 30 % controls
+DROP=set(re.findall(r'v24_\w+',open(os.environ['DROP_ROWS']).read())) if os.environ.get('DROP_ROWS') else set()     # old rows found wrong later
 pool={}
 for r in R:
-    if r['use'].startswith('reserve') or r['tier'] not in('V24-P1','V24-N2'): continue
+    if r['use'].startswith('reserve') or r['tier'] not in('V24-P1','V24-N2') or r['id'] in DROP: continue
     pool.setdefault((r['cls'],int(r['label'])),[]).append(dict(r,src='v24',how=r.get('how') or r['tier']))
 for r in Q:
     if r['status']=='keep' and (r['chain']=='eth' or r['cls']=='TOD'): pool.setdefault((r['cls'],r['label']),[]).append(dict(r,src='rare',func=r['function'],how='run: '+r['tier']))
