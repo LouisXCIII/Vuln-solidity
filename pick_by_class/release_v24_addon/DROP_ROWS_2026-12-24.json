@@ -88,7 +88,7 @@
   "use": "out_of_balance"
  },
  "v24_DoS_0181": {
-  "why": "read, not run: a transfer by a stranger can freeze the receiver, who then cannot sell",
+  "why": "read, not run: a transfer that lifts the receiver to 10% of the supply freezes the receiver, who then cannot sell",
   "use": "out_of_balance"
  },
  "v24_DoS_0205": {
