@@ -11,6 +11,9 @@ TOD và DoS không đạt ngưỡng nên công cụ không xuất hai lớp này
    `python3 pick_by_class/safe_labeler_v1/proof_files.py files.txt out_proofs.jsonl`
 3. Chỉ lấy dòng `label = SAFE`. `label = null` nghĩa là không biết, KHÔNG phải có lỗi và cũng không phải an toàn.
 4. Bỏ các dòng trùng: hash của protected registry (gồm D3), val v2.2, ô eval, 214 địa chỉ held của PR 22 và bản sao gần của chúng (4-gram Jaccard >= 0,5).
+   Bỏ cả hàm đã có trong gói v2.4 bản 2, file `v2.4/addon/addon_rows.jsonl.gz` (có trong `v24_addon_ban2.zip`):
+   - UncheckedCall và UnusedReturn: hàm trùng `function_exact_hash` hoặc `function_abstract_hash` với dòng cùng lớp có `tier` = `V24-R0`. Reentrancy: tương tự với `V24-S1`.
+   - Mọi lớp: hàm trùng hash hoặc gần giống (4-gram Jaccard >= 0,5) với dòng có `use` bắt đầu bằng `reserve_`. Đó là phần để dành đo model.
    Cùng một nhóm bản sao thì giữ nhiều nhất 3 hàm. Hàm đang mang nhãn VULN cùng lớp ở nguồn khác: không ghi đè, xuất riêng để đọc.
 
 ## Báo lại cho Claude trước khi ghép
@@ -23,7 +26,6 @@ TOD và DoS không đạt ngưỡng nên công cụ không xuất hai lớp này
 ## Khi ghép (lượt 2, từng lớp một)
 - Một lớp có dù chỉ 1 hàm sai trong 20 hàm đọc lại thì không ghép lớp đó.
 - Độ dài: nếu AUC của độ dài trên 0,75 thì chọn các hàm SAFE có độ dài tương đương mẫu dương rồi đo lại. Vẫn trên 0,75 thì chưa ghép lớp đó.
-- Không ghép lại hàm Reentrancy đã có trong gói v2.4 bản 2 (tier V24-S1).
 - Anchor đặt tại chính lời gọi hoặc phép tính, cùng cách cắt với mẫu dương. Nếu chỉ mẫu âm có kiểu anchor này thì chưa ghép: đó là đường tắt mới.
 - Trọng số đề xuất 0,97 (cận dưới đo được). Đây là đề xuất của Claude, louis có thể đổi.
 - Chạy leak_check (2a7ed8b, không sửa) trên bản ghép, xem AUC của src_kind, anchor, era trong bốn lớp. IntegerOU chỉ có mẫu âm dưới 0.8, nên xem kỹ era.
