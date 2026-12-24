@@ -1,0 +1,59 @@
+{
+ "TOD": {
+  "1 functions with an effect": 831,
+  "2 dropped: the pending call does not lose ether": 147,
+  "3 pass the filters": 684,
+  "4 dropped: near copy of a labelled function": 104,
+  "5 clusters": 466,
+  "6 clusters by COPY": 21,
+  "6 clusters by PARAM": 430,
+  "6 clusters by SHIFT": 15,
+  "7 sent to grading COPY": 21,
+  "7 sent to grading PARAM": 116,
+  "7 sent to grading SHIFT": 15
+ },
+ "DoS": {
+  "1 functions with an effect": 1768,
+  "2 dropped: works once by design (set-up or a second call of itself)": 361,
+  "2 dropped: caller was given rights by the owner": 737,
+  "2 dropped: fewer than 3 working calls or 2 people": 197,
+  "2 dropped: the caller names the refusing receiver himself": 310,
+  "3 pass the filters": 163,
+  "4 dropped: near copy of a labelled function": 15,
+  "5 clusters": 131,
+  "6 clusters by FORCED": 10,
+  "6 clusters by REFUSE": 44,
+  "6 clusters by STUCK": 77,
+  "7 sent to grading FORCED": 10,
+  "7 sent to grading REFUSE": 44,
+  "7 sent to grading STUCK": 77
+ },
+ "IntegerOU": {
+  "1 functions with an effect": 422,
+  "2 dropped: caller was given rights by the owner": 284,
+  "3 pass the filters": 138,
+  "4 dropped: near copy of a labelled function": 28,
+  "5 clusters": 93,
+  "6 clusters by WRAP": 93,
+  "7 sent to grading WRAP": 93
+ },
+ "CallToUnknown": {
+  "1 functions with an effect": 188,
+  "2 dropped: caller was given rights by the owner": 17,
+  "3 pass the filters": 171,
+  "4 dropped: near copy of a labelled function": 42,
+  "5 clusters": 89,
+  "6 clusters by ANYCALL": 37,
+  "6 clusters by DELEG": 52,
+  "7 sent to grading ANYCALL": 37,
+  "7 sent to grading DELEG": 52
+ },
+ "DoSGas": {
+  "1 functions with an effect": 51,
+  "3 pass the filters": 51,
+  "4 dropped: near copy of a labelled function": 14,
+  "5 clusters": 35,
+  "6 clusters by GROW": 35,
+  "7 sent to grading GROW": 35
+ }
+}
