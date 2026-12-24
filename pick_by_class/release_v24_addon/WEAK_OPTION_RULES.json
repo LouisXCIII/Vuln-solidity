@@ -1,0 +1,44 @@
+{
+ "approved_by": null,
+ "date": null,
+ "note": "right = share of weak-positive ROWS that are right (1 - noise per row), measured on train v2.3 by the local session, 100 clone clusters per class, two blind AI graders. Per cluster: IntegerOU 13/100, DoS 19/100, Reentrancy 26/100.",
+ "classes": {
+  "Reentrancy": {
+   "mode": "off",
+   "right": 0.25,
+   "n": 100,
+   "also_tiers": []
+  },
+  "IntegerOU": {
+   "mode": "off",
+   "right": 0.06,
+   "n": 100,
+   "also_tiers": []
+  },
+  "DoS": {
+   "mode": "off",
+   "right": 0.14,
+   "n": 100,
+   "also_tiers": [],
+   "rules": {
+    "DOS_003": {
+     "mode": "scale",
+     "k": null,
+     "n": null,
+     "fresh_sample": false
+    },
+    "DOS_D1": {
+     "mode": "scale",
+     "k": null,
+     "n": null,
+     "fresh_sample": false
+    }
+   }
+  }
+ },
+ "negatives": "match",
+ "balance_pid": [],
+ "safe_manifest": {
+  "weight": 0.87
+ }
+}

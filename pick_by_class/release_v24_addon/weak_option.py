@@ -12,11 +12,17 @@ Per class in WEAK_OPTION.json
   right  share of the weak positives that are right, from the blind label check; n = number checked. Needed for "scale"; also used for the report.
   also_tiers  names in the row's `tier` list (confident slot, w > 0) to treat as weak positives too, e.g. rule-made labels. Empty by default.
 Tiers whose name holds gold, judge or auditor are never changed, whatever the slot.
+  rules  {"pattern_id": {"mode", "right" or "k" + "n", "fresh_sample"}}: another mode for the weak positives of one rule, e.g. FN_ENTRY or DOS_003.
+         With k right out of n the rate is the one-sided 95 % lower bound. A rule kept because it looked clean was chosen after seeing its result,
+         so --out wants "fresh_sample": true: k and n come from a new sample drawn after the choice.
 negatives   "match": in each cell (src_kind, pragma era, ast_mode) that loses positive weight the weak negatives shrink by the same share, so that
-            the cell does not turn into "this source is SAFE". Graded negatives stay, and cells without positives before stay. "keep": untouched.
+            the cell does not turn into "this source is SAFE". Graded negatives stay, and cells without positives before stay. In a class with rules the pattern_id is part of the cell. "keep": untouched.
 balance_pid classes in which weak rows are then balanced over the anchor's pattern_id, factors in [0.2, 1].
+safe_manifest  {"weight": 0.87} with --safe-manifest FILE: rows (content_sha256, function, line) proved SAFE for IntegerOU. The weight here replaces the
+            one in the file. Copies of one (contract, function) name share one weight, and per pragma era the rows may only raise SAFE : VULN to the
+            lowest ratio among the eras, counted after the weak step, so that they do not teach "Solidity 0.8 means SAFE". An era without VULN gets 0.
 Weights in the report are what the loss uses: w, or weak-lambda * w_weak (before CLEAN_V12, if that is on)."""
-import argparse, collections, gzip, json, os, sys
+import argparse, collections, gzip, json, math, os, sys
 
 CL10 = ['IntegerOU', 'DoS', 'Reentrancy', 'CallToUnknown', 'DoSGas', 'UncheckedCall', 'TOD', 'Timestamp', 'UnusedReturn', 'AccessControl']
 FIELDS = ('era', 'src_kind', 'ast_mode', 'pid')
@@ -36,20 +42,37 @@ def cell(r, c, also, lam):
     conf = r['w'][c] > 0
     if not conf and not r['w_weak'][c] > 0: return None
     tier = ((r.get('tier') if conf else r.get('weak_tier')) or [''] * 10)[c]
-    a = r.get('anchor') if isinstance(r.get('anchor'), dict) else {}
     return dict(y=int(r['y' if conf else 'y_weak'][c]), raw=float(r['w' if conf else 'w_weak'][c]), lam=1.0 if conf else lam, conf=conf, tier=str(tier or '?'),
                 soft=not graded(tier) and (not conf or tier in also), group=str(r.get('group_id')), era=str(r.get('pragma_era') or 'none'),
-                src_kind=str(r.get('src_kind')), ast_mode=str(r.get('ast_mode')), pid=str(a.get('pattern_id') or a.get('vuln_type') or 'none'))
+                src_kind=str(r.get('src_kind')), ast_mode=str(r.get('ast_mode')), pid=pid_of(r))
+
+
+def pid_of(r):
+    a = r.get('anchor') if isinstance(r.get('anchor'), dict) else {}
+    return str(a.get('pattern_id') or ('FN_ENTRY' if a.get('vuln_type') == 'FunctionEntry' else a.get('vuln_type')) or 'none')
+
+
+def rate(o):
+    """right as given, else the one-sided 95 % Clopper-Pearson lower bound of k out of n, else None."""
+    if o.get('right') is not None or not o.get('n') or o.get('k') is None: return o.get('right')
+    k, n, lo, hi = o['k'], o['n'], 0.0, 1.0
+    for _ in range(50):
+        p = (lo + hi) / 2; tail = sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1)); lo, hi = (p, hi) if tail < 0.05 else (lo, p)
+    return lo
+
+
+def rule(x, o): return o.get('rules', {}).get(x['pid'], o)
 
 
 def plan(xs, o, negatives, balance):
     """-> new raw weight of every cell in xs."""
     new = [x['raw'] for x in xs]; m = lambda i, w: w[i] * xs[i]['lam']; old = list(new)
     for i, x in enumerate(xs):
-        if x['y'] and x['soft']: new[i] = 0.0 if o['mode'] == 'off' else min(new[i], o['right']) if o['mode'] == 'scale' else new[i]
+        if not (x['y'] and x['soft']): continue
+        q = rule(x, o); p = rate(q); new[i] = 0.0 if q['mode'] == 'off' else min(new[i], p) if q['mode'] == 'scale' and p is not None else new[i]
     if negatives == 'match':
         by = collections.defaultdict(list)
-        for i, x in enumerate(xs): by[x['src_kind'], x['era'], x['ast_mode']].append(i)
+        for i, x in enumerate(xs): by[x['src_kind'], x['era'], x['ast_mode'], x['pid'] if o.get('rules') else ''].append(i)
         for ix in by.values():
             p0, p1 = (sum(m(i, w) for i in ix if xs[i]['y']) for w in (old, new))
             if p1 >= p0: continue
@@ -77,6 +100,17 @@ def auc(xs, w, key):
     return round(s / (n * p), 3) if n and p else None
 
 
+def cap_safe(xs, new, extra, weight):
+    """extra: [(row, clone key, era)] -> {row: weight}, see safe_manifest above."""
+    m = collections.defaultdict(lambda: [0.0, 0.0])
+    for x, v in zip(xs, new): m[x['era']][x['y']] += v * x['lam']
+    size = collections.Counter(k for _, k, _ in extra); full = {r: weight / size[k] for r, k, _ in extra}; add = collections.Counter()
+    for r, _, e in extra: add[e] += full[r]
+    ratio = min(((v[0] + add[e]) / v[1] for e, v in m.items() if v[1]), default=0)
+    f = {e: min(1.0, max(0.0, ratio * m[e][1] - m[e][0]) / s) if e in m else 0.0 for e, s in add.items() if s}
+    return {r: full[r] * f[e] for r, _, e in extra if f[e] > 0}, dict(add), f
+
+
 def describe(xs, w, right):
     live = [(x, v * x['lam']) for x, v in zip(xs, w) if v > 0]; part = lambda y, soft: [(x, v) for x, v in live if x['y'] == y and x['soft'] == soft]
     d = {}
@@ -88,6 +122,9 @@ def describe(xs, w, right):
     for x, v in live:
         if x['y']: tiers[('w:' if x['conf'] else 'w_weak:') + x['tier']] += v
     d['positive_weight_by_tier'] = {k: round(v, 1) for k, v in tiers.most_common()}
+    rules = collections.defaultdict(lambda: [0, 0.0])
+    for x, v in part(1, True): rules[x['pid']][0] += 1; rules[x['pid']][1] += v
+    d['weak_positive_by_rule'] = {k: dict(rows=v[0], weight=round(v[1], 1)) for k, v in sorted(rules.items(), key=lambda t: -t[1][1])}
     d['wrong_share_of_positive_weight'] = None if right is None or not p else round(wp * (1 - right) / p, 3)      # takes every other positive as right
     one = collections.defaultdict(lambda: [0.0, 0.0])
     for x, v in live: one[x['src_kind'], x['era'], x['ast_mode']][x['y']] += v
@@ -117,23 +154,44 @@ def load_option(path):
     if o.get('negatives') not in ('match', 'keep'): sys.exit('refused: negatives must be match or keep')
     for c, x in o['classes'].items():
         r = x.get('right')
+        for k, q in x.get('rules', {}).items():
+            if q.get('mode') not in ('off', 'scale', 'keep') or rate(q) is not None and not 0 <= rate(q) <= 1 or not 0 <= (q.get('k') or 0) <= (q.get('n') or 0): sys.exit('refused: rule %s of %s' % (k, c))
         if x.get('mode') not in ('off', 'scale', 'keep'): sys.exit('refused: mode of %s' % c)
         if r is not None and not (isinstance(r, (int, float)) and 0 <= r <= 1): sys.exit('refused: right of %s must be in [0, 1]' % c)
         if x['mode'] == 'scale' and r is None: sys.exit('refused: %s is set to scale but its rate is not filled in' % c)
         if [t for t in x.get('also_tiers', []) if graded(t)]: sys.exit('refused: a graded tier of %s cannot be treated as weak' % c)
+    m = o.get('safe_manifest')
+    if m is not None and not 0 <= m.get('weight', -1) <= 1: sys.exit('refused: safe_manifest needs a weight in [0, 1]')
     return o
+
+
+def not_ready(o):
+    """Rule settings that may be measured but not written."""
+    return ['%s/%s' % (c, k) for c, x in o['classes'].items() for k, q in x.get('rules', {}).items()
+            if q['mode'] != 'off' and not (q.get('fresh_sample') is True and q.get('n') and q.get('k') is not None)]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--train', required=True); ap.add_argument('--option', required=True); ap.add_argument('--report', required=True)
-    ap.add_argument('--addon'); ap.add_argument('--out'); ap.add_argument('--weak-lambda', type=float, default=0.3); a = ap.parse_args()
+    ap.add_argument('--addon'); ap.add_argument('--safe-manifest'); ap.add_argument('--out'); ap.add_argument('--weak-lambda', type=float, default=0.3); a = ap.parse_args()
     o = load_option(a.option); cls = {CL10.index(c): x for c, x in o['classes'].items()}
     if a.out and not (o.get('approved_by') and o.get('date')): sys.exit('refused: --out needs approved_by and date in the option file')
+    if a.out and not_ready(o): sys.exit('refused: no rate from a fresh sample for %s' % not_ready(o))
+    if bool(a.safe_manifest) != bool(o.get('safe_manifest')): sys.exit('refused: safe_manifest in the option file and --safe-manifest go together')
+    if a.safe_manifest and 'IntegerOU' not in o['classes']: sys.exit('refused: safe_manifest needs an IntegerOU entry')
+    man = {}
+    for l in open(a.safe_manifest, encoding='utf-8') if a.safe_manifest else ():
+        t = json.loads(l)
+        if t.get('anchor_class') != 'IntegerOU' or t.get('verdict') != 'SAFE': sys.exit('refused: the manifest holds more than IntegerOU SAFE')
+        man[t['content_sha256'], int(t['line'])] = t
+    extra, seen, clash = [], set(), 0; iou = CL10.index('IntegerOU')
     if a.out and os.path.exists(a.out): sys.exit('refused: %s exists' % a.out)
     xs = {c: [] for c in cls}; fns = {c: {} for c in cls}; no_fn = 0
     for k, r in enumerate(rows_of(a.train)):
         fn = r.get('fn'); an = r.get('anchor') if isinstance(r.get('anchor'), dict) else {}; no_fn += not fn
+        t = man.get((r.get('content_sha256'), int(an.get('line') or 0))) if man and an.get('cls') == 'IntegerOU' and an.get('vuln_type') != 'FunctionEntry' else None
+        if t and (not fn or fn[0] == t['function']): seen.add((t['content_sha256'], t['line'])); extra.append((k, (t['contract'], t['function']), str(r.get('pragma_era') or 'none')))
         for c, x in cls.items():
             e = cell(r, c, x.get('also_tiers', []), a.weak_lambda)
             if e: e['row'] = k; xs[c].append(e)
@@ -141,13 +199,20 @@ def main():
                 f = fns[c].setdefault((json.dumps([r.get('content_sha256'), fn]), str(r.get('pragma_era') or 'none')), dict(fired=0, graded=set(), weak=set()))
                 f['fired'] |= int(an.get('cls') == CL10[c] and an.get('vuln_type') != 'FunctionEntry')
                 if e: f['graded' if graded(e['tier']) else 'weak'].add(e['y'])
+    if man and not extra: sys.exit('refused: no row of the training file matches the manifest')
     add = collections.defaultdict(lambda: [0.0, 0.0])
     for r in rows_of(a.addon) if a.addon else (): add[r['cls']][int(r['label'])] += float(r['weight'])
-    rep = dict(train=os.path.abspath(a.train), option=o, weak_lambda=a.weak_lambda, rows_without_fn=no_fn, classes={}); change = {}
+    rep = dict(train=os.path.abspath(a.train), option=o, weak_lambda=a.weak_lambda, rows_without_fn=no_fn, classes={}); change, safe = {}, {}
     for c, x in cls.items():
         name = CL10[c]; new = plan(xs[c], x, o['negatives'], name in o.get('balance_pid', [])); old = [e['raw'] for e in xs[c]]
-        d = rep['classes'][name] = dict(before=describe(xs[c], old, x.get('right')), after=describe(xs[c], new, x.get('right')), rule_fired_in_function=pid_check(fns[c]))
+        d = rep['classes'][name] = dict(before=describe(xs[c], old, rate(x)), after=describe(xs[c], new, rate(x)), rule_fired_in_function=pid_check(fns[c]))
         if a.addon: d['addon_weight'] = dict(negative=round(add[name][0], 1), positive=round(add[name][1], 1))
+        if c == iou and extra:
+            live = {e['row']: e['y'] for e, v in zip(xs[c], new) if v > 0}; free = [t for t in extra if t[0] not in live]; clash = sum(live.get(t[0], 0) for t in extra)
+            safe, full, f = cap_safe(xs[c], new, free, o['safe_manifest']['weight'])
+            d['safe_manifest'] = dict(manifest_sites=len(man), sites_found=len(seen), rows=len(extra), rows_still_vulnerable_left_alone=clash, rows_already_safe=len(extra) - len(free) - clash,
+                                      weight_wanted_per_era={k: round(v, 1) for k, v in full.items()}, share_allowed_per_era={k: round(v, 4) for k, v in f.items()}, weight_added=round(sum(safe.values()), 1))
+            print('            SAFE manifest', json.dumps(d['safe_manifest']))
         for e, v in zip(xs[c], new):
             if v != e['raw']: change[e['row'], c] = v
         b, f = d['before'], d['after']
@@ -165,6 +230,7 @@ def main():
                 v = change[k, c]
                 if v == 0: r['w'][c] = 0.0; r['w_weak'][c] = 0.0       # both, see the docstring
                 else: r['w' if r['w'][c] > 0 else 'w_weak'][c] = v
+            if k in safe: r['y'][iou], r['w'][iou] = 0, round(safe[k], 6)
             z.write((json.dumps(r, ensure_ascii=False) + '\n').encode('utf-8', 'surrogatepass'))
     os.rename(a.out + '.part', a.out); print('wrote', a.out)
 

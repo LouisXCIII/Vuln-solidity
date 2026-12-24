@@ -31,9 +31,9 @@ class T(unittest.TestCase):
 
     def tearDown(self): self.d.cleanup()
 
-    def go(self, ok=True, out=True, approve=True, negatives='match', pid=(), **x):
+    def go(self, ok=True, out=True, approve=True, negatives='match', pid=(), extra=None, **x):
         o = dict(approved_by='louis' if approve else None, date='d' if approve else None, negatives=negatives, balance_pid=list(pid), classes=dict(Reentrancy=dict(dict(mode='off', right=None, also_tiers=[]), **x)))
-        json.dump(o, open(self.p('o.json'), 'w')); n = self.p('new.gz')
+        o.update(extra or {}); json.dump(o, open(self.p('o.json'), 'w')); n = self.p('new.gz')
         if os.path.exists(n): os.remove(n)
         q = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'weak_option.py'), '--train', self.p('t.gz'), '--option', self.p('o.json'), '--report', self.p('r.json')] + (['--out', n] if out else []), capture_output=True, text=True)
         self.assertEqual(q.returncode == 0, ok, q.stderr + q.stdout)
@@ -68,6 +68,36 @@ class T(unittest.TestCase):
 
     def test_refusals(self):
         self.go(ok=False, approve=False); self.go(ok=False, mode='scale'); self.go(ok=False, also_tiers=['judge']); self.go(ok=False, right=13); self.go(approve=False, out=False)
+
+    def test_one_rule_stays_the_rest_is_off(self):
+        for r in self.rows[:10] + self.rows[40:50]: r['anchor']['pattern_id'] = 'CLEAN'
+        with gzip.open(self.p('t.gz'), 'wt') as f: f.writelines(json.dumps(r) + '\n' for r in self.rows)
+        ok = dict(mode='scale', k=48, n=50, fresh_sample=True); new, rep = self.go(rules=dict(CLEAN=ok))
+        self.assertEqual([r['w_weak'][RE] for r in new[:40]], [0.5] * 10 + [0.0] * 30); self.assertEqual(rep['after']['weak_positive_by_rule'], dict(CLEAN=dict(rows=10, weight=1.5)))
+        self.assertEqual({r['w_weak'][RE] for r in new[40:50]}, {0.8}); self.assertLess(max(r['w_weak'][RE] for r in new[50:120]), 0.8)       # negatives follow their own rule
+        self.assertAlmostEqual(W.rate(ok), 0.879, places=3)
+        for bad in (dict(ok, fresh_sample=False), dict(mode='scale'), dict(mode='keep')): self.go(ok=False, rules=dict(CLEAN=bad)); self.go(out=False, rules=dict(CLEAN=bad))
+        self.go(ok=False, rules=dict(CLEAN=dict(ok, k=60)))
+
+    def test_function_entry_has_a_name(self): self.assertEqual(W.pid_of(dict(anchor=dict(vuln_type='FunctionEntry', pattern_id=''))), 'FN_ENTRY')
+
+    def test_safe_manifest(self):
+        I = W.CL10.index('IntegerOU'); mk = lambda i, y, slot, w, tier, era: dict(row(i, y, slot, w, tier, c=I), pragma_era=era)
+        rows = [mk(i, 1, 'w', 1.0, 'judge', '0.5') for i in range(10)] + [mk(20 + i, 0, 'w', 1.0, 'judge', '0.5') for i in range(30)] + \
+            [mk(50 + i, 1, 'w', 1.0, 'judge', '0.8') for i in range(2)] + [mk(60 + i, 1, 'w_weak', 0.0, '', '0.8') for i in range(40)]
+        for r in rows: r['anchor']['line'] = 5
+        with gzip.open(self.p('t.gz'), 'wt') as f: f.writelines(json.dumps(r) + '\n' for r in rows)
+        site = lambda i: dict(content_sha256='f%d' % i, contract='C%d' % (i % 20), function='f', line=5, anchor_class='IntegerOU', verdict='SAFE', w=0.88)
+        with open(self.p('m'), 'w') as f: f.writelines(json.dumps(site(i)) + '\n' for i in list(range(60, 100)) + [50])
+        json.dump(dict(approved_by='l', date='d', negatives='match', classes=dict(IntegerOU=dict(mode='off')), safe_manifest=dict(weight=0.87)), open(self.p('o.json'), 'w')); n = self.p('new.gz')
+        q = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'weak_option.py'), '--train', self.p('t.gz'), '--option', self.p('o.json'), '--report', self.p('r.json'), '--out', n, '--safe-manifest', self.p('m')], capture_output=True, text=True)
+        self.assertEqual(q.returncode, 0, q.stderr); new = list(W.rows_of(n)); w = [r['w'][I] for r in new[42:]]
+        self.assertAlmostEqual(sum(w), 6.0, places=3); self.assertEqual({r['y'][I] for r in new[42:]}, {0})      # 0.8 may reach 3 : 1, the ratio of 0.5, not more
+        self.assertEqual(new[:42], rows[:42]); self.assertEqual(json.load(open(self.p('r.json')))['classes']['IntegerOU']['safe_manifest']['rows_still_vulnerable_left_alone'], 1)
+        self.go(ok=False, extra=dict(safe_manifest=dict(weight=0.87)))
+
+    def test_shipped_options_are_unapproved_and_load(self):
+        for f in ('WEAK_OPTION.json', 'WEAK_OPTION_PID.json', 'WEAK_OPTION_RULES.json'): self.assertIsNone(W.load_option(os.path.join(HERE, f))['approved_by'])
 
     def test_pid_balance(self):
         xs = [dict(y=y, raw=1.0, lam=0.3, conf=False, soft=True, tier='r', group='g', era='e', src_kind='s', ast_mode='a', pid=p) for y, p, n in ((1, 'A', 60), (0, 'A', 30), (1, 'B', 40), (0, 'B', 70)) for _ in range(n)]

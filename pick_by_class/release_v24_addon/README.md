@@ -80,7 +80,7 @@ Sau đó: cắt lát `files_addon` + `addon_train` bằng đúng `slices_v2/buil
 `weak_option.py` đọc file train cuối (dòng token), `WEAK_OPTION.json` là cấu hình, `WEAK_OPTION_PID.json` là bản y hệt có thêm cân pid cho IntegerOU. **Chưa được duyệt**: không có tên và ngày duyệt thì script chỉ đo, không ghi file train. Nhãn không bao giờ bị đổi.
 
 - `off` đặt cả `w = 0` và `w_weak = 0`. Chỉ đặt `w = 0` thì trainer quay về `y_weak` với trọng số 0,3 x `w_weak`, tức vẫn dạy nhãn sai.
-- `scale` hạ `w_weak` xuống tỷ lệ đúng `right`. Tỷ lệ này đang để trống; điền từ bảng kiểm nhãn trên **train**, không lấy từ val.
+- `scale` hạ `w_weak` xuống tỷ lệ đúng `right`. Bảng kiểm nhãn của phiên local lấy mẫu từ **train** v2.3 (không phải val) nên dùng được: đúng theo cụm IntegerOU 13/100, DoS 19/100, Reentrancy 26/100; theo dòng, tức phần model thật sự học, chỉ còn 0,06, 0,14 và 0,25. Đã điền số theo dòng. IntegerOU theo dòng chỉ có khoảng 5 cụm hiệu dụng nên rất rộng.
 - Đề nghị `off` khi tỷ lệ đúng dưới một nửa: hạ trọng số làm nhãn sai nhỏ đi nhưng không làm nó đúng hơn, phần lớn điều nó dạy vẫn sai.
 - Nhãn yếu mang tên tier khác trong ô `w` (nhãn luật có `w > 0`) không bị đụng, trừ khi ghi tên vào `also_tiers`. Báo cáo liệt kê trọng số theo từng tier để chọn. Tier có chữ gold, judge, auditor không bao giờ bị đổi.
 - `negatives: match`: ô nào (nguồn, đời, ast_mode) mất mẫu lỗi thì mẫu âm yếu của ô đó giảm cùng tỷ lệ, để ô đó không biến thành "nguồn này là an toàn". Mẫu âm đã chấm giữ nguyên.
@@ -95,11 +95,16 @@ Phần biết được từ máy ảo nếu tắt hết nhãn yếu (đếm hàm
 
 Cột đầu là mức tối đa vì một phần các hàm đó đã chuyển sang làm ô eval. Trọng số còn lại của file train thật chỉ tính được trên máy của louis; script in ra và cảnh báo khi còn dưới 30 nhóm mẫu lỗi. Vì vậy không tắt nhãn yếu của Reentrancy nếu chưa ghép gói này.
 
+**Tắt theo từng luật (`WEAK_OPTION_RULES.json`, bản được đề nghị)**: `rules` đặt chế độ riêng cho một `pattern_id`, ví dụ tắt `FN_ENTRY` mà giữ `DOS_003`. Bản này tắt hết nhãn yếu của IntegerOU và Reentrancy, còn DoS chỉ giữ `DOS_003` và `DOS_D1`. Hai luật đó được chọn **sau khi** thấy kết quả (nhiễu 0,10 và 0,00) và chưa biết số mẫu, nên script chỉ ghi file train khi có `k`, `n` từ một mẫu mới lấy sau khi chọn (`fresh_sample: true`). Trọng số là cận dưới một phía 95 % của `k/n`. Mẫu âm được cân theo cả luật, để `FN_ENTRY` không biến thành dấu hiệu an toàn.
+
+**Nhãn SAFE của oracle IntegerOU** (nhánh `data/iou-safe-manifest-v1`, 3666523): `--safe-manifest`, trọng số 0,87 trong file cấu hình thay cho 0,88 trong manifest. Cả 9.966 dòng đều là Solidity từ 0.8, nên vẫn có nguy cơ dạy "0.8 là an toàn": mỗi đời chỉ được nâng tỷ lệ an toàn : lỗi lên bằng đời thấp nhất, tính sau khi tắt nhãn yếu. trainset_v2 chỉ có 2 hàm lỗi IntegerOU đã chấm ở đời mới (phần train), nên có thể rất ít dòng SAFE vào được; báo cáo in tỷ lệ này. 6.112 hàm chỉ có 2.748 cặp (hợp đồng, hàm) khác nhau, riêng `_mint`, `_transfer`, `_burn` của ERC721 mỗi hàm hơn 800 bản, nên các bản cùng tên chia nhau một trọng số.
+
 **Pid của IntegerOU**: nhãn yếu do luật sinh ra nên chính chúng nối pid với nhãn. Làm bước nhãn yếu trước rồi đo lại pid. Báo cáo có mục `rule_fired_in_function`: AUC của "luật có bắn trong hàm" trên hàm đã chấm so với nhãn yếu, từng đời, chỉ trong train. Hàm chấm thường được chọn từ báo động của luật, nên số này có thể thấp giả; dưới 20 hàm mỗi phía thì ghi `too few`. AUC trong báo cáo tính ngay trên mẫu, nên trường nhiều giá trị như pid đọc cao hơn thật.
 
 ```
 python3 -I pick_by_class/release_v24_addon/test_weak_option.py
-python3 -I pick_by_class/release_v24_addon/weak_option.py --train <final_v2.3>/train.jsonl.gz --option pick_by_class/release_v24_addon/WEAK_OPTION.json --report WEAK_REPORT.json
+python3 -I pick_by_class/release_v24_addon/weak_option.py --train <final_v2.3>/train.jsonl.gz --option pick_by_class/release_v24_addon/WEAK_OPTION_RULES.json \
+  --safe-manifest release_assets/iou_SAFE_manifest_final.jsonl --report WEAK_REPORT_RULES.json
 ```
 Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dòng thật dài hơn nên lâu hơn.
 
