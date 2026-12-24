@@ -70,5 +70,57 @@
  "v24_DoS_0259": {
   "why": "more than 1,500 paths",
   "use": "out_of_balance"
+ },
+ "v24_DoS_0255": {
+  "why": "read, not run: anybody can set MAX_BUDDIES (setMaxBuddies has no guard)",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0140": {
+  "why": "read, not run: anybody can freeze accounts and set prices",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0172": {
+  "why": "read, not run: anybody can call STARTMETADOLLAR and switch the exit off",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0173": {
+  "why": "read, not run: anybody can call STARTMETADOLLAR and switch the exit off",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0181": {
+  "why": "read, not run: a transfer by a stranger can freeze the receiver, who then cannot sell",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0205": {
+  "why": "read, not run: a stranger can replace the password by paying more than 1 ether, or before one is set",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0227": {
+  "why": "read, not run: a stranger can replace the password and the unlock time by paying more than 0.3 ether",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0234": {
+  "why": "read, not run: a stranger can replace the receiver by paying more than 1 ether, or before one is set",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0237": {
+  "why": "read, not run: the constructor has the wrong name, anybody can set the dates and wallet again",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0261": {
+  "why": "read, not run: the constructor has the wrong name, anybody can take over ownership and the token supply",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0142": {
+  "why": "read, not run: the first caller of seedMarket chooses marketEggs; a huge number makes later sales revert",
+  "use": "out_of_balance"
+ },
+ "v24_DoS_0210": {
+  "why": "read, not run: doubtful: transfer calls sell for a poor sender, which fails when the contract has no ether and anybody holding tokens can sell it empty",
+  "use": "train_candidate"
+ },
+ "v24_DoS_0243": {
+  "why": "read, not run: doubtful: a solved bounty can be claimed again, which can empty the contract for the others",
+  "use": "train_candidate"
  }
 }
