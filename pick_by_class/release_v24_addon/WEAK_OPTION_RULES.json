@@ -1,0 +1,31 @@
+{
+ "approved_by": null,
+ "date": null,
+ "note": "right = share of weak-positive ROWS that are right, measured on train v2.3 by the local session, two blind AI graders that saw only the bare function (no modifiers, callers or state). So the figures are provisional. All three classes are off: that calls no function safe, it only stops the weak label from counting. DOS_D1 (30/43) is off too until its 43 clusters are graded again with context (grading_context/).",
+ "classes": {
+  "Reentrancy": {
+   "mode": "off",
+   "right": 0.25,
+   "n": 100,
+   "also_tiers": []
+  },
+  "IntegerOU": {
+   "mode": "off",
+   "right": 0.06,
+   "n": 100,
+   "also_tiers": []
+  },
+  "DoS": {
+   "mode": "off",
+   "right": 0.14,
+   "n": 100,
+   "also_tiers": []
+  }
+ },
+ "negatives": "match",
+ "balance_pid": [],
+ "graded": {
+  "positive": 0.78,
+  "negative": 0.5
+ }
+}
