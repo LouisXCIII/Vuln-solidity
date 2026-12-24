@@ -1,5 +1,5 @@
-"""Synthetic tests: python3 test_accept_signatures.py. With PIPELINE_DIR=<folder holding the patched learned_signature_v1> also runs end to end."""
-import json, os, random, subprocess, sys, tempfile, unittest
+"""Synthetic tests: python3 test_accept_signatures.py. With PIPELINE_DIR=<folder holding learned_signature_v1, such as the repository root> also runs end to end."""
+import hashlib, json, os, random, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import accept_signatures as A
@@ -30,6 +30,10 @@ class T(unittest.TestCase):
     def test_clones_are_one_vote(self): self.assertFalse(self.one(rows(8, 1, clones=20))['accept'])
     def test_wrong(self): self.assertFalse(self.one(rows(200, .7))['accept'])
     def test_repeats_rules(self): self.assertIn('repeats', ' '.join(self.one(rows(40, 1, weak=lambda i: 1))['why']))
+    def test_rows_picked_by_a_rule(self):
+        hits = rows(300, 1, weak=lambda i: 1); others = [dict(r, family='o' + r['family']) for r in rows(60, .5, seed=1)]
+        self.assertIn('where no current rule fires', ' '.join(self.one(hits + others)['why']))
+
     def test_one_sided_source(self): self.assertIn('without negatives', ' '.join(self.one(rows(40, 1, source=lambda i: 'abz'[i % 3]))['why']))
     def test_trainer_folds_do_not_count(self): self.assertEqual(0, self.one(rows(40, 1, fold=2))['families'])
 
@@ -41,7 +45,7 @@ class T(unittest.TestCase):
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as d:
             p = lambda x: os.path.join(d, x); env = dict(os.environ, PYTHONPATH=os.pathsep.join([HERE, os.environ['PIPELINE_DIR']]))
-            A.write(p('rows.jsonl.gz'), [dict(r, id='%s-%d' % (r['id'], f)) for f in range(5) for r in rows(60, 1, fold=f)])
+            A.write(p('rows.jsonl.gz'), [dict(r, id='%s-%d' % (r['id'], f), content_sha256=hashlib.sha256(('%s-%d' % (r['id'], f)).encode()).hexdigest()) for f in range(5) for r in rows(60, 1, fold=f)])
             with open(p('reg.json'), 'w') as f: json.dump({'version': 'protected-registry-v1', 'registry_id': 't', 'identities': {'family': ['zz']}, 'sources': []}, f)
             run = lambda *a: subprocess.run([sys.executable, '-m', *a], env=env, cwd=d, check=True, capture_output=True, text=True).stdout
             run('accept_signatures', 'prepare', '--rows', p('rows.jsonl.gz'), '--tiers', 'gold', '--out', p('clean.jsonl.gz'))

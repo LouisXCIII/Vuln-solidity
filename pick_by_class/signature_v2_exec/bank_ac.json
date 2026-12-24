@@ -1,0 +1,143 @@
+{
+ "cls": "AccessControl",
+ "parameters": {
+  "cls": "AccessControl",
+  "max_atoms": 5,
+  "min_fam": 3,
+  "min_prec": 0.7,
+  "max_rules": 40,
+  "cal": 0.6
+ },
+ "open_weight": 0.5,
+ "learned_from": 85072,
+ "judged": 134,
+ "cover": [
+  {
+   "id": "ac_00",
+   "all": [
+    "C:no:cond_any",
+    "C:no:payable",
+    "C:public",
+    "C:write:address",
+    "C:write_senderkey"
+   ],
+   "discover": [
+    22.66666666666667,
+    22.66666666666667
+   ],
+   "calibrate": [
+    21.0,
+    22.0
+   ],
+   "keep": true
+  },
+  {
+   "id": "ac_01",
+   "all": [
+    "C:no:cond_any",
+    "C:send_amt:selfbal",
+    "C:send_to:sender"
+   ],
+   "discover": [
+    5.0,
+    5.0
+   ],
+   "calibrate": [
+    3.0,
+    3.0
+   ],
+   "keep": true
+  },
+  {
+   "id": "ac_02",
+   "all": [
+    "C:no:cond_has:state-bool",
+    "C:write_from:map>uint:param",
+    "C:write_from:string:param"
+   ],
+   "discover": [
+    4.0,
+    4.0
+   ],
+   "calibrate": [
+    0.0,
+    0.0
+   ],
+   "keep": false
+  },
+  {
+   "id": "ac_03",
+   "all": [
+    "C:no:cond_any",
+    "C:send_amt:param",
+    "C:send_to:param"
+   ],
+   "discover": [
+    3.0,
+    3.0
+   ],
+   "calibrate": [
+    3.0,
+    3.0
+   ],
+   "keep": true
+  },
+  {
+   "id": "ac_04",
+   "all": [
+    "C:no:cond_any",
+    "C:no:map-sender-sub",
+    "C:write_from:map>uint:map-param",
+    "C:write_from:uint:param"
+   ],
+   "discover": [
+    4.0,
+    5.25
+   ],
+   "calibrate": [
+    2.0,
+    3.0
+   ],
+   "keep": true
+  },
+  {
+   "id": "ac_05",
+   "all": [
+    "C:kill",
+    "C:no:cond_has:map-sender",
+    "C:no:cond_has:sender",
+    "C:no:cond_has:state-address",
+    "C:no:payable"
+   ],
+   "discover": [
+    3.0,
+    3.0
+   ],
+   "calibrate": [
+    2.0,
+    2.5
+   ],
+   "keep": true
+  },
+  {
+   "id": "ac_06",
+   "all": [
+    "C:index:map>string:param",
+    "C:no:cond_has:map-sender",
+    "C:no:cond_has:param",
+    "C:no:cond_has:sender",
+    "C:uintparam"
+   ],
+   "discover": [
+    3.0,
+    3.5026798691860463
+   ],
+   "calibrate": [
+    0.0,
+    1.0
+   ],
+   "keep": false
+  }
+ ],
+ "main": []
+}
