@@ -1,7 +1,7 @@
 {
  "approved_by": "",
  "date": "",
- "note": "Proposal by Claude. Not approved: the merge script refuses this file until louis fills approved_by, date and slippage_is_tod.",
+ "note": "Proposal by Claude. Not approved: the merge script refuses this file until louis fills approved_by, date and slippage_is_tod. 2026-12-24: Timestamp stays at 0 until the local session explains why about 89 % of its graded positives turned SAFE.",
  "weights": {
   "V24-P1": 0.78,
   "V24-N1": 0.5,
@@ -10,7 +10,10 @@
   "V24-N2/DoS": 0.76,
   "V24-R1": 0.95,
   "V24-R0": 0.95,
-  "V24-S1": 0.87
+  "V24-S1": 0.87,
+  "V24-P1/Timestamp": 0,
+  "V24-N1/Timestamp": 0,
+  "V24-N2/Timestamp": 0
  },
  "slippage_is_tod": null
 }
