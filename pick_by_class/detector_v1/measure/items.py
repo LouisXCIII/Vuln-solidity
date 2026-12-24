@@ -15,6 +15,8 @@ def item(r):
     source = open(r['path'], encoding='utf-8', errors='replace').read()
     p = page.page(source, r['contract'], r['function'], r['src'], cap=26000,
                   wr=1200 if r['class'] in ('TOD', 'UnusedReturn') else 3000)
+    if not p and r['function'] in ('', 'fallback'):                         # `function () payable {..}` of old compilers
+        p = page.page(source, r['contract'], 'function', r['src'], cap=26000, wr=1200)
     code, context = p or (r['src'], '')
     return dict(id='%s%05d' % (r['class'][:2], r['order']), code=code, context=('compiled with Solidity %s\n' % r['solc'] + context), **{'class': r['class']}), bool(p)
 
