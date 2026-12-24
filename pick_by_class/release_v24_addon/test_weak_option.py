@@ -9,7 +9,7 @@ RE = W.CL10.index('Reentrancy'); AC = W.CL10.index('AccessControl')
 
 
 def row(i, y, slot, weight, tier, src='s', c=RE, pid='RE_001', yw=None):
-    r = dict(indices=[i], y=[0] * 10, w=[0.0] * 10, y_weak=[0] * 10, w_weak=[0.0] * 10, tier=[''] * 10, weak_tier=[''] * 10, eval=[0] * 10, group_id='g%d' % i,
+    r = dict(row_id='r%d' % i, indices=[i], y=[0] * 10, w=[0.0] * 10, y_weak=[0] * 10, w_weak=[0.0] * 10, tier=[''] * 10, weak_tier=[''] * 10, eval=[0] * 10, group_id='g%d' % i,
              content_sha256='f%d' % i, fn=['f', 1, 9], pragma_era='0.5', ast_mode='ast', src_kind=src, anchor=dict(vuln_type='X', cls=W.CL10[c], pattern_id=pid))
     if slot == 'w': r['y'][c], r['w'][c], r['tier'][c] = y, weight, tier
     else: r['y_weak'][c], r['w_weak'][c], r['weak_tier'][c] = y, weight, tier
@@ -31,11 +31,11 @@ class T(unittest.TestCase):
 
     def tearDown(self): self.d.cleanup()
 
-    def go(self, ok=True, out=True, approve=True, negatives='match', pid=(), extra=None, **x):
+    def go(self, ok=True, out=True, approve=True, negatives='match', pid=(), extra=None, more=(), **x):
         o = dict(approved_by='louis' if approve else None, date='d' if approve else None, negatives=negatives, balance_pid=list(pid), classes=dict(Reentrancy=dict(dict(mode='off', right=None, also_tiers=[]), **x)))
         o.update(extra or {}); json.dump(o, open(self.p('o.json'), 'w')); n = self.p('new.gz')
         if os.path.exists(n): os.remove(n)
-        q = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'weak_option.py'), '--train', self.p('t.gz'), '--option', self.p('o.json'), '--report', self.p('r.json')] + (['--out', n] if out else []), capture_output=True, text=True)
+        q = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'weak_option.py'), '--train', self.p('t.gz'), '--option', self.p('o.json'), '--report', self.p('r.json')] + (['--out', n] if out else []) + list(more), capture_output=True, text=True)
         self.assertEqual(q.returncode == 0, ok, q.stderr + q.stdout)
         if ok: return (list(W.rows_of(n)) if out else None), json.load(open(self.p('r.json')))['classes']['Reentrancy']
         self.assertIn('refused', q.stderr); self.assertFalse(os.path.exists(n))
@@ -95,6 +95,20 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(sum(w), 6.0, places=3); self.assertEqual({r['y'][I] for r in new[42:]}, {0})      # 0.8 may reach 3 : 1, the ratio of 0.5, not more
         self.assertEqual(new[:42], rows[:42]); self.assertEqual(json.load(open(self.p('r.json')))['classes']['IntegerOU']['safe_manifest']['rows_still_vulnerable_left_alone'], 1)
         self.go(ok=False, extra=dict(safe_manifest=dict(weight=0.87)))
+
+    def test_graded_rows_and_dropped_clones(self):
+        def files(g, d=()):
+            with open(self.p('g'), 'w') as f: f.writelines(json.dumps(dict(row_id='r%d' % i, cls='Reentrancy', label=y)) + '\n' for i, y in g)
+            open(self.p('d'), 'w').write('\n'.join(d)); return ['--graded', self.p('g'), '--drop-rows', self.p('d')]
+        gw = dict(graded=dict(positive=0.78, negative=0.5)); new, rep = self.go(extra=gw, more=files([(0, '1'), (1, '0')], ['r2', 'r200'])); by = {r['row_id']: r for r in new}
+        self.assertEqual([(by[k]['y'][RE], by[k]['w'][RE], by[k]['w_weak'][RE]) for k in ('r0', 'r1', 'r3')], [(1, 0.78, 0), (0, 0.5, 0), (0, 0, 0)])
+        self.assertEqual(len(new), len(self.rows) - 2); self.assertNotIn('r200', by); self.assertEqual(rep['before']['weak_positive']['rows'], 39)
+        for g, d in (([(200, '1')], []), ([(0, '1'), (0, '0')], []), ([(9999, '1')], []), ([], ['nope'])): self.go(ok=False, extra=gw, more=files(g, d))
+        self.go(ok=False, more=files([(0, '1')]))
+
+    def test_wrong_share_uses_the_rate_of_the_rule(self):
+        _, rep = self.go(out=False, mode='off', right=0.1, rules=dict(RE_001=dict(mode='scale', k=48, n=50))); self.assertAlmostEqual(rep['after']['wrong_share_of_positive_weight'], 0.121 * 6 / (6 + 10 + 3.6 + 0.12 * 0), delta=0.002)
+        _, rep = self.go(out=False, right=0.1, rules=dict(RE_001=dict(mode='scale'))); self.assertIsNone(rep['after']['wrong_share_of_positive_weight'])
 
     def test_shipped_options_are_unapproved_and_load(self):
         for f in ('WEAK_OPTION.json', 'WEAK_OPTION_PID.json', 'WEAK_OPTION_RULES.json'): self.assertIsNone(W.load_option(os.path.join(HERE, f))['approved_by'])

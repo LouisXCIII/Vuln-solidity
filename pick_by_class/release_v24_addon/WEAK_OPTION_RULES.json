@@ -38,7 +38,8 @@
  },
  "negatives": "match",
  "balance_pid": [],
- "safe_manifest": {
-  "weight": 0.87
+ "graded": {
+  "positive": 0.78,
+  "negative": 0.5
  }
 }

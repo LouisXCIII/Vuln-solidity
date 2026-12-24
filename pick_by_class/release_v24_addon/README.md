@@ -97,14 +97,15 @@ Cột đầu là mức tối đa vì một phần các hàm đó đã chuyển s
 
 **Tắt theo từng luật (`WEAK_OPTION_RULES.json`, bản được đề nghị)**: `rules` đặt chế độ riêng cho một `pattern_id`, ví dụ tắt `FN_ENTRY` mà giữ `DOS_003`. Bản này tắt hết nhãn yếu của IntegerOU và Reentrancy, còn DoS chỉ giữ `DOS_003` và `DOS_D1`. Hai luật đó được chọn **sau khi** thấy kết quả (nhiễu 0,10 và 0,00) và chưa biết số mẫu, nên script chỉ ghi file train khi có `k`, `n` từ một mẫu mới lấy sau khi chọn (`fresh_sample: true`). Trọng số là cận dưới một phía 95 % của `k/n`. Mẫu âm được cân theo cả luật, để `FN_ENTRY` không biến thành dấu hiệu an toàn.
 
+**Sau lần đo ngày 2026-12-24 (train v2.3)**: tắt nhãn yếu và ghép oracle làm AUC của nguồn ở IntegerOU lên 0,972, chỉ còn 22 nhóm lỗi. Vì vậy cấu hình đề nghị không còn dùng oracle, và cần chấm thêm chỗ luật bắn: `--graded FILE` nhận kết luận của hai AI chấm mù cho từng dòng (`row_id`, `cls`, `label`), thay nhãn yếu của đúng dòng đó ở cả hai phía. Hai AI khác ý thì không đưa vào. `--drop-rows FILE` bỏ hẳn các dòng gần giống ô eval (J từ 0,8), bất kể nhãn.
+
 **Nhãn SAFE của oracle IntegerOU** (nhánh `data/iou-safe-manifest-v1`, 3666523): `--safe-manifest`, trọng số 0,87 trong file cấu hình thay cho 0,88 trong manifest. Cả 9.966 dòng đều là Solidity từ 0.8, nên vẫn có nguy cơ dạy "0.8 là an toàn": mỗi đời chỉ được nâng tỷ lệ an toàn : lỗi lên bằng đời thấp nhất, tính sau khi tắt nhãn yếu. trainset_v2 chỉ có 2 hàm lỗi IntegerOU đã chấm ở đời mới (phần train), nên có thể rất ít dòng SAFE vào được; báo cáo in tỷ lệ này. 6.112 hàm chỉ có 2.748 cặp (hợp đồng, hàm) khác nhau, riêng `_mint`, `_transfer`, `_burn` của ERC721 mỗi hàm hơn 800 bản, nên các bản cùng tên chia nhau một trọng số.
 
 **Pid của IntegerOU**: nhãn yếu do luật sinh ra nên chính chúng nối pid với nhãn. Làm bước nhãn yếu trước rồi đo lại pid. Báo cáo có mục `rule_fired_in_function`: AUC của "luật có bắn trong hàm" trên hàm đã chấm so với nhãn yếu, từng đời, chỉ trong train. Hàm chấm thường được chọn từ báo động của luật, nên số này có thể thấp giả; dưới 20 hàm mỗi phía thì ghi `too few`. AUC trong báo cáo tính ngay trên mẫu, nên trường nhiều giá trị như pid đọc cao hơn thật.
 
 ```
 python3 -I pick_by_class/release_v24_addon/test_weak_option.py
-python3 -I pick_by_class/release_v24_addon/weak_option.py --train <final_v2.3>/train.jsonl.gz --option pick_by_class/release_v24_addon/WEAK_OPTION_RULES.json \
-  --safe-manifest release_assets/iou_SAFE_manifest_final.jsonl --report WEAK_REPORT_RULES.json
+python3 -I pick_by_class/release_v24_addon/weak_option.py --train <final_v2.3>/train.jsonl.gz --option pick_by_class/release_v24_addon/WEAK_OPTION_RULES.json --report WEAK_REPORT_RULES.json
 ```
 Với 674.000 dòng: khoảng 1 phút và 3 GB RAM trên dòng giả ngắn; dòng thật dài hơn nên lâu hơn.
 
