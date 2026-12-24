@@ -1,6 +1,7 @@
 # Việc cho agent trên máy louis: gắn nhãn SAFE cho mẫu âm cùng nguồn (UncheckedCall, UnusedReturn, Reentrancy, IntegerOU)
 
-**Bước 1 đến 4 chỉ đếm và xuất file riêng, không đụng bản dữ liệu đang train. Chỉ ghép vào dữ liệu train khi louis đã duyệt.**
+**louis đã duyệt ngày 2026-12-24, có điều kiện: chỉ ghép vào v2.4 lớp nào đã lọc trùng D3 và val, và đọc lại 20 hàm không có hàm sai.**
+Làm hai lượt. Lượt 1: chạy, lọc trùng, gửi báo cáo và 20 hàm mỗi lớp, chưa ghép gì. Hai AI chấm mù các hàm đó. Lượt 2: chỉ ghép những lớp được Claude báo là đạt.
 TOD và DoS không đạt ngưỡng nên công cụ không xuất hai lớp này. Đừng bật `ALL_CLASSES`.
 
 ## Chạy
@@ -15,12 +16,16 @@ TOD và DoS không đạt ngưỡng nên công cụ không xuất hai lớp này
 ## Báo lại cho Claude trước khi ghép
 - Số hàm và số nhóm theo lớp, src_kind, era, ast_mode; so với số mẫu dương cùng ô. Số bị bỏ ở từng loại trùng; số file không biên dịch được.
 - 20 hàm đầu theo thứ tự ngẫu nhiên (seed 20261223) của mỗi lớp, kèm code.
+- AUC của riêng độ dài hàm (số token) giữa mẫu dương và các hàm SAFE này, theo từng lớp. Ở gói v2.4 dựng trên máy ảo, hàm IntegerOU an toàn quá ngắn nên chỉ độ dài đã đạt AUC 0,81 và lớp này bị bỏ ra.
 - Số mẫu dương yếu của Reentrancy và IntegerOU được gắn SAFE. Dự kiến rất ít: trên 1.200 file BSC chỉ có 41 trên 1.506 và 3 trên 2.185.
 - Số mẫu dương yếu IntegerOU nằm trong hàm biên dịch từ 0.8 trở lên mà không có `unchecked`, ép kiểu hẹp hay assembly. Theo định nghĩa chúng không phải IntegerOU. Chỉ đếm, chưa xóa.
 
-## Khi ghép (sau khi louis duyệt)
+## Khi ghép (lượt 2, từng lớp một)
+- Một lớp có dù chỉ 1 hàm sai trong 20 hàm đọc lại thì không ghép lớp đó.
+- Độ dài: nếu AUC của độ dài trên 0,75 thì chọn các hàm SAFE có độ dài tương đương mẫu dương rồi đo lại. Vẫn trên 0,75 thì chưa ghép lớp đó.
+- Không ghép lại hàm Reentrancy đã có trong gói v2.4 bản 2 (tier V24-S1).
 - Anchor đặt tại chính lời gọi hoặc phép tính, cùng cách cắt với mẫu dương. Nếu chỉ mẫu âm có kiểu anchor này thì chưa ghép: đó là đường tắt mới.
-- Trọng số đề xuất 0,97 (cận dưới đo được). Đây là đề xuất của Claude, louis chưa duyệt.
+- Trọng số đề xuất 0,97 (cận dưới đo được). Đây là đề xuất của Claude, louis có thể đổi.
 - Chạy leak_check (2a7ed8b, không sửa) trên bản ghép, xem AUC của src_kind, anchor, era trong bốn lớp. IntegerOU chỉ có mẫu âm dưới 0.8, nên xem kỹ era.
 - Model có thể học "có require hoặc SafeMath là an toàn". Đo riêng trên hàm có kiểm tra ở chỗ khác nhưng vẫn có lỗi.
 

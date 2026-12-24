@@ -1,6 +1,6 @@
 # safe_labeler_v1: label SAFE functions automatically, stay silent otherwise (2026-12-23)
 
-Off by default; nothing imports it. **No label may enter training data before louis approves it.** Every verdict below is by two blind AI graders (Opus and Sonnet), not by people.
+Off by default; nothing imports it. **On 2026-12-24 louis approved the four passing classes for v2.4 on a condition:** duplicates of D3 and val are removed, and 20 functions per class are read again with none wrong. Until then no label enters training data. Every verdict below is by two blind AI graders (Opus and Sonnet), not by people.
 Pass mark, committed before each test: at most 1 of 100 not called SAFE by both (`PREREG_2026-12-23.md`, `PREREG_ADDENDUM_2026-12-23.md`, `PREREG_round2_2026-12-23.md`).
 
 | class | how the label is made | right / graded | lower bound | decoys called VULN by both | result |
