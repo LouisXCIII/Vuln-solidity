@@ -1,0 +1,129 @@
+kv_111fff9a5b	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_304eec612a	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_4bea754665	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_8ed795fda2	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_5758c9f73c	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_380ea0c4fc	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_5dd49ce041	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_5754f44bc9	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_0ee6cf27b1	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_4668e1ab5e	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_a33ab4b0c9	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_04b7544f09	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_357e9069e4	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_a150539e9b	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_92ce427423	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_1fdf5a9153	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_092520506d	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_94e816f5ac	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kv_35c59b6b0a	BadRandomness	VULN	CrySol authors, contract label T, only candidate function
+kg_65e7B6CD46	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_0C99b3101E	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_38EE4FE51e	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_8e5610ab5e	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_07aaDF6D98	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_0176d67465	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_075854b315	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_96AaF50089	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_6a580bc4bf	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_46A7262a21	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_553c0d10Eb	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_01e913b78d	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_a5de3F8CBe	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_48198311ac	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_9a5de136f0	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_4d756257Df	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_7057B09081	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_20D51B1222	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_873FFEc54b	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_33bAB1d50E	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_7cbfbe8b48	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_2CA113E1aA	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_67c7b3ebd8	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kr_424f2dff51	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_9b80bed3ac	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_2fdfba4f08	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_83a0af85fc	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_bd49c48ad0	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_21f4d7dac1	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_3eebc1d7dd	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_e94e740fd1	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_0c8bc40f2f	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_d6ee893ea7	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+kr_3d26a393b5	BadRandomness	SAFE	by syntax: body only reads one raw chain attribute, name used nowhere else
+known_0611	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0606	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0645	Timestamp	SAFE	AST: time hash is stored only
+known_0647	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0616	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0613	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0598	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0601	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0619	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0623	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0604	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0614	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0628	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0633	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0624	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0599	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0630	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0595	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0618	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0651	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0648	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0655	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0652	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0609	Timestamp	SAFE	AST: time only compared with a stored value, function pays or mints
+known_0566	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0589	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0565	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0564	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0581	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0554	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0558	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0586	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0578	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+known_0572	Timestamp	VULN	effect seen when the contract was run; TIME_V14_RANDOM_PAYOUT
+kx_916325fa4D	BadRandomness	VULN	run: call claim by a stranger, outcome follows the block, pinned version does not
+kx_0AF16ED3C9	BadRandomness	VULN	run: call Mint by a stranger, outcome follows the block, pinned version does not
+kx_4b620874f1	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_a64045eA51	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_9e563afbd5	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_43E9aa8afC	BadRandomness	VULN	run: call claim by a stranger, outcome follows the block, pinned version does not
+kx_19b703f65a	BadRandomness	VULN	run: call publicMint by a stranger, outcome follows the block, pinned version does not
+kx_11F4306f98	BadRandomness	VULN	run: call bet by a stranger, outcome follows the block, pinned version does not
+kx_95Ab7A1F8C	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_a53919EEB0	BadRandomness	VULN	run: call publicMint by a stranger, outcome follows the block, pinned version does not
+kx_1bEED1D683	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kg_20d7d4b07a	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_a50ab12246	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_20794b4cCc	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kx_16e30b1f53	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_6609e7828c	BadRandomness	VULN	run: call mintNFT by a stranger, outcome follows the block, pinned version does not
+kx_5d6e3225eb	BadRandomness	VULN	run: call claim by a stranger, outcome follows the block, pinned version does not
+kx_6987c8cc10	BadRandomness	VULN	run: call luckyDip by a stranger, outcome follows the block, pinned version does not
+kx_5bb137ba6d	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_023a4c057e	BadRandomness	VULN	run: call buyCryptoStars by a stranger, outcome follows the block, pinned version does not
+kx_1253d67df3	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_090b1de324	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_11e6e67877	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_05C85f44Ed	BadRandomness	VULN	run: call transferFrom by a stranger, outcome follows the block, pinned version does not
+kx_3aabd70bc0	BadRandomness	VULN	run: call purchase by a stranger, outcome follows the block, pinned version does not
+kx_14f49ab059	BadRandomness	VULN	run: call mint by a stranger, outcome follows the block, pinned version does not
+kx_6765ac60cf	BadRandomness	VULN	run: call safeMint by a stranger, outcome follows the block, pinned version does not
+kx_70e1163f18	BadRandomness	VULN	run: call claimReward by a stranger, outcome follows the block, pinned version does not
+kg_594fa7f076	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_6d0a44fb6a	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_38321bbb97	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_73d7Dd5832	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_2f56683f5c	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_8f496D935A	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_98AFe7a8D2	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_032b3ba1c2	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_46b6434711	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_478CB3024B	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_9934ECf8A1	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_9759700298	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_9714a3804f	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
+kg_39ed051a1a	BadRandomness	SAFE	by construction: only one fixed address can call any state-changing function
