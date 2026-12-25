@@ -1,0 +1,9 @@
+{
+ "B": 42,
+ "RW": 3,
+ "MINTOK": 40,
+ "jaccard_gate": 0.5,
+ "val_min_tokens": 4,
+ "canon": "sha256 of \" \".join(cgt_closed_removal.toks(function_code)); functions split by cgt_closed_removal.fns",
+ "minhash": "cgt_closed_removal.mh(cgt_closed_removal.sh(toks)) -> bytes hex; LSH bands B x RW rows; union when band collision AND jaccard(shingle sets)>=0.5"
+}
