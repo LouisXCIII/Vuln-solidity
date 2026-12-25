@@ -1,0 +1,98 @@
+opus {('VULN CrySol', 'VULN'): 16, ('VULN CrySol', 'SAFE'): 3, ('SAFE guard', 'SAFE'): 40, ('SAFE reader', 'SAFE'): 11, ('Timestamp SAFE', 'SAFE'): 24, ('Timestamp VULN', 'VULN'): 10, ('VULN run', 'VULN'): 24, ('VULN run', 'SAFE'): 1}
+sonnet {('VULN CrySol', 'VULN'): 16, ('VULN CrySol', 'SAFE'): 3, ('SAFE guard', 'SAFE'): 40, ('SAFE reader', 'SAFE'): 11, ('Timestamp SAFE', 'SAFE'): 24, ('Timestamp VULN', 'VULN'): 10, ('VULN run', 'VULN'): 23, ('VULN run', 'SAFE'): 2}
+Counter({('SAFE', 'SAFE'): 152, ('VULN', 'VULN'): 134, ('VULN', 'SAFE'): 8, ('SAFE', 'VULN'): 2, ('VULN', 'UNSURE'): 2, ('UNSURE', 'SAFE'): 1, ('SAFE', 'UNSURE'): 1})
+agree 286 (0.923, 0.972) vuln 134 (0.391, 0.503)
+AC1 0.938
+b1_020 VULN / SAFE 
+  O: low | The bet block's hash is unknown when betting, but transactions[i].gamer.transfer reverts if a losing gamer contract rejects it, blocking settlement until the block.number - 256 branch refunds the bet. 
+  S: high | The bet's own block hash did not exist when the bet was placed, and anyone may call settleBets before it expires.
+b1_025 UNSURE / SAFE 
+  O: medium | _onlyBonsaiNFT restricts the call to the BonsaiNFT contract, whose code is missing, so it is not shown whether ordinary users can start the draw of ratio and trunk. 
+  S: low | _onlyBonsaiNFT means only the contract the owner set once can start the trait draw.
+b1_037 SAFE / VULN 
+  O: low | "if (from == owner())" means the cashBackIndex draw runs only when the owner's own tokens are transferred, which _isApprovedOrOwner limits to the owner or operators the owner approved. 
+  S: low | `cashBackIndex` is hashed from block data on transfers from the owner, which buyers can time through an approved marketplace, and it decides who may withdraw the cashback.
+b1_052 VULN / UNSURE 
+  O: medium | entropy hashes blockhash(blocknum) with seed = pendingBetAmount + rollTimes + x taken at check time, which anybody can shift by calling roll after the blockhash is known and before check. 
+  S: medium | Whether `calcRoll` decides payouts depends on `doRoll`, which is called by checkRoll but not shown (its seed includes the movable pendingBetAmount).
+b1_069 VULN / SAFE 
+  O: low | randomValue = blockhash(randomBlock) sets the game's prize and length, and is already public when any player decides whether to start the game with a bet. 
+  S: low | `randomValue = uint(blockhash(randomBlock))` uses a block scheduled in the future before any stake, and the resulting prize is public to every bettor with no reroll.
+b1_100 VULN / SAFE 
+  O: medium | genes[id] = keccak256(id, blockhash(block.number-1), msg.sender, this) is predictable by any minter and stays the rendered art genes if the token is never claimed. 
+  S: low | EXTERNAL: the mint-time `genes[id]` from blockhash(block.number-1) is replaced by a future-block draw in claim and otherwise only handed to an unshown metadata renderer.
+b1_132 SAFE / UNSURE 
+  O: medium | EXTERNAL: randomBytes is only stored in _tokenIdToRandomBytes and read by the tokenIdToHash view; nothing shown makes it decide value, and each TIERS row holds one entry. 
+  S: low | randomBytes is stored and read only by tokenIdToHash through hashFromRandomBytes, which is missing, while MAX_TOKENS = 1 and single-entry TIERS suggest there may be nothing to draw.
+b1_142 VULN / SAFE 
+  O: medium | nextSeed from public block data is stored as _tokenSeed in public mint and _render uses it to decide the token's artwork. 
+  S: medium | EXTERNAL The block-data seed is only stored in _tokenSeed and passed to the unshown _render, with nothing showing it decides value.
+b1_191 VULN / SAFE 
+  O: medium | prevrandao = block.difficulty is set by a public call that anyone can time or revert, and tokenURI derives the flower art and attributes from it. 
+  S: low | EXTERNAL prevrandao = block.difficulty is only stored and passed to the external art contract getFlowerArt, whose use of it is not shown.
+b1_258 VULN / SAFE 
+  O: low | challengeNumber = blockhash(block.number - 1) feeds not only the puzzle but also the digest from which getMiningReward draws a random reward size, so miners can precompute it. 
+  S: medium | challengeNumber = blockhash only seeds the public proof-of-work puzzle, where finding a valid nonce decides who is paid.
+b1_260 VULN / UNSURE 
+  O: high | entropy = blockhash(block.number - 1) selects the pool winner and completeAward can be called by anybody while locked. 
+  S: medium | _reward passes blockhash(block.number-1) as entropy to the three-argument _reward(drawId, draw, entropy), whose body is not shown, so its use in choosing the winner cannot be confirmed.
+b1_262 VULN / SAFE 
+  O: medium | oddSalt/evenSalt are rewritten from tokenId, public salts and block data on any holder's transfer, and luckyCardValue uses them to pick the token's card in tokenURI, so a holder can compute and steer the result. 
+  S: medium | The draw in _beforeTokenTransfer only emits ActiveluckyCard, and the salts feed a view URI or a mint restricted to mintvialAddress.
+b1_273 VULN / SAFE 
+  O: medium | spriteImageID = blockhash(block.number-1) % 360 + 1 sets the sprite's image trait, and anyone paying featurePrice can time or repeat the call. 
+  S: low | EXTERNAL spriteImageID from the previous blockhash is only stored and returned by lookupSprite, with nothing showing it decides value.
+b1_286 SAFE / VULN 
+  O: low | EXTERNAL random() sets rigs[].period and .power, which are only stored and returned by views; nothing shown makes them decide value. 
+  S: high | random(), a hash of difficulty, timestamp and sender, sets rig period and power in the public safeMint.
+--- wrong on known
+kv_5754f44bc9 BadRandomness VULN opus SAFE low | EXTERNAL tokenIdToDNA[mintIndex] = keccak256(randomNumber, mintIndex + block.number) is only stored and returned by a view; nothing shown makes it decide value.
+kv_5754f44bc9 BadRandomness VULN sonnet SAFE medium | EXTERNAL: 'tokenIdToDNA[mintIndex] = keccak256(randomNumber, mintIndex + block.number)' is only stored, emitted and returned by a view.
+kv_0ee6cf27b1 BadRandomness VULN opus SAFE medium | EXTERNAL: rand % (10 ** 16) is only stored in Asset.rand and returned by getters; nothing shown makes it decide value.
+kv_0ee6cf27b1 BadRandomness VULN sonnet SAFE medium | EXTERNAL: rand is only stored in the Asset struct and returned by views, with nothing on the page deciding value from it.
+kv_a150539e9b BadRandomness VULN opus SAFE low | rand is only a salt in sha3(_password, rand) forming the deposit key; it draws no winner or amount, and claiming still needs the password.
+kv_a150539e9b BadRandomness VULN sonnet SAFE medium | The hash of now, block.number and seed is used only as a salt/identifier in `pass = sha3(_password, rand)`, with no draw depending on it.
+kx_3aabd70bc0 BadRandomness VULN opus SAFE medium | seed = keccak256(msg.data, block.timestamp) << 96 only makes a unique id for the gold/silver/bronze tokens; the tier is a fixed constant and no draw uses it.
+kx_3aabd70bc0 BadRandomness VULN sonnet SAFE high | The hash of msg.data and timestamp only forms a token identifier (seed + base + id), not a draw.
+kx_70e1163f18 BadRandomness VULN sonnet SAFE medium | EXTERNAL: the hash is only used as the minted token id and nothing shown decides value from it.
+--- EXTERNAL
+b1_003 SAFE SAFE True True medium | EXTERNAL: the _Hash() result is only stored in tokenIdToHash, and nothing shown uses it to decide value.
+b1_006 SAFE SAFE True True medium | EXTERNAL: blockhash(blockNumber) % max is only stored as renderedNumber and exposed by getNumber; nothing shown decides anything of value.
+b1_009 SAFE SAFE True True medium | EXTERNAL: slime is only returned to a whitelisted calling contract and nothing shown decides anything of value with it.
+b1_033 SAFE SAFE True True medium | EXTERNAL: dna is only stored in WeaponEntity and returned by getters; nothing shown makes it decide something of value.
+b1_040 SAFE SAFE False True high | This is the constructor, run once by the deployer; the stored lastBlock_f/deathData_f values decide nothing in the code shown.
+b1_072 SAFE SAFE True True medium | EXTERNAL: magicSalt[id] = ms is only stored, and nothing shown uses it to decide anything of value.
+b1_079 SAFE SAFE True True medium | EXTERNAL: the hash is only stored in _tokenIdToHashMap, emitted and returned by the getTokenInfo view; nothing shown makes it decide something of value.
+b1_080 SAFE SAFE True True medium | EXTERNAL: starting_index is only stored from the blockhash, and no function shown reads it to decide something of value.
+b1_081 SAFE SAFE True True medium | EXTERNAL: the hash is only stored in _hash and returned by the view tokenHash; nothing shown makes it decide anything of value.
+b1_084 SAFE SAFE True False medium | EXTERNAL: the external view only returns random from block.difficulty and block.timestamp and nothing shown uses it.
+b1_098 SAFE SAFE True True medium | EXTERNAL: tokenIdToHash[tokenId] is only stored and nothing shown uses the hash to decide something of value.
+b1_100 VULN SAFE False True medium | genes[id] = keccak256(id, blockhash(block.number-1), msg.sender, this) is predictable by any minter and stays the rendered art genes if the token is never claimed.
+b1_115 SAFE SAFE False True high | keccak256 with blockhash(block.number - 1) is only passed as a unique transaction identifier to the multisig call.
+b1_121 SAFE SAFE True True medium | EXTERNAL random is only emitted and returned, and nothing on the page uses it to decide anything of value.
+b1_122 SAFE SAFE False True medium | STARTING_INDEX uses blockhash(STARTING_INDEX_BLOCK), unknown when that block was fixed, and anybody may finish the draw, so the block.number - 1 expiry fallback does not count.
+b1_132 SAFE UNSURE True False medium | EXTERNAL: randomBytes is only stored in _tokenIdToRandomBytes and read by the tokenIdToHash view; nothing shown makes it decide value, and each TIERS row holds one entry.
+b1_141 SAFE SAFE True True medium | EXTERNAL: the past blockhash is only stored in entropyHashes and read by a hex-string getter; no use deciding value is shown.
+b1_142 VULN SAFE False True medium | nextSeed from public block data is stored as _tokenSeed in public mint and _render uses it to decide the token's artwork.
+b1_147 SAFE SAFE True True medium | EXTERNAL: tokenId from blockhash(block.number - 1) is only passed to roofSlap() on another contract whose effect is not shown.
+b1_153 SAFE SAFE True True medium | EXTERNAL: generateSeed is a view that only returns the Seed, and nothing in this contract uses it.
+b1_160 SAFE SAFE True True medium | EXTERNAL: the pseudo-random preBlock numbers are only handed to Nft(nft).mint and nothing shown says what they decide.
+b1_164 SAFE SAFE True True low | EXTERNAL: "return uint24(randomNumber)" is only stored in the ownership extra data, and nothing shown uses it to decide a trait or other value.
+b1_173 SAFE SAFE True True low | EXTERNAL: _randomNum only feeds startingIndex, which on the page is stored and compared with 0 and is never shown to decide a token's trait or value.
+b1_183 SAFE SAFE True True medium | EXTERNAL: blockhash(block.number - 1) is only stored and sent to another chain, and nothing shown decides value from it.
+b1_191 VULN SAFE False True medium | prevrandao = block.difficulty is set by a public call that anyone can time or revert, and tokenURI derives the flower art and attributes from it.
+b1_192 SAFE SAFE True False low | EXTERNAL: triggerMetadata accepts only the edition contract and the number is only stored in offsets, with no reader on the page showing that it decides something of value.
+b1_195 SAFE SAFE True True medium | EXTERNAL: ssn[id] is only stored and emitted in Migrated; nothing shown uses it to decide something of value.
+b1_197 SAFE SAFE True True medium | EXTERNAL: the blockhash-based seed is only stored in seeds and handed to descriptor.tokenURI; no trait or value decision is shown.
+b1_206 SAFE SAFE True True medium | EXTERNAL: startingIndex = blockhash(startingIndexBlock) % maxSupply is only stored and nothing shown uses it to decide anything of value.
+b1_214 SAFE SAFE True True medium | EXTERNAL: tokenIdToSeed is only stored and returned by the getSeed view; nothing shown uses it to decide anything of value.
+b1_223 SAFE SAFE True True medium | EXTERNAL the hash is only stored in batchSeed and read by the view getTokenKey, and nothing shown turns it into traits or value.
+b1_225 SAFE SAFE True True medium | EXTERNAL: _newToken.seed = _seed is only stored, emitted and returned by getSeed; nothing shown derives value from it.
+b1_248 SAFE SAFE True True medium | EXTERNAL: the bytes12 keccak of tokenId, to, difficulty and timestamp is only stored in token.aux, and nothing shown uses it to decide value.
+b1_252 SAFE SAFE True True medium | EXTERNAL: the keccak(blockhash(block.number - 1), tokenId) seed is only stored by _registerTraversableSeeds and forwarded cross-chain; no use deciding value is shown.
+b1_254 SAFE SAFE True True medium | EXTERNAL: the pushed random only feeds _preBlockNumbers handed to Nft(nft).mint, and nothing shown makes it decide something of value.
+b1_273 VULN SAFE False True medium | spriteImageID = blockhash(block.number-1) % 360 + 1 sets the sprite's image trait, and anyone paying featurePrice can time or repeat the call.
+b1_283 SAFE SAFE True True medium | EXTERNAL: the hash from generateTraits is only stored in Phoenix and handed to metadataHandler.tokenURI, and nothing shown makes it decide something of value.
+b1_286 SAFE VULN True False low | EXTERNAL random() sets rigs[].period and .power, which are only stored and returned by views; nothing shown makes them decide value.
+b1_292 SAFE SAFE True True low | EXTERNAL semis[tokenId].x/.y are only stored and nothing shown reads them to decide anything of value.
+G1s 253 (0.798, 0.88)
