@@ -1,0 +1,179 @@
+{"id": "kv_05ea5336c7", "res": "PROVEN", "tries": 44, "entry_ok": 1, "entry": "rollTwo", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kv_092520506d", "res": "PROVEN", "tries": 157, "entry_ok": 1, "entry": "mint", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kv_111fff9a5b", "res": "error KeyError('evm')"}
+{"id": "kv_04b7544f09", "res": "entry never succeeds", "tries": 66183, "entry": null}
+{"id": "kv_0ee6cf27b1", "res": "no difference", "tries": 37957, "entry_ok": 787, "entry": null}
+{"id": "kv_17b19c70bf", "res": "no difference", "tries": 12858, "entry_ok": 313, "entry": null}
+{"id": "kv_1fdf5a9153", "res": "entry never succeeds", "tries": 60622, "entry": null}
+{"id": "kv_35c59b6b0a", "res": "error KeyError('evm')"}
+{"id": "kv_357e9069e4", "res": "PROVEN", "tries": 433, "entry_ok": 8, "entry": "mint", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kv_21c8e4abf7", "res": "no difference", "tries": 43396, "entry_ok": 1078, "entry": null}
+{"id": "kv_304eec612a", "res": "entry never succeeds", "tries": 47711, "entry": null}
+{"id": "kv_4bea754665", "res": "PROVEN", "tries": 190, "entry_ok": 8, "entry": "airdrop", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kv_380ea0c4fc", "res": "no difference", "tries": 51006, "entry_ok": 33, "entry": null}
+{"id": "kv_4668e1ab5e", "res": "entry never succeeds", "tries": 56257, "last": "deploy Revert { gas_used: 171276, output: 0x08c379a0000000000000000", "entry": null}
+{"id": "kv_5754f44bc9", "res": "STATE", "tries": 63336, "entry_ok": 1665, "entry": "hatch"}
+{"id": "kv_92ce427423", "res": "PROVEN", "tries": 132, "entry_ok": 2, "entry": "transferFrom", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kv_5758c9f73c", "res": "no difference", "tries": 50040, "entry_ok": 1128, "entry": null}
+{"id": "kv_5dd49ce041", "res": "no difference", "tries": 55755, "entry_ok": 247, "entry": null}
+{"id": "kv_8ed795fda2", "res": "entry never succeeds", "tries": 69600, "entry": null}
+{"id": "kv_93f5813b47", "res": "STATE", "tries": 31171, "entry_ok": 5740, "entry": "bulkBuy"}
+{"id": "kv_94e816f5ac", "res": "no difference", "tries": 44507, "entry_ok": 611, "entry": null}
+{"id": "kv_a150539e9b", "res": "no difference", "tries": 64804, "entry_ok": 7491, "entry": null}
+{"id": "kv_a33ab4b0c9", "res": "entry never succeeds", "tries": 55278, "entry": null}
+{"id": "kx_916325fa4D", "res": "PROVEN", "tries": 358, "entry_ok": 3, "entry": "claim", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_6d578df423", "res": "no difference", "tries": 22616, "entry_ok": 324, "entry": null}
+{"id": "kx_69c40e500b", "res": "entry never succeeds", "tries": 20474, "entry": null}
+{"id": "kx_76f9187b41", "res": "no difference", "tries": 16268, "entry_ok": 298, "entry": null}
+{"id": "kx_0AF16ED3C9", "res": "PROVEN", "tries": 7, "entry_ok": 1, "entry": "Mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_3d277E106F", "res": "no stranger entry in abi", "tries": 0}
+{"id": "kx_8acd5e57e4", "res": "no difference", "tries": 25759, "entry_ok": 5, "entry": null}
+{"id": "kx_0c734134D6", "res": "entry never succeeds", "tries": 14470, "entry": null}
+{"id": "kx_9b97195085", "res": "no stranger entry in abi", "tries": 0}
+{"id": "kx_8b71b6C4CB", "res": "does not compile", "tries": 0}
+{"id": "kx_8e75e40997", "res": "entry never succeeds", "tries": 40063, "last": "deploy Revert { gas_used: 152373, output: 0x08c379a0000000000000000", "entry": null}
+{"id": "kx_608c2feb6b", "res": "no difference", "tries": 15793, "entry_ok": 133, "entry": null}
+{"id": "kx_4b620874f1", "res": "PROVEN", "tries": 3, "entry_ok": 1, "entry": "mint", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_627494Fbb1", "res": "no difference", "tries": 19537, "entry_ok": 186, "entry": null}
+{"id": "kx_97d702037c", "res": "PROVEN", "tries": 3481, "entry_ok": 34, "entry": "mint", "value": "35000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_489dfd2873", "res": "no difference", "tries": 9625, "entry_ok": 24, "entry": null}
+{"id": "kx_a73b2fbba9", "res": "entry never succeeds", "tries": 31068, "entry": null}
+{"id": "kx_a731e84df5", "res": "no difference", "tries": 14834, "entry_ok": 647, "entry": null}
+{"id": "kx_8b19A0B00E", "res": "entry never succeeds", "tries": 23320, "entry": null}
+{"id": "kx_4b416df2a2", "res": "entry never succeeds", "tries": 31130, "entry": null}
+{"id": "kx_2f46E37477", "res": "no difference", "tries": 11870, "entry_ok": 18, "entry": null}
+{"id": "kx_9605fae39e", "res": "entry never succeeds", "tries": 36963, "entry": null}
+{"id": "kx_a64045eA51", "res": "PROVEN", "tries": 1354, "entry_ok": 8, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_5f9c963ab4", "res": "STATE", "tries": 13152, "entry_ok": 1629, "entry": "searchForFighter"}
+{"id": "kx_9e563afbd5", "res": "PROVEN", "tries": 57, "entry_ok": 1, "entry": "mint", "value": "1701000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_6b960c35f6", "res": "no difference", "tries": 23066, "entry_ok": 1946, "entry": null}
+{"id": "kx_61CEcE14E2", "res": "entry never succeeds", "tries": 6099, "last": "deploy Revert { gas_used: 512896, output: 0xf29148c3000000000000000", "entry": null}
+{"id": "kx_678e812813", "res": "no difference", "tries": 16509, "last": "deploy Revert { gas_used: 541979, output: 0x }", "entry_ok": 485, "entry": null}
+{"id": "kx_43E9aa8afC", "res": "PROVEN", "tries": 52, "entry_ok": 1, "entry": "claim", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_91A4Ac1ad2", "res": "entry never succeeds", "tries": 28191, "entry": null}
+{"id": "kx_19b703f65a", "res": "PROVEN", "tries": 1961, "entry_ok": 8, "entry": "publicMint", "value": "1700000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_8d424ADd62", "res": "entry never succeeds", "tries": 20593, "entry": null}
+{"id": "kx_a9f237aee1", "res": "no difference", "tries": 26073, "entry_ok": 2506, "entry": null}
+{"id": "kx_07a0cba61c", "res": "no difference", "tries": 34787, "entry_ok": 1086, "entry": null}
+{"id": "kx_8b44b71500", "res": "does not compile", "tries": 0}
+{"id": "kx_3b8b9a4c77", "res": "entry never succeeds", "tries": 44105, "last": "deploy Revert { gas_used: 200825, output: 0x }", "entry": null}
+{"id": "kx_18e83950EA", "res": "no difference", "tries": 21455, "entry_ok": 137, "entry": null}
+{"id": "kx_1cA15CCdd9", "res": "does not compile", "tries": 0}
+{"id": "kx_976ec8136c", "res": "no stranger entry in abi", "tries": 0}
+{"id": "kx_6F69141C04", "res": "entry never succeeds", "tries": 13033, "entry": null}
+{"id": "kx_301aaf18de", "res": "entry never succeeds", "tries": 31792, "entry": null}
+{"id": "kx_279f1ABB86", "res": "entry never succeeds", "tries": 8678, "last": "deploy Revert { gas_used: 344870, output: 0x }", "entry": null}
+{"id": "kx_75448243a3", "res": "does not compile", "tries": 0}
+{"id": "kx_58616fFBcc", "res": "entry never succeeds", "tries": 17821, "entry": null}
+{"id": "kx_5caeebfab3", "res": "no difference", "tries": 47817, "entry_ok": 1125, "entry": null}
+{"id": "kx_2239df7104", "res": "does not compile", "tries": 0}
+{"id": "kx_478CB3024B", "res": "entry never succeeds", "tries": 25113, "entry": null}
+{"id": "kx_11F4306f98", "res": "PROVEN", "tries": 19, "entry_ok": 8, "entry": "bet", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_0f324b2bc7", "res": "PROVEN", "tries": 22, "entry_ok": 1, "entry": "transferFrom", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_4F1bE127ca", "res": "entry never succeeds", "tries": 12977, "last": "deploy Revert { gas_used: 711322, output: 0x }", "entry": null}
+{"id": "kx_0c96d6eb32", "res": "entry never succeeds", "tries": 38973, "entry": null}
+{"id": "kx_9bEE9385Fb", "res": "no difference", "tries": 28373, "entry_ok": 2793, "entry": null}
+{"id": "kx_04ebe32551", "res": "no difference", "tries": 34633, "entry_ok": 10871, "entry": null}
+{"id": "kx_1a050d7700", "res": "no difference", "tries": 23914, "entry_ok": 3066, "entry": null}
+{"id": "kx_7d3b6b1360", "res": "no difference", "tries": 5802, "entry_ok": 536, "entry": null}
+{"id": "kx_A4247A1eE0", "res": "no difference", "tries": 13050, "entry_ok": 33, "entry": null}
+{"id": "kx_95Ab7A1F8C", "res": "PROVEN", "tries": 174, "last": "deploy Revert { gas_used: 551968, output: 0x08c379a0000000000000000", "entry_ok": 1, "entry": "mint", "value": "40000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_aa9a26a29a", "res": "no difference", "tries": 24600, "entry_ok": 327, "entry": null}
+{"id": "kx_51B5347608", "res": "entry never succeeds", "tries": 21699, "entry": null}
+{"id": "kx_38cd9992e4", "res": "entry never succeeds", "tries": 21415, "entry": null}
+{"id": "kx_6ddbd1cb3b", "res": "does not compile", "tries": 0}
+{"id": "kx_49ef13182e", "res": "does not compile", "tries": 0}
+{"id": "kx_7b1ecba129", "res": "entry never succeeds", "tries": 29630, "entry": null}
+{"id": "kx_103c2c150a", "res": "no difference", "tries": 34386, "entry_ok": 687, "entry": null}
+{"id": "kx_9eE37A86b7", "res": "STATE", "tries": 26110, "entry_ok": 13415, "entry": "emitRandomNumber"}
+{"id": "kx_5f721399Fb", "res": "no difference", "tries": 34206, "entry_ok": 9203, "entry": null}
+{"id": "kx_05C1FDA8cc", "res": "entry never succeeds", "tries": 37629, "entry": null}
+{"id": "kx_57cC777Fa5", "res": "does not compile", "tries": 0}
+{"id": "kx_43aa26d63e", "res": "entry never succeeds", "tries": 28319, "last": "deploy Revert { gas_used: 369608, output: 0x }", "entry": null}
+{"id": "kx_8ed25B735A", "res": "no difference", "tries": 11801, "entry_ok": 794, "entry": null}
+{"id": "kx_8425633dBA", "res": "entry never succeeds", "tries": 27867, "entry": null}
+{"id": "kx_7EA3Cca106", "res": "entry never succeeds", "tries": 24730, "last": "deploy Halt { reason: InvalidFEOpcode, gas_used: 184467440737095516", "entry": null}
+{"id": "kx_383af52af0", "res": "PROVEN", "tries": 549, "entry_ok": 1, "entry": "mint", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_a8700e88b2", "res": "entry never succeeds", "tries": 12938, "entry": null}
+{"id": "kx_084FE7aa7B", "res": "does not compile", "tries": 0}
+{"id": "kx_a53919EEB0", "res": "PROVEN", "tries": 828, "entry_ok": 1, "entry": "publicMint", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_4dc6d9536b", "res": "no difference", "tries": 25147, "entry_ok": 238, "entry": null}
+{"id": "kx_12cF801516", "res": "no difference", "tries": 14153, "entry_ok": 164, "entry": null}
+{"id": "kx_36222D5969", "res": "entry never succeeds", "tries": 19185, "entry": null}
+{"id": "kx_108578c96C", "res": "no difference", "tries": 16800, "entry_ok": 29, "entry": null}
+{"id": "kx_24afa69210", "res": "entry never succeeds", "tries": 16152, "last": "deploy Halt { reason: InvalidFEOpcode, gas_used: 184467440737095516", "entry": null}
+{"id": "kx_23051Fe0eB", "res": "entry never succeeds", "tries": 30056, "entry": null}
+{"id": "kx_4c88F27F52", "res": "entry never succeeds", "tries": 23141, "entry": null}
+{"id": "kx_2836590b5c", "res": "no difference", "tries": 20764, "entry_ok": 1860, "entry": null}
+{"id": "kx_a74729c8Ee", "res": "entry never succeeds", "tries": 27094, "entry": null}
+{"id": "kx_28de1d9948", "res": "STATE", "tries": 24279, "entry_ok": 531, "entry": "battle"}
+{"id": "kx_031920cc2D", "res": "STATE", "tries": 5694, "entry_ok": 211, "entry": "mintFour"}
+{"id": "kx_1bEED1D683", "res": "PROVEN", "tries": 25, "entry_ok": 2, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_3bde80c1ab", "res": "no difference", "tries": 22530, "entry_ok": 285, "entry": null}
+{"id": "kx_16e30b1f53", "res": "PROVEN", "tries": 241, "entry_ok": 2, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_488C057CF3", "res": "does not compile", "tries": 0}
+{"id": "kx_6609e7828c", "res": "PROVEN", "tries": 14, "entry_ok": 1, "entry": "mintNFT", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_A5BB0df457", "res": "entry never succeeds", "tries": 17644, "entry": null}
+{"id": "kx_96889c4766", "res": "no difference", "tries": 17723, "entry_ok": 2, "entry": null}
+{"id": "kx_004EB410EC", "res": "no difference", "tries": 23367, "entry_ok": 38, "entry": null}
+{"id": "kx_0d7464130B", "res": "entry never succeeds", "tries": 35812, "entry": null}
+{"id": "kx_5d6e3225eb", "res": "PROVEN", "tries": 2966, "entry_ok": 69, "entry": "claim", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_385dfa5fc8", "res": "does not compile", "tries": 0}
+{"id": "kx_ad9C86d445", "res": "no difference", "tries": 27887, "entry_ok": 53, "entry": null}
+{"id": "kx_96889c4766", "res": "entry never succeeds", "tries": 11947, "entry": null}
+{"id": "kx_91A4Ac1ad2", "res": "no difference", "tries": 29720, "entry_ok": 43, "entry": null}
+{"id": "kx_6987c8cc10", "res": "PROVEN", "tries": 31, "entry_ok": 6, "entry": "luckyDip", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_48e18ddad6", "res": "entry never succeeds", "tries": 40874, "entry": null}
+{"id": "kx_5e65EA0c3f", "res": "entry never succeeds", "tries": 19153, "entry": null}
+{"id": "kx_9bc71f9a15", "res": "no difference", "tries": 18566, "entry_ok": 4761, "entry": null}
+{"id": "kx_4fd15Ae37e", "res": "entry never succeeds", "tries": 7503, "entry": null}
+{"id": "kx_5bb137ba6d", "res": "PROVEN", "tries": 147, "entry_ok": 2, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_1b54dafd5a", "res": "does not compile", "tries": 0}
+{"id": "kx_5f646121a2", "res": "no difference", "tries": 15804, "entry_ok": 2683, "entry": null}
+{"id": "kx_023a4c057e", "res": "PROVEN", "tries": 6, "entry_ok": 1, "entry": "buyCryptoStars", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_3bdCc04677", "res": "entry never succeeds", "tries": 24488, "entry": null}
+{"id": "kx_9a982eee43", "res": "entry never succeeds", "tries": 35238, "entry": null}
+{"id": "kx_0e3dbae95c", "res": "no difference", "tries": 22925, "entry_ok": 1530, "entry": null}
+{"id": "kx_887Ec3a541", "res": "no difference", "tries": 12835, "entry_ok": 667, "entry": null}
+{"id": "kx_1253d67df3", "res": "PROVEN", "tries": 1389, "entry_ok": 4, "entry": "mint", "value": "111000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_6360c66db2", "res": "no difference", "tries": 33581, "entry_ok": 16, "entry": null}
+{"id": "kx_4E1824ca2E", "res": "no difference", "tries": 20595, "entry_ok": 123, "entry": null}
+{"id": "kx_a1ad52ff49", "res": "entry never succeeds", "tries": 24665, "entry": null}
+{"id": "kx_5df892a4d5", "res": "STATE", "tries": 28586, "entry_ok": 471, "entry": "AddFish"}
+{"id": "kx_02f30927eB", "res": "no difference", "tries": 21420, "entry_ok": 254, "entry": null}
+{"id": "kx_6023Da5C4E", "res": "no difference", "tries": 19856, "entry_ok": 524, "entry": null}
+{"id": "kx_92aEA89AB8", "res": "entry never succeeds", "tries": 36585, "entry": null}
+{"id": "kx_6a5d144926", "res": "no difference", "tries": 18670, "entry_ok": 238, "entry": null}
+{"id": "kx_4D7f4718a7", "res": "entry never succeeds", "tries": 34081, "entry": null}
+{"id": "kx_8b9d642d1e", "res": "entry never succeeds", "tries": 41065, "entry": null}
+{"id": "kx_aBFfa842C2", "res": "does not compile", "tries": 0}
+{"id": "kx_8fe9cd5349", "res": "entry never succeeds", "tries": 34540, "entry": null}
+{"id": "kx_5ddbd1980a", "res": "STATE", "tries": 24878, "entry_ok": 141, "entry": "roll"}
+{"id": "kx_37ed76d334", "res": "entry never succeeds", "tries": 27093, "entry": null}
+{"id": "kx_84C11db586", "res": "no difference", "tries": 46282, "entry_ok": 505, "entry": null}
+{"id": "kx_2f69dedd3f", "res": "no difference", "tries": 23187, "entry_ok": 40, "entry": null}
+{"id": "kx_695C0E6Eb0", "res": "does not compile", "tries": 0}
+{"id": "kx_660062A92C", "res": "does not compile", "tries": 0}
+{"id": "kx_0d0167a823", "res": "PROVEN", "tries": 15, "entry_ok": 2, "entry": "claimReserved", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_3be7b11c47", "res": "entry never succeeds", "tries": 27761, "entry": null}
+{"id": "kx_030879496B", "res": "no difference", "tries": 24818, "entry_ok": 439, "entry": null}
+{"id": "kx_2484a62c2d", "res": "does not compile", "tries": 0}
+{"id": "kx_37A5D883e9", "res": "STATE", "tries": 27387, "entry_ok": 47, "entry": "whitelistMintPath"}
+{"id": "kx_9C3f8D6Dc3", "res": "STATE", "tries": 23394, "entry_ok": 225, "entry": "reservedMint"}
+{"id": "kx_3bc5bd64ff", "res": "STATE", "tries": 44291, "entry_ok": 3, "entry": "playerAttack"}
+{"id": "kx_6a65CDD4a0", "res": "does not compile", "tries": 0}
+{"id": "kx_912ce2d21b", "res": "no difference", "tries": 34912, "entry_ok": 13368, "entry": null}
+{"id": "kx_a38f4f88ef", "res": "entry never succeeds", "tries": 12686, "last": "deploy Revert { gas_used: 238715, output: 0x08c379a0000000000000000", "entry": null}
+{"id": "kx_090b1de324", "res": "PROVEN", "tries": 273, "entry_ok": 8, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_706C805013", "res": "entry never succeeds", "tries": 19050, "entry": null}
+{"id": "kx_24F798FBC0", "res": "no difference", "tries": 15190, "last": "deploy Revert { gas_used: 332689, output: 0x08c379a0000000000000000", "entry_ok": 2347, "entry": null}
+{"id": "kx_4eb6018ee0", "res": "no difference", "tries": 11795, "entry_ok": 6051, "entry": null}
+{"id": "kx_46452E0FF1", "res": "does not compile", "tries": 0}
+{"id": "kx_a8C6FdEc3C", "res": "entry never succeeds", "tries": 33889, "entry": null}
+{"id": "kx_11e6e67877", "res": "PROVEN", "tries": 605, "entry_ok": 5, "entry": "mint", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "kx_9645304626", "res": "does not compile", "tries": 0}
+{"id": "kx_31cf75e083", "res": "entry never succeeds", "tries": 21644, "entry": null}
+{"id": "kx_05D4Ae98eF", "res": "no difference", "tries": 16824, "entry_ok": 6536, "entry": null}
+{"id": "kx_00f90986cd", "res": "no difference", "tries": 38055, "entry_ok": 723, "entry": null}
+{"id": "kx_43aa26d63e", "res": "entry never succeeds", "tries": 29396, "last": "deploy Revert { gas_used: 369608, output: 0x }", "entry": null}
+{"id": "kx_0CBa81Ba02", "res": "no difference", "tries": 32899, "entry_ok": 4, "entry": null}
