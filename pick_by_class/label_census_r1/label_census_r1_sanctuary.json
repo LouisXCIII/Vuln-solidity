@@ -1,0 +1,566 @@
+{
+ "date": "2026-12-25",
+ "order": "origin/mailbox/2026-12-25-census-r1",
+ "what": "Candidate counts from registered regex patterns. NOT confirmed bugs. No content was read, graded or trained on.",
+ "scope": {
+  "ethereum_sanctuary": {
+   "commit": "015d0105102504dc8733a18c3543f87f1829a5e8",
+   "folders": "00-9f minus 1e 2d 4a 5a 68 79 82 83 90; files opened before removed",
+   "listed": 157028,
+   "scanned": 156434,
+   "download_failed": 594,
+   "a0-ff": "not scanned"
+  },
+  "bsc_sanctuary": {
+   "scanned": 0,
+   "why": "all 91,097 files of the PREREG_final manifest are in c0-ff, which is under embargo"
+  },
+  "disl": {
+   "scanned": 245023,
+   "left_out": {
+    "same_address_as_ethereum_scan": 129590,
+    "set_aside_or_held": 94782,
+    "opened_before": 28723,
+    "reserved_16_prefixes": 15521,
+    "not_solidity": 867
+   }
+  }
+ },
+ "screens": {
+  "cgt_holdout": "run: by address and by md5 of source without comments and whitespace (the rule matched 129 of 183 files present at the same address)",
+  "same_code": "run: a function whose exact or abstract hash also occurs in a screened file is dropped; a cluster holding any dropped function is not clean. Holdout sources absent from the two pools cannot be compared this way.",
+  "held_incidents_pr22": "run: by address, before scanning",
+  "victims_2025_26": "run: 397 addresses on lines naming a vulnerable/victim contract in DeFiHackLabs 2025-* and 2026-*, by address only; may be incomplete",
+  "val_v2.3": "not run: data not in the cloud",
+  "eval_gold_carves": "not run: data not in the cloud",
+  "sealed": "not run: hash list not in the cloud"
+ },
+ "definitions": {
+  "union_cluster": "single linkage: same abstract hash, or 4-gram Jaccard >= 0.5 (token regex of neardup_fn_vs_eval.py). The dosgas_count_v1 union-gate code is only on the local machine, so this may differ.",
+  "files": "files with a match minus files screened out; copies of one source under several addresses count separately",
+  "fns": "functions left after all screens, repeats included",
+  "era": "lowest version in pragma; a cluster takes the era of most of its functions",
+  "C1_C2_C3_files": "raw text",
+  "C4": "value transfer = .transfer( .send( call{value call.value( in the same function",
+  "C5": "upper bound; pragma lower bound < 0.5",
+  "C6": "upper bound; payable function or constructor, no .transfer( .send( call{value call.value( anywhere in the file; proxies, reverting functions and DISL fragments are included",
+  "C7": "nonce or chainid (any case) absent in the same function; library code included",
+  "C8": "function has no modifier; destination parameter is the receiver or the first argument; token transfers included"
+ },
+ "results": [
+  {
+   "pattern_id": "C1",
+   "name": "TxOriginAuth",
+   "ast_needed": false,
+   "files": 26485,
+   "fns": 27940,
+   "fns_distinct_text": 7960,
+   "abs_fams": 5516,
+   "union_clusters_clean": 3300,
+   "union_clusters_before_same_code_screen": 3314,
+   "era_split": {
+    "files": {
+     "<0.5": 745,
+     "0.5-0.7": 1869,
+     ">=0.8": 23116,
+     "unknown": 755
+    },
+    "fns": {
+     "<0.5": 492,
+     "0.5-0.7": 2203,
+     ">=0.8": 24642,
+     "unknown": 603
+    },
+    "union_clusters_clean": {
+     "<0.5": 201,
+     "0.5-0.7": 432,
+     ">=0.8": 2635,
+     "unknown": 32
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 52,
+     "cgt_holdout_source_hash": 4,
+     "victim_2025_26_address": 1
+    },
+    "fns": {
+     "same_code_as_screened_file": 601,
+     "cgt_holdout_address": 56,
+     "cgt_holdout_source_hash": 4,
+     "victim_2025_26_address": 1
+    },
+    "union_clusters": {
+     "touches_screened_code": 25
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 15897,
+     "fns": 16134,
+     "abs_fams": 2774,
+     "union_clusters_clean": 1561
+    },
+    "eth": {
+     "files": 10588,
+     "fns": 11806,
+     "abs_fams": 3338,
+     "union_clusters_clean": 2198
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "C2",
+   "name": "DelegatecallUntrusted",
+   "ast_needed": false,
+   "files": 58095,
+   "fns": 21918,
+   "fns_distinct_text": 1472,
+   "abs_fams": 1157,
+   "union_clusters_clean": 710,
+   "union_clusters_before_same_code_screen": 716,
+   "era_split": {
+    "files": {
+     "<0.5": 230,
+     "0.5-0.7": 6489,
+     ">=0.8": 51256,
+     "unknown": 120
+    },
+    "fns": {
+     "<0.5": 391,
+     "0.5-0.7": 4008,
+     ">=0.8": 17435,
+     "unknown": 84
+    },
+    "union_clusters_clean": {
+     "<0.5": 65,
+     "0.5-0.7": 265,
+     ">=0.8": 373,
+     "unknown": 7
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "victim_2025_26_address": 4,
+     "cgt_holdout_source_hash": 3,
+     "cgt_holdout_address": 7
+    },
+    "fns": {
+     "same_code_as_screened_file": 41619,
+     "victim_2025_26_address": 11,
+     "cgt_holdout_source_hash": 5,
+     "cgt_holdout_address": 26
+    },
+    "union_clusters": {
+     "touches_screened_code": 17
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 4689,
+     "fns": 3382,
+     "abs_fams": 653,
+     "union_clusters_clean": 401
+    },
+    "eth": {
+     "files": 53406,
+     "fns": 18536,
+     "abs_fams": 721,
+     "union_clusters_clean": 465
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "C3",
+   "name": "UnprotectedSelfdestruct",
+   "ast_needed": false,
+   "files": 4147,
+   "fns": 2974,
+   "fns_distinct_text": 1259,
+   "abs_fams": 973,
+   "union_clusters_clean": 743,
+   "union_clusters_before_same_code_screen": 789,
+   "era_split": {
+    "files": {
+     "<0.5": 2155,
+     "0.5-0.7": 1236,
+     ">=0.8": 586,
+     "unknown": 170
+    },
+    "fns": {
+     "<0.5": 1134,
+     "0.5-0.7": 1108,
+     ">=0.8": 602,
+     "unknown": 130
+    },
+    "union_clusters_clean": {
+     "<0.5": 321,
+     "0.5-0.7": 204,
+     ">=0.8": 167,
+     "unknown": 51
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 194,
+     "cgt_holdout_source_hash": 32,
+     "victim_2025_26_address": 1
+    },
+    "fns": {
+     "same_code_as_screened_file": 1418,
+     "cgt_holdout_address": 199,
+     "cgt_holdout_source_hash": 32,
+     "victim_2025_26_address": 2
+    },
+    "union_clusters": {
+     "touches_screened_code": 87
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 2312,
+     "fns": 1513,
+     "abs_fams": 670,
+     "union_clusters_clean": 521
+    },
+    "eth": {
+     "files": 1835,
+     "fns": 1461,
+     "abs_fams": 463,
+     "union_clusters_clean": 376
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "C4",
+   "name": "BadRandomness",
+   "ast_needed": false,
+   "files": 256,
+   "fns": 270,
+   "fns_distinct_text": 224,
+   "abs_fams": 221,
+   "union_clusters_clean": 166,
+   "union_clusters_before_same_code_screen": 169,
+   "era_split": {
+    "files": {
+     "<0.5": 107,
+     "0.5-0.7": 74,
+     ">=0.8": 51,
+     "unknown": 24
+    },
+    "fns": {
+     "<0.5": 109,
+     "0.5-0.7": 83,
+     ">=0.8": 54,
+     "unknown": 24
+    },
+    "union_clusters_clean": {
+     "<0.5": 70,
+     "0.5-0.7": 40,
+     ">=0.8": 44,
+     "unknown": 12
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 19,
+     "cgt_holdout_source_hash": 1
+    },
+    "fns": {
+     "cgt_holdout_address": 21,
+     "same_code_as_screened_file": 5,
+     "cgt_holdout_source_hash": 1
+    },
+    "union_clusters": {
+     "touches_screened_code": 18
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 176,
+     "fns": 183,
+     "abs_fams": 160,
+     "union_clusters_clean": 116
+    },
+    "eth": {
+     "files": 80,
+     "fns": 87,
+     "abs_fams": 69,
+     "union_clusters_clean": 60
+    }
+   },
+   "passes_300": false
+  },
+  {
+   "pattern_id": "C5",
+   "name": "UninitStoragePtr",
+   "ast_needed": true,
+   "files": 343,
+   "fns": 674,
+   "fns_distinct_text": 434,
+   "abs_fams": 401,
+   "union_clusters_clean": 297,
+   "union_clusters_before_same_code_screen": 321,
+   "era_split": {
+    "files": {
+     "<0.5": 343,
+     "0.5-0.7": 0,
+     ">=0.8": 0,
+     "unknown": 0
+    },
+    "fns": {
+     "<0.5": 674,
+     "0.5-0.7": 0,
+     ">=0.8": 0,
+     "unknown": 0
+    },
+    "union_clusters_clean": {
+     "<0.5": 297,
+     "0.5-0.7": 0,
+     ">=0.8": 0,
+     "unknown": 0
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 39,
+     "cgt_holdout_source_hash": 35
+    },
+    "fns": {
+     "cgt_holdout_address": 98,
+     "same_code_as_screened_file": 74,
+     "cgt_holdout_source_hash": 48
+    },
+    "union_clusters": {
+     "touches_screened_code": 76
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 212,
+     "fns": 464,
+     "abs_fams": 310,
+     "union_clusters_clean": 238
+    },
+    "eth": {
+     "files": 131,
+     "fns": 210,
+     "abs_fams": 136,
+     "union_clusters_clean": 110
+    }
+   },
+   "passes_300": false
+  },
+  {
+   "pattern_id": "C6",
+   "name": "LockedEther",
+   "ast_needed": true,
+   "files": 25273,
+   "fns": 41960,
+   "fns_distinct_text": 10065,
+   "abs_fams": 8104,
+   "union_clusters_clean": 5816,
+   "union_clusters_before_same_code_screen": 5844,
+   "era_split": {
+    "files": {
+     "<0.5": 2285,
+     "0.5-0.7": 8645,
+     ">=0.8": 13843,
+     "unknown": 500
+    },
+    "fns": {
+     "<0.5": 1482,
+     "0.5-0.7": 16903,
+     ">=0.8": 22813,
+     "unknown": 762
+    },
+    "union_clusters_clean": {
+     "<0.5": 427,
+     "0.5-0.7": 1232,
+     ">=0.8": 4028,
+     "unknown": 129
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 36,
+     "cgt_holdout_source_hash": 3
+    },
+    "fns": {
+     "same_code_as_screened_file": 1622,
+     "cgt_holdout_address": 51,
+     "cgt_holdout_source_hash": 6
+    },
+    "union_clusters": {
+     "touches_screened_code": 45
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 15595,
+     "fns": 23998,
+     "abs_fams": 6541,
+     "union_clusters_clean": 4787
+    },
+    "eth": {
+     "files": 9678,
+     "fns": 17962,
+     "abs_fams": 2206,
+     "union_clusters_clean": 1535
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "C7",
+   "name": "SigReplay",
+   "ast_needed": false,
+   "files": 8532,
+   "fns": 9215,
+   "fns_distinct_text": 1630,
+   "abs_fams": 1415,
+   "union_clusters_clean": 874,
+   "union_clusters_before_same_code_screen": 888,
+   "era_split": {
+    "files": {
+     "<0.5": 805,
+     "0.5-0.7": 1665,
+     ">=0.8": 5904,
+     "unknown": 158
+    },
+    "fns": {
+     "<0.5": 621,
+     "0.5-0.7": 2071,
+     ">=0.8": 6397,
+     "unknown": 126
+    },
+    "union_clusters_clean": {
+     "<0.5": 161,
+     "0.5-0.7": 244,
+     ">=0.8": 440,
+     "unknown": 29
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 22,
+     "cgt_holdout_source_hash": 20,
+     "victim_2025_26_address": 1
+    },
+    "fns": {
+     "same_code_as_screened_file": 889,
+     "cgt_holdout_address": 52,
+     "cgt_holdout_source_hash": 28,
+     "victim_2025_26_address": 2
+    },
+    "union_clusters": {
+     "touches_screened_code": 15
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 1824,
+     "fns": 1996,
+     "abs_fams": 862,
+     "union_clusters_clean": 562
+    },
+    "eth": {
+     "files": 6708,
+     "fns": 7219,
+     "abs_fams": 770,
+     "union_clusters_clean": 489
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "C8",
+   "name": "ArbitrarySend",
+   "ast_needed": false,
+   "files": 95276,
+   "fns": 42798,
+   "fns_distinct_text": 10564,
+   "abs_fams": 8225,
+   "union_clusters_clean": 5754,
+   "union_clusters_before_same_code_screen": 5805,
+   "era_split": {
+    "files": {
+     "<0.5": 4356,
+     "0.5-0.7": 23353,
+     ">=0.8": 66917,
+     "unknown": 650
+    },
+    "fns": {
+     "<0.5": 4207,
+     "0.5-0.7": 11456,
+     ">=0.8": 26532,
+     "unknown": 603
+    },
+    "union_clusters_clean": {
+     "<0.5": 1129,
+     "0.5-0.7": 1879,
+     ">=0.8": 2585,
+     "unknown": 161
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 101,
+     "victim_2025_26_address": 7,
+     "cgt_holdout_source_hash": 24
+    },
+    "fns": {
+     "same_code_as_screened_file": 143730,
+     "cgt_holdout_address": 121,
+     "victim_2025_26_address": 13,
+     "cgt_holdout_source_hash": 33
+    },
+    "union_clusters": {
+     "touches_screened_code": 93
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 20573,
+     "fns": 14280,
+     "abs_fams": 5059,
+     "union_clusters_clean": 3728
+    },
+    "eth": {
+     "files": 74703,
+     "fns": 28518,
+     "abs_fams": 4345,
+     "union_clusters_clean": 3090
+    }
+   },
+   "passes_300": true
+  }
+ ]
+}

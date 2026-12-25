@@ -1,0 +1,134 @@
+{
+ "status": "PROPOSED addendum, not registered. Same scope, screens and definitions as label_census_r1_sanctuary.json.",
+ "A1": "blockhash|block.difficulty|block.prevrandao in any function (comments removed)",
+ "A2": "A1, or a time/number/coinbase value inside keccak256/sha3/sha256 together with % in the function",
+ "why": "Of 633 weak-randomness candidate functions found earlier in CrySol sources, 462 contain a C4 source but only 15 also transfer value in the same function.",
+ "results": [
+  {
+   "pattern_id": "A1",
+   "name": "C4 without the value-transfer condition",
+   "ast_needed": false,
+   "files": 4513,
+   "fns": 5215,
+   "fns_distinct_text": 3051,
+   "abs_fams": 2699,
+   "union_clusters_clean": 1928,
+   "union_clusters_before_same_code_screen": 1948,
+   "era_split": {
+    "files": {
+     "<0.5": 1126,
+     "0.5-0.7": 811,
+     ">=0.8": 2472,
+     "unknown": 104
+    },
+    "fns": {
+     "<0.5": 1024,
+     "0.5-0.7": 1112,
+     ">=0.8": 2967,
+     "unknown": 112
+    },
+    "union_clusters_clean": {
+     "<0.5": 380,
+     "0.5-0.7": 329,
+     ">=0.8": 1163,
+     "unknown": 56
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 82,
+     "cgt_holdout_source_hash": 7
+    },
+    "fns": {
+     "same_code_as_screened_file": 299,
+     "cgt_holdout_address": 98,
+     "cgt_holdout_source_hash": 8
+    },
+    "union_clusters": {
+     "touches_screened_code": 71
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 1994,
+     "fns": 2285,
+     "abs_fams": 1481,
+     "union_clusters_clean": 1114
+    },
+    "eth": {
+     "files": 2519,
+     "fns": 2930,
+     "abs_fams": 1446,
+     "union_clusters_clean": 1054
+    }
+   },
+   "passes_300": true
+  },
+  {
+   "pattern_id": "A2",
+   "name": "A1 or hashed time/number reduced with %",
+   "ast_needed": false,
+   "files": 5043,
+   "fns": 5887,
+   "fns_distinct_text": 3547,
+   "abs_fams": 3110,
+   "union_clusters_clean": 2274,
+   "union_clusters_before_same_code_screen": 2295,
+   "era_split": {
+    "files": {
+     "<0.5": 1203,
+     "0.5-0.7": 951,
+     ">=0.8": 2779,
+     "unknown": 110
+    },
+    "fns": {
+     "<0.5": 1127,
+     "0.5-0.7": 1283,
+     ">=0.8": 3351,
+     "unknown": 126
+    },
+    "union_clusters_clean": {
+     "<0.5": 444,
+     "0.5-0.7": 375,
+     ">=0.8": 1392,
+     "unknown": 63
+    }
+   },
+   "screens_dropped": {
+    "files": {
+     "cgt_holdout_address": 88,
+     "cgt_holdout_source_hash": 7
+    },
+    "fns": {
+     "same_code_as_screened_file": 300,
+     "cgt_holdout_address": 106,
+     "cgt_holdout_source_hash": 8
+    },
+    "union_clusters": {
+     "touches_screened_code": 79
+    },
+    "val_v2.3": "not run",
+    "eval_gold_carves": "not run",
+    "sealed": "not run"
+   },
+   "by_source": {
+    "disl": {
+     "files": 2239,
+     "fns": 2597,
+     "abs_fams": 1715,
+     "union_clusters_clean": 1315
+    },
+    "eth": {
+     "files": 2804,
+     "fns": 3290,
+     "abs_fams": 1644,
+     "union_clusters_clean": 1229
+    }
+   },
+   "passes_300": true
+  }
+ ]
+}
