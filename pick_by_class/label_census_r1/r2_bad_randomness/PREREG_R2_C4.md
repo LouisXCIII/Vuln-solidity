@@ -21,3 +21,8 @@ Two graders on different models (Opus, Sonnet), a new session per batch, only th
 - G2 (pattern usable as a label by itself): at least 45 of 50 are VULN from both. Expected to fail for a regex. If it fails, a label needs grading item by item.
 - Reported in any case: share VULN from both, with a 95 % interval, and the number of vulnerable clusters this implies.
 - Passing gives no weight to any label and starts no training. The 50 sampled functions may not be used later to measure a detector of this class.
+
+## Addendum 1 (2026-12-25, before any sample was drawn)
+- Only 23 of the 56 available CrySol T contracts give a usable VULN item: 5 have no source here, 20 have no single candidate function under our filter, 5 are repeats of a cluster, 3 have an incomplete page. All 23 are used. With the 10 vulnerable Timestamp items the run has 33 VULN known items (kit minimum 30), and the class has 23 on that side (`decoys.py` minimum 20). The "at least 30" above is replaced by this.
+- SAFE (a) is therefore built from other candidate functions of `label_candidates_v1`, from clusters not used elsewhere, not from the T list. The inserted check makes the answer SAFE whatever the original was. Planned: 26 of (a), up to 15 of (b), the rest up to 63 from (c).
+- V is applied to the class BadRandomness alone as well as to the whole run.
