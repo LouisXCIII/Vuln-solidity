@@ -1,0 +1,134 @@
+{"id": "b1_004", "res": "does not compile", "tries": 0}
+{"id": "b1_010", "res": "PROVEN", "tries": 708, "entry_ok": 11, "entry": "safeTransferFrom", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_008", "res": "no difference", "tries": 18604, "entry_ok": 2591, "entry": null}
+{"id": "b1_011", "res": "entry never succeeds", "tries": 11132, "last": "deploy Revert { gas_used: 374473, output: 0x }", "entry": null}
+{"id": "b1_013", "res": "entry never succeeds", "tries": 28421, "entry": null}
+{"id": "b1_018", "res": "STATE", "tries": 29850, "entry_ok": 1299, "entry": "playProofOfIncreasingOddsALL"}
+{"id": "b1_019", "res": "entry never succeeds", "tries": 22778, "entry": null}
+{"id": "b1_023", "res": "no difference", "tries": 22802, "entry_ok": 2504, "entry": null}
+{"id": "b1_024", "res": "PROVEN", "tries": 1715, "last": "deploy Revert { gas_used: 519916, output: 0x08c379a0000000000000000", "entry_ok": 1, "entry": "mintForAddress", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_027", "res": "no difference", "tries": 32694, "entry_ok": 1401, "entry": null}
+{"id": "b1_029", "res": "entry never succeeds", "tries": 25350, "entry": null}
+{"id": "b1_031", "res": "entry never succeeds", "tries": 47315, "entry": null}
+{"id": "b1_041", "res": "does not compile", "tries": 0}
+{"id": "b1_044", "res": "does not compile", "tries": 0}
+{"id": "b1_036", "res": "no difference", "tries": 25482, "entry_ok": 3284, "entry": null}
+{"id": "b1_038", "res": "STATE", "tries": 4806, "entry_ok": 56, "entry": "PlayFiveChain"}
+{"id": "b1_047", "res": "entry never succeeds", "tries": 21760, "entry": null}
+{"id": "b1_048", "res": "no difference", "tries": 19585, "entry_ok": 4262, "entry": null}
+{"id": "b1_049", "res": "no difference", "tries": 42224, "entry_ok": 116, "entry": null}
+{"id": "b1_050", "res": "no difference", "tries": 462, "entry_ok": 1, "entry": null}
+{"id": "b1_054", "res": "entry never succeeds", "tries": 41446, "entry": null}
+{"id": "b1_056", "res": "entry never succeeds", "tries": 25418, "entry": null}
+{"id": "b1_059", "res": "PROVEN", "tries": 212, "entry_ok": 1, "entry": "rollDice", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_063", "res": "does not compile", "tries": 0}
+{"id": "b1_058", "res": "entry never succeeds", "tries": 43485, "entry": null}
+{"id": "b1_061", "res": "no difference", "tries": 22243, "entry_ok": 221, "entry": null}
+{"id": "b1_064", "res": "STATE", "tries": 45425, "entry_ok": 326, "entry": "Roll"}
+{"id": "b1_073", "res": "no difference", "tries": 52219, "entry_ok": 6604, "entry": null}
+{"id": "b1_083", "res": "entry never succeeds", "tries": 29157, "entry": null}
+{"id": "b1_090", "res": "PROVEN", "tries": 3, "entry_ok": 1, "entry": "checkGuess", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_087", "res": "entry never succeeds", "tries": 19200, "entry": null}
+{"id": "b1_095", "res": "does not compile", "tries": 0}
+{"id": "b1_089", "res": "no difference", "tries": 13762, "entry_ok": 2786, "entry": null}
+{"id": "b1_091", "res": "no difference", "tries": 3872, "entry_ok": 104, "entry": null}
+{"id": "b1_096", "res": "entry never succeeds", "tries": 22480, "last": "deploy Revert { gas_used: 851243, output: 0x }", "entry": null}
+{"id": "b1_106", "res": "does not compile", "tries": 0}
+{"id": "b1_097", "res": "entry never succeeds", "tries": 24449, "entry": null}
+{"id": "b1_107", "res": "does not compile", "tries": 0}
+{"id": "b1_105", "res": "entry never succeeds", "tries": 26986, "entry": null}
+{"id": "b1_110", "res": "no difference", "tries": 33666, "entry_ok": 57, "entry": null}
+{"id": "b1_111", "res": "no difference", "tries": 27073, "entry_ok": 73, "entry": null}
+{"id": "b1_112", "res": "no difference", "tries": 14733, "entry_ok": 4390, "entry": null}
+{"id": "b1_114", "res": "no difference", "tries": 16932, "entry_ok": 24, "entry": null}
+{"id": "b1_117", "res": "PROVEN", "tries": 2410, "entry_ok": 4, "entry": "freeMint", "value": "10", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_119", "res": "PROVEN", "tries": 29, "entry_ok": 1, "entry": "doBet", "value": "5", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_116", "res": "no difference", "tries": 14271, "entry_ok": 172, "entry": null}
+{"id": "b1_120", "res": "PROVEN", "tries": 1494, "entry_ok": 13, "entry": "adoptApes", "value": "1000000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_118", "res": "STATE", "tries": 27460, "entry_ok": 11941, "entry": "buyTickets"}
+{"id": "b1_123", "res": "entry never succeeds", "tries": 25084, "entry": null}
+{"id": "b1_124", "res": "entry never succeeds", "tries": 33050, "entry": null}
+{"id": "b1_126", "res": "entry never succeeds", "tries": 18619, "last": "deploy Revert { gas_used: 1257753, output: 0x }", "entry": null}
+{"id": "b1_127", "res": "no difference", "tries": 37291, "entry_ok": 30, "entry": null}
+{"id": "b1_130", "res": "entry never succeeds", "tries": 11454, "entry": null}
+{"id": "b1_131", "res": "no difference", "tries": 17643, "entry_ok": 3947, "entry": null}
+{"id": "b1_135", "res": "entry never succeeds", "tries": 41219, "last": "deploy Revert { gas_used: 105629, output: 0x08c379a0000000000000000", "entry": null}
+{"id": "b1_136", "res": "no difference", "tries": 34477, "entry_ok": 68, "entry": null}
+{"id": "b1_137", "res": "entry never succeeds", "tries": 22220, "entry": null}
+{"id": "b1_138", "res": "entry never succeeds", "tries": 23081, "entry": null}
+{"id": "b1_139", "res": "entry never succeeds", "tries": 47897, "entry": null}
+{"id": "b1_143", "res": "STATE", "tries": 2986, "entry_ok": 1382, "entry": "create"}
+{"id": "b1_145", "res": "entry never succeeds", "tries": 35648, "entry": null}
+{"id": "b1_146", "res": "no difference", "tries": 17825, "entry_ok": 1777, "entry": null}
+{"id": "b1_149", "res": "no difference", "tries": 31950, "entry_ok": 2476, "entry": null}
+{"id": "b1_154", "res": "PROVEN", "tries": 5, "entry_ok": 1, "entry": "ownerMint", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_152", "res": "entry never succeeds", "tries": 15909, "last": "deploy Revert { gas_used: 711322, output: 0x }", "entry": null}
+{"id": "b1_155", "res": "entry never succeeds", "tries": 40562, "entry": null}
+{"id": "b1_156", "res": "no difference", "tries": 50332, "entry_ok": 975, "entry": null}
+{"id": "b1_158", "res": "no difference", "tries": 36205, "entry_ok": 1402, "entry": null}
+{"id": "b1_162", "res": "entry never succeeds", "tries": 37873, "entry": null}
+{"id": "b1_163", "res": "entry never succeeds", "tries": 32151, "entry": null}
+{"id": "b1_165", "res": "no difference", "tries": 24172, "entry_ok": 152, "entry": null}
+{"id": "b1_167", "res": "entry never succeeds", "tries": 2538, "entry": null}
+{"id": "b1_170", "res": "no difference", "tries": 7875, "entry_ok": 20, "entry": null}
+{"id": "b1_178", "res": "no difference", "tries": 20004, "entry_ok": 2227, "entry": null}
+{"id": "b1_179", "res": "STATE", "tries": 22591, "entry_ok": 1511, "entry": "mint"}
+{"id": "b1_180", "res": "entry never succeeds", "tries": 28348, "entry": null}
+{"id": "b1_181", "res": "does not compile", "tries": 0}
+{"id": "b1_185", "res": "entry never succeeds", "tries": 23941, "entry": null}
+{"id": "b1_190", "res": "PROVEN", "tries": 4, "entry_ok": 1, "entry": "bet", "value": "10000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_187", "res": "no difference", "tries": 3979, "entry_ok": 484, "entry": null}
+{"id": "b1_193", "res": "STATE", "tries": 23140, "entry_ok": 2, "entry": "dailyActivityGroup"}
+{"id": "b1_186", "res": "entry never succeeds", "tries": 0, "entry": null}
+{"id": "b1_194", "res": "no difference", "tries": 18759, "entry_ok": 1997, "entry": null}
+{"id": "b1_199", "res": "no difference", "tries": 15242, "entry_ok": 136, "entry": null}
+{"id": "b1_200", "res": "no difference", "tries": 9767, "entry_ok": 550, "entry": null}
+{"id": "b1_202", "res": "entry never succeeds", "tries": 30668, "entry": null}
+{"id": "b1_203", "res": "no difference", "tries": 18886, "entry_ok": 56, "entry": null}
+{"id": "b1_205", "res": "entry never succeeds", "tries": 19168, "entry": null}
+{"id": "b1_207", "res": "no difference", "tries": 23305, "entry_ok": 3, "entry": null}
+{"id": "b1_209", "res": "PROVEN", "tries": 51, "entry_ok": 6, "entry": "mint", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_208", "res": "no difference", "tries": 26751, "entry_ok": 436, "entry": null}
+{"id": "b1_211", "res": "does not compile", "tries": 0}
+{"id": "b1_210", "res": "entry never succeeds", "tries": 29258, "entry": null}
+{"id": "b1_215", "res": "PROVEN", "tries": 256, "entry_ok": 17, "entry": "enterNumber", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_212", "res": "PROVEN", "tries": 811, "entry_ok": 2, "entry": "crossMint", "value": "100000000000000000", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_213", "res": "entry never succeeds", "tries": 31055, "entry": null}
+{"id": "b1_216", "res": "entry never succeeds", "tries": 12096, "last": "deploy Revert { gas_used: 159753, output: 0x }", "entry": null}
+{"id": "b1_217", "res": "entry never succeeds", "tries": 38574, "entry": null}
+{"id": "b1_218", "res": "entry never succeeds", "tries": 36154, "last": "deploy Revert { gas_used: 203569, output: 0x }", "entry": null}
+{"id": "b1_222", "res": "no difference", "tries": 9926, "entry_ok": 385, "entry": null}
+{"id": "b1_226", "res": "no difference", "tries": 40804, "entry_ok": 2613, "entry": null}
+{"id": "b1_230", "res": "does not compile", "tries": 0}
+{"id": "b1_232", "res": "PROVEN", "tries": 169, "entry_ok": 32, "entry": "multiTransfer", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_227", "res": "no difference", "tries": 1276, "entry_ok": 3, "entry": null}
+{"id": "b1_229", "res": "entry never succeeds", "tries": 29848, "entry": null}
+{"id": "b1_245", "res": "does not compile", "tries": 0}
+{"id": "b1_239", "res": "no difference", "tries": 14294, "entry_ok": 1037, "entry": null}
+{"id": "b1_249", "res": "does not compile", "tries": 0}
+{"id": "b1_241", "res": "entry never succeeds", "tries": 24130, "entry": null}
+{"id": "b1_251", "res": "no difference", "tries": 8855, "entry_ok": 469, "entry": null}
+{"id": "b1_255", "res": "entry never succeeds", "tries": 30422, "entry": null}
+{"id": "b1_259", "res": "STATE", "tries": 22252, "entry_ok": 2772, "entry": "enableContract"}
+{"id": "b1_261", "res": "entry never succeeds", "tries": 18389, "entry": null}
+{"id": "b1_263", "res": "entry never succeeds", "tries": 29378, "entry": null}
+{"id": "b1_264", "res": "no difference", "tries": 12247, "entry_ok": 450, "last": "deploy Revert { gas_used: 938789, output: 0xf4a9d15d }", "entry": null}
+{"id": "b1_265", "res": "entry never succeeds", "tries": 12369, "last": "deploy Revert { gas_used: 473268, output: 0x }", "entry": null}
+{"id": "b1_266", "res": "entry never succeeds", "tries": 20764, "last": "deploy Revert { gas_used: 249322, output: 0x }", "entry": null}
+{"id": "b1_268", "res": "entry never succeeds", "tries": 39154, "entry": null}
+{"id": "b1_269", "res": "no difference", "tries": 31506, "entry_ok": 43, "entry": null}
+{"id": "b1_274", "res": "PROVEN", "tries": 2423, "entry_ok": 359, "entry": "transfer", "value": "0", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_277", "res": "PROVEN", "tries": 26, "entry_ok": 1, "entry": "vending", "value": "50", "blocks": [{}, ["prevrandao"], ["prevrandao"], ["timestamp"], ["number"], ["timestamp", "number", "prevrandao"]]}
+{"id": "b1_271", "res": "entry never succeeds", "tries": 18996, "last": "deploy Revert { gas_used: 457129, output: 0x }", "entry": null}
+{"id": "b1_280", "res": "no difference", "tries": 19443, "entry_ok": 2, "entry": null}
+{"id": "b1_282", "res": "entry never succeeds", "tries": 42353, "entry": null}
+{"id": "b1_284", "res": "entry never succeeds", "tries": 31479, "entry": null}
+{"id": "b1_287", "res": "does not compile", "tries": 0}
+{"id": "b1_285", "res": "no difference", "tries": 5030, "entry_ok": 466, "entry": null}
+{"id": "b1_290", "res": "entry never succeeds", "tries": 34897, "entry": null}
+{"id": "b1_270", "res": "does not compile", "tries": 0}
+{"id": "b1_291", "res": "no difference", "tries": 22205, "entry_ok": 4605, "entry": null}
+{"id": "b1_297", "res": "does not compile", "tries": 0}
+{"id": "b1_300", "res": "does not compile", "tries": 0}
+{"id": "b1_298", "res": "does not compile", "tries": 0}
+{"id": "b1_294", "res": "entry never succeeds", "tries": 57659, "entry": null}

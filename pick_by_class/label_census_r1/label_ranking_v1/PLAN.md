@@ -5,3 +5,5 @@ Purpose: compare candidate classes as training labels. No pass or fail, no certi
 - Label quality = agreement of the two graders and AC1. Visibility = share of VULN rows that both mark LOCAL. Harm = the lower of the two marks.
 - 11 known items (C3 and C8 only, owner check removed or left in place) are a rough look at the graders, too few to prove a miss rate. C1, C2, C6 and C7 have none.
 - C4 uses R2 attempt 3 and batch 1. The ten old classes use numbers already recorded; nothing is graded again.
+
+Outcome: grading stopped. Safety filters ended all 8 Opus and 6 of 8 Sonnet sessions. No numbers from it are used.

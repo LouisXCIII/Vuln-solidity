@@ -12,4 +12,6 @@ Both kx items are new in this batch and were chosen by Claude. The run proves th
 
 What the graders said on the 300, for information only: both VULN 134, both SAFE 152 (33 of them marked EXTERNAL by at least one grader, so 119 usable), 14 undecided. Agreement 286 / 300, AC1 0.94.
 The misses bear on the SAFE side: a vulnerable function may have been called safe. The VULN side had no false alarm (0 of 75, of which 51 of this class).
-`verdicts_b1_NOT_VALID.jsonl` holds all verdicts with batch_valid false and weight 0. Do not build labels from it unless louis decides so. The run proof planned for the VULN rows was not done.
+Update 2026-12-26: after louis said the internal rules may change, the coordinator chose to keep the 134 both-VULN rows at weight 0: `labels_b1_vuln_RELAXED.jsonl`. Each row says the rule was relaxed after the result was seen. Run check of the 134: 15 PROVEN, 8 only storage differs, 43 no difference found, 51 the call never succeeds, 17 do not compile. PROVEN means a token id, amount, receiver or payout follows the block, not that it has value. No SAFE labels.
+
+`verdicts_b1_NOT_VALID.jsonl` holds all verdicts with batch_valid false and weight 0. Do not build labels from it unless louis decides so.
