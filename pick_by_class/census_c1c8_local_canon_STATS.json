@@ -1,0 +1,95 @@
+{
+ "scope": "local_solvuln_only",
+ "source": "solvuln_pack 55204 .sol",
+ "out": "/home/deployer/Desktop/dhl_lab/census_c1c8_local_canon.jsonl.gz",
+ "canon": "sha256(\" \".join(cgt_closed_removal.toks(fn_code)))",
+ "minhash": "cgt_closed_removal.mh(sh(toks)).tobytes().hex() ; LSH B=42 RW=3 J>=0.5",
+ "note": "NO source/path/fn-name; one line per clean-cluster member; union via same gate, do NOT add counts",
+ "total_lines": 42245,
+ "candidates": {
+  "C1": {
+   "cand_full": "C1_TxOriginAuth",
+   "clean_clusters": 1183,
+   "booked_clean_clusters": 1183,
+   "clean_clusters_match": true,
+   "member_fingerprints": 3363,
+   "distinct_canon": 1885,
+   "era": {
+    "0.5-0.7": 889,
+    ">=0.8": 1632,
+    "<0.5": 829,
+    "unknown": 13
+   }
+  },
+  "C2": {
+   "cand_full": "C2_DelegatecallUntrusted",
+   "clean_clusters": 578,
+   "booked_clean_clusters": 577,
+   "clean_clusters_match": false,
+   "member_fingerprints": 15373,
+   "distinct_canon": 1017,
+   "era": {
+    ">=0.8": 11886,
+    "0.5-0.7": 3165,
+    "<0.5": 297,
+    "unknown": 25
+   }
+  },
+  "C3": {
+   "cand_full": "C3_UnprotectedSelfdestruct",
+   "clean_clusters": 725,
+   "booked_clean_clusters": 725,
+   "clean_clusters_match": true,
+   "member_fingerprints": 3455,
+   "distinct_canon": 1061,
+   "era": {
+    "0.5-0.7": 833,
+    "<0.5": 2433,
+    "unknown": 76,
+    ">=0.8": 113
+   }
+  },
+  "C4": {
+   "cand_full": "C4_BadRandomness",
+   "clean_clusters": 154,
+   "booked_clean_clusters": 154,
+   "clean_clusters_match": true,
+   "member_fingerprints": 332,
+   "distinct_canon": 206,
+   "era": {
+    ">=0.8": 21,
+    "0.5-0.7": 83,
+    "<0.5": 216,
+    "unknown": 12
+   }
+  },
+  "C7": {
+   "cand_full": "C7_SigReplay_ecrecover",
+   "clean_clusters": 429,
+   "booked_clean_clusters": 429,
+   "clean_clusters_match": true,
+   "member_fingerprints": 2285,
+   "distinct_canon": 626,
+   "era": {
+    "<0.5": 444,
+    ">=0.8": 1345,
+    "0.5-0.7": 482,
+    "unknown": 14
+   }
+  },
+  "C8": {
+   "cand_full": "C8_ArbitrarySend",
+   "clean_clusters": 5536,
+   "booked_clean_clusters": 5536,
+   "clean_clusters_match": true,
+   "member_fingerprints": 17437,
+   "distinct_canon": 7763,
+   "era": {
+    "<0.5": 6198,
+    "0.5-0.7": 7417,
+    ">=0.8": 3665,
+    "unknown": 157
+   }
+  }
+ }
+}
