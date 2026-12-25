@@ -4,7 +4,7 @@ for g in('opus','sonnet'):
     for f in glob.glob('KIT/graders/%s/*/answers.tsv'%g):
         for r in csv.reader(open(f),delimiter='\t',quoting=csv.QUOTE_NONE):
             if r and r[0]!='uid': V[g,r[0]]=r[1].strip();N[g,r[0]]=' | '.join(r[2:])
-src={'kv':'VULN CrySol','kg':'SAFE guard','kr':'SAFE reader'}
+src={'kx':'VULN run','kv':'VULN CrySol','kg':'SAFE guard','kr':'SAFE reader'}
 for g in('opus','sonnet'):
     c=collections.Counter()
     for k in K:
@@ -24,3 +24,10 @@ for k in K:
     if k['truth']:
         for g in('opus','sonnet'):
             if V[g,k['uid'][g]]!=k['truth']: print(k['id'],k['cls'],k['truth'],g,V[g,k['uid'][g]],N[g,k['uid'][g]][:330])
+print('--- EXTERNAL')
+x=lambda g,k:'EXTERNAL' in N[g,k['uid'][g]][:40]
+st=0
+for i,a,b,k in S:
+    if x('opus',k) or x('sonnet',k): print(i,a,b,x('opus',k),x('sonnet',k),N['opus',k['uid']['opus']][:200])
+    elif a==b!='UNSURE': st+=1
+print('G1s',st,wil(st,50))
